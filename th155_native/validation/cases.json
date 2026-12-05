@@ -1,0 +1,42 @@
+[
+  {
+    "name": "vs",
+    "frames": 10981,
+    "render_every": 120,
+    "source_prefix": "logic3039-vs-player-match-gpu",
+    "source_report_sha256": "a3d00e16f2ee7eb9450a19b0c5ed4a6a8370bf260636a1673ac240a5ffdfdf6a",
+    "files": {
+      "entry.nut": "86ef67d3fb2b2625df16fd83a2cf9d066fcc75abd5314e34081d7b2185a71a9b",
+      "physical.bin": "5a70193db96d63f6b6e732fd99fefa8f16c9b917253542736e88e14b8c5a121a",
+      "score.dat": "f9832b3c4293ae6228480c245aef8cde6c5ab370eada113934415305477e8a8b",
+      "system.dat": "29a1c1fe17de1f91bfbe175bc121aec967c352bc497a1634df64deb8e5e68d08"
+    }
+  },
+  {
+    "name": "replay",
+    "frames": 10124,
+    "render_every": 120,
+    "source_prefix": "logic3066-vs-com-current-playback",
+    "source_report_sha256": "b0be14f299d6b0d1b7ef19687ca980acca69c57ede1b93138a509c308a12c003",
+    "files": {
+      "entry.nut": "24fbdf05fee4b8a086a612802df50757b2fb276e003ed2db859e30d5f6fb2690",
+      "phase1.rep": "1f19e885014c4d1679b925cdc76e0eaa1a7587892a9531f550590355d14ebb95",
+      "physical.bin": "93cfdf990a5f242feec299ae80f0a3bf025ba67c923d83f0fced133cd1ed5553",
+      "score.dat": "f9832b3c4293ae6228480c245aef8cde6c5ab370eada113934415305477e8a8b",
+      "system.dat": "b7d8121c3efe60bc009e7af1c752855089bcc394a0fbbd5eaf354292517431c4"
+    }
+  },
+  {
+    "name": "ending",
+    "frames": 59642,
+    "render_every": 240,
+    "source_prefix": "logic3631-jyoon-damage100-ending-gpu",
+    "source_report_sha256": "848a39773d95683525754baf27cf3627b5980c31690c898fb11182f949a3fa46",
+    "files": {
+      "entry.nut": "84b8ca3bba4f29f929713588fd669bc5f17eeee788ff9ed3861c9e285716ec18",
+      "physical.bin": "c7e4e3e29a42b0ab2d0ee377fb46baa2dc2e9aa5be1a45a6c2247e077c19dd9a",
+      "score.dat": "f04a1ffe3c48f43cf9bc5917ad79846133889c709739fe722f751a9c07cc8171",
+      "system.dat": "d2238162daa01aca6ceff6c6db8077ca31f32d5140f5091dd40915869b01ee35"
+    }
+  }
+]

@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>东方凭依华 · 本地对战</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,"Microsoft YaHei",sans-serif;color:#eee8df;background:#12141d}*{box-sizing:border-box}
+body{margin:0 auto;max-width:1400px;padding:clamp(12px,3vw,42px)}header,nav,.names,.controls{display:flex;align-items:center;justify-content:space-between;gap:1em}h1{font-family:"Noto Serif CJK SC",serif;font-size:clamp(21px,3vw,38px);margin:.18em 0 .55em}button{background:#262a38;color:#f5eee2;border:1px solid #555968;border-radius:5px;padding:.55em 1em;cursor:pointer}button:focus-visible{outline:2px solid #f3d69a}
+main{max-width:1282px;margin-inline:auto;border:1px solid #464759;background:#202432}.hud{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+canvas{width:100%;display:block;aspect-ratio:1280/720;background:radial-gradient(ellipse at 50% 68%,#565462 0%,#343948 47%,#242836 80%);outline:none}
+.controls{align-items:flex-start;margin-top:16px;flex-wrap:wrap;color:#bbbcc9;font-size:14px;line-height:1.75}.controls b{color:#eee4d5}kbd{font-family:monospace;color:#fff}#status{color:#e4bb7f;min-height:1.2em}button:disabled{opacity:.5}
+.arena{position:relative}#scenery,#gauge{position:absolute;inset:0;pointer-events:none}#stage{position:relative;background:transparent}#gauge{background:transparent}</style>
+<header><h1>东方凭依华 · 本地对战</h1><nav><button id="pause">暂停</button><button id="reset">重新开始</button></nav></header>
+<main><div class="hud"><div class="names"><span id="p1"></span><span id="p2" class="right"></span></div><div class="bars"><progress id="life1" max="9999"></progress><progress id="life2" max="9999"></progress></div><div class="names numbers"><span id="num1"></span><span id="num2"></span></div></div>
+<div class="arena"><canvas id="scenery" width="1280" height="720" aria-hidden="true"></canvas>
+<canvas id="stage" width="1280" height="720" tabindex="0" aria-label="本地双人对战场地"></canvas><canvas id="gauge" width="1280" height="720" aria-hidden="true"></canvas></div></main>
+<div class="controls"><div><b>1P</b>　<kbd>A / D</kbd> 移动　<kbd>W / S</kbd> 上下移动　<kbd>F</kbd> 普攻　<kbd>G</kbd> 普通射击　<kbd>H</kbd> 主从切换</div>
+<div><b>2P</b>　<kbd>← / →</kbd> 移动　<kbd>↑ / ↓</kbd> 上下移动　<kbd>J</kbd> 普攻　<kbd>K</kbd> 普通射击　<kbd>L</kbd> 主从切换</div></div>
+<div class="controls">按住远离对手的方向防御；近身时朝对手方向＋普攻可投技；被抓时及时按同样的组合可拆投。<span id="status" role="status"></span></div>
+<script>/*RUNTIME*/</script><script>
+"use strict";
+/*BACKGROUND*/
+/*GAUGE*/
+/*TRAIL*/
+/*EFFECT*/
+const files=/*FILES*/, art=/*SPRITES*/;
+const stage=document.querySelector("#stage"), ctx=stage.getContext("2d");
+const hud=document.querySelector("#gauge").getContext("2d");
+const get=id=>document.getElementById(id), names=["魔理沙","灵梦"];
+const pressed=new Set(), mappings=[["KeyA","KeyD","KeyF","KeyG","KeyH","KeyW","KeyS"],["ArrowLeft","ArrowRight","KeyJ","KeyK","KeyL","ArrowUp","ArrowDown"]];
+const buttonBits=[1,2,16,32,128,4,8];
+let vm, drawShrine, paused=false, ready=false, ended=false, last=0, debt=0, current;
+const stepMs=1000/60;
+let gaugeParts=[], gaugeDirty=false, powerSprites=[], trailStates=[],shotTrailStates=[],dashRingStates=[],dashLineStates=[], fireStates=[], pointStates=[], recoveryStates=[],ringStates=[],frontStates=[],changePointStates=[],auraStates=[],changeBatches=[],guardStates=[],fighterOrder=[1,2],fighterAlpha=[1,1];
+let gaugeOrdered=[],gaugeHasAdditive=false,gaugeRenderer,hitStates=[],feedbackStates=[],stunStates=[],playerFreeStates=[];
+let displayFPS=60, fpsStart=0, presented=0;
+// D3D interpolates straight RGBA; Canvas2D interpolates premultiplied colors.
+// Actor layers also require this path when the camera moves by subpixels.
+function layerSampler() {
+  const canvas=document.createElement("canvas");
+  canvas.width=1280; canvas.height=720;
+  const gl=canvas.getContext("webgl2",{preserveDrawingBuffer:true});
+  if(!gl) throw Error("图层绘制需要 WebGL 2");
+  function shader(type,source) {
+    const s=gl.createShader(type); gl.shaderSource(s,source); gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const program=gl.createProgram();
+  gl.attachShader(program,shader(gl.VERTEX_SHADER,`#version 300 es
+    in vec2 p; in vec2 uv; out vec2 tex;
+    void main(){gl_Position=vec4(p.x/640.0-1.0,1.0-p.y/360.0,0,1);tex=uv;}`));
+  gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`#version 300 es
+    precision highp float; uniform sampler2D image; uniform float alpha;
+    in vec2 tex; out vec4 color;
+    void main(){vec4 c=texture(image,tex);color=vec4(c.rgb,c.a*alpha);}`));
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  for(const [name,offset] of [["p",0],["uv",8]]) {
+    const a=gl.getAttribLocation(program,name);
+    gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,16,offset);
+  }
+  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  const textures=new WeakMap(), cache=new WeakMap(), alpha=gl.getUniformLocation(program,"alpha");
+  return function(image,sx,sy,w,h,matrix) {
+    let frames=cache.get(image);
+    if(!frames) {frames=new Map();cache.set(image,frames);}
+    const key=[sx,sy,w,h,matrix.a,matrix.b,matrix.c,matrix.d,matrix.e,matrix.f].join(",");
+    if(frames.has(key)) return frames.get(key);
+    let texture=textures.get(image);
+    if(!texture) {
+      texture=gl.createTexture();textures.set(image,texture);gl.bindTexture(gl.TEXTURE_2D,texture);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    } else gl.bindTexture(gl.TEXTURE_2D,texture);
+    const vertices=[];
+    for(const [x,y] of [[0,0],[w,0],[0,h],[0,h],[w,0],[w,h]])
+      vertices.push(matrix.a*x+matrix.c*y+matrix.e,matrix.b*x+matrix.d*y+matrix.f,(sx+x)/image.width,(sy+y)/image.height);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(alpha,1);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STREAM_DRAW);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    const xs=vertices.filter((_,i)=>i%4===0), ys=vertices.filter((_,i)=>i%4===1);
+    const x=Math.max(0,Math.floor(Math.min(...xs))), y=Math.max(0,Math.floor(Math.min(...ys)));
+    const copy=document.createElement("canvas");
+    copy.width=Math.max(1,Math.min(1280,Math.ceil(Math.max(...xs)))-x);
+    copy.height=Math.max(1,Math.min(720,Math.ceil(Math.max(...ys)))-y);
+    copy.getContext("2d").drawImage(canvas,-x,-y);
+    const result={canvas:copy,x,y};
+    if(frames.size>=64) frames.delete(frames.keys().next().value);
+    frames.set(key,result);
+    return result;
+  };
+}
+function actorLayerRenderer() {
+  const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
+  const backdrop=document.createElement('canvas'),backdropContext=backdrop.getContext('2d');
+  const gl=canvas.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});
+  if(!gl) throw Error('角色绘制需要 WebGL 2');
+  const program=shrineProgram(gl,`#version 300 es
+    in vec2 p;in vec2 uv;out vec2 tex;
+    void main(){gl_Position=vec4(p.x/640.0-1.0,1.0-p.y/360.0,0,1);tex=uv;}`,
+    `#version 300 es
+    precision highp float;
+    uniform highp sampler2D image;
+    uniform vec4 tint;
+    uniform bool multiplySource;
+    in vec2 tex;
+    out vec4 color;
+    void main() {
+      vec2 size=vec2(textureSize(image,0));
+      vec2 p=floor((tex*size-.5)*256.+.5)/256.;
+      vec2 uv=(vec2(p.x,floor(p.y))+.5)/size;
+      vec4 a=floor(texture(image,uv)*255.+.5);
+      vec4 b=floor(texture(image,uv+vec2(0.,1./size.y))*255.+.5);
+      color=floor(mix(a,b,fract(p.y))+.5)/255.*tint;
+      // Preserve the byte-rounded source contribution before destination blending.
+      if(multiplySource)color.rgb=floor(color.rgb*color.a*255.+.5)/255.;
+    }`);
+  const vertexBuffer=gl.createBuffer(),attributes=[['p',0],['uv',8]].map(([name,offset])=>[gl.getAttribLocation(program,name),offset]);
+  function setup() {
+    gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,vertexBuffer);
+    for(const [a,offset] of attributes){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,16,offset);}
+  }
+  const tint=gl.getUniformLocation(program,'tint'),textures=new WeakMap(),queue=[];
+  const multiplySource=gl.getUniformLocation(program,'multiplySource');
+  const imageIds=new WeakMap(),cache={key:null,canvas:document.createElement('canvas')};
+  let backdropVersion=-1;
+  let nextImageId=0;
+  let needsBackdrop=true;
+  let shared=false;
+  let bounds=[Infinity,Infinity,-Infinity,-Infinity];
+  function bind(image,backdrop=false) {
+    let texture=textures.get(image);
+    if(!texture) {
+      texture=gl.createTexture();textures.set(image,texture);gl.bindTexture(gl.TEXTURE_2D,texture);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,backdrop);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    } else {
+      gl.bindTexture(gl.TEXTURE_2D,texture);
+      if(backdrop) {
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+      }
+    }
+  }
+  function draw(vertices) {
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STREAM_DRAW);
+    gl.drawArrays(gl.TRIANGLES,0,vertices.length/4);
+  }
+  function present(context,image,x,y) {
+    context.save();context.setTransform(1,0,0,1,0,0);context.globalAlpha=1;
+    context.beginPath();context.rect(x,y,image.width,image.height);context.clip();
+    context.globalCompositeOperation='copy';context.drawImage(image,x,y);context.restore();
+  }
+  return {
+    canvas,
+    beginFrame(backdropImage,version) {
+      if(queue.length)throw Error('角色图层尚未提交');
+      shared=!!backdropImage;needsBackdrop=shared;
+      if(shared) {
+        if(canvas.width!==1280)canvas.width=1280;
+        if(canvas.height!==720)canvas.height=720;
+        setup();gl.viewport(0,0,1280,720);gl.disable(gl.BLEND);gl.uniform4f(tint,1,1,1,1);
+        gl.uniform1i(multiplySource,false);
+        bind(backdropImage,version===undefined || backdropVersion!==version);backdropVersion=version;
+        draw([0,0,0,0,1280,0,1,0,0,720,0,1,0,720,0,1,1280,0,1,0,1280,720,1,1]);
+      }
+    },
+    add(image,sx,sy,w,h,matrix,opacity,color=0xffffffff,blend=1,green=1,red=1,blue=1,skewX=0,skewY=0) {
+      const vertices=[];
+      const source=[[0,0],[w,0],[0,h],[w,h]];
+      const corners=skewX || skewY ? parallelLayerCorners(w,h,skewX,skewY) : source;
+      for(const i of [0,1,2,2,1,3]) {
+        const [x,y]=corners[i],[u,v]=source[i];
+        vertices.push(matrix.a*x+matrix.c*y+matrix.e,matrix.b*x+matrix.d*y+matrix.f,(sx+u)/image.width,(sy+v)/image.height);
+      }
+      const local=[Infinity,Infinity,-Infinity,-Infinity];
+      for(let i=0;i<vertices.length;i+=4) {
+        local[0]=Math.min(local[0],vertices[i]);local[1]=Math.min(local[1],vertices[i+1]);
+        local[2]=Math.max(local[2],vertices[i]);local[3]=Math.max(local[3],vertices[i+1]);
+      }
+      if(opacity<=0 || local[2]<=0 || local[3]<=0 || local[0]>=1280 || local[1]>=720)return;
+      bounds[0]=Math.min(bounds[0],local[0]);bounds[1]=Math.min(bounds[1],local[1]);
+      bounds[2]=Math.max(bounds[2],local[2]);bounds[3]=Math.max(bounds[3],local[3]);
+      let id=imageIds.get(image);
+      if(id===undefined){id=++nextImageId;imageIds.set(image,id);}
+      queue.push({id,image,vertices,opacity,color,blend,green,red,blue});
+    },
+    flush(context) {
+      if(!queue.length)return;
+      if(shared) {
+        setup();gl.viewport(0,0,1280,720);gl.enable(gl.BLEND);
+        gl.blendEquationSeparate(gl.FUNC_ADD,gl.FUNC_ADD);
+        gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+        gl.uniform1i(multiplySource,true);
+        for(const layer of queue){
+          if(![1,2,3].includes(layer.blend))throw Error('未实现的角色图层混合 '+layer.blend);
+          gl.blendEquationSeparate(layer.blend===3?gl.FUNC_REVERSE_SUBTRACT:gl.FUNC_ADD,gl.FUNC_ADD);
+          gl.blendFuncSeparate(gl.ONE,layer.blend===1?gl.ONE_MINUS_SRC_ALPHA:gl.ONE,gl.ZERO,gl.ONE);
+          bind(layer.image);
+          gl.uniform4f(tint,(layer.color>>>16&255)/255*layer.red,(layer.color>>>8&255)/255*layer.green,(layer.color&255)/255*layer.blue,layer.opacity);
+          draw(layer.vertices);
+        }
+        queue.length=0;bounds=[Infinity,Infinity,-Infinity,-Infinity];return;
+      }
+      const x=Math.max(0,Math.floor(bounds[0])-1),y=Math.max(0,Math.floor(bounds[1])-1);
+      const w=Math.min(1280,Math.ceil(bounds[2])+1)-x,h=Math.min(720,Math.ceil(bounds[3])+1)-y;
+      bounds=[Infinity,Infinity,-Infinity,-Infinity];
+      if(w<=0 || h<=0){queue.length=0;return;}
+      const targetWidth=Math.min(1280,Math.ceil(w/64)*64),targetHeight=Math.min(720,Math.ceil(h/64)*64);
+      // Only cache a transparent batch; an opaque backdrop can change even
+      // when the actor transforms are identical. Keys match the GPU float32 inputs.
+      const key=needsBackdrop?null:[x,y,targetWidth,targetHeight,...queue.map(layer=>
+        layer.id+':'+layer.color+':'+Math.fround(layer.opacity)+':'+layer.green+':'+layer.red+':'+layer.blue+':'+new Float32Array(layer.vertices).join(','))].join(';');
+      if(key!==null && cache.key===key) {
+        queue.length=0;needsBackdrop=true;present(context,cache.canvas,x,y);return;
+      }
+      if(canvas.width!==targetWidth)canvas.width=targetWidth;
+      if(canvas.height!==targetHeight)canvas.height=targetHeight;
+      setup();
+      // Keep the original 1280x720 projection and pixel grid. Only the render
+      // target and readback are cropped; integer viewport offsets preserve it.
+      gl.viewport(-x,y+canvas.height-720,1280,720);
+      // Existing Canvas content is premultiplied; static sprite textures are
+      // uploaded straight, then sampled/blended by the original RGBA rule.
+      gl.disable(gl.BLEND);gl.uniform4f(tint,1,1,1,1);
+      gl.uniform1i(multiplySource,false);
+      if(needsBackdrop) {
+        if(backdrop.width!==canvas.width)backdrop.width=canvas.width;
+        if(backdrop.height!==canvas.height)backdrop.height=canvas.height;
+        backdropContext.globalCompositeOperation='copy';
+        backdropContext.drawImage(context.canvas,x,y,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
+        bind(backdrop,true);
+        const right=x+canvas.width,bottom=y+canvas.height;
+        draw([x,y,0,0,right,y,1,0,x,bottom,0,1,x,bottom,0,1,right,y,1,0,right,bottom,1,1]);
+      } else {
+        gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+      }
+      gl.enable(gl.BLEND);gl.blendEquationSeparate(gl.FUNC_ADD,gl.FUNC_ADD);
+      gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1i(multiplySource,true);
+      for(const layer of queue){
+        if(layer.blend!==1)throw Error('角色特殊混合需要背景目标');
+        bind(layer.image);
+        gl.uniform4f(tint,(layer.color>>>16&255)/255*layer.red,(layer.color>>>8&255)/255*layer.green,(layer.color&255)/255*layer.blue,layer.opacity);
+        draw(layer.vertices);
+      }
+      queue.length=0;
+      needsBackdrop=true;
+      let result=canvas;
+      if(key!==null) {
+        cache.canvas.width=canvas.width;cache.canvas.height=canvas.height;
+        cache.canvas.getContext('2d').drawImage(canvas,0,0);cache.key=key;result=cache.canvas;
+      }
+      present(context,result,x,y);
+    },
+    finishFrame(context){if(shared)present(context,canvas,0,0);}
+  };
+}
+let sampleLayer, actorLayers, drawTrails, drawShotEffects, drawPoints,drawRings,drawSparks,drawHitRings,drawDashRings;
+function flushSprites(){if(actorLayers)actorLayers.flush(ctx);}
+function setPause(value) {
+  paused=value; debt=0; last=0; get("pause").textContent=value?"继续":"暂停";
+}
+function step(left,right) {
+  const ptr=vm._advance_battle(left,right,displayFPS);
+  if(!ptr) throw new Error("对战脚本停止，请查看控制台中的首个错误");
+  const [battle,updates,power,trails,effects,points,recovery,rings,front,changePoints,aura,batches,guard,order,hits,feedback,stun,playerFree,opacity,shotTrails,dashRings,dashLines]=vm.UTF8ToString(ptr).split("|");
+  hitStates=JSON.parse(hits);
+  fighterAlpha=opacity.split(",").map(Number);
+  playerFreeStates=playerFree ? playerFree.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  stunStates=stun ? JSON.parse(stun) : [];
+  feedbackStates=feedback ? feedback.slice(1).split(';').map(row=>row.split(',').map(Number)) : [];
+  fighterOrder=order.split(',').map(Number);
+  powerSprites=power ? power.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  shotTrailStates=shotTrails ? shotTrails.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  trailStates=trails ? trails.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  fireStates=effects ? effects.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  pointStates=points ? points.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  recoveryStates=recovery ? recovery.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  dashLineStates=dashLines ? dashLines.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  dashRingStates=dashRings ? dashRings.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  ringStates=rings ? rings.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  guardStates=guard ? guard.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  frontStates=front ? front.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  changePointStates=changePoints ? changePoints.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  auraStates=aura ? aura.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  changeBatches=batches ? batches.slice(1).split(";").map(row=>row.split(",").map(Number)) : [];
+  if(updates) {
+    for(const row of updates.slice(1).split(";")) {
+      const part=row.split(",").map(Number);
+      gaugeParts[part[0]]=part;
+    }
+    gaugeDirty=true;
+  }
+  current=battle.split(";").map(row=>row.split(",").map(Number));
+  return current;
+}
+function reset() {
+  pressed.clear(); ended=false; gaugeParts=[]; gaugeDirty=true;
+  if(!vm._start_battle()) throw new Error("原版脚本载入失败");
+  if(drawShrine)drawShrine.resetHistory();
+  setPause(false); get("status").textContent="";
+  render(step(0,0));
+}
+function drawLayers(context,atlas,side,m,t,k,clipWidth=-1,green=1,red=1,blue=1) {
+  const layers=atlas.frames[m][t][k];
+  for(const [id,sx,sy,w,h,a,b,c,e,dx,dy,color,blend,skewX=0,skewY=0] of layers) {
+    context.save(); context.transform(a,b,c,e,dx,dy); context.globalAlpha*=(color>>>24)/255;
+    if(context===hud)context.globalCompositeOperation=blend===2?'lighter':'source-over';
+    if(context===hud && !gaugeHasAdditive) {
+      const transform=hud.getTransform();
+      let width=w;
+      if(clipWidth>=0 && clipWidth<w) {
+        const end=transform.e+transform.a*clipWidth;
+        width=(Math.ceil(end-0.5)-transform.e)/transform.a;
+      }
+      gaugeRenderer.draw(atlas.images[atlas.banks[side][id]],sx,sy,width,h,0,0,width,h,
+                         transform,hud.globalAlpha,blend);
+      context.restore();continue;
+    }
+    // Match the retail rasterizer's coverage at a half-pixel boundary.
+    if(clipWidth>=0 && clipWidth<w) {
+      const matrix=context.getTransform(), end=matrix.e+matrix.a*clipWidth;
+      const pixelEdge=Math.ceil(end-0.5);
+      context.beginPath(); context.rect(0,0,(pixelEdge-matrix.e)/matrix.a,h); context.clip();
+    }
+    const transform=context.getTransform();
+    if(context===ctx && clipWidth<0) {
+      actorLayers ||= actorLayerRenderer();
+      actorLayers.add(atlas.images[atlas.banks[side][id]],sx,sy,w,h,transform,context.globalAlpha,color,blend,green,red,blue,skewX,skewY);
+      context.restore();continue;
+    }
+    if(context===ctx || (context===hud && (Math.abs(transform.a)!==1 || Math.abs(transform.d)!==1))) {
+      if(context===ctx)flushSprites();
+      sampleLayer ||= layerSampler();
+      const image=sampleLayer(atlas.images[atlas.banks[side][id]],sx,sy,w,h,transform);
+      context.setTransform(1,0,0,1,0,0);
+      context.drawImage(image.canvas,image.x,image.y);context.restore();
+      continue;
+    }
+    context.drawImage(atlas.images[atlas.banks[side][id]],sx,sy,w,h,0,0,w,h);
+    context.restore();
+  }
+}
+function sprite(side,who,m,t,k,x,y,d,scale=1,rotation=0,scaleY=scale,red=1,green=1,blue=1,alpha=1) {
+  ctx.save(); ctx.translate(x,y); ctx.scale(d*scale,scaleY); ctx.rotate(rotation);ctx.globalAlpha*=alpha;
+  drawLayers(ctx,art[who],side,m,t,k,-1,green,red,blue);
+  ctx.restore();
+}
+function drawGauge() {
+  if(gaugeDirty) {
+    gaugeOrdered=gaugeParts.slice().sort((a,b)=>a[1]-b[1] || a[0]-b[0]);
+    gaugeHasAdditive=gaugeOrdered.some(p=>p[8]>0 && p[7]!==0 && p[2]===0 && art[p[3]].frames[p[5]][p[6]][0].some(layer=>layer[12]===2));
+  }
+  gaugeDirty=false;
+  hud.clearRect(0,0,1280,720);
+  if(!gaugeHasAdditive) {
+    gaugeRenderer ||= gaugePainter();
+    gaugeRenderer.begin(get('scenery'),stage);
+  }
+  // Additive HUD widgets need the presented world underneath. An opaque
+  // backdrop makes Canvas lighter match SRC_ALPHA + ONE in RGB, while
+  // ordinary-only HUD frames retain the transparent cached overlay.
+  if(gaugeHasAdditive){hud.drawImage(get('scenery'),0,0);hud.drawImage(stage,0,0);}
+  for(const [,,kind,atlas,bank,motion,take,clipWidth,alpha,x,y,scaleX,scaleY,u,v,w,h,value,digits,gap] of gaugeOrdered) {
+    if(alpha<=0 || clipWidth===0) continue;
+    hud.save(); hud.translate(x,y); hud.scale(scaleX,scaleY); hud.globalAlpha=Math.min(alpha,1);
+    if(kind===0) drawLayers(hud,art[atlas],bank,motion,take,0,clipWidth);
+    else if(kind===1) {
+      const text=digits>0 ? String(value).padStart(digits,"0") : String(value);
+      // Number draws the least significant glyph first; negative spacing overlaps glyphs.
+      for(let i=text.length-1;i>=0;i--) {
+        const offset=(i-text.length)*(w+gap)+gap;
+        if(gaugeHasAdditive)hud.drawImage(art[atlas].images[bank],u+w*Number(text[i]),v,w,h,offset,0,w,h);
+        else gaugeRenderer.draw(art[atlas].images[bank],u+w*Number(text[i]),v,w,h,offset,0,w,h,
+                                hud.getTransform(),hud.globalAlpha,0);
+      }
+    } else if(gaugeHasAdditive)hud.drawImage(art[atlas].images[bank],u,v,w,h,0,0,w,h);
+    else gaugeRenderer.draw(art[atlas].images[bank],u,v,w,h,0,0,w,h,hud.getTransform(),hud.globalAlpha,0);
+    hud.restore();
+  }
+  if(!gaugeHasAdditive) {
+    gaugeRenderer.finish();
+    hud.drawImage(gaugeRenderer.canvas,0,0);
+  }
+}
+let sceneryVersion=0;
+function drawFeedback(infoSlot) {
+  for(const row of feedbackStates) {
+    const [motion,take,key,x,y,d,sx,sy,red,green,blue,alpha,rz,info]=row.map(Math.fround);
+    if(info!==infoSlot)continue;
+    ctx.save();ctx.translate(x,y);ctx.rotate(rz);ctx.scale(d*sx,sy);ctx.globalAlpha=alpha;
+    drawLayers(ctx,art[18],0,motion,take,key,-1,green,red,blue);ctx.restore();
+  }
+}
+function render(state) {
+  ctx.clearRect(0,0,stage.width,stage.height);
+  const [,left,top,zoom]=state[0];
+  if(drawShrine && drawShrine(...state[0].slice(6)))++sceneryVersion;
+  // Additive trails must also add to the stage backdrop underneath this Canvas.
+  const specialBlend=layers=>layers.some(layer=>layer[12]!==1);
+  const actorBlend=state.slice(1,3).some(p=>specialBlend(art[p[5]].frames[p[6]][p[7]][p[8]]));
+  const powerBlend=powerSprites.some(p=>specialBlend(art[5].frames[p[6]][p[3]][p[4]]));
+  const shotBlend=state.slice(3).some(p=>p[13]===0 || specialBlend(art[p[13]??1].frames[p[14]??2007][p[2]][p[15]??0]));
+  const hasBackdrop=dashLineStates.length>0 || dashRingStates.length>0 || actorBlend || powerBlend || shotBlend || pointStates.length>0 || recoveryStates.length>0 || ringStates.length>0 || frontStates.length>0 || changePointStates.length>0 || auraStates.length>0 || guardStates.length>0 || hitStates.length>0 || feedbackStates.length>0 || stunStates.length>0 || playerFreeStates.length>0 || shotTrailStates.length>0 || trailStates.some(row=>row.length>8 && row[5]>0);
+  actorLayers ||= actorLayerRenderer();actorLayers.beginFrame(hasBackdrop?get("scenery"):null,sceneryVersion);
+  // Retail 4c7b60 collects each root's callbacks; 4c77b0 consumes them
+  // in descriptor order 0,1,2,3,4. Keep each root together across renderers.
+  for(const [first,end,ring] of changeBatches) {
+    if(first<end){drawPoints ||= pointRenderer(actorLayers.canvas);drawPoints(ctx,changePointStates,art[9],state[0],0,2,first,end);}
+    if(ring>=0){drawRings ||= ringRenderer(actorLayers.canvas);drawRings(ringStates,state[0],ring,ring+1);}
+    if(first<end)drawPoints(ctx,changePointStates,art[9],state[0],4,4,first,end);
+  }
+  ctx.save();
+  ctx.scale(zoom,zoom);
+  ctx.translate(-left,-top);
+  for(const i of fighterOrder) {
+    const [x,y,vx,vy,d,who,m,t,k,raw,life,mp]=state[i];
+    ctx.globalAlpha=fighterAlpha[i-1];sprite(i-1,who,m,t,k,x,y,d);ctx.globalAlpha=1;
+    get("p"+i).textContent=i+"P　"+names[who]+"　／　"+names[1-who];
+    get("life"+i).value=life; get("num"+i).textContent="体力 "+life+"　灵力 "+mp;
+  }
+  // Retail EF_Team_ChangeB_Front is in slot 191, just above fighters (190).
+  for(const row of frontStates) {
+    const [x,y,d,t,k,sx,sy,alpha,green]=row.map(Math.fround);
+    ctx.save();ctx.translate(x,y);ctx.scale(d*sx,sy);ctx.globalAlpha=alpha;
+    drawLayers(ctx,art[8],0,301,t,k,-1,green);ctx.restore();
+  }
+  if(trailStates.length) {
+    flushSprites();
+    drawTrails ||= trailRenderer(actorLayers.canvas);drawTrails(ctx,trailStates,art[0],state[0]);
+  }
+  if(shotTrailStates.length) {
+    flushSprites();drawTrails ||= trailRenderer(actorLayers.canvas);
+    for(const row of shotTrailStates)drawTrails(ctx,[row.slice(8)],art[row[0]],state[0],{motion:row[2],take:row[3],bank:row[1],tint:row.slice(4,8)});
+  }
+  let pendingEffects=[];
+  const flushEffects=()=>{
+    if(!pendingEffects.length) return;
+    flushSprites();
+    drawShotEffects ||= shotEffectRenderer(actorLayers.canvas);drawShotEffects(ctx,pendingEffects,art[0]);pendingEffects=[];
+  };
+  for(const shot of state.slice(3)) {
+    if(shot[13]===0) {pendingEffects.push(shot);continue;}
+    flushEffects();
+    const [x,y,t,d,s,r]=shot;
+    sprite(shot[12],shot[13]??1,shot[14]??2007,t,shot[15]??0,x,y,d,s,r,shot[17]??s,shot[18]??1,shot[19]??1,shot[20]??1,shot[21]??1);
+  }
+  flushEffects();
+  for(const [who,side,m,t,k,x,y,d,sx,sy,red,green,blue,alpha,rz] of playerFreeStates) {
+    ctx.save();ctx.translate(x,y);ctx.scale(d*sx,sy);ctx.rotate(rz);ctx.globalAlpha=alpha;
+    drawLayers(ctx,art[who],side,m,t,k,-1,green,red,blue);ctx.restore();
+  }
+  flushSprites();
+  if(pointStates.length) {
+    drawPoints ||= pointRenderer(actorLayers.canvas);drawPoints(ctx,pointStates,art[0],state[0]);
+  }
+  if(dashRingStates.length){drawDashRings ||= dashRingRenderer(actorLayers.canvas,art[20].images[0]);drawDashRings(dashRingStates,state[0]);}
+  if(dashLineStates.length){drawPoints ||= pointRenderer(actorLayers.canvas);drawPoints(ctx,dashLineStates,art[21],state[0]);}
+  if(recoveryStates.length) {
+    drawPoints ||= pointRenderer(actorLayers.canvas);drawPoints(ctx,recoveryStates,art[7],state[0]);
+  }
+  if(auraStates.length){drawPoints ||= pointRenderer(actorLayers.canvas);drawPoints(ctx,auraStates,art[10],state[0]);}
+  for(const row of guardStates) {
+    const [x,y,d,t,k,sx,sy,red,green,blue,alpha,ry]=row.map(Math.fround);
+    ctx.save();ctx.translate(x,y);ctx.scale(d*sx*Math.fround(Math.cos(ry)),sy);ctx.globalAlpha=alpha;
+    drawLayers(ctx,art[11],0,0,t,k,-1,green,red,blue);ctx.restore();
+  }
+  drawFeedback(0);
+  if(hitStates.length)flushSprites();
+  for(const [id,origin,batches] of hitStates)for(const [index,kind,particles,wide] of batches) {
+    if(kind===1){drawPoints ||= pointRenderer(actorLayers.canvas);drawPoints(ctx,particles,art[12+id],state[0]);}
+    else if(kind===3){drawHitRings ||= hitRingRenderer(actorLayers.canvas,art[16].images[art[16].ringImage]);drawHitRings(particles,state[0]);}
+    else {drawSparks ||= sparkRenderer(actorLayers.canvas);drawSparks(particles,state[0],!!wide);}
+  }
+  if(stunStates.length)flushSprites();
+  for(const [points,spirals] of stunStates) {
+    if(points.length){drawPoints ||= pointRenderer(actorLayers.canvas);drawPoints(ctx,points,art[19],state[0]);}
+    if(spirals.length){drawSparks ||= sparkRenderer(actorLayers.canvas);drawSparks(spirals,state[0],'spiral');}
+  }
+  for(const [x,y,dir,take,key,scale,motion,sy,rz,red,green,blue,alpha] of powerSprites) sprite(0,5,motion,take,key,x,y,dir,scale,rz,sy,red,green,blue,alpha);
+  flushSprites();
+  ctx.restore();
+  // renderer_vm executes the screen-space info slot before the status HUD.
+  drawFeedback(1);flushSprites();
+  actorLayers.finishFrame(ctx);
+  drawGauge();
+  if(!ended && state.slice(1,3).some(p=>p[10]<=0)) {
+    ended=true; get("status").textContent=state[1][10]>0?"1P 胜":"2P 胜";
+  }
+}
+function mask(keys) {
+  let bits=0;
+  for(let i=0;i<keys.length;++i)if(pressed.has(keys[i]))bits|=buttonBits[i];
+  return bits;
+}
+function stepKeyboard() {
+  const state=step(mask(mappings[0]),mask(mappings[1]));
+  render(state);
+  return state;
+}
+function loop(now) {
+  if(!fpsStart) fpsStart=now;
+  else if(now-fpsStart>=1000) {
+    displayFPS=Math.min(99,Math.round(1000*presented/(now-fpsStart))); fpsStart=now; presented=0;
+  }
+  presented++;
+  if(ready && !paused && !ended) {
+    if(last) debt+=Math.min(now-last,150);
+    last=now;
+    try {
+      while(debt>=stepMs && !ended) {
+        stepKeyboard(); debt-=stepMs;
+      }
+    } catch(e){setPause(true);get("status").textContent=String(e);}
+  } else if(ready) {
+    try {render(current);} catch(e){get("status").textContent=String(e);}
+  }
+  requestAnimationFrame(loop);
+}
+for(const action of ["keydown","keyup"]) window.addEventListener(action,event=>{
+  if(!mappings.some(keys=>keys.includes(event.code))) return;
+  event.preventDefault();
+  if(action==="keydown") pressed.add(event.code); else pressed.delete(event.code);
+});
+window.addEventListener("blur",()=>{pressed.clear(); if(ready) setPause(true);});
+get("reset").onclick=()=>{if(ready) reset();}; get("pause").onclick=()=>setPause(!paused);
+async function boot() {
+  vm=await createBattle({preRun:[m=>{
+    for(const [name,content] of Object.entries(files)) m.FS.writeFile(name,Uint8Array.from(atob(content),c=>c.charCodeAt(0)));
+  }]});
+  await Promise.all(art.map(async actor=>{actor.images=await Promise.all(actor.images.map(url=>new Promise((resolve,reject)=>{
+    const img=new Image(); img.onload=()=>resolve(img); img.onerror=()=>reject(Error("角色贴图读取失败")); img.src=url;
+  })));}));
+  drawShrine=await loadShrine(get("scenery"),/*SHRINE*/);
+  ready=true; reset(); requestAnimationFrame(loop);
+}
+boot().catch(e=>{get("status").textContent=String(e);console.error(e);});
+</script></html>

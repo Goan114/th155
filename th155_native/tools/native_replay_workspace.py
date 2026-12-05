@@ -1,0 +1,65 @@
+"""Reuse immutable replay resources, keeping cold processes and per-run evidence.
+
+The reusable bank is private test infrastructure, never a captured battle state.
+Only the declared preference/score profile and generated boot script are reset.
+"""
+import argparse,json,msvcrt,os,shutil
+from pathlib import Path
+from check_native_story_flow import ROOT,sha,write
+
+PRIVATE={'battle_host.nut','native-session.nut','system.dat','score.dat','config.ini'}
+
+
+def prepare(assets,output):
+    assets=assets.resolve();output=output.resolve()
+    assert output.is_relative_to(ROOT/'sandbox')and not output.exists()
+    manifest=json.loads((assets/'manifest.json').read_text('utf8'))
+    assert all(sha(assets/name)==pin for name,pin in manifest.items())
+    output.mkdir();bank=output/'assets';bank.mkdir()
+    for source in assets.iterdir():
+        if source.is_file()and source.name not in PRIVATE:os.link(source,bank/source.name)
+    shutil.copyfile(assets/'native-session.nut',bank/'native-session.nut')
+    write(output/'plan.json',dict(scope=__doc__,source_assets=str(assets),manifest_sha256=sha(assets/'manifest.json'),private_files=sorted(PRIVATE),immutable_resource_files=len(manifest),ready=True))
+    (output/'prepare.py').write_bytes(Path(__file__).read_bytes())
+
+
+class Lease:
+    """A Windows process lock excludes concurrent use of one private bank."""
+    def __init__(self,path,assets):
+        self.root=path.resolve();self.closed=False
+        assert self.root.is_relative_to(ROOT/'sandbox')
+        self.lock=(self.root/'lease.lock').open('a+b')
+        self.lock.seek(0,2)
+        if not self.lock.tell():self.lock.write(b'0');self.lock.flush()
+        self.lock.seek(0);msvcrt.locking(self.lock.fileno(),msvcrt.LK_NBLCK,1)
+        self.plan=json.loads((self.root/'plan.json').read_text('utf8'));self.bank=self.root/'assets'
+        assert self.plan['ready']and Path(self.plan['source_assets'])==assets.resolve()
+        assert self.plan['manifest_sha256']==sha(assets/'manifest.json')==sha(self.bank/'manifest.json')
+        assert sorted(self.plan['private_files'])==sorted(PRIVATE)
+        shutil.copyfile(assets/'native-session.nut',self.bank/'native-session.nut')
+        (self.bank/'replay').mkdir(exist_ok=True)
+        assert all(p.name=='phase1.rep'and p.is_file()for p in(self.bank/'replay').iterdir()),'Unexpected files in private replay workspace; retained for audit'
+
+    def archive(self,output,replay,fixture,policy):
+        # These snapshots never link mutable worker files into prior captures.
+        snapshot=output/'assets';snapshot.mkdir();(snapshot/'replay').mkdir()
+        shutil.copyfile(replay,snapshot/'replay/phase1.rep')
+        (output/'fixture').mkdir()
+        for name in ['system.dat','score.dat']:shutil.copyfile(fixture/name,output/'fixture'/name)
+        if policy:
+            for name in [policy['loaded_file'].lstrip('/'),'086d0345.bin','battle-end.bin']+([policy['recorder_file']]if 'recorder_file'in policy else[]):
+                os.link(self.bank/name,snapshot/name)
+        write(output/'workspace.json',dict(workspace=str(self.root),workspace_plan_sha256=sha(self.root/'plan.json'),source_assets=self.plan['source_assets'],manifest_sha256=self.plan['manifest_sha256'],full_resource_copy=False,cold_process_per_run=True,battle_state_restored=False,private_profile_sha256={n:sha(output/'fixture'/n)for n in ['system.dat','score.dat']},replay_sha256=sha(snapshot/'replay/phase1.rep')))
+
+    def close(self):
+        if not self.closed:
+            self.closed=True;self.lock.seek(0);msvcrt.locking(self.lock.fileno(),msvcrt.LK_UNLCK,1);self.lock.close()
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--assets',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    a=p.parse_args();prepare(a.assets,a.output);print(json.dumps(dict(prepared=str(a.output),manifest_sha256=sha(a.assets/'manifest.json'))))
+
+
+if __name__=='__main__':main()

@@ -1,0 +1,2 @@
+# Pillow version observed on the handoff machine, not a lock for every historical bank.
+Pillow==12.2.0

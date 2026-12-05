@@ -1,0 +1,33 @@
+{
+  "installer": {
+    "md5": "fc8ce7f985db411fded37a83d34c6ed3",
+    "sha256": "8af0ba21b073928afac29e8bb112a1fc7fe01b2ee76ad31e2a57b329513c03f8"
+  },
+  "files": {
+    "th155.exe": {
+      "bytes": 5287640,
+      "sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+      "in_update": true
+    },
+    "th155_log.exe": {
+      "bytes": 5288152,
+      "sha256": "415bf6360947a108b28c435ca50ae8a5ffc51922404824ef1012a97ed1b09d53",
+      "in_update": true
+    },
+    "th155.pak": {
+      "bytes": 1049739926,
+      "sha256": "4e754599f4e3e704986b50dc27473780541d12a67cc263ddd2c7dc1af1eb10a9",
+      "in_update": false
+    },
+    "th155b.pak": {
+      "bytes": 96291705,
+      "sha256": "d8fc55e129948fac4b288506e7f77bf55c172934709f226d5727a2f1e69ed705",
+      "in_update": true
+    },
+    "history.txt": {
+      "bytes": 31678,
+      "sha256": "ffea247d2ee9e0f56ac1ed4e75382e3bbcdaca4446245aa7cb329c9bf03163d5",
+      "in_update": true
+    }
+  }
+}
