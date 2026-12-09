@@ -44,3 +44,23 @@ python th155_native/tools/prepare_native_battle.py $Game th155_native/build/base
 ## 回归验证
 
 先构建并接入预处理资源，再在尚未保存个人录像的运行目录执行 `th155_native/verify.cmd`。回归用例覆盖完整对战及录像保存、录像菜单回放，以及女苑 OD 最终阶段开启测试伤害倍率后的结局流程。结果写入 `th155_native/verification/`。
+
+## 完整录像的内部状态对照
+
+在 `th155_native` 目录，`tools/check_native_production_replay.py` 的
+`--behavior-trace --team-detail-trace` 会采样原有 14 个人物字段和 19 个团队字段。
+团队字段新增资源停计、换人禁用、连击、显示血量和符卡状态，保留整数、浮点和布尔类型。
+默认 `--team-trace` 仍只采样历史的 7 个资源字段；比较器根据报告中的字段清单选择列，兼容旧证据。
+
+原版观测器用 `tools/build_retail_replay_ui_team_stream.cmd` 构建，固定 VS2015
+Update 3 build 24210、x86、`/fp:strict`。原版自然回放启动器必须显式指定这个 DLL、
+`tests/retail_replay_ui_team_stream.cpp` 和 `tools/observe_retail_stream_replay.py`，
+使用隔离配置与只读 EXE/PAK 挂载。原版完整返回后才用
+`tools/compare_retail_replay_team_stream.py` 配对；没有完整返回报告不能判通过。
+
+WSL 挂载目录的临时 `ENODATA` 读取故障仅跳过本次 UI 采样，保留原有等待期限，
+不会生成成功确认。该行为可用 `python tests/check_retail_stream_ui.py` 检查。
+
+录像验证复用 `sandbox/replay-worker`，每例仅保存小型私有输入、轨迹及报告，
+不得复制整个资源目录。状态相等不代表像素相等；一个字段全程保持默认值，
+也不代表它的动态分支已经覆盖。

@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT/'tests'))
 sys.path.insert(0, str(ROOT/'tools'))
 from check_native_restart import overlay
 from native_behavior_trace import SCRIPT as BEHAVIOR_SCRIPT,save_trace
-from native_team_resource_trace import SCRIPT as TEAM_SCRIPT,save as save_team_trace
+from native_team_resource_trace import FIELDS as TEAM_FIELDS,DETAIL_FIELDS,script as team_script,save as save_team_trace
 from replay_info import read_tracks
 from check_native_table import decode,data_only
 from talk_resources import expression
@@ -66,6 +66,7 @@ def main():
     parser.add_argument('--original-completion',type=Path,help='Pinned original replay/trace/terminal evidence;default requires actual EOF.')
     parser.add_argument('--behavior-trace',action='store_true',help='Emit read-only semantic state keyed by actual device cursor.')
     parser.add_argument('--team-trace',action='store_true',help='Also observe typed life/regain/MP/OP/SP/maxima; requires --behavior-trace.')
+    parser.add_argument('--team-detail-trace',action='store_true',help='Include team stop counters, combo, slave ban and spell state; implies --team-trace.')
     parser.add_argument('--function-catalog',type=Path,help='Observe source-catalogued input entries on the actual four replay actors; stock pairing remains required.')
     parser.add_argument('--workspace',type=Path,default=ROOT/'sandbox/replay-worker',help='Reusable isolated resource bank; defaults to one shared worker instead of a per-case resource tree.')
     parser.add_argument('--fixture',type=Path,default=ROOT/'artifacts/menu262-fixture',help='Owned persistent player preferences/score;never a restored battle state.')
@@ -76,6 +77,8 @@ def main():
     parser.add_argument('--original-result-end',action='store_true',help='Require the pinned original BeginResult -> End ->30-update fade callback,allowing a post-match recording tail.')
     parser.add_argument('--original-terminal',action='store_true',help='Require the original result callback or observed slot_offset EOF -> EndWithFade branch; preserve unequal tracks.')
     args = parser.parse_args()
+    if args.team_detail_trace:args.team_trace=True
+    team_fields=DETAIL_FIELDS if args.team_detail_trace else TEAM_FIELDS
     assert not args.team_trace or args.behavior_trace
     assert not args.visible or args.gpu
     assert args.render_every>0
@@ -222,7 +225,7 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
 };
 '''
     clock = b'::Now <- 1000;NativeWindowHost.TimeMS <- function(){return Now;};NativeWindowHost.SleepMS <- function(ms){Now+=ms;};\n'
-    observation = BEHAVIOR_SCRIPT+(TEAM_SCRIPT if args.team_trace else b'')+f'\n::REPLAY_GPU <- {str(args.gpu).lower()};::REPLAY_DRAW_EVERY <- {args.render_every};::REPLAY_BEHAVIOR_TRACE <- {str(args.behavior_trace).lower()};::REPLAY_ORIGINAL_RESULT_END <- {str(args.original_result_end or args.original_terminal).lower()};::REPLAY_OBSERVE_EOF <- {str(args.original_terminal).lower()};::REPLAY_BROWSER_FRAME <- {browser_frame};::REPLAY_FINAL_FRAME <- {len(rows)};\n'.encode()+probe
+    observation = BEHAVIOR_SCRIPT+(team_script(team_fields) if args.team_trace else b'')+f'\n::REPLAY_GPU <- {str(args.gpu).lower()};::REPLAY_DRAW_EVERY <- {args.render_every};::REPLAY_BEHAVIOR_TRACE <- {str(args.behavior_trace).lower()};::REPLAY_ORIGINAL_RESULT_END <- {str(args.original_result_end or args.original_terminal).lower()};::REPLAY_OBSERVE_EOF <- {str(args.original_terminal).lower()};::REPLAY_BROWSER_FRAME <- {browser_frame};::REPLAY_FINAL_FRAME <- {len(rows)};\n'.encode()+probe
     if function_catalog is not None:
         from native_replay_entry_trace import observer
         observation+=observer(function_catalog)
@@ -278,7 +281,7 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
     if lease:report['reusable_workspace']=json.loads((args.output/'workspace.json').read_text('utf8'))
     if args.behavior_trace:report['behavior_trace']=save_trace(args.output,text)
     if args.team_trace:
-        report['team_trace']=save_team_trace(args.output,text)
+        report['team_trace']=save_team_trace(args.output,text,team_fields)
         report['passed']=report['passed']and report['team_trace']['rows']>0 and report['team_trace']['rows']==report['behavior_trace']['rows']//2
     if function_catalog is not None:
         from native_replay_entry_trace import collect

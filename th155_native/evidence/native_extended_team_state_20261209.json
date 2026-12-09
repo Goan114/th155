@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-09",
+  "scope": "Two natural complete replay comparisons: expanded typed team conditions and existing 14 actor fields",
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "team_fields": [
+    "life",
+    "regain_life",
+    "mp",
+    "op",
+    "sp",
+    "sp_max",
+    "sp_max2",
+    "op_stop",
+    "op_stop_max",
+    "slave_ban",
+    "sp_stop",
+    "combo_count",
+    "combo_stun",
+    "damage_life",
+    "mp_stop",
+    "sp2_enable",
+    "spell_active",
+    "spell_time",
+    "spell_use_count"
+  ],
+  "cases": [
+    {
+      "name": "kokoro",
+      "replay_sha256": "9e980ba85c604d45086d59d2b728d4e9da578691ac3f7313eed487f17f98afdd",
+      "passed": true,
+      "actor_rows": 20336,
+      "team_rows": 10168,
+      "typed_values": 193192,
+      "mismatch_rows": 0,
+      "comparison": "artifacts\\team-detail-kokoro-reference\\comparison.json",
+      "comparison_sha256": "50cabe3cb3aca2a6be25887b674dd26c1487357224c50f49c35bbf785e729089",
+      "plan_sha256": "1949f90f3dc7919a794e729bd575386db2e0873a14e6865862ad19d67c8772d3",
+      "frozen_observer_sha256": "a3f540a0b4b0ce2cf7c753aa32048719531b714bffa7ea75094bea9a97180765",
+      "original_Dll_sha256": "d333d3a26bf285f0e7dfb332bf9f6e8eedf092edec94877a6822bd5e0643c15e",
+      "original_source_sha256": "a276efdd933de664a5b31b074443b818119ecb572db566bef57e3ba9653e924d",
+      "driver_sha256": "daeb4ac28b33029b3d57a56cbcd38746953a398b003a970fd85610343ceb2a0e",
+      "native_files": 17,
+      "full_resource_copy": false,
+      "fields_with_observed_variation": [
+        "life",
+        "regain_life",
+        "mp",
+        "op",
+        "sp",
+        "op_stop_max",
+        "combo_count",
+        "combo_stun",
+        "damage_life",
+        "mp_stop"
+      ],
+      "constant_fields": {
+        "sp_max": "i:700",
+        "sp_max2": "i:1700",
+        "op_stop": "i:0",
+        "slave_ban": "i:0",
+        "sp_stop": "i:0",
+        "sp2_enable": "b:1",
+        "spell_active": "b:0",
+        "spell_time": "i:0",
+        "spell_use_count": "i:0"
+      }
+    },
+    {
+      "name": "tenshi",
+      "replay_sha256": "a7be062b7308414f84dae2954dc3c6b682183484f36c31914d5d9006f0de4b12",
+      "passed": true,
+      "actor_rows": 20408,
+      "team_rows": 10204,
+      "typed_values": 193876,
+      "mismatch_rows": 0,
+      "comparison": "artifacts\\team-detail-tenshi-retry\\comparison.json",
+      "comparison_sha256": "d33ee49d2d2dd0d3d92bf7c1f4cdf421f00bb4462f6a5c680d452d7401c20679",
+      "plan_sha256": "d4c7903a7d812d52bf81c6e87666fc4b5d248447c7254440ed9b6f098bd64019",
+      "frozen_observer_sha256": "9e80cb4fa8c61aaefc254ebe0ebce9ec81c09639e46e1f49e087d97f6c2ca69e",
+      "original_Dll_sha256": "d333d3a26bf285f0e7dfb332bf9f6e8eedf092edec94877a6822bd5e0643c15e",
+      "original_source_sha256": "b0f2ac3306b25c2086a0751b3973d18270626f5cdd5c48ee3a4e95ba85c4c821",
+      "driver_sha256": "daeb4ac28b33029b3d57a56cbcd38746953a398b003a970fd85610343ceb2a0e",
+      "native_files": 17,
+      "full_resource_copy": false,
+      "fields_with_observed_variation": [
+        "life",
+        "regain_life",
+        "mp",
+        "op",
+        "sp",
+        "sp_max2",
+        "op_stop",
+        "op_stop_max",
+        "combo_count",
+        "combo_stun",
+        "damage_life",
+        "mp_stop"
+      ],
+      "constant_fields": {
+        "sp_max": "i:1300",
+        "slave_ban": "i:0",
+        "sp_stop": "i:0",
+        "sp2_enable": "b:1",
+        "spell_active": "b:0",
+        "spell_time": "i:0",
+        "spell_use_count": "i:0"
+      }
+    }
+  ],
+  "total_actor_rows": 40744,
+  "total_typed_values": 387068,
+  "new_gameplay_mismatch_found": false,
+  "game_implementation_changed": false,
+  "pixels_compared": false,
+  "all_characters_or_children_accepted": false,
+  "validation_tool_fix": {
+    "failed_attempt": "artifacts/team-detail-tenshi-reference",
+    "error": "OSError(61, 'No data available')",
+    "failed_attempt_accepted": false,
+    "policy": "Transient EAGAIN/EINTR/ENODATA means no UI sample; original deadline retained; permanent errors propagate",
+    "regression_command": "python tests/check_retail_stream_ui.py",
+    "checks_passed": 4,
+    "checks_total": 4,
+    "retry_natural_return": true
+  },
+  "commands": [
+    [
+      "python -X utf8 tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-native.exe --fixture profiles/default --replay F:\\CODE\\th155\\th155_native\\artifacts\\replay-corpus\\20241005_120378_こころ_こころ.rep --output artifacts/team-detail-kokoro-native --gpu --behavior-trace --team-detail-trace --original-terminal --render-every 120 --timeout 90",
+      "python -X utf8 tools/compare_retail_replay_team_stream.py --reference artifacts/team-detail-kokoro-reference --stream sandbox/team-detail-kokoro-reference/retail-replay-state.tsv --native artifacts/team-detail-kokoro-native --output artifacts/team-detail-kokoro-reference/comparison.json"
+    ],
+    [
+      "python -X utf8 tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-native.exe --fixture profiles/default --replay F:\\CODE\\th155\\th155_native\\artifacts\\replay-corpus\\20240721_119665_天子_華扇.rep --output artifacts/team-detail-tenshi-native --gpu --behavior-trace --team-detail-trace --original-terminal --render-every 120 --timeout 90",
+      "python -X utf8 tools/compare_retail_replay_team_stream.py --reference artifacts/team-detail-tenshi-retry --stream sandbox/team-detail-tenshi-retry/retail-replay-state.tsv --native artifacts/team-detail-tenshi-native --output artifacts/team-detail-tenshi-retry/comparison.json"
+    ]
+  ]
+}

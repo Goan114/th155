@@ -75,17 +75,19 @@ void sample(){
             presents,count,state,round,side,kind,int(lives[side]),word(a+0xc),word(a+0x10),word(a+0x2c),word(a+0x30),word(a+0x38),
             int(word(ctrl+0x1c)),int(word(ctrl+0x20)),int(word(ctrl+0x24)));
     }
-    const char* names[]={"life","regain_life","mp","op","sp","sp_max","sp_max2"};
+    const char* names[]={"life","regain_life","mp","op","sp","sp_max","sp_max2","op_stop","op_stop_max","slave_ban","sp_stop","combo_count","combo_stun",
+        "damage_life","mp_stop","sp2_enable","spell_active","spell_time","spell_use_count"};
+    const unsigned fieldCount=sizeof(names)/sizeof(names[0]);
     for(unsigned side=0;side<2;++side){
-        Word slots[7];bool valid=true;
-        for(unsigned i=0;i<7;++i){slots[i]=member(teams[side],names[i]);
-            if(!slots[i] || (word(slots[i])!=integerType && word(slots[i])!=0x05000004)){
+        Word slots[19];bool valid=true;
+        for(unsigned i=0;i<fieldCount;++i){slots[i]=member(teams[side],names[i]);
+            if(!slots[i] || (word(slots[i])!=integerType && word(slots[i])!=0x05000004 && word(slots[i])!=0x01000008)){
                 std::fprintf(stream,"TEAM_ERROR %u %d %u %s %08x\n",presents,count,side,names[i],slots[i]?word(slots[i]):0);valid=false;
             }
         }
         if(!valid)continue;
         std::fprintf(stream,"TEAM %u %d %d %d %u",presents,count,state,round,side);
-        for(unsigned i=0;i<7;++i)std::fprintf(stream," %08x:%08x",word(slots[i]),word(slots[i]+4));
+        for(unsigned i=0;i<fieldCount;++i)std::fprintf(stream," %08x:%08x",word(slots[i]),word(slots[i]+4));
         std::fputc('\n',stream);
     }
     if(presents%60==0)std::fflush(stream);
@@ -96,7 +98,7 @@ DWORD WINAPI install(void*){
     auto chain=*reinterpret_cast<IDXGISwapChain**>(0x8daea0);if(!chain)return 2;
     if(fopen_s(&stream,"retail-replay-state.tsv","wb"))return 3;
     std::fprintf(stream,"TH155_REPLAY_STATE_V1 MSC_FULL_VER=%d fp=strict fields=present,count,state,round,side,kind,life,x,y,vx,vy,direction,motion,take,key\n",_MSC_FULL_VER);
-    std::fprintf(stream,"TH155_REPLAY_TEAM_V1 fields=life,regain_life,mp,op,sp,sp_max,sp_max2 encoding=SQ-type:raw-word\n");
+    std::fprintf(stream,"TH155_REPLAY_TEAM_V1 fields=life,regain_life,mp,op,sp,sp_max,sp_max2,op_stop,op_stop_max,slave_ban,sp_stop,combo_count,combo_stun,damage_life,mp_stop,sp2_enable,spell_active,spell_time,spell_use_count encoding=SQ-type:raw-word\n");
     std::fflush(stream);std::memcpy(swapTable,*reinterpret_cast<void***>(chain),sizeof(swapTable));
     originalPresent=reinterpret_cast<Present>(swapTable[8]);swapTable[8]=reinterpret_cast<void*>(&observedPresent);
     InterlockedExchangePointer(reinterpret_cast<void*volatile*>(chain),swapTable);
