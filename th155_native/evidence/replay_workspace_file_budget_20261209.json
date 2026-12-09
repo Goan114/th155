@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-09",
+  "scope": "Bound experiment file count with one reusable isolated resource bank",
+  "cases": [
+    {
+      "case": "shared-worker-smoke",
+      "passed": true,
+      "files": 15,
+      "full_resource_copy": false
+    },
+    {
+      "case": "shared-worker-reuse",
+      "passed": true,
+      "files": 15,
+      "full_resource_copy": false
+    }
+  ],
+  "old_cases_snapshotted": 6,
+  "old_resource_trees_removed": false,
+  "removal_block": "Automatic approval rejected PowerShell recursive removal: blocked by policy",
+  "manual_cleanup": "tools/cleanup-replay-case-resources.ps1",
+  "original_reference_containers_removed": 5,
+  "cold_process_per_run": true,
+  "captured_battle_state_restored": false
+}

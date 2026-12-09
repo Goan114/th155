@@ -67,7 +67,7 @@ def main():
     parser.add_argument('--behavior-trace',action='store_true',help='Emit read-only semantic state keyed by actual device cursor.')
     parser.add_argument('--team-trace',action='store_true',help='Also observe typed life/regain/MP/OP/SP/maxima; requires --behavior-trace.')
     parser.add_argument('--function-catalog',type=Path,help='Observe source-catalogued input entries on the actual four replay actors; stock pairing remains required.')
-    parser.add_argument('--workspace',type=Path,help='Prepared private reusable resource bank; exclusive lease and per-run immutable evidence are required.')
+    parser.add_argument('--workspace',type=Path,default=ROOT/'sandbox/replay-worker',help='Reusable isolated resource bank; defaults to one shared worker instead of a per-case resource tree.')
     parser.add_argument('--fixture',type=Path,default=ROOT/'artifacts/menu262-fixture',help='Owned persistent player preferences/score;never a restored battle state.')
     parser.add_argument('--gpu',action='store_true',help='Use the stock native window/render driver and preserve production packets.')
     parser.add_argument('--visible',action='store_true',help='Show the GPU replay window instead of an offscreen render target.')
@@ -118,7 +118,8 @@ def main():
     (args.output/'verifier.py').write_bytes(Path(__file__).read_bytes())
     lease=None
     if args.workspace:
-        from native_replay_workspace import Lease
+        from native_replay_workspace import Lease,prepare
+        if not args.workspace.exists():prepare(args.assets,args.workspace)
         lease=Lease(args.workspace,args.assets);bank=lease.bank
         (args.output/'workspace-helper.py').write_bytes((ROOT/'tools/native_replay_workspace.py').read_bytes())
     else:

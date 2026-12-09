@@ -16,8 +16,8 @@ def prepare(assets,output):
     manifest=json.loads((assets/'manifest.json').read_text('utf8'))
     assert all(sha(assets/name)==pin for name,pin in manifest.items())
     output.mkdir();bank=output/'assets';bank.mkdir()
-    for source in assets.iterdir():
-        if source.is_file()and source.name not in PRIVATE:os.link(source,bank/source.name)
+    for name in [*manifest,'manifest.json','effects.bin','circles.bin']:
+        if name not in PRIVATE:os.link(assets/name,bank/name)
     shutil.copyfile(assets/'native-session.nut',bank/'native-session.nut')
     write(output/'plan.json',dict(scope=__doc__,source_assets=str(assets),manifest_sha256=sha(assets/'manifest.json'),private_files=sorted(PRIVATE),immutable_resource_files=len(manifest),ready=True))
     (output/'prepare.py').write_bytes(Path(__file__).read_bytes())
@@ -26,14 +26,14 @@ def prepare(assets,output):
 class Lease:
     """A Windows process lock excludes concurrent use of one private bank."""
     def __init__(self,path,assets):
-        self.root=path.resolve();self.closed=False
+        self.root=path.resolve();self.assets=assets.resolve();self.closed=False
         assert self.root.is_relative_to(ROOT/'sandbox')
         self.lock=(self.root/'lease.lock').open('a+b')
         self.lock.seek(0,2)
         if not self.lock.tell():self.lock.write(b'0');self.lock.flush()
         self.lock.seek(0);msvcrt.locking(self.lock.fileno(),msvcrt.LK_NBLCK,1)
         self.plan=json.loads((self.root/'plan.json').read_text('utf8'));self.bank=self.root/'assets'
-        assert self.plan['ready']and Path(self.plan['source_assets'])==assets.resolve()
+        assert self.plan['ready']
         assert self.plan['manifest_sha256']==sha(assets/'manifest.json')==sha(self.bank/'manifest.json')
         assert sorted(self.plan['private_files'])==sorted(PRIVATE)
         shutil.copyfile(assets/'native-session.nut',self.bank/'native-session.nut')
@@ -49,7 +49,7 @@ class Lease:
         if policy:
             for name in [policy['loaded_file'].lstrip('/'),'086d0345.bin','battle-end.bin']+([policy['recorder_file']]if 'recorder_file'in policy else[]):
                 os.link(self.bank/name,snapshot/name)
-        write(output/'workspace.json',dict(workspace=str(self.root),workspace_plan_sha256=sha(self.root/'plan.json'),source_assets=self.plan['source_assets'],manifest_sha256=self.plan['manifest_sha256'],full_resource_copy=False,cold_process_per_run=True,battle_state_restored=False,private_profile_sha256={n:sha(output/'fixture'/n)for n in ['system.dat','score.dat']},replay_sha256=sha(snapshot/'replay/phase1.rep')))
+        write(output/'workspace.json',dict(workspace=str(self.root),workspace_plan_sha256=sha(self.root/'plan.json'),source_assets=str(self.assets),cache_source_assets=self.plan['source_assets'],manifest_sha256=self.plan['manifest_sha256'],full_resource_copy=False,cold_process_per_run=True,battle_state_restored=False,private_profile_sha256={n:sha(output/'fixture'/n)for n in ['system.dat','score.dat']},replay_sha256=sha(snapshot/'replay/phase1.rep')))
 
     def close(self):
         if not self.closed:

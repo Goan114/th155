@@ -1,0 +1,685 @@
+{
+  "date": "2026-12-09",
+  "scope": "Two previously uncovered full replay actor comparisons;typed team comparison on the second replay.",
+  "cases": [
+    {
+      "case": "kokoro-hijiri",
+      "actor_rows": 20224,
+      "actor_mismatches": 0,
+      "actor_passed": true,
+      "comparison_sha256": "0b2b859b4142852166b04e0f2c6dbeb3bf79f8122e536f062476640af818c029",
+      "reference_plan_sha256": "52dea74e22158aa259648ad7842cfc9d74ffa19f84d75830ec77ed7eaba7755a",
+      "reference_report_sha256": "f98515b8ef84b30c5b5bcfb5c2a10bf7acbfbf6f12d43b6d394f2da238db6067",
+      "reference_report": {
+        "passed": true,
+        "scope": "Drive an isolated retail replay using read-only Present UI acknowledgements.",
+        "actions": [
+          {
+            "key": "Down",
+            "before": {
+              "present": 311,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 0,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 316,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 1,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            }
+          },
+          {
+            "key": "Down",
+            "before": {
+              "present": 325,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 1,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 327,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 2,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            }
+          },
+          {
+            "key": "Down",
+            "before": {
+              "present": 336,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 2,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 339,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 3,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            }
+          },
+          {
+            "key": "Down",
+            "before": {
+              "present": 347,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 3,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 351,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 4,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            }
+          },
+          {
+            "key": "Down",
+            "before": {
+              "present": 359,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 4,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 362,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 5,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            }
+          },
+          {
+            "key": "z",
+            "before": {
+              "present": 371,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 5,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 373,
+              "depth": 1,
+              "pause": 31,
+              "cursor": 5,
+              "active": 0,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 1,
+              "replay": 0
+            }
+          },
+          {
+            "key": "z",
+            "before": {
+              "present": 464,
+              "depth": 2,
+              "pause": 0,
+              "cursor": 5,
+              "active": 0,
+              "title": 0,
+              "browser": 1,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 471,
+              "depth": 2,
+              "pause": 27,
+              "cursor": 5,
+              "active": 0,
+              "title": 0,
+              "browser": 1,
+              "vs": 0,
+              "fade": 1,
+              "replay": 2
+            }
+          }
+        ],
+        "VM_calls": 0,
+        "VM_field_writes": 0,
+        "clocks_random_or_actor_state_replaced": false,
+        "pixels_captured": false,
+        "initial_files": {
+          "th155.exe": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+          "th155.pak": "4e754599f4e3e704986b50dc27473780541d12a67cc263ddd2c7dc1af1eb10a9",
+          "th155b.pak": "d8fc55e129948fac4b288506e7f77bf55c172934709f226d5727a2f1e69ed705",
+          "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+          "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5",
+          "config.ini": "40832e64311f682640b490a140d4b753f60b77f71b2639dbaf4dc31d6ed9243c",
+          "replay/phase1.rep": "c51fc062f8da900f1a7e48b795ce666772d8508a451a57cd0c3d98f783f13133"
+        },
+        "playback_started": true,
+        "replay_file_unchanged": true,
+        "last_ui": {
+          "present": 5627,
+          "depth": 1,
+          "pause": 0,
+          "cursor": 5,
+          "active": 1,
+          "title": 1,
+          "browser": 0,
+          "vs": 0,
+          "fade": 0,
+          "replay": 0
+        }
+      },
+      "actor_comparison": {
+        "passed": true,
+        "scope": "Compare actual retail Present-thread actor words against native browser replay.",
+        "checks": {
+          "original_natural_return": true,
+          "native_browser_complete": true,
+          "unchanged_replay": true,
+          "paired_private_profile": true,
+          "original_tuple_matches_plan": true,
+          "native_driver_bound": true,
+          "native_keys_unique": true,
+          "original_same_count_samples_stable": true,
+          "all_native_sample_keys_captured": true,
+          "no_extra_original_counts": true,
+          "all_compared_fields_equal": true
+        },
+        "partial": false,
+        "original_backend": "Unmodified fixed EXE/PAKs inisolated rootlessWine,Present-dispatch observation only",
+        "key_policy": "Actual battle.count/side/master-or-slave;original input cursor isnot inferred from polling orclaimed observed.",
+        "fields": [
+          "battle_count",
+          "state",
+          "round",
+          "side",
+          "master_or_slave",
+          "life",
+          "x",
+          "y",
+          "vx",
+          "vy",
+          "direction",
+          "motion",
+          "take",
+          "key"
+        ],
+        "native_rows": 20224,
+        "original_rows": 20224,
+        "original_Present_rows": 20356,
+        "compared_rows": 20224,
+        "exact_rows": 20224,
+        "mismatch_rows": 0,
+        "differences_by_field": {},
+        "first_mismatches": [],
+        "first_missing": [],
+        "missing_rows": 0,
+        "first_extra": [],
+        "extra_rows": 0,
+        "ambiguous_samples": [],
+        "ambiguous_count": 0,
+        "replay_state_transitions": [
+          [
+            1,
+            0
+          ],
+          [
+            467,
+            2
+          ],
+          [
+            5586,
+            0
+          ]
+        ],
+        "reference_plan_sha256": "52dea74e22158aa259648ad7842cfc9d74ffa19f84d75830ec77ed7eaba7755a",
+        "reference_report_sha256": "f98515b8ef84b30c5b5bcfb5c2a10bf7acbfbf6f12d43b6d394f2da238db6067",
+        "native_report_sha256": "91b089b848cc4c40de1c2beb23060141082e179de5cff2679a717d3aec7200f6",
+        "native_trace_sha256": "e67a0f82c5d32ddea12a8c99764998274489ceb35feea5128e95b4197ee4d19b",
+        "original_stream_sha256": "3b55b3e6913b371c248b1f3dffe4c16a4842f3d54981fc944001b06fbee8e2f6",
+        "paired_fixture_sha256": {
+          "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+          "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+        },
+        "native_fixture_sha256": {
+          "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+          "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+        },
+        "verifier_sha256": "9428806c849d520f7831719cc4dcbaa6fe7ec256330b4189a4a8049a0f28fe3e",
+        "paired_framebuffers": false,
+        "pixels_compared": false,
+        "complete_original_game_state_compared": false
+      }
+    },
+    {
+      "case": "tenshi-kasen",
+      "actor_rows": 20408,
+      "actor_mismatches": 0,
+      "actor_passed": true,
+      "comparison_sha256": "353eb7b660efeac7c065313d5bf44cfc6ef966387efb7eb4aa80652d23e1c505",
+      "reference_plan_sha256": "110e850b0181a94d211b3fd93ceb314599c673fea6d4a0ab0f815999300b4eac",
+      "reference_report_sha256": "ae7da1ea3a6a89e6551bf5e1947bab19a3929f61b6855934a9845c1cd945cceb",
+      "team_passed": true,
+      "team_rows": 10204,
+      "typed_resource_values": 71428,
+      "team_mismatches": 0,
+      "reference_report": {
+        "passed": true,
+        "scope": "Drive an isolated retail replay using read-only Present UI acknowledgements.",
+        "actions": [
+          {
+            "key": "Down",
+            "before": {
+              "present": 305,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 0,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 310,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 1,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            }
+          },
+          {
+            "key": "Down",
+            "before": {
+              "present": 321,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 1,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 327,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 2,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            }
+          },
+          {
+            "key": "Down",
+            "before": {
+              "present": 337,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 2,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 343,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 3,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            }
+          },
+          {
+            "key": "Down",
+            "before": {
+              "present": 353,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 3,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 358,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 4,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            }
+          },
+          {
+            "key": "Down",
+            "before": {
+              "present": 369,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 4,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 371,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 5,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            }
+          },
+          {
+            "key": "z",
+            "before": {
+              "present": 381,
+              "depth": 1,
+              "pause": 0,
+              "cursor": 5,
+              "active": 1,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 383,
+              "depth": 1,
+              "pause": 31,
+              "cursor": 5,
+              "active": 0,
+              "title": 1,
+              "browser": 0,
+              "vs": 0,
+              "fade": 1,
+              "replay": 0
+            }
+          },
+          {
+            "key": "z",
+            "before": {
+              "present": 487,
+              "depth": 2,
+              "pause": 0,
+              "cursor": 5,
+              "active": 0,
+              "title": 0,
+              "browser": 1,
+              "vs": 0,
+              "fade": 0,
+              "replay": 0
+            },
+            "ack": {
+              "present": 490,
+              "depth": 2,
+              "pause": 31,
+              "cursor": 5,
+              "active": 0,
+              "title": 0,
+              "browser": 1,
+              "vs": 0,
+              "fade": 1,
+              "replay": 2
+            }
+          }
+        ],
+        "VM_calls": 0,
+        "VM_field_writes": 0,
+        "clocks_random_or_actor_state_replaced": false,
+        "pixels_captured": false,
+        "initial_files": {
+          "th155.exe": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+          "th155.pak": "4e754599f4e3e704986b50dc27473780541d12a67cc263ddd2c7dc1af1eb10a9",
+          "th155b.pak": "d8fc55e129948fac4b288506e7f77bf55c172934709f226d5727a2f1e69ed705",
+          "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+          "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5",
+          "config.ini": "40832e64311f682640b490a140d4b753f60b77f71b2639dbaf4dc31d6ed9243c",
+          "replay/phase1.rep": "a7be062b7308414f84dae2954dc3c6b682183484f36c31914d5d9006f0de4b12"
+        },
+        "playback_started": true,
+        "replay_file_unchanged": true,
+        "last_ui": {
+          "present": 5691,
+          "depth": 2,
+          "pause": 0,
+          "cursor": 5,
+          "active": 0,
+          "title": 0,
+          "browser": 1,
+          "vs": 0,
+          "fade": 0,
+          "replay": 0
+        }
+      },
+      "actor_comparison": {
+        "passed": true,
+        "scope": "Compare actual retail Present-thread actor words against native browser replay.",
+        "checks": {
+          "original_natural_return": true,
+          "native_browser_complete": true,
+          "unchanged_replay": true,
+          "paired_private_profile": true,
+          "original_tuple_matches_plan": true,
+          "native_driver_bound": true,
+          "native_keys_unique": true,
+          "original_same_count_samples_stable": true,
+          "all_native_sample_keys_captured": true,
+          "no_extra_original_counts": true,
+          "all_compared_fields_equal": true
+        },
+        "partial": false,
+        "original_backend": "Unmodified fixed EXE/PAKs inisolated rootlessWine,Present-dispatch observation only",
+        "key_policy": "Actual battle.count/side/master-or-slave;original input cursor isnot inferred from polling orclaimed observed.",
+        "fields": [
+          "battle_count",
+          "state",
+          "round",
+          "side",
+          "master_or_slave",
+          "life",
+          "x",
+          "y",
+          "vx",
+          "vy",
+          "direction",
+          "motion",
+          "take",
+          "key"
+        ],
+        "native_rows": 20408,
+        "original_rows": 20408,
+        "original_Present_rows": 20540,
+        "compared_rows": 20408,
+        "exact_rows": 20408,
+        "mismatch_rows": 0,
+        "differences_by_field": {},
+        "first_mismatches": [],
+        "first_missing": [],
+        "missing_rows": 0,
+        "first_extra": [],
+        "extra_rows": 0,
+        "ambiguous_samples": [],
+        "ambiguous_count": 0,
+        "replay_state_transitions": [
+          [
+            1,
+            0
+          ],
+          [
+            490,
+            2
+          ],
+          [
+            5655,
+            0
+          ]
+        ],
+        "reference_plan_sha256": "110e850b0181a94d211b3fd93ceb314599c673fea6d4a0ab0f815999300b4eac",
+        "reference_report_sha256": "ae7da1ea3a6a89e6551bf5e1947bab19a3929f61b6855934a9845c1cd945cceb",
+        "native_report_sha256": "7c3f4d1694d186f6715c21854b0d385ae7dc76338b44d532ced2244635bd1346",
+        "native_trace_sha256": "6a7264ecc32ee1e2a9387e56116085e5b39f8b9e47e1bc81227a35b9cdd30fe6",
+        "original_stream_sha256": "af77069c31a35376620de001d61567304789fcc33ce2b91db66b3cce44bf0823",
+        "paired_fixture_sha256": {
+          "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+          "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+        },
+        "native_fixture_sha256": {
+          "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+          "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+        },
+        "verifier_sha256": "9428806c849d520f7831719cc4dcbaa6fe7ec256330b4189a4a8049a0f28fe3e",
+        "paired_framebuffers": false,
+        "pixels_compared": false,
+        "complete_original_game_state_compared": false
+      },
+      "team_comparison": {
+        "scope": "Compare typed original Present team slots and the existing fourteen actor fields.",
+        "passed": true,
+        "checks": {
+          "original_and_actor_comparison": true,
+          "original_team_schema": true,
+          "no_original_missing_or_nonnumeric_slot": true,
+          "native_team_trace_bound": true,
+          "two_teams_per_actor_update": true,
+          "native_unique": true,
+          "original_same_count_stable": true,
+          "complete_key_set": true,
+          "all_typed_values_equal": true
+        },
+        "team_fields": [
+          "life",
+          "regain_life",
+          "mp",
+          "op",
+          "sp",
+          "sp_max",
+          "sp_max2"
+        ],
+        "compared_team_rows": 10204,
+        "exact_team_rows": 10204,
+        "typed_resource_values": 71428,
+        "original_Present_team_rows": 10270,
+        "mismatch_rows": 0,
+        "differences_by_field": {},
+        "first_mismatches": [],
+        "missing": [],
+        "extra": [],
+        "ambiguous": [],
+        "slot_errors": [],
+        "actor_comparison": "artifacts\\second-difference-tenshi-reference\\comparison.actors.json",
+        "actor_comparison_sha256": "353eb7b660efeac7c065313d5bf44cfc6ef966387efb7eb4aa80652d23e1c505",
+        "native_report_sha256": "7c3f4d1694d186f6715c21854b0d385ae7dc76338b44d532ced2244635bd1346",
+        "native_team_trace_sha256": "c138f869f2f44158b1e331fc3ba1c585b58a322f88ad49bf5565c84cb6c31182",
+        "original_stream_sha256": "af77069c31a35376620de001d61567304789fcc33ce2b91db66b3cce44bf0823",
+        "verifier_sha256": "8af4e9db30d5e09b91be925da2dbdd2cf29d98623f7034603e19ef7d8e3b9d7d",
+        "original_all_states_children_or_pixels": false
+      }
+    }
+  ],
+  "new_gameplay_difference_found": false,
+  "game_implementation_changed": false,
+  "pixels_compared": false,
+  "original_files_modified": false,
+  "rootless": true,
+  "extra_capabilities": [],
+  "windows_reference_failure": "Unmodified retail exited after reporting Nahimic AudioDevProps2.dll injection;not used as gameplay evidence.",
+  "reference_backend": "Isolated rootless Wine;file-based read-only Present observer;no /proc memory-read permission required.",
+  "reference_containers_removed": true
+}
