@@ -1,0 +1,44 @@
+[
+  {
+    "page": 0,
+    "name": "mp",
+    "value": 1,
+    "combat": "shoot",
+    "soak_frames": 720
+  },
+  {
+    "page": 0,
+    "name": "mp",
+    "value": 0,
+    "combat": "shoot",
+    "soak_frames": 720
+  },
+  {
+    "page": 0,
+    "name": "mp",
+    "value": 6,
+    "combat": "shoot",
+    "soak_frames": 720
+  },
+  {
+    "page": 0,
+    "name": "op",
+    "value": 1,
+    "combat": "shoot_tag",
+    "soak_frames": 1800
+  },
+  {
+    "page": 0,
+    "name": "op",
+    "value": 0,
+    "combat": "shoot_tag",
+    "soak_frames": 1800
+  },
+  {
+    "page": 0,
+    "name": "op",
+    "value": 5,
+    "combat": "shoot_tag",
+    "soak_frames": 1800
+  }
+]

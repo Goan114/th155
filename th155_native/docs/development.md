@@ -92,5 +92,30 @@ Actor2D 数量归零或记录器释放，都不能单独证明长期运行没有
 
 选项索引 0 对应 `-1`，保留自然恢复，不能按“立即补满”判断。
 当前验收限定默认灵梦／魔理沙队伍的菜单应用、重置与无攻击恢复；
-实际消耗、换人中断及受击状态下的资源行为仍需另行验收。
+这 12 项本身不包含实际消耗、换人中断及受击状态下的资源行为。
 该工具默认复用共享资源工作目录，每例只保存私有配置和精简日志，不复制资源树。
+
+## 练习模式的实际资源消耗
+
+`validation/practice-resource-consumption.json` 补充 P0 灵梦／魔理沙的 6 项：
+灵力和怪奇槽各自的零值、自然恢复、固定上限。射击两次消耗 400 灵力；
+射击中向前加换人触发实际射击换人，按原包脚本累计消耗 500 怪奇槽。
+普通换人不算这条消耗路径。固定上限也不等于每一帧数值都不能下降，
+需保留原有动作及主从状态对补回时机的限制。
+
+工具只发送物理按键并读取轨迹，不写资源数值或调用招式来制造结果。
+定时动作按每个物理帧计算，不能依赖常规 12 帧状态抽样来定位取消窗口。
+`--trace-command-change` 仅用于诊断原有命令入口，委托原函数；正式验收关闭该包装。
+较旧的 producer 没有资源事件文件时，保留原有状态轨迹检查，不伪称完成新增资源检查。
+
+在 `th155_native` 下复跑（输出目录须未存在）：
+
+```powershell
+python -X utf8 tools/check_native_practice_settings.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --case-plan validation/practice-resource-consumption.json --output artifacts/NEW-resource-spending --frames 16000 --timeout 120
+python -X utf8 tools/check_native_practice_settings.py --assets build/prepared-resources --driver bin/th155-native.exe --fixture profiles/default --producer artifacts/NEW-resource-spending --gpu --output artifacts/NEW-resource-spending-gpu --timeout 120
+python -X utf8 tools/qualify_native_practice_resource_consumption.py --assets build/prepared-resources --producer artifacts/NEW-resource-spending --gpu artifacts/NEW-resource-spending-gpu --output artifacts/NEW-resource-spending-result.json
+```
+
+结果见 `evidence/native_practice_resource_consumption_20261209.json`。
+这仍是原包脚本契约与两条原生运行轨迹的有限验证，没有新增原版进程或像素配对；
+P1、其他角色、受击条件及设备组合保持未验收。

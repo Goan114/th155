@@ -1,0 +1,282 @@
+{
+  "passed": true,
+  "scope": "Six P0 MP/OP consumption cases via physical practice UI, actions and reset.",
+  "checks": {
+    "producer_passed": true,
+    "GPU_passed": true,
+    "exact_six_cases": true,
+    "all_resource_outcomes": true,
+    "frozen_native_states": true,
+    "frozen_resource_events": true,
+    "same_physical_inputs": true,
+    "plan_bindings": true,
+    "original_script_contract": true,
+    "same_assets": true,
+    "fixture_unchanged": true,
+    "returned_title": true,
+    "diagnostic_command_wrapper_disabled": true,
+    "no_resource_tree_copies": true
+  },
+  "completed": 6,
+  "total": 6,
+  "percentage": 100.0,
+  "rows": [
+    {
+      "resource": "mp",
+      "index": 1,
+      "mode": "zero",
+      "passed": true,
+      "checks": {
+        "actual_battle_samples": true,
+        "menu_limit_applied": true,
+        "original_apply_restart": true,
+        "physical_shot_received": true,
+        "zero_MP_blocks_shot": true
+      },
+      "start": 2340,
+      "end": 3048,
+      "minimum": 0,
+      "maximum": 0,
+      "final": 0,
+      "consumed": 0,
+      "drop_steps": [],
+      "recovery_steps": []
+    },
+    {
+      "resource": "mp",
+      "index": 0,
+      "mode": "natural",
+      "passed": true,
+      "checks": {
+        "actual_battle_samples": true,
+        "menu_limit_applied": true,
+        "original_apply_restart": true,
+        "physical_shot_received": true,
+        "real_two_shots_consume_400": true,
+        "recovered_to_1000": true,
+        "expected_recovery_steps": true
+      },
+      "start": 3264,
+      "end": 3972,
+      "minimum": 600,
+      "maximum": 1000,
+      "final": 1000,
+      "consumed": 400,
+      "drop_steps": [
+        200
+      ],
+      "recovery_steps": [
+        10
+      ]
+    },
+    {
+      "resource": "mp",
+      "index": 6,
+      "mode": "fixed-cap",
+      "passed": true,
+      "checks": {
+        "actual_battle_samples": true,
+        "menu_limit_applied": true,
+        "original_apply_restart": true,
+        "physical_shot_received": true,
+        "real_two_shots_consume_400": true,
+        "recovered_to_1000": true,
+        "expected_recovery_steps": true
+      },
+      "start": 4248,
+      "end": 4956,
+      "minimum": 600,
+      "maximum": 1000,
+      "final": 1000,
+      "consumed": 400,
+      "drop_steps": [
+        200
+      ],
+      "recovery_steps": [
+        400
+      ]
+    },
+    {
+      "resource": "op",
+      "index": 1,
+      "mode": "zero",
+      "passed": true,
+      "checks": {
+        "actual_battle_samples": true,
+        "menu_limit_applied": true,
+        "original_apply_restart": true,
+        "physical_shot_received": true,
+        "physical_forward_and_tag": true,
+        "tag_buffer_observed": true,
+        "insufficient_OP_blocks_shot_change": true,
+        "OP_stays_below_1000": true
+      },
+      "start": 5220,
+      "end": 7008,
+      "minimum": 0,
+      "maximum": 364,
+      "final": 2,
+      "consumed": 364,
+      "drop_steps": [
+        364
+      ],
+      "recovery_steps": [
+        2
+      ]
+    },
+    {
+      "resource": "op",
+      "index": 0,
+      "mode": "natural",
+      "passed": true,
+      "checks": {
+        "actual_battle_samples": true,
+        "menu_limit_applied": true,
+        "original_apply_restart": true,
+        "physical_shot_received": true,
+        "physical_forward_and_tag": true,
+        "tag_buffer_observed": true,
+        "actual_shot_change": true,
+        "original_500_OP_drain": true,
+        "recovery_target": true,
+        "expected_recovery_steps": true
+      },
+      "start": 7236,
+      "end": 9024,
+      "minimum": 21,
+      "maximum": 1000,
+      "final": 1000,
+      "consumed": 500,
+      "drop_steps": [
+        4
+      ],
+      "recovery_steps": [
+        2
+      ]
+    },
+    {
+      "resource": "op",
+      "index": 5,
+      "mode": "fixed-cap",
+      "passed": true,
+      "checks": {
+        "actual_battle_samples": true,
+        "menu_limit_applied": true,
+        "original_apply_restart": true,
+        "physical_shot_received": true,
+        "physical_forward_and_tag": true,
+        "tag_buffer_observed": true,
+        "actual_shot_change": true,
+        "original_500_OP_drain": true,
+        "recovery_target": true,
+        "expected_recovery_steps": true
+      },
+      "start": 9300,
+      "end": 11088,
+      "minimum": 1500,
+      "maximum": 2000,
+      "final": 2000,
+      "consumed": 500,
+      "drop_steps": [
+        4
+      ],
+      "recovery_steps": [
+        500
+      ]
+    }
+  ],
+  "source_contract": {
+    "original_input_function": true,
+    "forward_gate": true,
+    "original_shot_change": true,
+    "leak_500": true
+  },
+  "source_sha256": {
+    "actor-definition-7.bin": "32c281594dbd9e132f0e7e59f1e74ceda2effb3eb82a6d7d0f65f1f61c7aa034",
+    "actor-definition-53.bin": "8b07bd44143aeaa76f04407922a4db1dbb3ba8ee5277789040ccf43682df3b58",
+    "actor-definition-63.bin": "f8dc79036a5c2d3bbb42c935b4428fa5644acc4a3b116ad49b0b70b4936fa3ff"
+  },
+  "producer": "artifacts\\practice-resource-spending",
+  "gpu": "artifacts\\practice-resource-spending-gpu",
+  "producer_report_sha256": "2fde7a6bf0e8149ccd7bd461b0501728871927ebcafda6c2a061922df9c28126",
+  "GPU_report_sha256": "6fd38f80308f96bc3ee2f79f26b139a9428011aec6bfd764539166f8ae0c2aec",
+  "driver_sha256": {
+    "input": "5f69b699f606fedbf56fe2a6e596a530c7473af028209bbfa2e898f38d6fb48c",
+    "GPU": "daeb4ac28b33029b3d57a56cbcd38746953a398b003a970fd85610343ceb2a0e"
+  },
+  "manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab",
+  "natural_title_select_pause": true,
+  "physical_inputs_only": true,
+  "game_implementation_changed": false,
+  "original_dynamic_or_pixels_compared": false,
+  "artifact_files": 28,
+  "artifact_bytes": 16776497,
+  "limits": [
+    "P0 Reimu/Marisa practice only; not all characters, P1, incoming hits or device configurations.",
+    "Original script contracts and identical native input/GPU trajectories; no new stock dynamic or pixel pairing."
+  ],
+  "verifier_sha256": "c2c3541fe965d78e81dac7a2d435fe536b41a21eb207a0c64daa4a56148723a9",
+  "validation_audit": {
+    "game_implementation_candidates": 0,
+    "three_untriggered_pilots_reviewed_before_game_changes": true,
+    "initial_pilot_physical_sha256": "f401e48849cdbe22397ef6a0c36fbf672bd4fa06ac6389f4abc7e7c38e8c1c61",
+    "second_pilot_physical_sha256": "f401e48849cdbe22397ef6a0c36fbf672bd4fa06ac6389f4abc7e7c38e8c1c61",
+    "findings": [
+      "The first schedule revision produced identical physical bytes because the policy sampled only each twelfth frame.",
+      "Added physical-frame timed_keys; actual input hash then changed.",
+      "Read-only command entry audit confirmed shot flags/reserve state. Full Input_Master control flow also requires forward direction for this shot-change branch.",
+      "Plain D only exercised free change; the accepted case sends forward+D and observes 3920 plus 500 OP drain."
+    ],
+    "source_ranges": [
+      {
+        "file": "actor-definition-7.bin",
+        "function": 3,
+        "name": "Input_Master",
+        "forward_condition_pcs": [
+          243,
+          255
+        ],
+        "shot_branch_pcs": [
+          323,
+          346
+        ]
+      },
+      {
+        "file": "actor-definition-63.bin",
+        "function": 90,
+        "name": "Team_Change_Shot",
+        "op_leak_add_500_pcs": [
+          80,
+          82
+        ]
+      }
+    ],
+    "accepted_with_diagnostic_wrapper": false,
+    "failed_trigger_pilots_accepted_as_OP_consumption": false
+  },
+  "legacy_producer_regression": {
+    "passed": true,
+    "report_sha256": "c1d4c37bf2432129ff35e50a506b2dea2836b815626be0a4541d42ffc7396f3c",
+    "resource_telemetry_absence_not_claimed_as_new_coverage": true
+  },
+  "file_budget_including_exploration": {
+    "artifact_directories": [
+      "practice-resource-consumption",
+      "practice-resource-spending",
+      "practice-resource-spending-gpu",
+      "practice-resource-legacy-gpu",
+      "practice-tag-command-audit",
+      "practice-tag-cost-audit",
+      "practice-tag-cost-forward",
+      "practice-tag-cost-held",
+      "practice-tag-cost-pilot",
+      "practice-tag-cost-pilot2",
+      "practice-tag-cost-timed",
+      "practice-tag-cost-window"
+    ],
+    "files": 176,
+    "bytes": 52140180,
+    "full_resource_tree_copies": 0,
+    "retained_for_audit": true
+  }
+}
