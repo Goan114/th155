@@ -1,5 +1,11 @@
 param([switch]$Delete)
 $ErrorActionPreference = 'Stop'
+function Get-Sha256([string]$Path) {
+    $stream = [IO.File]::OpenRead($Path)
+    $algorithm = [Security.Cryptography.SHA256]::Create()
+    try { return ([BitConverter]::ToString($algorithm.ComputeHash($stream))).Replace('-', '').ToLowerInvariant() }
+    finally { $algorithm.Dispose(); $stream.Dispose() }
+}
 $project = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $artifacts = [IO.Path]::GetFullPath((Join-Path $project 'artifacts'))
 $prefix = $artifacts.TrimEnd('\') + '\'
@@ -14,12 +20,12 @@ foreach ($case in $cases) {
     $proof = Get-Content -LiteralPath (Join-Path $casePath 'resource-compaction.json') -Raw | ConvertFrom-Json
     if (-not $proof.ready_for_resource_tree_removal -or $proof.redundant_tree -ne $bank) { throw 'Compaction proof mismatch' }
     $manifest = Join-Path $proof.shared_source 'manifest.json'
-    if ((Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant() -ne $proof.source_manifest_sha256) { throw 'Shared source changed' }
+    if ((Get-Sha256 $manifest) -ne $proof.source_manifest_sha256) { throw 'Shared source changed' }
     foreach ($entry in $proof.saved_private_files.PSObject.Properties) {
         $snapshot = Join-Path (Join-Path $casePath 'minimal-assets') $entry.Name
         $original = Join-Path $bank $entry.Name
         foreach ($path in @($snapshot,$original)) {
-            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value) { throw "Private evidence changed: $path" }
+            if ((Get-Sha256 $path) -ne $entry.Value) { throw "Private evidence changed: $path" }
         }
     }
     $targets += $bank
