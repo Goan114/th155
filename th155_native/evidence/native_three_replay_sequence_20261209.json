@@ -1,0 +1,296 @@
+{
+  "date": "2026-12-09",
+  "scope": "One native process, three unchanged distinct replays via title/browser; state/cleanup checks, not pixel or long-soak acceptance",
+  "completed": 3,
+  "total": 3,
+  "percentage": 100,
+  "passed": true,
+  "checks": {
+    "one_process_completed": true,
+    "all_updates": true,
+    "three_playbacks": true,
+    "three_complete_terminal_branches": true,
+    "cold_actor_traces_equal": true,
+    "cold_team_traces_equal": true,
+    "settled_browser_and_recorder_reset": true,
+    "no_missing_draw_channels": true,
+    "idle_native_actor_count_stable": true,
+    "old_recorders_released": true,
+    "fixture_unchanged": true,
+    "no_script_errors": true
+  },
+  "begin_tracks": [
+    [
+      1,
+      0,
+      0,
+      5085,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      5085,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      5105,
+      0
+    ],
+    [
+      2,
+      1,
+      0,
+      5103,
+      0
+    ],
+    [
+      3,
+      0,
+      0,
+      5056,
+      0
+    ],
+    [
+      3,
+      1,
+      0,
+      5057,
+      0
+    ]
+  ],
+  "all_begin_cursors_and_active_counts_zero": true,
+  "comparisons": [
+    {
+      "segment": 1,
+      "actor_rows": 20336,
+      "team_rows": 10168,
+      "actor_trace_equal": true,
+      "typed_team_trace_equal": true,
+      "terminal_ok": true,
+      "terminal_branch": "result",
+      "terminal_target": 5084,
+      "tracks_match": true
+    },
+    {
+      "segment": 2,
+      "actor_rows": 20408,
+      "team_rows": 10204,
+      "actor_trace_equal": true,
+      "typed_team_trace_equal": true,
+      "terminal_ok": true,
+      "terminal_branch": "result",
+      "terminal_target": 5102,
+      "tracks_match": true
+    },
+    {
+      "segment": 3,
+      "actor_rows": 20224,
+      "team_rows": 10112,
+      "actor_trace_equal": true,
+      "typed_team_trace_equal": true,
+      "terminal_ok": true,
+      "terminal_branch": "result",
+      "terminal_target": 5056,
+      "tracks_match": true
+    }
+  ],
+  "actor_rows": 60968,
+  "team_rows": 30484,
+  "typed_team_values": 579196,
+  "idle_events": [
+    [
+      "0",
+      "856",
+      "true",
+      "false",
+      "0",
+      "true",
+      "2",
+      "0",
+      "3",
+      "0"
+    ],
+    [
+      "1",
+      "7042",
+      "true",
+      "false",
+      "0",
+      "true",
+      "2",
+      "0",
+      "3",
+      "0"
+    ],
+    [
+      "2",
+      "13309",
+      "true",
+      "false",
+      "0",
+      "true",
+      "2",
+      "1",
+      "3",
+      "0"
+    ],
+    [
+      "3",
+      "19528",
+      "false",
+      "true",
+      "0",
+      "true",
+      "1",
+      "2",
+      "0",
+      "0"
+    ]
+  ],
+  "idle_event_columns": [
+    "index",
+    "physical_frame",
+    "on_browser",
+    "on_title",
+    "replay_state",
+    "recorder_null",
+    "scene_depth",
+    "browser_cursor",
+    "browser_entries",
+    "pending_headers"
+  ],
+  "idle_actor_counts": [
+    [
+      "idle",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "idle",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "idle",
+      "2",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "idle",
+      "3",
+      "0",
+      "0",
+      "0",
+      "0"
+    ]
+  ],
+  "idle_actor_count_columns": [
+    "scene",
+    "index",
+    "live",
+    "pinned",
+    "group_attached",
+    "render_connected"
+  ],
+  "idle_recorder_live": [
+    [
+      "0",
+      "0"
+    ],
+    [
+      "1",
+      "0"
+    ],
+    [
+      "2",
+      "0"
+    ],
+    [
+      "3",
+      "0"
+    ]
+  ],
+  "memory": {
+    "samples": 352,
+    "peak_private_bytes": 294625280,
+    "idle_approximate": {
+      "0": {
+        "seconds": 1.609,
+        "private_bytes": 168054784,
+        "working_set_bytes": 173346816
+      },
+      "1": {
+        "seconds": 4.172,
+        "private_bytes": 219795456,
+        "working_set_bytes": 224894976
+      },
+      "2": {
+        "seconds": 6.812,
+        "private_bytes": 251256832,
+        "working_set_bytes": 256487424
+      }
+    },
+    "limitation": "OS samples and received stdio markers are asynchronous; cache growth is not proof of a leak. Only three plays, not a long soak."
+  },
+  "process_launches": 1,
+  "elapsed_seconds": 9.953000000001339,
+  "driver_sha256": "daeb4ac28b33029b3d57a56cbcd38746953a398b003a970fd85610343ceb2a0e",
+  "manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab",
+  "fixture_sha256": {
+    "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+    "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+  },
+  "replay_sha256": [
+    "9e980ba85c604d45086d59d2b728d4e9da578691ac3f7313eed487f17f98afdd",
+    "a7be062b7308414f84dae2954dc3c6b682183484f36c31914d5d9006f0de4b12",
+    "c51fc062f8da900f1a7e48b795ce666772d8508a451a57cd0c3d98f783f13133"
+  ],
+  "baseline_report_sha256": [
+    "a3ef522760bf03d3acc4e18cfc2c8acd19039c31ad1a4485071b400f65885098",
+    "b4f6c068ab8f3aa35d8c1bb89056bf055670cd348d12a1c18cc475d428c124a3",
+    "ce3656804bc89867210cd211c4fb7803f1f9fe66fd9f2ca2c4658232a80a6285"
+  ],
+  "report": "artifacts\\replay-sequence-03\\report.json",
+  "report_sha256": "ed3befc8a13f4211e9f8410ce1939ebacad6c53ff1a1b8806e0a028f6624782d",
+  "verifier_sha256": "7fc6c17903585540b1fcc028302888724054cc67304fa5836c17b57e632434b3",
+  "plan_sha256": "e94101306874690ebe23faaf1438f11cb3c5e8e08886397a178e1714a2fbe7f7",
+  "production_game_code_changed": false,
+  "full_resource_tree_copies": 0,
+  "new_artifact_files_including_failed_attempts": 47,
+  "new_artifact_bytes_including_failed_attempts": 39696137,
+  "worker_replays_after_run": [
+    "phase1.rep"
+  ],
+  "verifier_audit": {
+    "first_attempt": "artifacts/replay-sequence-01/report.json",
+    "findings": [
+      "All actor rows were equal; byte hash falsely rejected CRLF/LF differences.",
+      "Third replay naturally returns title in its cold baseline; requiring browser for every replay was incorrect."
+    ],
+    "second_attempt": "artifacts/replay-sequence-02/report.json",
+    "second_failure": "New observer used ref() on array weak references; Squirrel foreach already resolves them to the object or null.",
+    "game_changes_made_in_response": false,
+    "failed_attempts_counted_as_passes": false
+  },
+  "remaining_limits": [
+    "Only three plays; not all mode transitions or long-duration memory/VRAM acceptance.",
+    "Actor counts cover NativeActorHost Actor2D instances; not every renderer/audio/cache object.",
+    "Cold trace equality, not a new original pixel comparison.",
+    "Third replay extended fields compare to cold native baseline; its older original comparison covers 14 actor fields only."
+  ],
+  "validation_command": "python -X utf8 tools/check_native_replay_sequence.py --assets build/prepared-resources --driver bin/th155-native.exe --fixture profiles/default --replay artifacts/replay-corpus/20241005_120378_こころ_こころ.rep --baseline artifacts/team-detail-kokoro-native --replay artifacts/replay-corpus/20240721_119665_天子_華扇.rep --baseline artifacts/team-detail-tenshi-native --replay artifacts/replay-corpus/20240724_119740_聖_こころ.rep --baseline artifacts/sequence-cold-hijiri --output artifacts/replay-sequence-FRESH --timeout 180"
+}
