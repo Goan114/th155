@@ -119,3 +119,29 @@ python -X utf8 tools/qualify_native_practice_resource_consumption.py --assets bu
 结果见 `evidence/native_practice_resource_consumption_20261209.json`。
 这仍是原包脚本契约与两条原生运行轨迹的有限验证，没有新增原版进程或像素配对；
 P1、其他角色、受击条件及设备组合保持未验收。
+
+## 剧情难度、OD 与隐藏教学
+
+`tools/check_native_story_mode_entries.py` 覆盖四档普通剧情难度确认和开局，
+以及已解锁私有测试存档的 OD 开局。未解锁存档还检查难度列表只有四项、
+向下四次回到原选项。每项经实际标题、难度、剧情路线、关卡和符卡确认进入第一场战斗。
+原生输入运行与相同物理输入的 GPU 重放必须具有相同状态轨迹。
+
+工具仅复用交付录像中的启动确认按键，随后重新生成路线、关卡及符卡输入；
+不加载交付终章的伤害倍率脚本、战斗内存或捕获状态。OD 使用 `validation/ending`
+这个已声明的修改测试存档，不能计作自然解锁或完整 OD 通关。
+
+```powershell
+python -X utf8 tools/check_native_story_mode_entries.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --od-fixture validation/ending --boot-tape validation/ending/physical.bin --output artifacts/NEW-story-mode-entries
+python -X utf8 tools/check_native_story_mode_entries.py --assets build/prepared-resources --driver bin/th155-native.exe --fixture profiles/default --od-fixture validation/ending --boot-tape validation/ending/physical.bin --producer artifacts/NEW-story-mode-entries --gpu --output artifacts/NEW-story-mode-entries-gpu
+```
+
+教学需要区分公开模式与保留代码：当前原包标题列表没有教学项，但保留了
+`title.proc.tutorial`。字节保留的 `battle_tutorial.nut` 中 `Begin` 只有行号和返回指令。
+`tools/audit_native_tutorial_entry.py` 诊断性直接调用这个隐藏过程，不屏蔽 `battle.Update`；
+本地创建教学场景后运行到 900 帧，更新回调仍为空。此结果不是公开教学流程通过，
+也不能单独证明原版任何其他入口都不存在教学内容；未补造问题流程或公开菜单。
+
+本轮记录见 `evidence/native_story_mode_entries_20261209.json`。
+普通剧情不同难度的全路线通关、分歧选择与 OD 自然前置链仍在待办中。
+历史自然 OD 前置为 3/8（灵梦、魔理沙、神子），本轮不增加这个计数。

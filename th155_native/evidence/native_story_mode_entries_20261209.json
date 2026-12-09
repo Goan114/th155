@@ -1,0 +1,208 @@
+{
+  "date": "2026-12-09",
+  "scope": "Bounded difficulty confirmation/openings and hidden tutorial source/runtime audit; not full mode acceptance",
+  "current_batch": {
+    "completed": 3,
+    "total": 3,
+    "items": [
+      "Historical coverage audited",
+      "Five entries and hidden tutorial diagnosis executed",
+      "Frozen GPU comparisons and evidence saved"
+    ]
+  },
+  "story_entry_validation": {
+    "completed": 5,
+    "total": 5,
+    "passed": true,
+    "cases": [
+      {
+        "difficulty": 0,
+        "selector_items": 4,
+        "entered_route": "reimu",
+        "entered_stage": 0,
+        "actual_fight_samples": 25,
+        "passed": true,
+        "OD_edited_test_profile": false,
+        "producer_report_sha256": "e2513439b02f2cd79ee1ae1f327758e79c5808dc06c8fcb8b5a8219b7aecc114",
+        "GPU_report_sha256": "486d01619acbe5f09690687082221a4900fc105868ead670cf9f9b08ba2434a8",
+        "physical_sha256": "2e9678f18ec89e313c55997f0390c61b848ff85224fc35be5bc3336297b87e82",
+        "fixture_sha256": {
+          "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+          "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+        },
+        "driver_sha256": "5f69b699f606fedbf56fe2a6e596a530c7473af028209bbfa2e898f38d6fb48c",
+        "manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab"
+      },
+      {
+        "difficulty": 1,
+        "selector_items": 4,
+        "entered_route": "reimu",
+        "entered_stage": 0,
+        "actual_fight_samples": 25,
+        "passed": true,
+        "OD_edited_test_profile": false,
+        "producer_report_sha256": "6189ea6f91df2951a5c59479cc0230e3c6d3e775e67bb352de3017c883b1a4ed",
+        "GPU_report_sha256": "b1196629cf1ac17f42e90a0fc54f71f488e480e15cb114fbb4e4d5d634703ce2",
+        "physical_sha256": "9d89779b5766c0ddd0c11de79725978b973deda1598f6f9a928b2642fd2ebfda",
+        "fixture_sha256": {
+          "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+          "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+        },
+        "driver_sha256": "5f69b699f606fedbf56fe2a6e596a530c7473af028209bbfa2e898f38d6fb48c",
+        "manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab"
+      },
+      {
+        "difficulty": 2,
+        "selector_items": 4,
+        "entered_route": "reimu",
+        "entered_stage": 0,
+        "actual_fight_samples": 25,
+        "passed": true,
+        "OD_edited_test_profile": false,
+        "producer_report_sha256": "8eacda9953dfb05b8e3fab74c50cf0bbd90e6d070f62148c1df75b15fcc6bb0f",
+        "GPU_report_sha256": "e63b5942ba3e23065961bdb560b072beafbecda7e8b4a3d69f1fa3376ba6f6d6",
+        "physical_sha256": "5202c6f9581d99d1fb3605906eec8e9b9eaf36d8cc5f7ba5037b7d33170c81cd",
+        "fixture_sha256": {
+          "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+          "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+        },
+        "driver_sha256": "5f69b699f606fedbf56fe2a6e596a530c7473af028209bbfa2e898f38d6fb48c",
+        "manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab"
+      },
+      {
+        "difficulty": 3,
+        "selector_items": 4,
+        "entered_route": "reimu",
+        "entered_stage": 0,
+        "actual_fight_samples": 25,
+        "passed": true,
+        "OD_edited_test_profile": false,
+        "producer_report_sha256": "69878739a7792e99fe3c8b3b9f22a51094c88720d0a7c5cd865e8d217b4092d6",
+        "GPU_report_sha256": "47fe5781f8b200b1a2122f57e8a8e11b82a422ae60dbf83bbe2ae217e55722fa",
+        "physical_sha256": "d8003df0b08936ff142dbce6cdce029e1ee84eca367d64628fbf99328fde1e5a",
+        "fixture_sha256": {
+          "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+          "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+        },
+        "driver_sha256": "5f69b699f606fedbf56fe2a6e596a530c7473af028209bbfa2e898f38d6fb48c",
+        "manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab"
+      },
+      {
+        "difficulty": 4,
+        "selector_items": 5,
+        "entered_route": "reimu",
+        "entered_stage": 0,
+        "actual_fight_samples": 25,
+        "passed": true,
+        "OD_edited_test_profile": true,
+        "producer_report_sha256": "f55385d626d68a7f1ad69576665561c3210fefbf8eaa4dce6083ae4e698c8676",
+        "GPU_report_sha256": "682caf8084a76de2e3354b07f0eb23234b96c450672f1d369162e1237b9ae86c",
+        "physical_sha256": "4d4a5f29e4da8c8b2a98df1c3806a261ce4bd3407d4753ff44124cabd6ab427f",
+        "fixture_sha256": {
+          "system.dat": "d2238162daa01aca6ceff6c6db8077ca31f32d5140f5091dd40915869b01ee35",
+          "score.dat": "f04a1ffe3c48f43cf9bc5917ad79846133889c709739fe722f751a9c07cc8171"
+        },
+        "driver_sha256": "5f69b699f606fedbf56fe2a6e596a530c7473af028209bbfa2e898f38d6fb48c",
+        "manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab"
+      }
+    ],
+    "locked_OD_hidden": true,
+    "four_down_inputs_wrap_on_locked_profile": true,
+    "full_routes_accepted": false
+  },
+  "tutorial_audit": {
+    "source_audit_completed": true,
+    "title_items": [
+      "story",
+      "vs_com",
+      "vs_player",
+      "network",
+      "practice",
+      "replay",
+      "music",
+      "config",
+      "exit"
+    ],
+    "retained_hidden_proc": true,
+    "direct_diagnostic_invocation": true,
+    "public_entry": false,
+    "begin_empty": true,
+    "begin_instructions": [
+      [
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        16,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        23,
+        255,
+        0,
+        0
+      ]
+    ],
+    "source_sha256": {
+      "tutorial-context-scene.bin": "96555d4102f7df511887ce091f00cd37274f367ce905c792b5dca688684fc42b",
+      "tutorial-context-battle.bin": "6d058c3b2442a5d49c86f9a20e5e2997fb6ac029d7b3790034b22b7b29bcde53",
+      "tutorial_context_host.nut": "9461bee0d72883a12ab1ea0f99c30e06ea7207ac572138662a2418cd0159f4dd",
+      "c13a334d.bin": "1539910b2a73a59bc398e62fdc72b4e85ca89c1e3a8c5e0bdd39e85753693c93"
+    },
+    "scene_created": true,
+    "actual_updates": 900,
+    "battle_callback_remained_null": true,
+    "VM_errors": [],
+    "battle_Update_guarded": false,
+    "tutorial_simulation_accepted": false,
+    "original_dynamic_compared": false,
+    "original_full_tutorial_absence_proven": false,
+    "report_sha256": "e6b8edfa4848365193d67f37db99bf3c0b5150907ffabd6b5ea55a8ae31f05ef"
+  },
+  "natural_OD_history": {
+    "completed": 3,
+    "total": 8,
+    "qualified_routes": [
+      "reimu",
+      "marisa",
+      "miko"
+    ],
+    "remaining_routes": [
+      "mamizou",
+      "nitori",
+      "futo",
+      "tenshi",
+      "yukari"
+    ],
+    "source_report_sha256": "8255595f6d10f963dc1485fed206c1bf71e700115ebfdf35fafdec0cb444e65e",
+    "new_natural_route_clears_this_batch": 0,
+    "historical_results_not_current_full_regression": true
+  },
+  "game_implementation_changed": false,
+  "damage_multiplier_used": false,
+  "battle_state_restored": false,
+  "original_dynamic_or_pixels_compared": false,
+  "artifacts": {
+    "files": 70,
+    "bytes": 10032166,
+    "full_resource_tree_copies": 0
+  },
+  "reports": {
+    "artifacts\\story-mode-entries\\report.json": "58a81fc12dda58c54b235f83d24aba4813dfe6124dcdb72b0fb6f05f5593ff6e",
+    "artifacts\\story-mode-entries-gpu\\report.json": "e25337494fc14a969a57fdb76b3939de3918e2ccc1578c5102a4c5acd618996a",
+    "artifacts\\tutorial-entry-audit\\report.json": "e6b8edfa4848365193d67f37db99bf3c0b5150907ffabd6b5ea55a8ae31f05ef"
+  },
+  "published_input_recipes_match_all_five_accepted_captures": true,
+  "remaining": [
+    "Full-route outcomes across other difficulties/choices, beyond existing normal-route pilots.",
+    "Five remaining historical natural OD prerequisites: mamizou, nitori, futo, tenshi, yukari.",
+    "Actual stock runtime pairing before claiming hidden tutorial parity; no invented playable tutorial based on this stub."
+  ]
+}
