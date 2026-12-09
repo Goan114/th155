@@ -1,0 +1,361 @@
+{
+  "passed": true,
+  "scope": "Twelve natural-menu MP/OP boundary edits on both teams; no original pixel claim.",
+  "checks": {
+    "producer_passed": true,
+    "GPU_passed": true,
+    "exact_twelve_requested_choices": true,
+    "all_boundary_rows": true,
+    "frozen_state_trajectory": true,
+    "frozen_options": true,
+    "saved_practice_config": true,
+    "shared_resource_bank": true,
+    "plan_and_input_bindings": true,
+    "same_resource_version": true,
+    "pinned_original_scripts": true,
+    "both_producer_and_gpu_returned_title": true
+  },
+  "completed": 12,
+  "total": 12,
+  "percentage": 100.0,
+  "rows": [
+    {
+      "side": 0,
+      "resource": "mp",
+      "index": 1,
+      "limit": 0,
+      "mode": "fixed-zero",
+      "passed": true,
+      "checks": {
+        "requested_config_only": true,
+        "original_apply_and_restart": true,
+        "returned_to_real_battle": true,
+        "selected_teams_retained": true,
+        "both_team_limits_match_original_option_tables": true,
+        "several_live_samples": true,
+        "fixed_resource_apply_and_reset": true,
+        "fixed_resource_live_samples": true
+      },
+      "samples": 16,
+      "observed_min": 0,
+      "observed_max": 0,
+      "applied": 0,
+      "reset": 0
+    },
+    {
+      "side": 0,
+      "resource": "mp",
+      "index": 0,
+      "limit": -1,
+      "mode": "natural-recovery",
+      "passed": true,
+      "checks": {
+        "requested_config_only": true,
+        "original_apply_and_restart": true,
+        "returned_to_real_battle": true,
+        "selected_teams_retained": true,
+        "both_team_limits_match_original_option_tables": true,
+        "several_live_samples": true,
+        "natural_recovery_observed": true
+      },
+      "samples": 16,
+      "observed_min": 110,
+      "observed_max": 1000,
+      "applied": 830,
+      "reset": 1000
+    },
+    {
+      "side": 0,
+      "resource": "mp",
+      "index": 6,
+      "limit": 1000,
+      "mode": "fixed-cap",
+      "passed": true,
+      "checks": {
+        "requested_config_only": true,
+        "original_apply_and_restart": true,
+        "returned_to_real_battle": true,
+        "selected_teams_retained": true,
+        "both_team_limits_match_original_option_tables": true,
+        "several_live_samples": true,
+        "fixed_resource_apply_and_reset": true,
+        "fixed_resource_live_samples": true
+      },
+      "samples": 16,
+      "observed_min": 1000,
+      "observed_max": 1000,
+      "applied": 1000,
+      "reset": 1000
+    },
+    {
+      "side": 0,
+      "resource": "op",
+      "index": 1,
+      "limit": 0,
+      "mode": "fixed-zero",
+      "passed": true,
+      "checks": {
+        "requested_config_only": true,
+        "original_apply_and_restart": true,
+        "returned_to_real_battle": true,
+        "selected_teams_retained": true,
+        "both_team_limits_match_original_option_tables": true,
+        "several_live_samples": true,
+        "fixed_resource_apply_and_reset": true,
+        "fixed_resource_live_samples": true
+      },
+      "samples": 16,
+      "observed_min": 0,
+      "observed_max": 0,
+      "applied": 0,
+      "reset": 0
+    },
+    {
+      "side": 0,
+      "resource": "op",
+      "index": 0,
+      "limit": -1,
+      "mode": "natural-recovery",
+      "passed": true,
+      "checks": {
+        "requested_config_only": true,
+        "original_apply_and_restart": true,
+        "returned_to_real_battle": true,
+        "selected_teams_retained": true,
+        "both_team_limits_match_original_option_tables": true,
+        "several_live_samples": true,
+        "natural_recovery_observed": true
+      },
+      "samples": 16,
+      "observed_min": 21,
+      "observed_max": 213,
+      "applied": 166,
+      "reset": 213
+    },
+    {
+      "side": 0,
+      "resource": "op",
+      "index": 5,
+      "limit": 2000,
+      "mode": "fixed-cap",
+      "passed": true,
+      "checks": {
+        "requested_config_only": true,
+        "original_apply_and_restart": true,
+        "returned_to_real_battle": true,
+        "selected_teams_retained": true,
+        "both_team_limits_match_original_option_tables": true,
+        "several_live_samples": true,
+        "fixed_resource_apply_and_reset": true,
+        "fixed_resource_live_samples": true
+      },
+      "samples": 16,
+      "observed_min": 2000,
+      "observed_max": 2000,
+      "applied": 2000,
+      "reset": 2000
+    },
+    {
+      "side": 1,
+      "resource": "mp",
+      "index": 1,
+      "limit": 0,
+      "mode": "fixed-zero",
+      "passed": true,
+      "checks": {
+        "requested_config_only": true,
+        "original_apply_and_restart": true,
+        "returned_to_real_battle": true,
+        "selected_teams_retained": true,
+        "both_team_limits_match_original_option_tables": true,
+        "several_live_samples": true,
+        "fixed_resource_apply_and_reset": true,
+        "fixed_resource_live_samples": true
+      },
+      "samples": 16,
+      "observed_min": 0,
+      "observed_max": 0,
+      "applied": 0,
+      "reset": 0
+    },
+    {
+      "side": 1,
+      "resource": "mp",
+      "index": 0,
+      "limit": -1,
+      "mode": "natural-recovery",
+      "passed": true,
+      "checks": {
+        "requested_config_only": true,
+        "original_apply_and_restart": true,
+        "returned_to_real_battle": true,
+        "selected_teams_retained": true,
+        "both_team_limits_match_original_option_tables": true,
+        "several_live_samples": true,
+        "natural_recovery_observed": true
+      },
+      "samples": 16,
+      "observed_min": 110,
+      "observed_max": 1000,
+      "applied": 830,
+      "reset": 1000
+    },
+    {
+      "side": 1,
+      "resource": "mp",
+      "index": 6,
+      "limit": 1000,
+      "mode": "fixed-cap",
+      "passed": true,
+      "checks": {
+        "requested_config_only": true,
+        "original_apply_and_restart": true,
+        "returned_to_real_battle": true,
+        "selected_teams_retained": true,
+        "both_team_limits_match_original_option_tables": true,
+        "several_live_samples": true,
+        "fixed_resource_apply_and_reset": true,
+        "fixed_resource_live_samples": true
+      },
+      "samples": 16,
+      "observed_min": 1000,
+      "observed_max": 1000,
+      "applied": 1000,
+      "reset": 1000
+    },
+    {
+      "side": 1,
+      "resource": "op",
+      "index": 1,
+      "limit": 0,
+      "mode": "fixed-zero",
+      "passed": true,
+      "checks": {
+        "requested_config_only": true,
+        "original_apply_and_restart": true,
+        "returned_to_real_battle": true,
+        "selected_teams_retained": true,
+        "both_team_limits_match_original_option_tables": true,
+        "several_live_samples": true,
+        "fixed_resource_apply_and_reset": true,
+        "fixed_resource_live_samples": true
+      },
+      "samples": 16,
+      "observed_min": 0,
+      "observed_max": 0,
+      "applied": 0,
+      "reset": 0
+    },
+    {
+      "side": 1,
+      "resource": "op",
+      "index": 0,
+      "limit": -1,
+      "mode": "natural-recovery",
+      "passed": true,
+      "checks": {
+        "requested_config_only": true,
+        "original_apply_and_restart": true,
+        "returned_to_real_battle": true,
+        "selected_teams_retained": true,
+        "both_team_limits_match_original_option_tables": true,
+        "several_live_samples": true,
+        "natural_recovery_observed": true
+      },
+      "samples": 16,
+      "observed_min": 21,
+      "observed_max": 213,
+      "applied": 166,
+      "reset": 213
+    },
+    {
+      "side": 1,
+      "resource": "op",
+      "index": 5,
+      "limit": 2000,
+      "mode": "fixed-cap",
+      "passed": true,
+      "checks": {
+        "requested_config_only": true,
+        "original_apply_and_restart": true,
+        "returned_to_real_battle": true,
+        "selected_teams_retained": true,
+        "both_team_limits_match_original_option_tables": true,
+        "several_live_samples": true,
+        "fixed_resource_apply_and_reset": true,
+        "fixed_resource_live_samples": true
+      },
+      "samples": 16,
+      "observed_min": 2000,
+      "observed_max": 2000,
+      "applied": 2000,
+      "reset": 2000
+    }
+  ],
+  "original_option_arrays": {
+    "mp": [
+      -1,
+      0,
+      200,
+      400,
+      600,
+      800,
+      1000
+    ],
+    "op": [
+      -1,
+      0,
+      500,
+      1000,
+      1500,
+      2000
+    ]
+  },
+  "sources": {
+    "practice-ui-scene-practice.bin": "ce1ce13c9bb9934ecb7a2440a29596344465ac11d1b139cf8225434f6b14b939",
+    "practice-ui-practice.bin": "1b526a685b25726e4d5f9879caf60730d8929363c645d3c10e06d173ad50e779",
+    "practice_ui_host.nut": "a26bb3d61398819998507d40f11b619782f87608ca0f0b34e769b44f51df9074",
+    "session_host.nut": "3fbed4d6d6ad83ca0601c83fcc676a8d45f5b98c67f0ddcf8eb1b2d4579388ab"
+  },
+  "producer": "artifacts\\practice-resource-boundaries",
+  "gpu": "artifacts\\practice-resource-boundaries-gpu",
+  "producer_report_sha256": "5ce6dec1a1664eb2cfc96b64fe6cbf11733a65ad65faf48ebcebbe0f8e8612b3",
+  "gpu_report_sha256": "dd5c6f0d6ab7954d8ce97871d876b2a0d461508d98dce93cac96a640e22e44f7",
+  "input_driver_sha256": "5f69b699f606fedbf56fe2a6e596a530c7473af028209bbfa2e898f38d6fb48c",
+  "GPU_driver_sha256": "daeb4ac28b33029b3d57a56cbcd38746953a398b003a970fd85610343ceb2a0e",
+  "manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab",
+  "natural_title_select_pause": true,
+  "only_physical_keys_requested": true,
+  "observer_actor_or_config_writes": false,
+  "game_implementation_changed": false,
+  "same_original_Present": false,
+  "original_whole_states": false,
+  "pixels": false,
+  "artifact_roots": [
+    "artifacts\\practice-resource-boundaries",
+    "artifacts\\practice-resource-boundaries-gpu",
+    "artifacts\\practice-resource-pilot"
+  ],
+  "new_artifact_files_including_pilot": 37,
+  "new_artifact_bytes_including_pilot": 10211260,
+  "limits": [
+    "Default Reimu/Marisa teams only.",
+    "No combat resource-spending acceptance; unlimited-under-attack is not inferred from fixed resource values.",
+    "Original script option arrays and native frozen trajectory, not a new original dynamic or pixel pairing.",
+    "Other practice options, story difficulties/OD/tutorial branches and device combinations remain separate."
+  ],
+  "verifier_sha256": "89a0b6e340bdd22475c9d1d5f34f09837cc5b56c24eb5de968ba5adb618b6758",
+  "commands": [
+    "python -X utf8 tools/check_native_practice_settings.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --case-plan validation/practice-resource-boundaries.json --output artifacts/NEW-practice-resources --frames 14000 --timeout 120",
+    "python -X utf8 tools/check_native_practice_settings.py --assets build/prepared-resources --driver bin/th155-native.exe --fixture profiles/default --producer artifacts/NEW-practice-resources --gpu --output artifacts/NEW-practice-resources-gpu --timeout 120",
+    "python -X utf8 tools/qualify_native_practice_resource_boundaries.py --assets build/prepared-resources --producer artifacts/NEW-practice-resources --gpu artifacts/NEW-practice-resources-gpu --output artifacts/NEW-practice-resources-result.json"
+  ],
+  "published_support_verification": {
+    "opening_equals_accepted_physical_prefix": true,
+    "opening_updates": 2077,
+    "observer_unchanged_from_accepted_capture": true,
+    "serializer_unchanged_except_leading_whitespace": true,
+    "support_sha256": "c5060d8c565cd0fe99491413c0debc5ac660bd0d32f8071e2c64ab279c2b138f",
+    "note": "Pure helper extraction after acceptance; accepted entry/physical/report hashes remain pinned. Future runs archive support.py."
+  }
+}
