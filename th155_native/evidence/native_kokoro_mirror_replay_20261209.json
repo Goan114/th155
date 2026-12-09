@@ -1,0 +1,92 @@
+{
+  "scope": "New kokoro mirror replay: state comparison, no pixel claim",
+  "replay_sha256": "9e980ba85c604d45086d59d2b728d4e9da578691ac3f7313eed487f17f98afdd",
+  "passed": true,
+  "team_rows": 10168,
+  "typed_resource_values": 71176,
+  "actor_comparison": {
+    "passed": true,
+    "scope": "Compare actual retail Present-thread actor words against native browser replay.",
+    "checks": {
+      "original_natural_return": true,
+      "native_browser_complete": true,
+      "unchanged_replay": true,
+      "paired_private_profile": true,
+      "original_tuple_matches_plan": true,
+      "native_driver_bound": true,
+      "native_keys_unique": true,
+      "original_same_count_samples_stable": true,
+      "all_native_sample_keys_captured": true,
+      "no_extra_original_counts": true,
+      "all_compared_fields_equal": true
+    },
+    "partial": false,
+    "original_backend": "Unmodified fixed EXE/PAKs inisolated rootlessWine,Present-dispatch observation only",
+    "key_policy": "Actual battle.count/side/master-or-slave;original input cursor isnot inferred from polling orclaimed observed.",
+    "fields": [
+      "battle_count",
+      "state",
+      "round",
+      "side",
+      "master_or_slave",
+      "life",
+      "x",
+      "y",
+      "vx",
+      "vy",
+      "direction",
+      "motion",
+      "take",
+      "key"
+    ],
+    "native_rows": 20336,
+    "original_rows": 20336,
+    "original_Present_rows": 20468,
+    "compared_rows": 20336,
+    "exact_rows": 20336,
+    "mismatch_rows": 0,
+    "differences_by_field": {},
+    "first_mismatches": [],
+    "first_missing": [],
+    "missing_rows": 0,
+    "first_extra": [],
+    "extra_rows": 0,
+    "ambiguous_samples": [],
+    "ambiguous_count": 0,
+    "replay_state_transitions": [
+      [
+        1,
+        0
+      ],
+      [
+        454,
+        2
+      ],
+      [
+        5601,
+        0
+      ]
+    ],
+    "reference_plan_sha256": "a5742973c12d19f5d0ab4616c178e7606c28775c42462d23de893434674210b2",
+    "reference_report_sha256": "78e3285dc61c6290efad842ba5fc60080d5165fe0794ce079d3807d7db000221",
+    "native_report_sha256": "f6b3fe49d9880849e1c749aadf3f79ef0bf6b7c9ec50ec39de41d0286601f1ac",
+    "native_trace_sha256": "818c39c5903519e04f65109e78ef2839fa6227b74ad95c7a499ed209d8e6b7b0",
+    "original_stream_sha256": "56703da00df3a75e929a238f0bfc63679e5299e01c6dfe14d51f99f7885987d1",
+    "paired_fixture_sha256": {
+      "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+      "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+    },
+    "native_fixture_sha256": {
+      "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+      "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+    },
+    "verifier_sha256": "9428806c849d520f7831719cc4dcbaa6fe7ec256330b4189a4a8049a0f28fe3e",
+    "paired_framebuffers": false,
+    "pixels_compared": false,
+    "complete_original_game_state_compared": false
+  },
+  "native_output_files": 17,
+  "shared_resource_workspace": "sandbox/replay-worker",
+  "full_resource_copy": false,
+  "new_gameplay_mismatch_found": false
+}
