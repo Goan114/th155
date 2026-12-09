@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import json
 import shutil
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
@@ -12,6 +13,8 @@ ARCHIVE_SHA256 = "e17b8af36d464f1a62c8dc0f5e3810908dbc2f1dc3b100e02a5ab439fed5f3
 PREFIX = "th155-native-handoff/"
 LOCAL_DIRECTORIES = ("toolchains/v140/", "generated/shaders/", "profiles/default/")
 VALIDATION_FILES = {"physical.bin", "system.dat", "score.dat", "phase1.rep"}
+RETIRED_ENTRY = "replay-battle-entry.nut"
+RETIRED_ENTRY_SHA256 = "8a9ebb5fa1211d509bd6954435b53eb7ca321ccf923ac3020b440310cda44c14"
 
 
 def local_path(name):
@@ -51,6 +54,14 @@ def import_inputs(source):
                 if target.exists():
                     with archive.open(member) as expected, target.open("rb") as existing:
                         if digest(existing) != digest(expected):
+                            if path.as_posix() == "runtime/resource-manifest.json":
+                                with archive.open(member) as entry:
+                                    declared = json.load(entry)
+                                current = json.loads(target.read_text("utf8"))
+                                if declared.get(RETIRED_ENTRY) == RETIRED_ENTRY_SHA256:
+                                    declared.pop(RETIRED_ENTRY)
+                                    if current == declared:
+                                        continue
                             raise ValueError(f"Local input differs from the ZIP: {path}")
                     continue
                 pending.append((member, target))

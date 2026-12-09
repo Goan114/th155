@@ -71,7 +71,18 @@ ffmpeg -version
 
 `configure-resources.cmd` 接收的是**预处理资源目录**，不能直接填原版游戏目录。它检查资源版本，并将资源接入 `th155_native/runtime/assets/`；存档、设置和新录像留在这个本地运行目录。为保护玩家数据，运行目录已存在时不会自动覆盖。
 
-只有原版目录、没有旧预处理资源时，需要执行完整的资源生成流程。当前正将历史多阶段准备工具整合为单一 Python 入口并验证；**不要把 `prepare_native_battle.py` 的基础导出结果当成完整运行资源**。现有分阶段工具、参数与版本校验说明见[开发指引](th155_native/docs/development.md)。入口验证完成后会在这里补上完整命令。
+只有原版目录、没有旧预处理资源时，使用仓库内的**单一 Python 入口**生成并接入：
+
+```powershell
+python -X utf8 th155_native/tools/prepare_resources.py "D:/Games/th155-1.21b" --install
+.\th155_native\run.cmd
+```
+
+脚本使用仓库内的解析工具，内置固定配方和来源元数据；无需旧工程目录、历史中间资源或另一份资源工具 ZIP。它只读原游戏，生成约 **3.0 GiB** 的完整资源到 `th155_native/build/prepared-resources/`，按哈希复用已完成文件，全部校验通过后才写入正式清单。`--install` 接入独立运行目录；已有运行目录时会保留并拒绝覆盖。
+
+当前可重建清单为 **13,454 个资源文件及两个附加绘制文件**，均匹配历史资源哈希；只移除了已无源码、且当前游戏和三个交付闭环均不引用的旧固定对战诊断入口。空目录生成、补缺续接和完整哈希校验已验证。它证明资源可重建，不代表全游戏行为或画面验收完成。
+
+指定 FFmpeg、检查已有目录及修复生成中断等命令见[资源生成说明](th155_native/docs/resource-generation.md)。**不要把 `prepare_native_battle.py` 的基础导出结果当成完整运行资源**；它保留为底层开发工具。
 
 ## 验证与录像
 

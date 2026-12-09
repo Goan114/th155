@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-09",
+  "scope": "Local environment recovery, reproducible resource bank and three bounded delivery loops",
+  "compiler": "VS2015 Update3 build24210 x86 /fp:strict (EPA /fp:fast)",
+  "resource_generation": {
+    "passed": true,
+    "resources": 13454,
+    "extras": 2,
+    "verified": 13456,
+    "missing": [],
+    "game": "D:\\Touhou-project\\Game\\th155-1.21b",
+    "output": "F:\\CODE\\th155\\th155_native\\build\\prepared-resources",
+    "source_read_only": true,
+    "retired_legacy_entry": "replay-battle-entry.nut",
+    "gameplay_or_pixels_tested": false,
+    "seconds": 13.859
+  },
+  "resource_manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab",
+  "resource_entry_sha256": "4ce1c7838ef4a5bf65df4b37825c880f22f5eef0262418b338945ee7529d7876",
+  "resource_generation_validation": "Initial empty-bank run generated all payloads except one missing story registry; registry stage added, resume completed and all hashes verified.",
+  "delivery_cases": {
+    "vs": {
+      "passed": true,
+      "checks": {
+        "exit_zero": true,
+        "no_VM_errors": true,
+        "all_updates": true,
+        "no_missing_visual_channels": true,
+        "title_and_selection": true,
+        "full_match": true,
+        "saved_recording": true,
+        "returned_title": true
+      },
+      "errors": [],
+      "driver_sha256": "daeb4ac28b33029b3d57a56cbcd38746953a398b003a970fd85610343ceb2a0e"
+    },
+    "replay": {
+      "passed": true,
+      "checks": {
+        "exit_zero": true,
+        "no_VM_errors": true,
+        "all_updates": true,
+        "no_missing_visual_channels": true,
+        "browser_opened": true,
+        "both_tracks": true,
+        "finished_and_returned": true
+      },
+      "errors": [],
+      "driver_sha256": "daeb4ac28b33029b3d57a56cbcd38746953a398b003a970fd85610343ceb2a0e"
+    },
+    "ending": {
+      "passed": true,
+      "checks": {
+        "exit_zero": true,
+        "no_VM_errors": true,
+        "all_updates": true,
+        "no_missing_visual_channels": true,
+        "damage100": true,
+        "KO": true,
+        "original_ending_call": true,
+        "ending_scene": true,
+        "returned_title": true
+      },
+      "errors": [],
+      "driver_sha256": "daeb4ac28b33029b3d57a56cbcd38746953a398b003a970fd85610343ceb2a0e"
+    }
+  },
+  "replays_imported": 1000,
+  "replays_playback_acceptance": "Only the existing delivery replay fixture ran; corpus-wide playback was not tested.",
+  "retired_legacy_entry": "replay-battle-entry.nut",
+  "retirement_basis": "Absent from current src, packaged physical driver and all three validation entries; missing historical source. Other asset hashes unchanged.",
+  "original_game_written": false,
+  "full_game_or_pixels_accepted": false
+}
