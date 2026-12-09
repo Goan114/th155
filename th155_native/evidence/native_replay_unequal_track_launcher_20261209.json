@@ -1,0 +1,66 @@
+{
+  "scope": "Fix native replay launch rejection of unequal nonempty tracks;validate current checkout browser playback only.",
+  "date": "2026-12-09",
+  "replay_sha256": "159178e2c7fd1f5011616053d69ce394500a6ed4f7f9cb71e0b3d69446b9b835",
+  "track_frames": [
+    4441,
+    4438
+  ],
+  "previous_launcher_rejected_unequal_tracks": true,
+  "initial_default_EOF_probe": {
+    "all_inputs_completed": true,
+    "browser_entered": true,
+    "both_tracks_started": true,
+    "expected_track_consumption": false,
+    "active_inputs_match": true,
+    "fight_observed": true,
+    "returned_to_browser_or_title": true,
+    "source_fixture_unchanged": true,
+    "hardware_stage_drew": true,
+    "hardware_no_missing_visuals": true
+  },
+  "fixed_launcher_checks": {
+    "all_inputs_completed": true,
+    "browser_entered": true,
+    "both_tracks_started": true,
+    "expected_track_consumption": true,
+    "active_inputs_match": true,
+    "fight_observed": true,
+    "pinned_original_terminal_completed": true,
+    "returned_to_browser_or_title": true,
+    "source_fixture_unchanged": true,
+    "hardware_stage_drew": true,
+    "hardware_no_missing_visuals": true
+  },
+  "runtime_errors": [],
+  "driver_sha256": "daeb4ac28b33029b3d57a56cbcd38746953a398b003a970fd85610343ceb2a0e",
+  "manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab",
+  "original_live_state_compared": false,
+  "pixels_compared": false,
+  "scope_limit": "Original terminal policy is source-pinned inherited evidence. No new original-vs-native combat state comparison was performed.",
+  "sources": {
+    "tools/play_native_replay.py": "8a41cdb505d7c3c898bbb1de092fef300afa250c9af594d60fa7abc39ec8481b",
+    "tools/check_native_production_replay.py": "5395bb79d4233a2c5059c70da0bf654ea5c286b6b252cf5c8ad6aa7aad4a77b0",
+    "evidence/native_replay_browser.json": "277ac42a872812ffea80a65b0804659e5b8d56c735ed5e4c49bbd5ba84e3dba4"
+  },
+  "equal_track_regression": {
+    "passed": true,
+    "track_frames": [
+      8517,
+      8517
+    ],
+    "coverage": {
+      "all_inputs_completed": true,
+      "browser_entered": true,
+      "both_tracks_started": true,
+      "expected_track_consumption": true,
+      "active_inputs_match": true,
+      "fight_observed": true,
+      "pinned_original_terminal_completed": true,
+      "returned_to_browser_or_title": true,
+      "source_fixture_unchanged": true,
+      "hardware_stage_drew": true,
+      "hardware_no_missing_visuals": true
+    }
+  }
+}

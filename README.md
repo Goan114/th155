@@ -102,6 +102,14 @@ python -X utf8 th155_native/tools/prepare_resources.py "D:/Games/th155-1.21b" --
 
 个人录像和批量回放语料请保存在独立本地目录；不要为验证脚本把个人存档或整个录像库复制进测试夹具。资源与录像语料均不应提交到 Git。
 
+播放一份本地录像，可使用正常标题和录像菜单入口的独立播放工具：
+
+```powershell
+python -X utf8 th155_native/tools/play_native_replay.py "C:/Replays/example.rep"
+```
+
+增加`--offscreen`可在后台验证。有效录像的两路输入长度可以不同；工具按已固定的原版结算/EOF规则验收结束，不强制消耗无效的结算后尾部。该工具验证本地播放流程，不自动证明与原版逐帧状态或像素一致。
+
 ## 目录与本地文件
 
 | 路径 | 内容 |
