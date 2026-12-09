@@ -1,6 +1,22 @@
 """Drive an isolated retail replay using read-only Present UI acknowledgements."""
-import argparse,hashlib,json,subprocess,time
+import argparse,errno,hashlib,json,subprocess,time
 from pathlib import Path
+
+def read_ui(path):
+ # The Windows/WSL shared mount can transiently return ENODATA while the
+ # Present thread appends. An unreadable sample is not an acknowledgement.
+ try:
+  if not path.exists():return None
+  with path.open('rb')as f:
+   f.seek(0,2);size=f.tell();f.seek(max(0,size-8192));raw=f.read()
+ except OSError as error:
+  if error.errno in (errno.EAGAIN,errno.EINTR,getattr(errno,'ENODATA',61)):return None
+  raise
+ for line in reversed(raw.decode('ascii').split('\n')[:-1]):
+  if line.startswith('UI '):
+   v=line.split()
+   if len(v)==11:return dict(zip(['present','depth','pause','cursor','active','title','browser','vs','fade','replay'],map(int,v[1:])))
+ return None
 
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);p.add_argument('--playback-timeout',type=int,default=150);a=p.parse_args();a.output.mkdir()
@@ -8,18 +24,9 @@ def main():
  report=dict(passed=False,scope=__doc__,actions=[],VM_calls=0,VM_field_writes=0,clocks_random_or_actor_state_replaced=False,pixels_captured=False,initial_files={n:sha(Path('/game')/n)for n in ['th155.exe','th155.pak','th155b.pak','system.dat','score.dat','config.ini','replay/phase1.rep']})
  def save():(a.output/'progress.json').write_text(json.dumps(report,indent=2)+'\n')
  def ui():
-  path=Path('/game/retail-replay-state.tsv')
-  if not path.exists():return None
   # UI records occur every Present; bounded tail reads avoid repeatedly
   # reparsing the entire growing actor trace during software rendering.
-  with path.open('rb')as f:
-   f.seek(0,2);size=f.tell();f.seek(max(0,size-8192));raw=f.read()
-  lines=raw.decode('ascii').split('\n')[:-1]
-  for line in reversed(lines):
-   if line.startswith('UI '):
-    v=line.split()
-    if len(v)==11:return dict(zip(['present','depth','pause','cursor','active','title','browser','vs','fade','replay'],map(int,v[1:])))
-  return None
+  return read_ui(Path('/game/retail-replay-state.tsv'))
  def wait(predicate,seconds):
   end=time.monotonic()+seconds
   while time.monotonic()<end:
@@ -39,7 +46,7 @@ def main():
   wait(lambda s:ready(s)and s['title']and s['active'],120)
   windows=subprocess.check_output(['xdotool','search','--onlyvisible','--name','Antinomy of Common Flowers'],text=True).splitlines();assert len(windows)==1;window=windows[0]
   for _ in range(12):
-   s=ui()
+   s=wait(ready,20)
    if s['cursor']==5:break
    press('Down'if s['cursor']<5 else'Up')
   else:raise ValueError('Replay menu cursor not reached')
