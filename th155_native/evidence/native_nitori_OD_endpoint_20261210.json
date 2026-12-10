@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "scope": "Accept the user's damage-scaled whole-route ending criterion after GPU replay.",
+  "accepted_criterion": "Whole-route clears, original ending and return to title with declared test damage multiplier; user accepted 2026-12-10",
+  "route": "nitori",
+  "difficulty": 4,
+  "checks": {
+    "producer_ending": true,
+    "complete_GPU_route": true,
+    "full_route_start_zero": true,
+    "same_route": true,
+    "matching_phase_transitions": true,
+    "matching_damage_calls": true,
+    "declared_multiplier": true,
+    "actual_scaled_arguments": true,
+    "same_inputs": true,
+    "same_profile": true,
+    "same_resources": true,
+    "plan_bindings": true,
+    "fixture_unchanged": true,
+    "no_missing_GPU_channels": true
+  },
+  "stage_count": 5,
+  "frames": 15767,
+  "multiplier": 100,
+  "player_damage_percent": 100,
+  "damage_calls": 34,
+  "player_damage_calls": 0,
+  "phase_transitions": 45,
+  "producer_report_sha256": "222a0bf6f6a2faf97d392c9f68f294d98eaddee4ba4aae77cec2546c77c0f9dd",
+  "GPU_report_sha256": "8fea1006557f1a93d9ba9c746226685aca7767d2a1acdcf452601cb621a28d00",
+  "physical_sha256": "f6a3b778dc96f689f31e53ef8be7ffeff45ca40ac4d7aeba53fee49e36c42966",
+  "producer": "artifacts\\nitori-OD-damage100",
+  "gpu": "artifacts\\nitori-OD-damage100-gpu",
+  "profile_provenance": {
+    "test_fixture": true,
+    "proof": "artifacts\\nitori-OD-prefix\\fixture-proof.json",
+    "proof_sha256": "38136abad76cad6363ddca955a639d1235288ebf7c1f5960f38f7957311b25a4",
+    "changed_leaves": [
+      "Imported pre-edited OD checkpoint profile from pinned delivery; no additional profile editing"
+    ],
+    "natural_unlock_accepted": false
+  },
+  "unmodified_combat_accepted": false,
+  "natural_unlock_accepted": false,
+  "original_pixels_compared": false,
+  "verifier_sha256": "5138ee9fae5580f245ccc26f74f267ec47c6584dfd8b50875342a48b7c9ee10c"
+}

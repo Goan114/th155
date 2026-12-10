@@ -59,8 +59,11 @@ def main():
  p.add_argument('--test-damage-multiplier',type=int,default=1,choices=range(1,101),help='Explicit final-STG ending-flow fixture; not unmodified combat acceptance.')
  p.add_argument('--dump-player-closures',action='store_true',help='At the last update,serialize actual player callback prototypes for static inspection only;never load them into gameplay.')
  p.add_argument('--trace-vm-calls','--trace-player-calls',dest='trace_player_calls',nargs=2,type=int,default=[0,0],metavar=('FIRST','LAST'),help='Bounded VM call trace with player snapshots;stripped debug locals may prevent actor filtering. No actor callbacks are replaced.')
+ p.add_argument('--damage-scope',choices=['jyoon-final','story-route'],default='jyoon-final',help='Declared isolated damage test: original final Jyoon phase or all selected STORY fights.')
+ p.add_argument('--test-player-damage-percent',type=int,choices=[0,100],default=100,help='Declared isolated test: incoming damage percentage, zero for scripted survival phases.')
  a=p.parse_args();assert 3290<=a.frames<=200000
- assert a.test_damage_multiplier==1 or (a.route=='jyoon' and a.inputs and a.complete_route)
+ assert a.test_player_damage_percent==100 or a.test_damage_multiplier>1
+ assert a.test_damage_multiplier==1 or (a.inputs and a.complete_route and (a.damage_scope=='story-route' or a.route=='jyoon'))
  output=fresh_output(a.output);output.mkdir();bank=output/'assets';resource_lease=None
  if a.resource_cache:
   from native_replay_workspace import Lease
@@ -168,7 +171,7 @@ local traceHook=function(event,source,line,name){
  from native_story_damage_test import script as damage_script,declaration as damage_declaration
  damage_fixture=b''
  if a.test_damage_multiplier!=1:
-  damage_fixture=damage_script(a.test_damage_multiplier)
+  damage_fixture=damage_script(a.test_damage_multiplier,a.damage_scope,a.test_player_damage_percent)
   probe=probe.replace(b'local packet=advance(l,r,f);',b'local packet=advance(l,r,f);endpointDamageApply(frame);')
  entry=clock+(a.assets/'battle_host.nut').read_bytes()+damage_fixture+probe
  (bank/'battle_host.nut').write_bytes(entry);(output/'entry.nut').write_bytes(entry);shutil.copyfile(Path(__file__),output/'verifier.py')
@@ -186,7 +189,7 @@ local traceHook=function(event,source,line,name){
  plan['expected_difficulty']=a.expected_difficulty
  plan['initial_stage']=a.initial_stage
  plan['acceptance_scope']='full-route'if a.initial_stage==0 else'checkpoint-to-ending'
- plan['damage_test']=damage_declaration(a.test_damage_multiplier)
+ plan['damage_test']=damage_declaration(a.test_damage_multiplier,a.damage_scope,a.test_player_damage_percent)
  if damage_fixture:plan['damage_fixture_sha256']=hashlib.sha256(damage_fixture).hexdigest()
  plan['initial_profile_provenance']=profile_provenance(a.fixture_proof,fixture)
  if resource_lease:plan['resource_cache']=dict(path=str(a.resource_cache),plan_sha256=sha(a.resource_cache/'plan.json'),cold_process_per_run=True,battle_state_restored=False,immutable_manifest_not_modified=True)

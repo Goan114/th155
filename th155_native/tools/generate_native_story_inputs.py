@@ -45,9 +45,12 @@ def main():
  p.add_argument('--stop-after-namazu-mode-updates',type=int,default=0,help='End this input experiment after observed Jyoon OD mode updates; not a route-clear acceptance.')
  p.add_argument('--expected-initial-stage',type=int,help='Check the stage selected through original STORY UI.')
  p.add_argument('--expected-spell',type=int,choices=range(3),help='Check the spell selected through original STORY UI.')
+ p.add_argument('--damage-scope',choices=['jyoon-final','story-route'],default='jyoon-final',help='Declared isolated damage test: original final Jyoon phase or all selected STORY fights.')
+ p.add_argument('--test-player-damage-percent',type=int,choices=[0,100],default=100,help='Declared isolated test: incoming damage percentage, zero for scripted survival phases.')
  a=p.parse_args();assert 3290<a.frames<=200000
  assert not a.debug_stg_resources or (a.route=='jyoon' and a.namazu_shooter)
- assert a.test_damage_multiplier==1 or (a.route=='jyoon' and a.namazu_shooter and not a.debug_stg_resources)
+ assert a.test_player_damage_percent==100 or a.test_damage_multiplier>1
+ assert a.test_damage_multiplier==1 or (not a.debug_stg_resources and (a.damage_scope=='story-route' or (a.route=='jyoon' and a.namazu_shooter)))
  assert a.prefix_frames is None or a.prefix is not None
  available,index,count=fixture_route(a.assets,a.fixture,a.route,a.expected_difficulty)
  opening=[]
@@ -306,7 +309,7 @@ local dodge=function(p,q,stg=false){
  from native_story_damage_test import script as damage_script,declaration as damage_declaration
  damage_fixture=b''
  if a.test_damage_multiplier!=1:
-  damage_fixture=damage_script(a.test_damage_multiplier)
+  damage_fixture=damage_script(a.test_damage_multiplier,a.damage_scope,a.test_player_damage_percent)
   policy=policy.replace(b'advance(l,r,f);',b'advance(l,r,f);endpointDamageApply(frame);')
  entry=clock+(a.assets/'battle_host.nut').read_bytes()+damage_fixture+policy
  (bank/'battle_host.nut').write_bytes(entry);(output/'entry.nut').write_bytes(entry);shutil.copyfile(Path(__file__),output/'generator.py')
@@ -317,7 +320,7 @@ local dodge=function(p,q,stg=false){
  write(effective_manifest,manifest)
  plan=dict(route=a.route,available_routes=available,selected_index=index,stages=count,assets_manifest_sha256=sha(a.assets/'manifest.json'),effective_manifest_sha256=sha(effective_manifest),driver_sha256=sha(a.driver),entry_sha256=sha(output/'entry.nut'),generator_sha256=sha(Path(__file__)),
   fixture=str(a.fixture),fixture_sha256={n:sha(a.fixture/n)for n in ['system.dat','score.dat']},keyboard_only=not a.debug_stg_resources and a.test_damage_multiplier==1,physical_feedback_only=not a.debug_stg_resources and a.test_damage_multiplier==1,actor_or_outcome_writes=a.debug_stg_resources or a.test_damage_multiplier!=1,clock='16ms/update',producer_max_frames=a.frames)
- plan['damage_test']=damage_declaration(a.test_damage_multiplier)
+ plan['damage_test']=damage_declaration(a.test_damage_multiplier,a.damage_scope,a.test_player_damage_percent)
  if damage_fixture:plan['damage_fixture_sha256']=hashlib.sha256(damage_fixture).hexdigest()
  plan['debug_resource_refill']=dict(enabled=a.debug_stg_resources,scope='Own final-STG team resources only',values=dict(life=9999,regain_life=9999,mp=1000,mp_stop=0,sp=2000),enemy_life_written=False,outcome_or_scene_written=False,normal_acceptance_allowed=not a.debug_stg_resources)
  plan['physical_policy']=dict(name=a.policy,approach_distance=a.approach_distance,melee_distance=a.melee_distance,prefer_slave=a.prefer_slave,vary_after_continue=a.vary_after_continue,spell_policy=a.spell_policy,shion_survival=a.shion_survival,forced_spell_defense=a.forced_spell_defense,forced_spell_guard=a.forced_spell_guard,forced_spell_close=a.forced_spell_close,shion_barrier=a.shion_barrier,shion_dodge=a.shion_dodge,avoid_jyoon_air_shot=a.avoid_jyoon_air_shot)

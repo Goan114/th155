@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "scope": "Accept the user's damage-scaled whole-route ending criterion after GPU replay.",
+  "accepted_criterion": "Whole-route clears, original ending and return to title with declared test damage multiplier; user accepted 2026-12-10",
+  "route": "tenshi",
+  "difficulty": 4,
+  "checks": {
+    "producer_ending": true,
+    "complete_GPU_route": true,
+    "full_route_start_zero": true,
+    "same_route": true,
+    "matching_phase_transitions": true,
+    "matching_damage_calls": true,
+    "declared_multiplier": true,
+    "actual_scaled_arguments": true,
+    "same_inputs": true,
+    "same_profile": true,
+    "same_resources": true,
+    "plan_bindings": true,
+    "fixture_unchanged": true,
+    "no_missing_GPU_channels": true
+  },
+  "stage_count": 5,
+  "frames": 16757,
+  "multiplier": 100,
+  "player_damage_percent": 100,
+  "damage_calls": 19,
+  "player_damage_calls": 0,
+  "phase_transitions": 45,
+  "producer_report_sha256": "ec6e44031e1a34c44272bbc2c6459e2bc6d24f19dee82ceecb12be8e0a08980b",
+  "GPU_report_sha256": "f9940e7400dd0fd7113dc847eb351db63fc83733246d937d5360de72a48a61c0",
+  "physical_sha256": "6dea003c064437fd037270725442dac9f935cf3537b75de4e12c445a4f5f979d",
+  "producer": "artifacts\\tenshi-OD-damage100",
+  "gpu": "artifacts\\tenshi-OD-damage100-gpu",
+  "profile_provenance": {
+    "test_fixture": true,
+    "proof": "artifacts\\od-flow-profile\\proof.json",
+    "proof_sha256": "3030ca2e032fd40f4ce2df933e0a5074e944cccc98358d82696c9d462db9f1fb",
+    "changed_leaves": [
+      {
+        "path": "story.futo.overdrive",
+        "before": 0,
+        "after": 1
+      },
+      {
+        "path": "story.tenshi.overdrive",
+        "before": 0,
+        "after": 1
+      },
+      {
+        "path": "story.yukari.overdrive",
+        "before": 0,
+        "after": 1
+      }
+    ],
+    "natural_unlock_accepted": false
+  },
+  "unmodified_combat_accepted": false,
+  "natural_unlock_accepted": false,
+  "original_pixels_compared": false,
+  "verifier_sha256": "5138ee9fae5580f245ccc26f74f267ec47c6584dfd8b50875342a48b7c9ee10c"
+}

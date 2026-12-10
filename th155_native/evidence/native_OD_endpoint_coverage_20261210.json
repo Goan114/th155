@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-10",
+  "accepted_criterion": "User requested numerical tuning; successful full-route/ending/title flow counts as completed",
+  "passed": true,
+  "completed": 5,
+  "total": 5,
+  "percentage": 100,
+  "rows": [
+    {
+      "route": "nitori",
+      "passed": true,
+      "stages": 5,
+      "frames": 15767,
+      "damage_multiplier": 100,
+      "player_damage_percent": 100,
+      "evidence": "evidence\\native_nitori_OD_endpoint_20261210.json",
+      "sha256": "7ca2963e323f75006c24cdee8ff984fe974f091daea01d42d74f06fd7624d084"
+    },
+    {
+      "route": "mamizou",
+      "passed": true,
+      "stages": 5,
+      "frames": 18512,
+      "damage_multiplier": 100,
+      "player_damage_percent": 100,
+      "evidence": "evidence\\native_mamizou_OD_endpoint_20261210.json",
+      "sha256": "7b9302223645e77699a5d8099161bfd25ea98b75733e662eb7415d2fe84e30b0"
+    },
+    {
+      "route": "futo",
+      "passed": true,
+      "stages": 5,
+      "frames": 16532,
+      "damage_multiplier": 100,
+      "player_damage_percent": 100,
+      "evidence": "evidence\\native_futo_OD_endpoint_20261210.json",
+      "sha256": "54208f9fda48cf84cf281dff316e842b81ec077fb8b563bf42799374b293171e"
+    },
+    {
+      "route": "tenshi",
+      "passed": true,
+      "stages": 5,
+      "frames": 16757,
+      "damage_multiplier": 100,
+      "player_damage_percent": 100,
+      "evidence": "evidence\\native_tenshi_OD_endpoint_20261210.json",
+      "sha256": "9eecbc5a0682bb0a51072f0ea4734f6ad00957925f171c6159232251872d6ade"
+    },
+    {
+      "route": "yukari",
+      "passed": true,
+      "stages": 2,
+      "frames": 18197,
+      "damage_multiplier": 100,
+      "player_damage_percent": 0,
+      "evidence": "evidence\\native_yukari_OD_endpoint_20261210.json",
+      "sha256": "6eec982acf741dbcc2c55a61c6eb8909028838c64cafba6488f63aa5dec310d4"
+    }
+  ],
+  "shared_resource_bank": true,
+  "normal_runtime_numbers_changed": false,
+  "OD_natural_unlock_history_not_rewritten": true,
+  "three_trial_verifier_audit": {
+    "required_after_three_unpassed_inputs": true,
+    "report": "artifacts/nitori-OD-verifier-audit/report.json",
+    "passed": true,
+    "matching_state_transitions": 225,
+    "damage_test_switch_authorized_by_user": true
+  },
+  "reproducible_private_profile_verified": true,
+  "remaining_goal_work": [
+    "Additional story stage/spell selection branches beyond default opening",
+    "Original runtime comparison where a concrete new discrepancy is found"
+  ],
+  "goal_kept_active": true
+}

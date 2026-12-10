@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "scope": "Accept the user's damage-scaled whole-route ending criterion after GPU replay.",
+  "accepted_criterion": "Whole-route clears, original ending and return to title with declared test damage multiplier; user accepted 2026-12-10",
+  "route": "yukari",
+  "difficulty": 4,
+  "checks": {
+    "producer_ending": true,
+    "complete_GPU_route": true,
+    "full_route_start_zero": true,
+    "same_route": true,
+    "matching_phase_transitions": true,
+    "matching_damage_calls": true,
+    "declared_multiplier": true,
+    "actual_scaled_arguments": true,
+    "same_inputs": true,
+    "same_profile": true,
+    "same_resources": true,
+    "plan_bindings": true,
+    "fixture_unchanged": true,
+    "no_missing_GPU_channels": true,
+    "incoming_damage_fixture_matches": true
+  },
+  "stage_count": 2,
+  "frames": 18197,
+  "multiplier": 100,
+  "player_damage_percent": 0,
+  "damage_calls": 8,
+  "player_damage_calls": 19,
+  "phase_transitions": 20,
+  "producer_report_sha256": "2d9e266d85128991066a4f04e4e78a50f385b90496b5a6a0db6d0d4feb4978fc",
+  "GPU_report_sha256": "08ab1d0a2adc20497835082312354559095732db1bfa7d24a06c0c0292707fe4",
+  "physical_sha256": "67b2e18de0d300ec6f198079ad20da5837ab5c693ad29732fa54ebe0a0e0bd18",
+  "producer": "artifacts\\yukari-OD-survival-test",
+  "gpu": "artifacts\\yukari-OD-survival-test-gpu",
+  "profile_provenance": {
+    "test_fixture": true,
+    "proof": "artifacts\\od-flow-profile\\proof.json",
+    "proof_sha256": "3030ca2e032fd40f4ce2df933e0a5074e944cccc98358d82696c9d462db9f1fb",
+    "changed_leaves": [
+      {
+        "path": "story.futo.overdrive",
+        "before": 0,
+        "after": 1
+      },
+      {
+        "path": "story.tenshi.overdrive",
+        "before": 0,
+        "after": 1
+      },
+      {
+        "path": "story.yukari.overdrive",
+        "before": 0,
+        "after": 1
+      }
+    ],
+    "natural_unlock_accepted": false
+  },
+  "unmodified_combat_accepted": false,
+  "natural_unlock_accepted": false,
+  "original_pixels_compared": false,
+  "verifier_sha256": "5138ee9fae5580f245ccc26f74f267ec47c6584dfd8b50875342a48b7c9ee10c"
+}

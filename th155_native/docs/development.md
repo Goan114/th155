@@ -145,3 +145,22 @@ python -X utf8 tools/check_native_story_mode_entries.py --assets build/prepared-
 本轮记录见 `evidence/native_story_mode_entries_20261209.json`。
 普通剧情不同难度的全路线通关、分歧选择与 OD 自然前置链仍在待办中。
 历史自然 OD 前置为 3/8（灵梦、魔理沙、神子），本轮不增加这个计数。
+
+## 2026-12-10 倍率通关验收
+
+用户将验收标准改为允许调整测试数值：完整通关、结局和返回通过即完成本项。
+按此标准，剩余荷取、狸猫、布都、天子、紫 OD 流程已通过 5/5，见
+`evidence/native_OD_endpoint_coverage_20261210.json`。每条都从第零关开始，
+固定输入在 GPU 重放时逐项核对关卡转换、倍率伤害调用、结局和标题返回。
+敌方伤害参数乘 100；紫额外把己方受伤参数设为 0，以推进原有存活阶段。
+倍率在隔离入口中调用原有伤害方法，不写死胜利或切换结局，正常运行入口不改数值。
+
+`tools/prepare_story_od_flow_profile.py` 可从交付的 `validation/ending` 生成私有测试存档及菜单输入。
+它只补齐所需 OD 解锁标记，校验其余存档字段不变。生成器与 GPU 检查器均支持
+`--test-damage-multiplier 100 --damage-scope story-route`，紫另加
+`--test-player-damage-percent 0`。紫的输入生成还使用 `--shion-survival --forced-spell-defense`。
+
+通关验收读取 `tools/qualify_native_story_endpoint_flow.py` 的最终报告。
+旧生成报告中的 `passed=false` 保留其“普通数值验收未声明”的历史语义，
+倍率流程成功读 `endpoint_flow_complete`；最终合格报告按当前用户标准给出 `passed=true`。
+自然解锁历史记录单独保留，不混写成这次修改存档后的测试结果。
