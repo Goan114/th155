@@ -11,7 +11,10 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ['native','gpu','reference','selection','output']:p.add_argument('--'+name,type=Path,required=True)
+    p.add_argument('--scalar-audit',type=Path,help='Complete scalar comparison report, alongside the public actor/team comparison.')
+    p.add_argument('--instrumentation',type=Path,help='Frozen diagnostic build report, headers and binaries for --scalar-audit.')
     a=p.parse_args();n,g,r=a.native,a.gpu,a.reference;selection=read(a.selection);selected=selection.get('selected',selection.get('selection'))
+    if bool(a.scalar_audit)!=bool(a.instrumentation):p.error('--scalar-audit and --instrumentation must be supplied together')
     native=read(n/'report.json');gpu=read(g/'report.json');original=read(r/'reference/report.json');comparison=read(r/'comparison.json');actors=read(r/'comparison.actors.json');plan=read(r/'plan.json')
     current=ROOT/'build/prepared-resources/manifest.json'
     checks=dict(native_full_playback=native['passed'],GPU_every_update=gpu['passed']and gpu['window']['updates']==gpu['window']['rendered_frames']and gpu['window']['frames_with_missing_visuals']==0,
@@ -37,7 +40,28 @@ def main():
         cols=line.split();motions.setdefault((int(cols[4]),int(cols[5])),set()).add(int(cols[12]))
     metadata=native['metadata'];motion_rows=[dict(side=side,role='slave'if role else'master',character=metadata['slave_name'if role else'master_name'][side],motions=sorted(ids))for(side,role),ids in sorted(motions.items())]
     refs=[n/'report.json',g/'report.json',r/'comparison.json',r/'comparison.actors.json',r/'reference/report.json',r/'plan.json',a.selection]
-    files=[f for directory in [n,g,r,a.selection.parent]for f in directory.rglob('*')if f.is_file()]
+    scalar=None
+    if a.scalar_audit:
+        audit=read(a.scalar_audit);build_path=a.instrumentation/'instrumentation-build.json';build=read(build_path)
+        expected_inputs={str(n/'audit.txt'):sha(n/'audit.txt'),str(r/'retail-replay-state.tsv'):sha(r/'retail-replay-state.tsv')}
+        header_names={'script_state_digest.h','native_script_state_audit.h','retail_script_state_audit.h','watch-fields.h'}
+        headers={Path(name.replace('\\','/')).name:digest for name,digest in build['sources'].items()if Path(name.replace('\\','/')).name in header_names}
+        # The mutable build directory may already contain a later diagnostic.
+        # Validate the executable archived with this capture instead.
+        checks['native_drivers_bound']=native['driver_sha256']==sha(a.instrumentation/'diagnostic-driver.exe')and gpu['driver_sha256']==sha(Path(gpu['command'][0]))
+        checks.update(scalar_full_comparison=audit['passed']and not audit['partial']and audit['paired_rows']==actors['compared_rows']and audit['mismatch_rows']==audit['missing_rows']==audit['extra_rows']==0 and not audit['instrumentation_errors'],
+            scalar_inputs_bound=audit['input_sha256']==expected_inputs,
+            diagnostic_native_bound=native['driver_sha256']==build['outputs']['th155-audit-input.exe']==sha(a.instrumentation/'diagnostic-driver.exe'),
+            diagnostic_original_bound=plan['DLL_sha256']==build['outputs']['retail-script-state.dll']==sha(a.instrumentation/'diagnostic-observer.dll'),
+            diagnostic_sources_bound=headers.keys()==header_names and all(sha(a.instrumentation/name)==digest for name,digest in headers.items())and plan['DLL_source_sha256']==next(digest for name,digest in build['sources'].items()if name.replace('\\','/').endswith('/retail_script_state.cpp')),
+            diagnostic_compiler=build['compiler']=='VS2015 Update3 190024210 x86 /fp:strict'and build['diagnostic_only'],
+            diagnostic_stock_GPU_bound=gpu['driver_sha256']==build['production_binaries']['th155-native.exe'])
+        scalar=dict(paired_rows=audit['paired_rows'],paired_field_slots=audit['paired_field_slots'],fields_by_schema=audit['fields_by_schema'],hash_algorithm=audit['hash_algorithm'],limits=audit['limits'])
+        refs += [a.scalar_audit,build_path]
+    directories=[n,g,r,a.selection.parent]+([a.instrumentation]if a.instrumentation else[])
+    files={f.resolve()for directory in directories for f in directory.rglob('*')if f.is_file()}
+    stages=dict(native_playback=bool(checks['native_full_playback']),GPU_playback=bool(checks['GPU_every_update']and checks['native_GPU_identical']),original_actor_team_pair=all(checks[k]for k in ['original_natural_return','all_actor_words_match','all_typed_team_words_match','immutable_replay','current_resources','original_tuple','frozen_source_bound','native_drivers_bound','comparison_traces_bound','comparison_reports_bound','original_VM_values_unchanged','shared_private_worker']))
+    if a.scalar_audit:stages['original_scalar_pair']=all(checks[k]for k in ['scalar_full_comparison','scalar_inputs_bound','diagnostic_native_bound','diagnostic_original_bound','diagnostic_sources_bound','diagnostic_compiler','diagnostic_stock_GPU_bound'])
     passed=all(checks.values());result=dict(scope=__doc__,passed=passed,completed=int(passed),total=1,percentage=100*int(passed),checks=checks,
         masters=metadata['master_name'],slaves=metadata['slave_name'],track_frames=native['track_frames'],replay_sha256=native['replay_sha256'],actor_rows=actors['compared_rows'],actor_fields=actors['fields'],
         team_rows=comparison['compared_team_rows'],typed_team_values=comparison['typed_resource_values'],team_fields=fields,
@@ -45,7 +69,7 @@ def main():
         resource_manifest_sha256=native['base_manifest_sha256'],driver_sha256=dict(input=native['driver_sha256'],GPU=gpu['driver_sha256']),
         original_observer=dict(DLL_sha256=plan['DLL_sha256'],source_sha256=plan['DLL_source_sha256'],instrumentation='Present dispatch interception for read-only sampling in isolated process; no VM calls or actor/input/clock/random replacement.'),
         references={f.as_posix():sha(f)for f in refs},verifier_sha256=sha(Path(__file__)),inventory=dict(files=len(files),bytes=sum(f.stat().st_size for f in files),full_resource_copies=0),
-        pixels=False,whole_character_or_game_complete=False,limits=['Only listed actor fields and typed team slots; character-internal counters, children and other branches are separate requirements.','Recorded partner metadata or constant state does not prove active partner behavior.','Present state sampling is not framebuffer or pixel equality.'])
+        stages=stages,stage_progress=dict(completed=sum(stages.values()),total=len(stages),percentage=100*sum(stages.values())/len(stages)),scalar_audit=scalar,pixels=False,whole_character_or_game_complete=False,limits=['Only listed actor fields, typed team slots and optional primitive actor-slot digests; opaque object contents, children and other branches are separate requirements.','Recorded partner metadata or constant state does not prove active partner behavior.','Present state sampling is not framebuffer or pixel equality.'])
     a.output.write_bytes((json.dumps(result,indent=2)+'\n').encode());print(json.dumps({k:result[k]for k in ['passed','completed','total','actor_rows','team_rows','typed_team_values']}));return 0 if passed else 1
 
 

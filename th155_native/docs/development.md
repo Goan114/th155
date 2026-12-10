@@ -81,6 +81,13 @@ WSL 挂载目录的临时 `ENODATA` 读取故障仅跳过本次 UI 采样，保�
 `--partial` 始终不判通过，仅供定位。首次闭环及输入指令重复注册修复见
 `evidence/native_input_command_registration_20261211.json`。
 
+整场验收可将标量比较一并绑定：给 `qualify_native_replay_scout.py` 增加
+`--scalar-audit <full-audit.json> --instrumentation <冻结诊断目录>`。该目录保存
+`instrumentation-build.json`、`diagnostic-driver.exe`、`diagnostic-observer.dll` 及
+三个诊断头和 `watch-fields.h`；文件哈希须对应实际捕获。诊断程序以后重新构建时，
+旧证据使用自己的冻结程序核对。报告分别列原生播放、GPU播放、原版演员／队伍配对、
+原版内部标量配对四项进度；不使用缺少返回确认的捕获判完整通过。
+
 该修复跳过原版 actor 模块初始化后重复执行的 `input_command.nut`，保留原始
 0..6 指令编号，减少每次输入更新中的重复模式匹配。`prepare_resources.py` 同步
 固定并生成修复后的宿主脚本；该次修复的资源清单为
@@ -758,3 +765,27 @@ flag5.arm.hitResult & 1后才调用target.DamageGrab_Common；原版HitActor
 ```powershell
 python tools/audit_native_koishi_grab_hit_gate.py --game D:\Touhou-project\Game\th155-1.21b --assets build/prepared-resources --output artifacts/NEW-koishi-gate.json
 ```
+
+## 真实录像：魔理沙／河童，搭档天子／一轮的内部标量
+
+`evidence/native_replay_marisa_nitori_scalars_20261211.json` 的四项清单4/4通过。
+原始双轨8735／8734更新，从自然标题、录像菜单完整播放并返回；原生10342次物理更新，
+GPU每次更新绘制，输入、演员和团队轨迹逐字节一致，没有缺失绘制通道。
+原版34936条演员状态、17468条队伍记录（331892个带类型数值）无差异。
+四个演员类分别194／198／195／196个声明槽，共6838722个槽位参与34936条摘要比较，
+全部一致；原始数值及空值有区分，不透明引用不比较内容。天子及一轮均有实际主动招式，
+但这些见证不代表四个人物的全部条件、子对象或像素完成。
+
+原版首次观察时限300秒，在最后返回前被工具终止；已采34496条摘要无差异但缺440条，
+明确不通过。保留该捕获，改观察预算480秒重新冷启动，完整通过；没有修改原版时钟、
+演员、录像或游戏实现。源码及预处理的四个人物本体／弹幕共8份编译脚本逐字节一致。
+把标量比较报告的一个输入哈希改成错误值后，整场验收器拒绝并返回退出码1；
+真实捕获没有改动。工具负对照、超时审计及本阶段文件体积见同名前缀的audit证据。
+
+```powershell
+python tools/compare_script_state_audit.py --native artifacts/replay-scout-marisa-nitori-native/audit.txt --original artifacts/replay-scout-marisa-nitori-original-complete/retail-replay-state.tsv --output artifacts/replay-scout-marisa-nitori-original-complete/full-audit.json
+python tools/qualify_native_replay_scout.py --native artifacts/replay-scout-marisa-nitori-native --gpu artifacts/replay-scout-marisa-nitori-gpu --reference artifacts/replay-scout-marisa-nitori-original-complete --selection artifacts/replay-scout-selection06/plan.json --scalar-audit artifacts/replay-scout-marisa-nitori-original-complete/full-audit.json --instrumentation artifacts/replay-scout-marisa-nitori-instrumentation --output artifacts/NEW-marisa-nitori-check.json
+```
+
+下一份华扇／哆来咪（搭档灵梦／华扇）原生和GPU已通过2/4，原版配对另行进行。
+其中后台华扇仅3910待机，不计作主动人物覆盖。狸猫符卡受击回调仍10/11。

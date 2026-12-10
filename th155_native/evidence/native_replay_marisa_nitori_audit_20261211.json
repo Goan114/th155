@@ -1,0 +1,46 @@
+{
+  "scope": "Supporting provenance, verifier sensitivity and bounded inventory for the Marisa/Nitori replay.",
+  "passed": true,
+  "game_fix_candidates": 0,
+  "production_binaries_changed": false,
+  "original_300_second_capture_accepted": false,
+  "original_480_second_capture_accepted": true,
+  "script_identity_count": 8,
+  "whole_character_or_game_accepted": false,
+  "references": {
+    "evidence/native_replay_marisa_nitori_scalars_20261211.json": "6c9825c7d864579baf2c51c597bedf45bc587833a2a6677f5a7206fb1f53caf9",
+    "artifacts/replay-scout-marisa-nitori-original/timeout-audit.json": "cc7e15dcff824f00c5ea62676a6a2479cdebfadc17ed39e07fd79e0b89bc5378",
+    "artifacts/replay-scout-marisa-nitori-instrumentation/script-pins.json": "d67da894458a94cb915e79f8a9a6b676ed32854fcf163d660a553204b209aceb",
+    "artifacts/replay-scout-marisa-nitori-original-complete/qualifier-sensitivity/report.json": "cac4c3de8eb5b94fa546c35c12175a629bb65b571013ae957949cb8d5ab49f0d"
+  },
+  "inventory": {
+    "files": 97,
+    "bytes": 52399811,
+    "directories": [
+      "artifacts/replay-scout-selection06",
+      "artifacts/replay-scout-marisa-nitori-native",
+      "artifacts/replay-scout-marisa-nitori-gpu",
+      "artifacts/replay-scout-marisa-nitori-original",
+      "artifacts/replay-scout-marisa-nitori-original-complete",
+      "artifacts/replay-scout-marisa-nitori-instrumentation"
+    ],
+    "full_resource_copies": 0
+  },
+  "next_case": {
+    "selection": "artifacts/replay-scout-selection07/plan.json",
+    "native": "artifacts/replay-scout-kasen-doremy-native",
+    "GPU": "artifacts/replay-scout-kasen-doremy-gpu",
+    "original": "artifacts/replay-scout-kasen-doremy-original",
+    "container": "th155-main-kasen-doremy-reference",
+    "completed": 2,
+    "total": 4,
+    "percentage": 50,
+    "original_acceptance_pending": true
+  },
+  "mamizou_spellA": {
+    "completed": 10,
+    "total": 11,
+    "percentage": 90.9090909090909,
+    "callback_still_pending": true
+  }
+}
