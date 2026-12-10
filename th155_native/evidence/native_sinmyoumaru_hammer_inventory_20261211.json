@@ -1,0 +1,8 @@
+{
+  "scope": "All artifacts/sinmyoumaru-climax* outputs, including three failed controller pilots, controller audit, physical producer, frozen runs and reference.",
+  "files": 141,
+  "bytes": 102116998,
+  "full_resource_copies": 0,
+  "three_failed_trials_audited_before_next_candidate": true,
+  "game_repair_candidates": 0
+}

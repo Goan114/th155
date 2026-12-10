@@ -58,7 +58,7 @@
     "Kasen actual occult catch/forced-damage positive control matches171 original samples. Native protected SpellA trial launches its occult shot during the armed window without stock loss; full original pairing of that protected input remains pending. This trial found a real missing result portrait registry and its natural repair is separately accepted.",
     "Original protected Kasen replay completes2822 updates/return:471 paired team samples and674 actor/projectile samples match.43 armed-window projectile samples have hitResult0 and takes0..3, with return without capture. Ordinary ShotCounter is inapplicable because original Kasen2509 take attackLV is0 in all4 takes; its guard exits before changing cancelCount. No actual SpellA callback firing is claimed."
   ],
-  "next": "Retain pending callback. Four immediate player-hit gates reject fresh child-only hitResult2. Sinmyoumaru Climax_Koduchi instead latches prior player hit in flag2 and checks it later; real timing/recovery/target-change reachability remains open. No generic shot timing rerun is warranted.",
+  "next": "Normal Sinmyoumaru hammer hit is now paired with the full original: hit5060, latch5061, owner capture5062; target motion212/212/304 is never free in this interval. Do not treat the late child call as an ordinary recovery-gap witness. Buffered cancels, target changes and other forced routes remain unexcluded; SpellA callback remains pending while other actual character conditions proceed.",
   "game_repair_candidates_attempted": 0,
   "branch_completed": false,
   "original_generic_grab_replay": "native_mamizou_spellA_original_replay_20261211.json",
@@ -68,5 +68,7 @@
   "Kasen_protected_native": "artifacts/mamizou-duel-kasen-spellA-result-message-fixed",
   "Kasen_protected_original": "native_mamizou_kasen_protected_original_20261211.json",
   "Kasen_shot_counter_audit": "native_kasen_shot_counter_audit_20261211.json",
-  "additional_player_bit_audit": "native_forced_grab_player_gates_20261211.json"
+  "additional_player_bit_audit": "native_forced_grab_player_gates_20261211.json",
+  "normal_hammer_control": "native_sinmyoumaru_hammer_capture_20261211.json",
+  "controller_three_failure_audit": "artifacts/sinmyoumaru-climax-controller-audit/report.json"
 }

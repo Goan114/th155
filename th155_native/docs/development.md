@@ -101,6 +101,37 @@ WSL 挂载目录的临时 `ENODATA` 读取故障仅跳过本次 UI 采样，保�
 --playback-repeat 3`，其余私有目录、DLL、容器参数沿用上文；原生连续工具增加
 `--command-registry` 可核对三场四个实例的七个编号。它们不代表全游戏长期运行验收。
 
+## 针妙丸锤子的命中、锁定与本体抓取
+
+`evidence/native_sinmyoumaru_hammer_capture_20261211.json` 保存正常目标的一次完整
+物理输入对照，12项检查通过。通过互攻积累真实 SP、OP，再用 C+D 发动 Last Word；
+没有修改资源、血量、动作或胜负。冻结 GPU 与保存版均重放7416次物理更新并返回
+标题；保存的5536更新双轨录像在原版自然播放并返回。
+
+原版22,144条演员状态、210,368个带类型队伍值与重建相同；同时对照父动作4900
+期间 `flag2` 所指锤子的 `flag2`、`hitResult`、`life`，51个存在样本的153个原始值
+全部一致。count5060命中玩家，5061保存命中标志，5062本体立即锁定目标并进入
+4901。目标动作依次212、212、304，按原始 IsFree（motion<=89）均不自由。
+本体的抓取早于锤子后续落地逻辑，不能只看子函数中的延迟调用就假定有恢复空隙。
+
+前三轮控制器失败后先做了工具审计：站位符号错误、受击 SP 不足，以及场外目标
+坐标与错误的 OP1000 门槛。原版要求 OP 恰好2000且 op_stop 为零；审计后纠正
+控制器才继续运行，记录在 `artifacts/sinmyoumaru-climax-controller-audit/report.json`。
+没有为这些失败修改游戏实现。此正常命中证据不证明狸猫符卡 A 回调触发，也不
+普遍排除缓冲取消、目标切换或其他强制伤害路径；狸猫专项仍10/11。
+
+子对象只读观察器可这样构建：
+
+```powershell
+tools\build_script_state_audit.cmd --child-motion 4900 --child-member flag2 --child-field flag2 --child-field hitResult --child-field life
+python tools/compare_script_state_child.py --native artifacts/NEW-native/audit.txt --original artifacts/NEW-original/retail-replay-state.tsv --build-report artifacts/NEW-original/instrumentation-build.json --output artifacts/NEW-child.json
+```
+
+两侧直接读取声明字段并解析弱引用，不调用游戏 getter 或保留跨更新强引用。
+父动作范围外的空记录不代表对象已销毁。一个锁定标志位被篡改的负对照正确拒绝；
+同时修正了新比较器曾忽略 main 返回值的命令退出码问题。没有使用负对照作为
+实际游戏证据。所有新增实验仍复用同一资源工作区，没有新增完整资源目录。
+
 ## 铃仙 SAN 的四个实际条件
 
 `evidence/native_udonge_SAN_20261211.json` 记录四项4/4：普通 SAN 增长、正常衰减

@@ -46,14 +46,18 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
   if(battle.team[1].master_name=="udonge"){local objects=[];
    foreach(name in ["kune","box"]){local object=q[name];if(object)objects.append({kind=name,motion=object.motion,take=object.keyTake,x=object.x,y=object.y});}
    event.udonge <- {san=q.san,mode=q.san_mode,op=q.team.op,objects=objects};}
+  if(battle.team[1].master_name=="sinmyoumaru"){local hammer=q.motion==4900?q.flag2:null;
+   event.sinmyoumaru <- {motion=q.motion,take=q.keyTake,target_motion=a.motion,target_free=a.IsFree(),
+    hammer=hammer?{x=hammer.x,y=hammer.y,take=hammer.keyTake,hit=hammer.hitResult,latched=hammer.flag2}:null};}
   foreach(v in targets)event.targets.append({id=v.id,kind=v.kind,motion=v.motion,life=v.life});
   if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,state=battle.state,count=battle.count,
    round=battle.round,win=clone battle.win,stock=event.stock,revive=event.revive,handler=event.handler,targets=targets,teams=[]};
    row.kasen_object <- event.kasen_object;
    if("futo"in event)row.futo <- event.futo;
    if("udonge"in event)row.udonge <- event.udonge;
+   if("sinmyoumaru"in event)row.sinmyoumaru <- event.sinmyoumaru;
    foreach(t in battle.team){local p=t.current;row.teams.append({master=t.master_name,slave=t.slave_name,
-    role=p==t.master?"master":"slave",life=t.life,regain_life=t.regain_life,enable_regain=t.enable_regain,sp=t.sp,sp_max=t.sp_max,spell_active=t.spell_active,
+    role=p==t.master?"master":"slave",life=t.life,regain_life=t.regain_life,enable_regain=t.enable_regain,sp=t.sp,sp_max=t.sp_max,sp_max2=t.sp_max2,op=t.op,op_stop=t.op_stop,spell_use_count=t.spell_use_count,spell_active=t.spell_active,
     device=t.input.GetLastDevice(),x=p.x,y=p.y,direction=p.direction,motion=p.motion,free=p.IsFree(),damage=p.IsDamage(),
     input={x=t.input.x,y=t.input.y,b0=t.input.b0,b1=t.input.b1,b2=t.input.b2,b3=t.input.b3}});
     if("chant"in p)row.teams.top().chant <- p.chant;
@@ -134,6 +138,29 @@ class Policy:
         expected='marisa'if self.case=='kasen-owner-hit'else'mamizou'
         if row['teams'][0]['master']!=expected:raise ValueError('Physical selection did not choose '+expected)
         p,q=row['teams'];pkeys=pads=0
+        if self.case=='sinmyoumaru-climax':
+            if q['master']!='sinmyoumaru':raise ValueError('Physical selection did not choose Sinmyoumaru')
+            if 4900<=q['motion']<5000:
+                self.cast=True;self.phase='observe';return 0,0
+            if self.cast:
+                if q['free']:
+                    if self.success_at is None:self.success_at=frame
+                    if frame-self.success_at>=180:self.returning=True
+                return 0,0
+            if q['role']=='master'and q['sp']>=q['sp_max2']and q['op']==2000 and q['op_stop']==0:
+                if q['x']<850:return 0,2
+                if q['x']>950:return 0,1
+                target=q['x']+q['direction']*200;dx=target-p['x']
+                if abs(dx)>10:return 2 if dx>0 else 1,0
+                if q['free']and frame-self.last_pulse>120:self.last_pulse=frame;self.until=frame+6
+                return 0,192 if frame<self.until else 0
+            if q['sp']>=1500:
+                dx=p['x']-q['x']
+                if abs(dx)>75:return 0,2 if dx>0 else 1
+                return 0,16 if frame%30<12 else 0
+            dx=q['x']+q['direction']*75-p['x']
+            if abs(dx)>12:return 2 if dx>0 else 1,0
+            return 16 if frame%30<12 else 0,0
         if self.case=='udonge-san':
             if q['master']!='udonge':raise ValueError('Physical selection did not choose Udonge')
             u=row['udonge']
@@ -368,7 +395,7 @@ class Policy:
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ['assets','driver','fixture','output']:p.add_argument('--'+n,type=Path,required=True)
-    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA','kasen-owner-hit','futo-dish','futo-occult','mokou-health','hijiri-chant','hijiri-interrupt','udonge-san'],default='aliens');p.add_argument('--producer',type=Path)
+    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA','kasen-owner-hit','futo-dish','futo-occult','mokou-health','hijiri-chant','hijiri-interrupt','udonge-san','sinmyoumaru-climax'],default='aliens');p.add_argument('--producer',type=Path)
     p.add_argument('--targets',default='A,B,C',help='Alien families that stop the physical controller after observed resource loss.')
     p.add_argument('--spell-attack',choices=['charged','grab'],default='charged')
     p.add_argument('--save-frame',type=int,default=0,help='Save the actual live recorder at this physical update; no actor state loaded.')
@@ -429,6 +456,9 @@ def main():
         if a.case=='udonge-san':
             moves=[i for i,k in enumerate(opening)if i>640 and any(k[j]for j in[200,203,205,208])]
             pad_navigation=dict(zip(moves,[8]*5));pad_navigation.update({moves[-1]+12:1,moves[-1]+24:1})
+        if a.case=='sinmyoumaru-climax':
+            moves=[i for i,k in enumerate(opening)if i>640 and any(k[j]for j in[200,203,205,208])]
+            pad_navigation=dict(zip(moves[:4],[8]*4))
         policy=Policy(len(opening),a.case,a.combat_frames,set(a.targets.split(',')),a.spell_attack);rows=[];mask=pmask=0;pad_down=0
         with(out/'stdout.txt').open('wb')as stdout,(out/'stderr.txt').open('wb')as stderr:
             child=subprocess.Popen([str(a.driver.resolve()),str(bank.resolve()),'-'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=stderr,bufsize=0)
@@ -446,7 +476,7 @@ def main():
                         if i in pad_navigation:physical_pad=pad_navigation[i]
                         if a.case=='kasen-owner-hit'and policy.slave_page and not policy.slave_moved:
                             keys=bytearray(256);keys[keyboard[b'right']]=128;policy.slave_moved=True
-                        if(a.case in['kasen-owner-hit','udonge-san']or a.case.startswith('futo-'))and policy.last_scene=='battle':keys=bytes(256);physical_pad=0
+                        if(a.case in['kasen-owner-hit','udonge-san','sinmyoumaru-climax']or a.case.startswith('futo-'))and policy.last_scene=='battle':keys=bytes(256);physical_pad=0
                     else:
                         for bit,scan in mapping:
                             if mask&bit:keys[scan]=128
@@ -479,6 +509,10 @@ def main():
         changes=[e for e in events if 'udonge'in e];entered=next((e for e in changes if e['udonge']['mode']),None)
         checks['actual_SAN_mode_entered']=entered is not None
         checks['actual_SAN_mode_drained']=entered is not None and any(e['frame']>entered['frame']and not e['udonge']['mode']and e['udonge']['san']==0 for e in changes)
+    if a.case=='sinmyoumaru-climax':
+        rows=[e['sinmyoumaru']for e in events if 'sinmyoumaru'in e]
+        checks['actual_hammer_player_latch']=any(r['hammer']and r['hammer']['latched']for r in rows)
+        checks['actual_target_capture']=any(r['target_motion']==304 and not r['target_free']for r in rows)
     if a.producer:
         checks['frozen_states_exact']=states==json.loads((a.producer/'states.json').read_text());checks['frozen_events_exact']=events==json.loads((a.producer/'events.json').read_text())
     if a.gpu:checks['gpu_no_missing']=window is not None and window['frames_with_missing_visuals']==0
@@ -497,7 +531,7 @@ def main():
             metadata,tracks=read_tracks((out/'recorded.rep').read_bytes())
             recording=dict(sha256=sha(out/'recorded.rep'),metadata=metadata,frames=[len(t)for t in tracks],original_save_path=saved_files[0]['path'])
             checks['two_real_tracks_saved']=len(tracks)==2 and len(tracks[0])==len(tracks[1])>0
-            checks['recording_metadata_matches_selected']=metadata['master_name']==['marisa'if a.case=='kasen-owner-hit'else'mamizou','udonge'if a.case=='udonge-san'else'futo'if a.case.startswith('futo-')else'hijiri'if a.case.startswith('hijiri-')else'mokou'if a.case=='mokou-health'else'kasen'if a.case.startswith('kasen-')else'marisa']
+            checks['recording_metadata_matches_selected']=metadata['master_name']==['marisa'if a.case=='kasen-owner-hit'else'mamizou','sinmyoumaru'if a.case=='sinmyoumaru-climax'else'udonge'if a.case=='udonge-san'else'futo'if a.case.startswith('futo-')else'hijiri'if a.case.startswith('hijiri-')else'mokou'if a.case=='mokou-health'else'kasen'if a.case.startswith('kasen-')else'marisa']
             first=next(s for s in states if s['scene']=='battle')
             checks['recording_covers_requested_update']=all(len(t)==a.save_frame-first['frame']+first['count']for t in tracks)
         if previous_replay is not None:(bank/'replay/phase1.rep').write_bytes(previous_replay)

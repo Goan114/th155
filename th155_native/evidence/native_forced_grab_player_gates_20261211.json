@@ -406,8 +406,9 @@
     "initial_flag2": false,
     "player_hit_latches_flag2": true,
     "late_grab_checks_latched_flag2": true,
-    "conclusion": "Prior-player-hit continuation remains a candidate. The live hit bit is not rechecked at the late DamageGrab_Common call. Recovery, timing and target changes require actual physical witnesses.",
-    "closed": false
+    "conclusion": "The normal positive control is now original-paired: the owner reacts to the latched hit and captures the player next update, before the late ground branch. This witness has no free update. Buffered cancels and target changes remain unexcluded; no protected SpellA hit is claimed.",
+    "closed": false,
+    "normal_route_followup": "native_sinmyoumaru_hammer_capture_20261211.json"
   },
   "original_child_contact_OR": 2,
   "source_manifest_sha256": "b85e33f2c4e2e9c13064f2700e3ccd3e0e33a8a07260c6eea368af643aec408a",

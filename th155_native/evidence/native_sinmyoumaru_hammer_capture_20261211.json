@@ -1,0 +1,445 @@
+{
+  "passed": true,
+  "completed": 12,
+  "total": 12,
+  "scope": "Qualify one ordinary hammer-hit/latch/body-capture sequence, not protected SpellA.",
+  "checks": {
+    "live_recording_GPU_passed": true,
+    "identical_frozen_physical_input": true,
+    "actual_resource_gate": true,
+    "original_full_actor_team_and_scalar_pair": true,
+    "exact_child_pair": true,
+    "hit_then_latch_then_immediate_body_lock": true,
+    "original_target_not_free_between_hit_and_lock": true,
+    "original_owner_switches_to_hit_scene": true,
+    "live_child_observer_matches_replay": true,
+    "no_protected_callback_claim": true,
+    "recorder_covers_sequence": true,
+    "no_actor_or_outcome_writes": true
+  },
+  "hit_count": 5060,
+  "latched_count": 5061,
+  "captured_count": 5062,
+  "original_target_motion": [
+    212,
+    212,
+    304
+  ],
+  "present_child_rows": 51,
+  "active_primitive_child_values": 153,
+  "live_child_pairs": 605,
+  "live_differences": [],
+  "actor_rows": 22144,
+  "typed_team_values": 210368,
+  "sources": {
+    "data/actor/sinmyoumaru.nut": {
+      "sha256": "e8ae800667efa8add7f277b292c2ec4e149ed30e7d88fd03e38a4f38d56426a9",
+      "prepared": [
+        "actor-definition-219.bin"
+      ]
+    },
+    "data/actor/sinmyoumaru_shot.nut": {
+      "sha256": "d2a0d548011714439e483663290d7349b5ed890d96095b611966aa4eed81ce5a",
+      "prepared": [
+        "actor-definition-223.bin"
+      ]
+    },
+    "data/actor/script/player_input.nut": {
+      "sha256": "32c281594dbd9e132f0e7e59f1e74ceda2effb3eb82a6d7d0f65f1f61c7aa034",
+      "prepared": [
+        "actor-definition-7.bin"
+      ]
+    },
+    "data/actor/script/player_check.nut": {
+      "sha256": "3b4bc1621ac7f9428b9c8e2c3ee69863c777c9c47f304df730c8acdbd63a57ec",
+      "prepared": [
+        "361a6a26.bin",
+        "actor-definition-4.bin"
+      ]
+    }
+  },
+  "source_words": {
+    "owner_immediate_lock": [
+      [
+        3064,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        9,
+        1,
+        0,
+        0
+      ],
+      [
+        3,
+        43,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        9,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        9,
+        2,
+        2,
+        0
+      ],
+      [
+        2,
+        10,
+        1,
+        0,
+        0
+      ],
+      [
+        32,
+        30,
+        1,
+        0,
+        0
+      ],
+      [
+        3066,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        3067,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        9,
+        1,
+        0,
+        0
+      ],
+      [
+        2,
+        8,
+        1,
+        1,
+        2
+      ],
+      [
+        304,
+        2,
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        4,
+        0,
+        0
+      ],
+      [
+        3,
+        9,
+        5,
+        0,
+        0
+      ],
+      [
+        5,
+        45,
+        5,
+        0,
+        0
+      ],
+      [
+        1,
+        6,
+        255,
+        2,
+        4
+      ],
+      [
+        3068,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        9,
+        1,
+        0,
+        0
+      ],
+      [
+        4,
+        8,
+        1,
+        1,
+        2
+      ],
+      [
+        0,
+        9,
+        3,
+        0,
+        0
+      ],
+      [
+        1,
+        9,
+        4,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        4,
+        4,
+        0
+      ],
+      [
+        0,
+        9,
+        5,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        5,
+        5,
+        0
+      ],
+      [
+        5,
+        18,
+        4,
+        4,
+        0
+      ],
+      [
+        1,
+        9,
+        5,
+        0,
+        0
+      ],
+      [
+        6,
+        9,
+        5,
+        5,
+        0
+      ],
+      [
+        0,
+        9,
+        6,
+        0,
+        0
+      ],
+      [
+        6,
+        9,
+        6,
+        6,
+        0
+      ],
+      [
+        75,
+        2,
+        7,
+        0,
+        0
+      ],
+      [
+        7,
+        17,
+        6,
+        6,
+        0
+      ],
+      [
+        6,
+        18,
+        5,
+        5,
+        0
+      ],
+      [
+        1,
+        6,
+        255,
+        2,
+        4
+      ],
+      [
+        3070,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        7,
+        8,
+        1,
+        0,
+        2
+      ],
+      [
+        1,
+        24,
+        3,
+        0,
+        0
+      ],
+      [
+        1,
+        6,
+        255,
+        2,
+        2
+      ],
+      [
+        3071,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        23,
+        255,
+        1,
+        0
+      ]
+    ],
+    "original_IsFree": [
+      [
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        9,
+        1,
+        0,
+        0
+      ],
+      [
+        89,
+        2,
+        2,
+        0,
+        0
+      ],
+      [
+        3,
+        29,
+        2,
+        1,
+        4
+      ],
+      [
+        1,
+        26,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        23,
+        1,
+        2,
+        0
+      ],
+      [
+        3,
+        28,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        26,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        23,
+        1,
+        2,
+        0
+      ],
+      [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        23,
+        255,
+        0,
+        0
+      ]
+    ]
+  },
+  "references": {
+    "artifacts\\sinmyoumaru-climax-original\\qualification.json": "ac899ed8d7931387f1a8f4e8ec386861ea6b3c6ab6eebc616b16bf758e699d0c",
+    "artifacts\\sinmyoumaru-climax-original\\full-child.json": "89c65470db49f5c61abdbb4e6a9c0f4e7bc244cc6a4c8f1f5abb88fb5fef9f27",
+    "artifacts\\sinmyoumaru-climax-original\\full-audit.json": "56cdfff33286b19cd9cb6d2f5f89565e4aa06a1ed9ed71843c88d49bb91f74e7",
+    "artifacts\\sinmyoumaru-climax-audited\\report.json": "b738163ef871f770fd731d35c8b50e3d43ba4e8c211a5e2a9e161921e4b2b990",
+    "artifacts\\sinmyoumaru-climax-recording\\report.json": "f7faefb017e452cfea037a42550c30d50b4cf8ecd01bf0d0e945825d697da189",
+    "artifacts\\sinmyoumaru-climax-gpu\\report.json": "cfd6c8911ea5ccef6de9ba32c949530a26635f9092fd1330e52583bc77f35f15",
+    "artifacts\\sinmyoumaru-climax-audited\\events.json": "118573525f82e54b5ec8ac18c9d72948b2e4d9d7a4965dc9a936b4f0e7034041",
+    "artifacts\\sinmyoumaru-climax-audited\\states.json": "7a9b4dc3124245813103f1b71dac2acb97f8bfd92d976244313efa7b0a173c08"
+  },
+  "resource_manifest_sha256": "b85e33f2c4e2e9c13064f2700e3ccd3e0e33a8a07260c6eea368af643aec408a",
+  "verifier_sha256": "cad859b4a616732b4dd1a29b2979caff14fef3f703a190647068d6ebc4e24f76",
+  "game_repair_candidates": 0,
+  "SpellA_callback_firing_accepted": false,
+  "whole_character_complete": false,
+  "pixels": false,
+  "limits": [
+    "Normal target only: no free update between first hit and immediate owner lock in this actual sequence.",
+    "Buffered cancels, target changes and other special routes are not universally excluded. Mamizou SpellA callback remains pending.",
+    "Child data cover selected parent motion4900/member flag2 and three primitive slots; absent reference is not a native destruction proof."
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "scope": "Audit before any further candidate after three failed controller trials. No game implementation was changed.",
+  "trials": [
+    {
+      "directory": "artifacts\\sinmyoumaru-climax-pilot",
+      "passed": false,
+      "reason": "Wrong initial relative facing sign prevented the intended melee alignment.",
+      "report_sha256": "d0ef4923ae7b56d70b3f98456bbc4b3dd8ea3630726aa06fdcf6afabdbf5f0bc"
+    },
+    {
+      "directory": "artifacts\\sinmyoumaru-climax-aligned",
+      "passed": false,
+      "reason": "Receiving damage alone reached at most 2002 SP and did not satisfy sp_max2=2200.",
+      "report_sha256": "2c87a4f5515d243a34382da0f9fcb16c2d6b7c69187f70b50113c3617c498b35"
+    },
+    {
+      "directory": "artifacts\\sinmyoumaru-climax-sparring",
+      "passed": false,
+      "reason": "Both SP>=2200 and OP>=1000 were treated as ready, but original Input_Master requires OP==2000. C+D fell through to D tag; actual replay shows role alternation and motion3917, not LastWord.",
+      "report_sha256": "e917d6c56ae431c57bfa383ccc0414e65bbbf4450eda3979c22cefbf60bda641"
+    }
+  ],
+  "original_input_source": "data/actor/script/player_input.nut Input_Master f3",
+  "correct_predicates": [
+    "team.op == 2000",
+    "team.op_stop == 0",
+    "team.sp >= team.sp_max2",
+    "spell inactive OR active with spell_use_count==0",
+    "command.rsv_k23",
+    "centerStop squared <=1",
+    "Cancel_Check(9)"
+  ],
+  "game_repair_candidates": 0,
+  "findings_change_game_implementation": false,
+  "next": "Use the actual OP2000 gate and read the natural resource trajectory; do not label C+D input as a LastWord witness until the original gates and motion execute.",
+  "additional_findings": [
+    "At the first SP-ready sample (physical6312), OP was already2000 but attacker X80/facing-1 produced the controller target X-120. The defender cannot move beyond the real left bound40, so alignment never completed.",
+    "Only after later round reset (OP1000) did the old controller reach a valid position and send C+D; the wrong OP predicate then allowed D-tag fallthrough.",
+    "Corrected controller first moves the attacker away from the corner, requires OP==2000/op_stop==0 and actual master, then aligns the defender within the playable arena."
+  ],
+  "local_report_sha256": "ea026da3853a517720b29bc3c19eaab1b9fddf10e5ad6141054d703ee42ea0e0",
+  "accepted_followup": "native_sinmyoumaru_hammer_capture_20261211.json"
+}
