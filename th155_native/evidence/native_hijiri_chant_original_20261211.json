@@ -1,0 +1,378 @@
+{
+  "passed": true,
+  "scope": "Qualify four natural Hijiri chant conditions against an unchanged retail replay.",
+  "checks": {
+    "native_flow": true,
+    "GPU_frozen_exact": true,
+    "unchanged_actual_recording": true,
+    "two_tracks_correct_actors": true,
+    "original_natural_return": true,
+    "original_exe_pinned": true,
+    "inputs_bound": true,
+    "current_resources": true,
+    "sample_phase": true,
+    "paired_states_match": true,
+    "substantial_pairs": true,
+    "no_state_replacement": true
+  },
+  "rows": [
+    {
+      "condition": "held_C_chants_to_five",
+      "native": true,
+      "original": true,
+      "paired": true
+    },
+    {
+      "condition": "five_skills_each_consume_one",
+      "native": true,
+      "original": true,
+      "paired": true
+    },
+    {
+      "condition": "exhausted_C_enters_chant",
+      "native": true,
+      "original": true,
+      "paired": true
+    },
+    {
+      "condition": "exhausted_stock_refills",
+      "native": true,
+      "original": true,
+      "paired": true
+    }
+  ],
+  "completed": 4,
+  "total": 4,
+  "percentage": 100.0,
+  "paired_samples": 291,
+  "mismatches": [],
+  "native_transitions": [
+    {
+      "count": 350,
+      "motion": 0,
+      "chant": 0
+    },
+    {
+      "count": 428,
+      "motion": 1100,
+      "chant": 0
+    },
+    {
+      "count": 440,
+      "motion": 212,
+      "chant": 0
+    },
+    {
+      "count": 494,
+      "motion": 37,
+      "chant": 0
+    },
+    {
+      "count": 524,
+      "motion": 0,
+      "chant": 0
+    },
+    {
+      "count": 764,
+      "motion": 3009,
+      "chant": 0
+    },
+    {
+      "count": 776,
+      "motion": 3009,
+      "chant": 1
+    },
+    {
+      "count": 806,
+      "motion": 3009,
+      "chant": 2
+    },
+    {
+      "count": 836,
+      "motion": 3009,
+      "chant": 3
+    },
+    {
+      "count": 860,
+      "motion": 3009,
+      "chant": 4
+    },
+    {
+      "count": 884,
+      "motion": 3009,
+      "chant": 5
+    },
+    {
+      "count": 902,
+      "motion": 0,
+      "chant": 5
+    },
+    {
+      "count": 920,
+      "motion": 3000,
+      "chant": 4
+    },
+    {
+      "count": 962,
+      "motion": 0,
+      "chant": 4
+    },
+    {
+      "count": 1046,
+      "motion": 3000,
+      "chant": 3
+    },
+    {
+      "count": 1088,
+      "motion": 0,
+      "chant": 3
+    },
+    {
+      "count": 1172,
+      "motion": 3000,
+      "chant": 2
+    },
+    {
+      "count": 1214,
+      "motion": 0,
+      "chant": 2
+    },
+    {
+      "count": 1298,
+      "motion": 3000,
+      "chant": 1
+    },
+    {
+      "count": 1340,
+      "motion": 0,
+      "chant": 1
+    },
+    {
+      "count": 1424,
+      "motion": 3000,
+      "chant": 0
+    },
+    {
+      "count": 1466,
+      "motion": 0,
+      "chant": 0
+    },
+    {
+      "count": 1472,
+      "motion": 3009,
+      "chant": 0
+    },
+    {
+      "count": 1484,
+      "motion": 3009,
+      "chant": 1
+    },
+    {
+      "count": 1514,
+      "motion": 3009,
+      "chant": 2
+    },
+    {
+      "count": 1544,
+      "motion": 3009,
+      "chant": 3
+    },
+    {
+      "count": 1568,
+      "motion": 3009,
+      "chant": 4
+    },
+    {
+      "count": 1592,
+      "motion": 3009,
+      "chant": 5
+    },
+    {
+      "count": 1610,
+      "motion": 0,
+      "chant": 5
+    }
+  ],
+  "original_transitions": [
+    {
+      "count": 350,
+      "motion": 0,
+      "chant": 0
+    },
+    {
+      "count": 428,
+      "motion": 1100,
+      "chant": 0
+    },
+    {
+      "count": 440,
+      "motion": 212,
+      "chant": 0
+    },
+    {
+      "count": 494,
+      "motion": 37,
+      "chant": 0
+    },
+    {
+      "count": 524,
+      "motion": 0,
+      "chant": 0
+    },
+    {
+      "count": 764,
+      "motion": 3009,
+      "chant": 0
+    },
+    {
+      "count": 776,
+      "motion": 3009,
+      "chant": 1
+    },
+    {
+      "count": 806,
+      "motion": 3009,
+      "chant": 2
+    },
+    {
+      "count": 836,
+      "motion": 3009,
+      "chant": 3
+    },
+    {
+      "count": 860,
+      "motion": 3009,
+      "chant": 4
+    },
+    {
+      "count": 884,
+      "motion": 3009,
+      "chant": 5
+    },
+    {
+      "count": 902,
+      "motion": 0,
+      "chant": 5
+    },
+    {
+      "count": 920,
+      "motion": 3000,
+      "chant": 4
+    },
+    {
+      "count": 962,
+      "motion": 0,
+      "chant": 4
+    },
+    {
+      "count": 1046,
+      "motion": 3000,
+      "chant": 3
+    },
+    {
+      "count": 1088,
+      "motion": 0,
+      "chant": 3
+    },
+    {
+      "count": 1172,
+      "motion": 3000,
+      "chant": 2
+    },
+    {
+      "count": 1214,
+      "motion": 0,
+      "chant": 2
+    },
+    {
+      "count": 1298,
+      "motion": 3000,
+      "chant": 1
+    },
+    {
+      "count": 1340,
+      "motion": 0,
+      "chant": 1
+    },
+    {
+      "count": 1424,
+      "motion": 3000,
+      "chant": 0
+    },
+    {
+      "count": 1466,
+      "motion": 0,
+      "chant": 0
+    },
+    {
+      "count": 1472,
+      "motion": 3009,
+      "chant": 0
+    },
+    {
+      "count": 1484,
+      "motion": 3009,
+      "chant": 1
+    },
+    {
+      "count": 1514,
+      "motion": 3009,
+      "chant": 2
+    },
+    {
+      "count": 1544,
+      "motion": 3009,
+      "chant": 3
+    },
+    {
+      "count": 1568,
+      "motion": 3009,
+      "chant": 4
+    },
+    {
+      "count": 1592,
+      "motion": 3009,
+      "chant": 5
+    },
+    {
+      "count": 1610,
+      "motion": 0,
+      "chant": 5
+    }
+  ],
+  "sources": {
+    "hijiri_init.nut": {
+      "prepared": "actor-definition-109.bin",
+      "sha256": "9145f0347e2941a1cf8fc43a300ce4b8d4bdc93cf77214776fbc48488f40837d"
+    },
+    "hijiri.nut": {
+      "prepared": "actor-definition-110.bin",
+      "sha256": "afe32f9388fff4fa42e23fee0840cfd4032e298194596f1fafe3f2b7f1e61f63"
+    },
+    "hijiri_base.nut": {
+      "prepared": "actor-definition-111.bin",
+      "sha256": "8efe99a8b094e40c89b1cf367786547f2477965b07d07d1497062945c200cf88"
+    }
+  },
+  "producer": "artifacts\\hijiri-chant-natural",
+  "gpu": "artifacts\\hijiri-chant-natural-gpu",
+  "recording": "artifacts\\hijiri-chant-recording",
+  "original": "artifacts\\hijiri-chant-original",
+  "manifest_sha256": "acd7ce1d163a083908bea50e7660fa08add89ef9e7d563e611ecf06c73f8faa9",
+  "original_report_sha256": "e0d259e7f805d8498a8b250937b5365e8c72f8f48899bec91bc811f9e17533c2",
+  "original_samples_sha256": "dc5d4abd7e0806f88a20cafe2a7a7691693d7b9b1f0d28b12149e9d801fdca43",
+  "verifier_sha256": "381f91b363d32f7bde8c2ebdb983e89cc9969232830563286f532675abbdb6e4",
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "normal_numbers_changed": false,
+  "limits": [
+    "Four selected stock conditions, not all skills or interruptions.",
+    "Original polling is sampled, not every-update. Coordinates compared at native serializer six-significant-digit precision."
+  ],
+  "artifact_inventory": {
+    "files": 37,
+    "bytes": 7560296,
+    "full_resource_copies": 0
+  }
+}

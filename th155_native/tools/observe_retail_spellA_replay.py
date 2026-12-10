@@ -60,7 +60,7 @@ def main():
             lo,hi=g.pair(ctrl+0x90);assert hi>=lo and(hi-lo)%8==0
             flag=g.pair(frame+0x10)[0];x,y=struct.unpack('<2f',g.read(native+0xc,8))
             actor=dict(motion=motion,take=take,x=x,y=y,hurt=(hi-lo)//8,flagState=flag)
-            for k in [b'raccoon',b'revive',b'invinGrab',b'centerStop',b'hitResult',b'hitStopTime',b'damageStopTime']:
+            for k in [b'chant',b'raccoon',b'revive',b'invinGrab',b'centerStop',b'hitResult',b'hitStopTime',b'damageStopTime']:
                 if k in f:actor[k.decode()]=scalar(g,f[k])
             if b'event_getAttack'in f:actor['event_getAttack_nonnull']=g.pair(f[b'event_getAttack'])[0]!=0x01000001
             actor['life']=scalar(g,t[b'life']);actor['sp']=scalar(g,t[b'sp'])

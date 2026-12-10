@@ -424,3 +424,28 @@ python tools/qualify_native_mokou_health.py --game D:\Touhou-project\Game\th155-
 
 此组继续复用同一个原生资源bank和只读原版输入，原版容器结束后移除；文件数量和
 体积见上述健康条件证据。EXE仍为VS2015 Update3 build24210 x86，浮点设置没有改变。
+
+
+## 白莲咏唱资源：正常获得、消耗及耗尽恢复
+
+`native_hijiri_chant_original_20261211.json`只统计四项条件，4/4通过：
+长按C进入3009并从0咏唱至5；五次中立C进入3000，各扣一次至0；
+耗尽后的C重新进入3009；继续长按恢复至5。没有修改角色字段、资源次数或正常数值。
+本组没有发现游戏实现差异，增加的是实际输入与原版验收，不能算白莲全人物完成。
+
+第二个物理设备从选人网格左、左、下、下选白莲。原生3528更新，
+冻结GPU版状态及事件相同、没有缺失绘制通道，最后回到标题且演员对象清空。
+前置共用菜单输入还包含一次实际攻击；不能把整份录像描述为无攻击场景。
+实际保存的1742更新双轨录像从原版标题自然进入并播放返回；291个状态样本配对，
+双方动作、生命、可恢复生命、恢复开关、符力、坐标及白莲咏唱次数均相同。
+坐标只比较原生序列化器的六位有效数字，轮询不代表逐更新、同一Present或像素一致。
+初始化／结束过渡的空演员读取错误保留在原版报告中，不作为已配对样本。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-hijiri --case hijiri-chant --combat-frames 3600
+python tools/qualify_native_hijiri_chant.py --game D:\Touhou-project\Game\th155-1.21b --assets build/prepared-resources --producer artifacts/hijiri-chant-natural --gpu artifacts/hijiri-chant-natural-gpu --recording artifacts/hijiri-chant-recording --original artifacts/hijiri-chant-original --output artifacts/NEW-hijiri-check.json
+```
+
+共用输入生成器追加的观察字段不改变游戏状态；原版观察器只读新增chant。
+编译器、二进制、资源清单和正常运行数值未改变。下一组针对受击中断与搭档切换，
+不把本组默认资源循环代替这些条件验收。狸猫特殊回调阶段仍10/11。
