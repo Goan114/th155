@@ -934,3 +934,16 @@ GPU无缺失绘制通道。物理4548保存真实双轨2870更新录像，原版
 tools\build_script_state_audit.cmd --watch-field mukon_charge --watch-field mukon_se --array-member back_hole --array-field flag5.damage --array-field count --array-field flag3 --array-field flag5.shotRot --array-field flag1 --array-field flag5.shotRotSpeed
 python tools/qualify_native_doremy_owner_hit.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/doremy-owner-hit-marisa --recording artifacts/doremy-owner-hit-recording --gpu artifacts/doremy-owner-hit-gpu --native artifacts/doremy-owner-hit-native --original artifacts/doremy-owner-hit-original --output artifacts/NEW-owner-hit-check.json
 ```
+
+## EFT 非空参数限制的调用排查
+
+`native_effect_parameter_triage_20261211.json` 是静态排查，不是特效验收。
+540个已准备脚本中找到16个字面量调用点，按脚本内容及函数位置去重为13个；
+这些直接 `effect.Create` 的第三个用户参数均在无分支的实参构造序列中置为null，
+所以目前没有依据把战斗宿主的非空参数限制认定为实际阻断。
+UI与战斗接收者同名，动态名称、别名及未准备脚本仍不在此结论内。
+工具只先读6字节签名，识别为脚本后才读全文件，避免扫描大体积图像资源。
+
+```powershell
+python tools/audit_native_effect_parameters.py --assets build/prepared-resources --output artifacts/NEW-effect-parameter-audit.json
+```
