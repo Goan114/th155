@@ -167,6 +167,7 @@ def main():
     p.add_argument('--case',choices=['aliens','spellA'],default='aliens');p.add_argument('--producer',type=Path)
     p.add_argument('--targets',default='A,B,C',help='Alien families that stop the physical controller after observed resource loss.')
     p.add_argument('--spell-attack',choices=['charged','grab'],default='charged')
+    p.add_argument('--save-frame',type=int,default=0,help='Save the actual live recorder at this physical update; no actor state loaded.')
     p.add_argument('--gpu',action='store_true');p.add_argument('--frames',type=int,default=14000)
     p.add_argument('--combat-frames',type=int,default=7200);p.add_argument('--timeout',type=int,default=120)
     p.add_argument('--workspace',type=Path,default=ROOT/'sandbox/replay-worker');a=p.parse_args()
@@ -181,16 +182,22 @@ def main():
     if a.producer:
         plan0=json.loads((a.producer/'plan.json').read_text());old=json.loads((a.producer/'report.json').read_text())
         a.case=plan0['case'];a.targets=plan0.get('target_families','A,B,C');a.spell_attack=plan0.get('spell_attack','charged')
+        if not a.save_frame:a.save_frame=plan0.get('recording_save_frame',0)
         assert sha(a.producer/'plan.json')==old['plan_sha256']and pins==plan0['fixture_sha256']and sha(a.assets/'manifest.json')==plan0['manifest_sha256']
         source=(a.producer/'observer.nut').read_text();assert sha(a.producer/'observer.nut')==plan0['observer_sha256']
         raw=(a.producer/'physical.bin').read_bytes();assert sha(a.producer/'physical.bin')==old['physical_sha256'];frames,pads=struct.unpack_from('<II',raw,8)
         assert raw[:8]==b'TH155INP'and pads==1 and len(raw)==16+frames*320
     clock=b'::Now <- 1000;NativeWindowHost.TimeMS <- function(){return Now;};NativeWindowHost.SleepMS <- function(ms){Now+=ms;};\n'
-    entry=clock+(a.assets/'battle_host.nut').read_bytes()+JSON_SERIALIZER.encode()+source.replace('GPU_MODE',str(a.gpu).lower()).encode()
+    exporter=''
+    previous_replay=(bank/'replay/phase1.rep').read_bytes()if a.save_frame and(bank/'replay/phase1.rep').exists()else None
+    if a.save_frame:
+        exporter='\nlocal saveFile=NativeReplayHost.Save;NativeReplayHost.Save=function(handle,path,version,data){local ok=saveFile(handle,path,version,data);print("DUEL_SAVED_FILE "+json({path=path,saved=ok})+"\\n");return ok;};\nlocal next=AdvanceLocalBattle;::AdvanceLocalBattle=function(l,r,f){local result=next(l,r,f);if(DuelProbe.frame=='+str(a.save_frame)+'){local ok=replay.Save("phase1");print("DUEL_SAVE "+json({frame=DuelProbe.frame,saved=ok})+"\\n");}\nreturn result;};\n'
+    (out/'exporter.nut').write_bytes(exporter.encode())
+    entry=clock+(a.assets/'battle_host.nut').read_bytes()+JSON_SERIALIZER.encode()+source.replace('GPU_MODE',str(a.gpu).lower()).encode()+exporter.encode()
     (bank/'battle_host.nut').write_bytes(entry);(out/'entry.nut').write_bytes(entry);(out/'observer.nut').write_text(source,encoding='utf8');(out/'generator.py').write_bytes(Path(__file__).read_bytes())
     plan=dict(scope=__doc__,case=a.case,driver_sha256=sha(a.driver),manifest_sha256=sha(a.assets/'manifest.json'),fixture_sha256=pins,
         observer_sha256=sha(out/'observer.nut'),entry_sha256=sha(out/'entry.nut'),generator_sha256=sha(out/'generator.py'),
-        target_families=a.targets,spell_attack=a.spell_attack,original_clock='16ms/update',keyboard_and_physical_pad=True,actor_device_or_outcome_writes=False,full_resource_copy=False,workspace=str(a.workspace),producer=str(a.producer)if a.producer else None)
+        target_families=a.targets,spell_attack=a.spell_attack,recording_save_frame=a.save_frame,exporter_sha256=sha(out/'exporter.nut'),original_clock='16ms/update',keyboard_and_physical_pad=True,actor_device_or_outcome_writes=False,full_resource_copy=False,workspace=str(a.workspace),producer=str(a.producer)if a.producer else None)
     write(out/'plan.json',plan);start=time.monotonic();error=None;timed_out=[];complete=False;policy=None
     if a.producer:
         (out/'physical.bin').write_bytes(raw);cmd=[str(a.driver.resolve()),str(bank.resolve())]
@@ -238,8 +245,27 @@ def main():
     if a.producer:
         checks['frozen_states_exact']=states==json.loads((a.producer/'states.json').read_text());checks['frozen_events_exact']=events==json.loads((a.producer/'events.json').read_text())
     if a.gpu:checks['gpu_no_missing']=window is not None and window['frames_with_missing_visuals']==0
+    recording=None
+    if a.save_frame:
+        saves=[json.loads(l[10:])for l in text.splitlines()if l.startswith('DUEL_SAVE ')]
+        saved_files=[json.loads(l[16:])for l in text.splitlines()if l.startswith('DUEL_SAVED_FILE ')]
+        checks['recorder_save_confirmed']=saves==[dict(frame=a.save_frame,saved=True)]and len(saved_files)==1 and saved_files[0]['saved']
+        if checks['recorder_save_confirmed']:
+            saved_path=(bank/saved_files[0]['path'].lstrip('/\\')).resolve()
+            assert saved_path.is_relative_to((bank/'replay').resolve())and saved_path.is_file()
+            assert not(out/'recorded.rep').exists()
+            # Archive the actual collision-resolved filename, not an older phase1.rep.
+            shutil.move(str(saved_path),str(out/'recorded.rep'))
+            from replay_info import read_tracks
+            metadata,tracks=read_tracks((out/'recorded.rep').read_bytes())
+            recording=dict(sha256=sha(out/'recorded.rep'),metadata=metadata,frames=[len(t)for t in tracks],original_save_path=saved_files[0]['path'])
+            checks['two_real_tracks_saved']=len(tracks)==2 and len(tracks[0])==len(tracks[1])>0
+            checks['recording_metadata_matches_selected']=metadata['master_name']==['mamizou','marisa']
+            first=next(s for s in states if s['scene']=='battle')
+            checks['recording_covers_requested_update']=all(len(t)==a.save_frame-first['frame']+first['count']for t in tracks)
+        if previous_replay is not None:(bank/'replay/phase1.rep').write_bytes(previous_replay)
     report=dict(passed=all(checks.values()),checks=checks,errors=errors,policy_error=error,frames=frames,elapsed_seconds=time.monotonic()-start,
-        policy_killed=sorted(policy.killed)if policy else None,policy_spell_hit=policy.cast if policy else None,
+        policy_killed=sorted(policy.killed)if policy else None,policy_spell_hit=policy.cast if policy else None,recording=recording,
         plan_sha256=sha(out/'plan.json'),physical_sha256=sha(out/'physical.bin'),window=window,original_process_or_pixels_compared=False,hit_acceptance_not_implied_by_flow=True)
     write(out/'report.json',report);lease.close();print(json.dumps({k:v for k,v in report.items()if k!='window'}));return 0 if report['passed']else 1
 

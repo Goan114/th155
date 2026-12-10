@@ -1,0 +1,73 @@
+{
+  "scope": "Actual recording filename collision audit",
+  "invalidated_report": "artifacts\\mamizou-spellA-retail-recording-fixed\\report.json",
+  "preserved_report": "artifacts\\mamizou-spellA-retail-recording-fixed\\report-before-recording-audit.json",
+  "correct_report": "artifacts\\mamizou-spellA-retail-recording-path-bound\\report.json",
+  "correct_report_sha256": "a41e35a47fe545570a5ea541c600bc25ec9434d60c52f036b1f0cecf3427199f",
+  "correct_recording": {
+    "sha256": "6a443681b7b66e47835513ba6a61c313b8a68e579db4b86284e6835266313253",
+    "metadata": {
+      "min": 24,
+      "mode": [
+        0,
+        0
+      ],
+      "slave_name": [
+        "marisa",
+        "reimu"
+      ],
+      "player_name": [
+        "",
+        ""
+      ],
+      "slave_color": [
+        0,
+        0
+      ],
+      "master_color": [
+        0,
+        1
+      ],
+      "spell": [
+        0,
+        0
+      ],
+      "background_id": 6,
+      "game_mode": 1,
+      "hour": 1,
+      "master_name": [
+        "mamizou",
+        "marisa"
+      ],
+      "day": 11,
+      "year": 2026,
+      "bgm_id": 105,
+      "difficulty": 0,
+      "sec": 7,
+      "fav": false,
+      "seed": 31935,
+      "month": 12
+    },
+    "frames": [
+      3922,
+      3922
+    ],
+    "original_save_path": "replay/phase1_1.rep"
+  },
+  "checks": {
+    "exit_zero": true,
+    "no_VM_error": true,
+    "all_updates": true,
+    "completed_flow": true,
+    "title_teardown": true,
+    "fixture_unchanged": true,
+    "frozen_states_exact": true,
+    "frozen_events_exact": true,
+    "recorder_save_confirmed": true,
+    "two_real_tracks_saved": true,
+    "recording_metadata_matches_selected": true,
+    "recording_covers_requested_update": true
+  },
+  "native_game_changed": false,
+  "original_execution_compared": false
+}
