@@ -101,6 +101,30 @@ WSL 挂载目录的临时 `ENODATA` 读取故障仅跳过本次 UI 采样，保�
 --playback-repeat 3`，其余私有目录、DLL、容器参数沿用上文；原生连续工具增加
 `--command-registry` 可核对三场四个实例的七个编号。它们不代表全游戏长期运行验收。
 
+## 铃仙 SAN 的四个实际条件
+
+`evidence/native_udonge_SAN_20261211.json` 记录四项4/4：普通 SAN 增长、正常衰减
+至零、满槽进入模式、模式结束归零。普通实战录像覆盖0→1511→0；后续使用
+`check_native_mamizou_duel.py --case udonge-san` 的真实键盘／手柄操作，让对手靠近
+怪奇对象积累 SAN，再离开范围等待模式消退。没有修改角色数值或使用练习固定槽位。
+3654次物理更新后返回标题，冻结 GPU 过程及保存版的状态／事件与原过程相同。
+
+保存的真实1735更新双轨录像在原版自然播放并返回；配合前一份普通录像，
+`san`、`san_mode` 共20,722个带类型原始值逐项相同。模式在 count1213进入、1714
+退出，实机过程另有1488个字段样本与重建回放按实际计数配对。其他对象内容与
+铃仙全部招式不因此获得验收。
+
+构建选定字段观察器可用：
+
+```powershell
+tools\build_script_state_audit.cmd --watch-field san --watch-field san_mode
+python tools/compare_script_state_watch.py --native artifacts/NEW-native/audit.txt --original artifacts/NEW-original/retail-replay-state.tsv --field san --field san_mode --output artifacts/NEW-watch.json
+```
+
+两侧均直接读声明的数据槽，保留32位类型和原始数值。完整自然返回、演员／团队
+对照和诊断器无干扰仍分别检查。保持摘要不变、只篡改一个 SAN 原始值的负对照
+被直接字段比较器拒绝；证据保存在普通原版记录的 `watch-sensitivity` 子目录。
+
 ## 同一进程连续录像
 
 `tools/check_native_replay_sequence.py` 接收恰好三组 `--replay` 和 `--baseline`，

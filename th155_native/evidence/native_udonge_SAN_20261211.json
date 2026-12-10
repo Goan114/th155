@@ -1,0 +1,93 @@
+{
+  "passed": true,
+  "completed": 4,
+  "total": 4,
+  "scope": "Qualify normal SAN gain/decay and a physical-input full-mode entry/exit witness.",
+  "checks": {
+    "normal_and_mode_full_original_pairs": true,
+    "normal_SAN_gain_and_decay": true,
+    "full_mode_entered_at_10000": true,
+    "full_mode_exits_at_zero": true,
+    "positive_mode_interval": true,
+    "live_recording_and_GPU_passed": true,
+    "same_physical_input": true,
+    "actual_live_fields_match_replay": true,
+    "recorder_output_is_original_input": true,
+    "recorder_covers_both_transitions": true,
+    "ordinary_actor_values": true,
+    "current_resources": true
+  },
+  "items": [
+    {
+      "id": "normal_gain",
+      "passed": true
+    },
+    {
+      "id": "normal_decay_to_zero",
+      "passed": true
+    },
+    {
+      "id": "full_mode_entry",
+      "passed": true
+    },
+    {
+      "id": "full_mode_exit",
+      "passed": true
+    }
+  ],
+  "normal_maximum": 1511,
+  "mode_entry_count": 1213,
+  "mode_exit_count": 1714,
+  "live_physical_offset": 1678,
+  "live_field_pairs": 1488,
+  "live_mismatches": [],
+  "exact_original_field_pairs": 20722,
+  "scalar_summary_rows": 41444,
+  "sources": {
+    "data/actor/udonge.nut": {
+      "sha256": "806b9f391ccb4cfcce6e3dc6118269d48c2f52d1f0632e5e39a5205ffb4b478b",
+      "prepared": [
+        "actor-definition-243.bin"
+      ]
+    },
+    "data/actor/udonge_init.nut": {
+      "sha256": "30d1c9aa131f245faca8cf02e75e36d3126d8ccf8c8f96db222a31aabb7f8dfb",
+      "prepared": [
+        "actor-definition-242.bin"
+      ]
+    },
+    "data/actor/udonge_shot.nut": {
+      "sha256": "b65067cfa1775bd86ca355143bb8813b9861506b115877aab56dc911f2fe605a",
+      "prepared": [
+        "actor-definition-247.bin"
+      ]
+    }
+  },
+  "resource_manifest_sha256": "b85e33f2c4e2e9c13064f2700e3ccd3e0e33a8a07260c6eea368af643aec408a",
+  "references": {
+    "artifacts\\udonge-san-original\\qualification.json": "5052b3b2d69425637a234719d5d0dd5e4ad096ddedb6caa6d1c457ba68942217",
+    "artifacts\\udonge-san-original\\full-watch.json": "089c759aaaae36a8572e0eb6eb8b9081d055a8a2b2b1ef7a49e6244dcbac24fd",
+    "artifacts\\udonge-san-original\\full-audit.json": "82068a01d7f9292fe9f918f8191e742004fdc732e40c9441196644a663eef20c",
+    "artifacts\\udonge-san-mode-original\\qualification.json": "39efda4ddaaf5934f8fd2d3ad66f5c9395a46830f6f9131e0bd61636850c90e2",
+    "artifacts\\udonge-san-mode-original\\full-watch.json": "a6d0da7ef02b578f3862cddbbeaed7751934bbf4c6ce17bc2957d5f5e6a7adc6",
+    "artifacts\\udonge-san-mode-original\\full-audit.json": "a314fb76ac2da5a051316a593446008e458cbfd5aecaa0736f3c3da9825b6a42",
+    "artifacts\\udonge-san-duel-pilot\\report.json": "4f8d438a73e1f814ae0a7db3574e71463cf10a87aef28f4195965974bb2530b4",
+    "artifacts\\udonge-san-duel-recording\\report.json": "10b904a93b5997c26760f74836e3433403807fb37096e119dbe5a47e922329d3",
+    "artifacts\\udonge-san-duel-gpu\\report.json": "800bd938f7d422e6b05a6ca0f3e798eb81980830da767257b7e46225cf95acb1",
+    "artifacts\\udonge-san-duel-pilot\\events.json": "1540e62ff2fbfb5c322b63f9544381612e7fc7d159667eb5904b68e9b1ff59bd"
+  },
+  "verifier_sha256": "3bee1aaf11fac7ef7ffa0ff8f659b2c6745b2d769102f5a4647fb879aa2dab97",
+  "inventory": {
+    "files": 102,
+    "bytes": 28274450,
+    "full_resource_copies": 0
+  },
+  "game_repair_candidates": 0,
+  "whole_character_complete": false,
+  "pixels": false,
+  "limits": [
+    "Four selected SAN resource conditions only; no complete Udonge move or child-object lifecycle claim.",
+    "Native/GPU live flow and direct original type/raw-word field comparisons are separate gates; scalar summaries alone are not used for SAN acceptance.",
+    "Other SAN attack sources, partner/round combinations and object/table contents remain separate work."
+  ]
+}

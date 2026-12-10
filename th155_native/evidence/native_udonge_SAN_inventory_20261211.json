@@ -1,0 +1,15 @@
+{
+  "scope": "All artifacts/udonge-san* directories plus selection05 metadata; excludes the reused immutable resource banks and overwritten shared diagnostic build outputs.",
+  "files": 230,
+  "bytes": 115252755,
+  "full_resource_copies": 0,
+  "native_only_search_outputs": [
+    "udonge-san-scout-1",
+    "udonge-san-scout-2",
+    "udonge-san-scout-3"
+  ],
+  "search_scope": "Only condition search; no original acceptance for these three unused pilot recordings.",
+  "accepted_cases": "native_udonge_SAN_20261211.json",
+  "diagnostic_build_sha256": "fae740105abdc4c5b77644dda579f28f60942d58bd697f33e3781f8fa4596ee8",
+  "sensitivity_report_sha256": "f770d9a5d208f45c28a27637c3bbf892e383c4ad7c6b5efce1d405e6b13d3f26"
+}

@@ -43,11 +43,15 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
   if(battle.team[1].master_name=="futo"){local plates=[];foreach(d in q.dish)if(d){local n=NativeActorHost.Snapshot(d);plates.append({id=n.id,motion=d.motion,take=d.keyTake});}
    local shots=[];foreach(v in NativeActorHost.LiveActors())if(v.motion==2508 || v.motion==2509)shots.append({id=v.serial,motion=v.motion,take=v.take});
    event.futo <- {broken=q.brokenDish,level=q.dishLevel,plates=plates,shots=shots,invin=q.invin,invinObject=q.invinObject,mp=q.team.mp,op_stop=q.team.op_stop};}
+  if(battle.team[1].master_name=="udonge"){local objects=[];
+   foreach(name in ["kune","box"]){local object=q[name];if(object)objects.append({kind=name,motion=object.motion,take=object.keyTake,x=object.x,y=object.y});}
+   event.udonge <- {san=q.san,mode=q.san_mode,op=q.team.op,objects=objects};}
   foreach(v in targets)event.targets.append({id=v.id,kind=v.kind,motion=v.motion,life=v.life});
   if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,state=battle.state,count=battle.count,
    round=battle.round,win=clone battle.win,stock=event.stock,revive=event.revive,handler=event.handler,targets=targets,teams=[]};
    row.kasen_object <- event.kasen_object;
    if("futo"in event)row.futo <- event.futo;
+   if("udonge"in event)row.udonge <- event.udonge;
    foreach(t in battle.team){local p=t.current;row.teams.append({master=t.master_name,slave=t.slave_name,
     role=p==t.master?"master":"slave",life=t.life,regain_life=t.regain_life,enable_regain=t.enable_regain,sp=t.sp,sp_max=t.sp_max,spell_active=t.spell_active,
     device=t.input.GetLastDevice(),x=p.x,y=p.y,direction=p.direction,motion=p.motion,free=p.IsFree(),damage=p.IsDamage(),
@@ -130,6 +134,22 @@ class Policy:
         expected='marisa'if self.case=='kasen-owner-hit'else'mamizou'
         if row['teams'][0]['master']!=expected:raise ValueError('Physical selection did not choose '+expected)
         p,q=row['teams'];pkeys=pads=0
+        if self.case=='udonge-san':
+            if q['master']!='udonge':raise ValueError('Physical selection did not choose Udonge')
+            u=row['udonge']
+            if u['mode']:
+                self.cast=True;self.phase='drain'
+            if self.phase=='drain':
+                if not u['mode']and u['san']==0:
+                    if self.success_at is None:self.success_at=frame
+                    if frame-self.success_at>=180:self.returning=True
+                return 1,0
+            if u['objects']:
+                target=u['objects'][0];dx=target['x']-p['x'];dy=target['y']-p['y']
+                return (2 if dx>24 else 1 if dx<-24 else 0)|(8 if dy>40 else 4 if dy<-40 else 0),0
+            if q['free']and frame-self.last_pulse>180:
+                self.last_pulse=frame;self.until=frame+6
+            return 0,48 if frame<self.until else 0
         if self.case=='futo-occult':
             if q['master']!='futo':raise ValueError('Physical selection did not choose Futo')
             f=row['futo']
@@ -348,7 +368,7 @@ class Policy:
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ['assets','driver','fixture','output']:p.add_argument('--'+n,type=Path,required=True)
-    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA','kasen-owner-hit','futo-dish','futo-occult','mokou-health','hijiri-chant','hijiri-interrupt'],default='aliens');p.add_argument('--producer',type=Path)
+    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA','kasen-owner-hit','futo-dish','futo-occult','mokou-health','hijiri-chant','hijiri-interrupt','udonge-san'],default='aliens');p.add_argument('--producer',type=Path)
     p.add_argument('--targets',default='A,B,C',help='Alien families that stop the physical controller after observed resource loss.')
     p.add_argument('--spell-attack',choices=['charged','grab'],default='charged')
     p.add_argument('--save-frame',type=int,default=0,help='Save the actual live recorder at this physical update; no actor state loaded.')
@@ -406,6 +426,9 @@ def main():
         if a.case.startswith('hijiri-'):
             moves=[i for i,k in enumerate(opening)if i>640 and any(k[j]for j in[200,203,205,208])]
             pad_navigation=dict(zip(moves,[1,1,8,8]))
+        if a.case=='udonge-san':
+            moves=[i for i,k in enumerate(opening)if i>640 and any(k[j]for j in[200,203,205,208])]
+            pad_navigation=dict(zip(moves,[8]*5));pad_navigation.update({moves[-1]+12:1,moves[-1]+24:1})
         policy=Policy(len(opening),a.case,a.combat_frames,set(a.targets.split(',')),a.spell_attack);rows=[];mask=pmask=0;pad_down=0
         with(out/'stdout.txt').open('wb')as stdout,(out/'stderr.txt').open('wb')as stderr:
             child=subprocess.Popen([str(a.driver.resolve()),str(bank.resolve()),'-'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=stderr,bufsize=0)
@@ -423,7 +446,7 @@ def main():
                         if i in pad_navigation:physical_pad=pad_navigation[i]
                         if a.case=='kasen-owner-hit'and policy.slave_page and not policy.slave_moved:
                             keys=bytearray(256);keys[keyboard[b'right']]=128;policy.slave_moved=True
-                        if(a.case=='kasen-owner-hit'or a.case.startswith('futo-'))and policy.last_scene=='battle':keys=bytes(256);physical_pad=0
+                        if(a.case in['kasen-owner-hit','udonge-san']or a.case.startswith('futo-'))and policy.last_scene=='battle':keys=bytes(256);physical_pad=0
                     else:
                         for bit,scan in mapping:
                             if mask&bit:keys[scan]=128
@@ -452,6 +475,10 @@ def main():
         hits=[e for e in events if e.get('kasen_object')and e.get('kasen_owner',{}).get('damage')]
         checks['actual_owner_hit_with_live_occult']=bool(hits)
         checks['occult_released_after_owner_hit']=bool(hits)and any(e['scene']=='battle'and e['frame']==hits[0]['frame']+1 and not e['kasen_object']and not e['kasen_shots']for e in events)
+    if a.case=='udonge-san':
+        changes=[e for e in events if 'udonge'in e];entered=next((e for e in changes if e['udonge']['mode']),None)
+        checks['actual_SAN_mode_entered']=entered is not None
+        checks['actual_SAN_mode_drained']=entered is not None and any(e['frame']>entered['frame']and not e['udonge']['mode']and e['udonge']['san']==0 for e in changes)
     if a.producer:
         checks['frozen_states_exact']=states==json.loads((a.producer/'states.json').read_text());checks['frozen_events_exact']=events==json.loads((a.producer/'events.json').read_text())
     if a.gpu:checks['gpu_no_missing']=window is not None and window['frames_with_missing_visuals']==0
@@ -470,7 +497,7 @@ def main():
             metadata,tracks=read_tracks((out/'recorded.rep').read_bytes())
             recording=dict(sha256=sha(out/'recorded.rep'),metadata=metadata,frames=[len(t)for t in tracks],original_save_path=saved_files[0]['path'])
             checks['two_real_tracks_saved']=len(tracks)==2 and len(tracks[0])==len(tracks[1])>0
-            checks['recording_metadata_matches_selected']=metadata['master_name']==['marisa'if a.case=='kasen-owner-hit'else'mamizou','futo'if a.case.startswith('futo-')else'hijiri'if a.case.startswith('hijiri-')else'mokou'if a.case=='mokou-health'else'kasen'if a.case.startswith('kasen-')else'marisa']
+            checks['recording_metadata_matches_selected']=metadata['master_name']==['marisa'if a.case=='kasen-owner-hit'else'mamizou','udonge'if a.case=='udonge-san'else'futo'if a.case.startswith('futo-')else'hijiri'if a.case.startswith('hijiri-')else'mokou'if a.case=='mokou-health'else'kasen'if a.case.startswith('kasen-')else'marisa']
             first=next(s for s in states if s['scene']=='battle')
             checks['recording_covers_requested_update']=all(len(t)==a.save_frame-first['frame']+first['count']for t in tracks)
         if previous_replay is not None:(bank/'replay/phase1.rep').write_bytes(previous_replay)
