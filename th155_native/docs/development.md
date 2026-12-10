@@ -65,6 +65,22 @@ WSL 挂载目录的临时 `ENODATA` 读取故障仅跳过本次 UI 采样，保�
 不得复制整个资源目录。状态相等不代表像素相等；一个字段全程保持默认值，
 也不代表它的动态分支已经覆盖。
 
+## 角色内部标量对照（诊断构建）
+
+`tools/build_script_state_audit.cmd` 使用同一 VS2015 x86 工具链生成独立诊断程序和
+原版只读 Present 观察 DLL。对正常录像验证增加 `--script-state-audit`，驱动选择
+`build/script-state-audit/th155-audit-input.exe`。原版隔离入口的 `--state-dll` 和
+`--state-source` 分别指定同目录 `retail-script-state.dll` 和 `retail_script_state.cpp`。
+完整自然返回后，用 `tools/compare_script_state_audit.py --native <audit.txt>
+--original <retail-replay-state.tsv> --output <report.json>` 比较。
+
+它直接读取类声明的数据槽，不调用 getter 或人物方法。整数、浮点、布尔保留类型和
+原始 32 位值；空值独立保留；其他引用只记录为不透明类型，不比较对象内容或指针。
+原版三个 Sqrat 绑定缓存表另行检查类型，不纳入人物状态摘要。摘要相等不能替代
+对象生命周期、完整功能或像素验收；必须另有动作/团队字段对照及诊断器无干扰证据。
+`--partial` 始终不判通过，仅供定位。首次闭环及输入指令重复注册修复见
+`evidence/native_input_command_registration_20261211.json`。
+
 ## 同一进程连续录像
 
 `tools/check_native_replay_sequence.py` 接收恰好三组 `--replay` 和 `--baseline`，

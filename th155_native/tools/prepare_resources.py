@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 RETIRED='replay-battle-entry.nut'
+SOURCE_HOST_HASHES={'actor_definition_host.nut':'b01436349015200b4455422c8df49afa6f20a6b755f81ffff1887ccac329be37'}
 
 def digest(path):
  with Path(path).open('rb')as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
@@ -17,7 +18,7 @@ def get_base_plan():return json.loads(zlib.decompress(base64.b85decode(PLAN_B85)
 
 def get_plan():
  from prepare_native_result_portraits import PATCH_HASHES
- plan=get_base_plan();plan['manifest'].update(PATCH_HASHES);return plan
+ plan=get_base_plan();plan['manifest'].update(PATCH_HASHES);plan['manifest'].update(SOURCE_HOST_HASHES);return plan
 
 def main():
  p=argparse.ArgumentParser(description=__doc__)
@@ -66,7 +67,7 @@ def main():
   if digest(game/n)!=plan['version'][n]['sha256']:p.error('Unsupported original version: '+n)
  print('Original EXE/PAK version pins verified; source stays read-only.',flush=True)
  ffmpeg=a.ffmpeg or shutil.which('ffmpeg')
- restore_base=any(observed.get(n)not in{h,expected[n]}for n,h in base_expected.items())
+ restore_base=any(observed.get(n)not in{h,expected[n]}for n,h in base_expected.items()if n not in SOURCE_HOST_HASHES)
  if restore_base:
   try:import PIL
   except ImportError:p.error('Install Pillow: python -m pip install -r requirements-resource-tools.txt')
@@ -74,12 +75,17 @@ def main():
  out.mkdir(parents=True,exist_ok=True)
  # Repair only declared files, and detach links by replacement rather than writing through them.
  for n in bad:(out/n).replace(out/(n+'.corrupt-backup'))
+ for n,h in SOURCE_HOST_HASHES.items():
+  raw=(ROOT/'src'/n).read_bytes().replace(b'\r\n',b'\n')
+  if hashlib.sha256(raw).hexdigest()!=h:raise ValueError('Source host differs from its resource pin: '+n)
+  if not(out/n).is_file()or digest(out/n)!=h:
+   temporary=out/(n+'.prepare.tmp');temporary.write_bytes(raw);temporary.replace(out/n)
  if restore_base:
   with tempfile.TemporaryDirectory(prefix='th155-prepare-',dir=out.parent)as temporary:
    work=Path(temporary);ref=work/'reference';ref.mkdir();recipes=work/'recipe_reference';recipes.mkdir()
    for n,s in plan['metadata'].items():(ref/n).write_bytes(s.encode('utf8'))
    (recipes/'logic3534-simple-background-preparation.json').write_text(plan['simple'],'utf8')
-   for n,d in [('resource-manifest.json',base_plan['manifest']),('required-extras.json',plan['extras']),('raw-source-map.json',plan['raw'])]:(work/n).write_text(json.dumps(d),'utf8')
+   for n,d in [('resource-manifest.json',{**base_plan['manifest'],**SOURCE_HOST_HASHES}),('required-extras.json',plan['extras']),('raw-source-map.json',plan['raw'])]:(work/n).write_text(json.dumps(d),'utf8')
    child_env=dict(os.environ,TH155_PREP_WORK=str(work),TH155_PREP_OUT=str(out),TH155_PREP_GAME=str(game),TH155_FFMPEG=str(ffmpeg))
    for i,stage in enumerate(STAGES,1):
     print(f'[{i}/{len(STAGES)}] {stage}',flush=True)

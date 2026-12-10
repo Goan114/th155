@@ -1,5 +1,5 @@
 """Compare canonical actor-slot summaries; opaque references are not dereferenced."""
-import argparse,json
+import argparse,hashlib,json
 from pathlib import Path
 
 
@@ -36,7 +36,8 @@ def main():
     checks=dict(nonempty=bool(keys),same_schemas=not schema_diff,same_rows=equal==len(keys),unique_native=nr==len(n),stable_original=not oa,complete_key_set=not missing and not extra,no_instrumentation_error=not ne and not oe)
     result=dict(passed=not a.partial and all(checks.values()),scope=__doc__,checks=checks,partial=a.partial,native_rows=len(n),original_rows=len(o),paired_rows=len(keys),equal_rows=equal,mismatch_rows=len(keys)-equal,
         first_mismatches=diff,schema_differences=schema_diff,missing_rows=len(missing),extra_rows=len(extra),missing=missing[:8],extra=extra[:8],ambiguous_original=oa[:8],
-        fields_by_schema={h:len(v)for h,v in ns.items()},instrumentation_errors=ne+oe,hash_algorithm='FNV-1a64 canonical field name/type/value stream; references normalize to opaque, null and numeric types retained',
+        fields_by_schema={h:len(v)for h,v in ns.items()},paired_field_slots=sum(int(n[k][0])for k in keys),instrumentation_errors=ne+oe,hash_algorithm='FNV-1a64 canonical field name/type/value stream; references normalize to opaque, null and numeric types retained',
+        input_sha256={str(f):hashlib.sha256(f.read_bytes()).hexdigest()for f in [a.native,a.original]},verifier_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         limits=['Digest equality is not a byte-by-byte field dump or proof for opaque object/table contents.','Exact original actor/team comparisons and native observer transparency are separate required gates.'])
     a.output.write_bytes((json.dumps(result,indent=2)+'\n').encode());print(json.dumps({k:result[k]for k in ['passed','partial','paired_rows','mismatch_rows','schema_differences','first_mismatches']}));return 0 if a.partial or result['passed']else 1
 if __name__=='__main__':raise SystemExit(main())

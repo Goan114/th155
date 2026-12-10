@@ -64,7 +64,11 @@ return function() {
     // teardown state used after replay/VS termination.
     loadfile("/actor-module.bin").call(::actor);
     loadfile(data.scripts["data/actor/class.nut"]).call(getroottable());
-    foreach(path in data.common_scripts)loadfile(data.scripts[path]).call(ActorDefinition);
+    // actor-module.bin already executes initialize.nut, which registers the
+    // seven input commands. Keep those IDs: registering again appends seven
+    // redundant patterns and replaces the actor's original 0..6 handles.
+    foreach(path in data.common_scripts)
+        if(path!="data/actor/script/input_command.nut")loadfile(data.scripts[path]).call(ActorDefinition);
     foreach(path in ["data/actor/effect.nut","data/actor/object_common.nut"])
         loadfile(data.scripts[path]).call(ActorDefinition);
     ::actor.effect_class=ActorDefinition.DerivedClass();

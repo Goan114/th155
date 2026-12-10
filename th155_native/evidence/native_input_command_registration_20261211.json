@@ -1,0 +1,65 @@
+{
+  "passed": true,
+  "stage": {
+    "completed": 4,
+    "total": 4,
+    "percentage": 100,
+    "checklist": [
+      "scalar field scope audit",
+      "read-only native and original sampling",
+      "stock/GPU diagnostic transparency",
+      "complete natural original pairing"
+    ]
+  },
+  "problem": "actor-module.bin loads initialize.nut, which already registers input commands; the native host then loaded input_command.nut again and replaced IDs 0..6 with 7..13.",
+  "fix": "Skip only the second input_command.nut evaluation; preserve original Register/Check semantics, patterns and numeric IDs. No digest normalization for command IDs.",
+  "source_route": [
+    "data/script/actor.nut main -> manbow.CompileFile(data/actor/initialize.nut, actor)",
+    "data/actor/initialize.nut main -> manbow.CompileFile(data/actor/script/input_command.nut, manbow.Actor2D)",
+    "native host duplicate common_scripts pass"
+  ],
+  "game_repair_candidates": 1,
+  "verifier_audited_before_repair": "Raw first-three-update dumps: 2403 unique slots per implementation, exactly 84 differences in seven command IDs. Original-only Sqrat adapter caches excluded by explicit typed rule before game modification.",
+  "scalar_rows": 32224,
+  "scalar_field_slots": 6452856,
+  "scalar_mismatches": 0,
+  "field_counts": [
+    196,
+    199,
+    198,
+    208
+  ],
+  "actor_rows": 32224,
+  "typed_team_values": 306128,
+  "original_natural_return": true,
+  "stock_GPU_and_diagnostic_trajectories_identical": true,
+  "compiler": "VS2015 Update3 190024210 x86 /fp:strict",
+  "production_EXEs_changed": false,
+  "previous_manifest_sha256": "acd7ce1d163a083908bea50e7660fa08add89ef9e7d563e611ecf06c73f8faa9",
+  "current_manifest_sha256": "7bfe557887896a072bce2c19a373db500ff77566aabbbc589a3291fb2ba70f8d",
+  "resource_generation": "prepare_resources.py emits and pins the corrected source host; 13470/13470 resource and extra hashes passed. runtime/assets and the one shared replay worker migrated by atomic replacement, previous changed subset retained, player files preserved.",
+  "references": {
+    "artifacts/input-command-registration-fix/full-audit.json": "56baa6e961e16d8d5231c575c1686d8166e6765fa60603df8aec928b37d4ae2d",
+    "artifacts/input-command-registration-fix/full-replay-qualification.json": "472546b217eada67ad29bbae80a1aaa378a90c4217e5e2c2c2f89ea05e7bae2b",
+    "artifacts/script-audit-usami-miko-original-fixed/comparison.json": "727379f72686890518d57c4bc953220b5d1fa5760434918df7851ef048be3898",
+    "artifacts/script-audit-usami-miko-original-fixed/comparison.actors.json": "63fa54850eb12487045a3f642ab4fb67c37c9efc9203b50c1d83956184535e5a",
+    "artifacts/script-audit-usami-miko-original-fixed/reference/report.json": "1b029c5461147199cc4bfa9e80bfb9f5562e0ba0aa2a8231f2dc8e6947bbe2f4",
+    "artifacts/script-audit-usami-miko-original-fixed/plan.json": "3b040a1c98535f0a805e6726bc63d2fb767edc2d0a83ce7eb1f66216afea769e",
+    "artifacts/script-audit-usami-miko-original-detail/field-differences.json": "38bfb395652b24124a00d88be603939edf1567d0af8bf4fe3f7dd8d48a6c44b2"
+  },
+  "source_sha256": {
+    "src/actor_definition_host.nut": "b01436349015200b4455422c8df49afa6f20a6b755f81ffff1887ccac329be37",
+    "tools/prepare_resources.py": "78dfe102c44e7995098cef8a8a3b3c84feaee1c9d530ecbe579339a389e29b90",
+    "tools/compare_script_state_audit.py": "85b61ce51168aea897603d2c6f7c3946ef8a75406ba153e9c5e406d8620e58c7"
+  },
+  "inventory": {
+    "files": 215,
+    "bytes": 108717162,
+    "full_resource_copies": 0
+  },
+  "limits": [
+    "FNV-1a64 summaries of scalar/null/opaque slots are not per-field byte dumps or proof for referenced object contents.",
+    "One actual recorded match; no full character/game, pixel or EXE hash acceptance.",
+    "Input pattern IDs across repeated scene construction are not covered by this single-match comparison. Mamizou SpellA forced-damage callback remains pending."
+  ]
+}
