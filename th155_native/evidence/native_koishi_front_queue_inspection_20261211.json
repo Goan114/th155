@@ -1,0 +1,40 @@
+{
+  "scope": "Koishi queue controller and verifier audit; no failed game repair candidates.",
+  "passed": true,
+  "game_fix_candidates": 0,
+  "controller_trials": [
+    {
+      "path": "artifacts/koishi-auto-control",
+      "accepted": false,
+      "reason": "Two counter increments were both expiries; coarse passed report did not establish range-trigger behavior."
+    },
+    {
+      "path": "artifacts/koishi-auto-approach-control",
+      "accepted": false,
+      "reason": "Approach actually triggered1230 and distant queue later expired, but policy stayed in initial2 until the combat limit; preserved as diagnostic input, not final flow acceptance."
+    },
+    {
+      "path": "artifacts/koishi-auto-complete-control",
+      "accepted": true,
+      "reason": "React to actual queue presence after the first physical strong attack; explicit range and expiry smoke gates plus complete retail pairing pass."
+    }
+  ],
+  "verifier": {
+    "complete_values_passed": true,
+    "changed_timer_word_rejected": true,
+    "partial_capture_accepted": false,
+    "partial_reader_fix": "Concurrent partial reads may include array rows before the matching parent AUDIT row; report incomplete declaration coverage rather than raising KeyError. Complete key sets are still mandatory."
+  },
+  "timer_observation": "Raw original array words confirm held timer updates and one double pre-delay decrement per selected arming. No assumption of one decrement per rendered update is used.",
+  "references": {
+    "artifacts\\koishi-auto-control\\report.json": "e9da1a482f7d1577a5a65f13edad7f8b6f600d3424b1cdd296369b16d9c4d02f",
+    "artifacts\\koishi-auto-approach-control\\report.json": "2c97b5857aaa3b9da43974828eb3621e9f6eaed816b178d0abb2370ee4c9f64c",
+    "artifacts\\koishi-auto-complete-control\\report.json": "abd654b99c053546ce3b65fbabc0ec7d210a56896ba24e4c1f565536c089eb4f",
+    "artifacts\\koishi-auto-verifier\\negative-values.json": "393f92579f4855a511a5087be333d137613aa9fa50bb29ef3f9b95906dd7dfa4",
+    "evidence\\native_koishi_front_queue_20261211.json": "cfb0c8a20f90aef18326671df6e6ba19b52e01d96208f9451d92d5fbcef8d5de"
+  },
+  "limits": [
+    "Selected front-type6 slot0 behavior; this is not full Koishi completion.",
+    "Controller iterations do not count as failed game repairs; no three-failed-repair threshold was reached."
+  ]
+}

@@ -1191,3 +1191,32 @@ python tools/qualify_native_replay_scout.py --native artifacts/replay-scout-kois
 tools\build_script_state_audit.cmd --value-array autoCount --value-array preAutoCount --value-array attackType --value-array autoCancelLevel --value-array autoAttackTimes --value-array autoAttack
 python tools/compare_script_state_values.py --native artifacts/koishi-auto-native/audit.txt --original artifacts/koishi-auto-original/retail-replay-state.tsv --build-report artifacts/koishi-auto-instrumentation/instrumentation-build.json --output artifacts/NEW-array-values.json
 ```
+
+## 恋：前方向自动攻击队列的设定、范围触发和超时清除
+
+`native_koishi_front_queue_20261211.json`三项清单3/3通过，游戏实现未修改。
+普通VS PLAYER选魔理沙／恋，实际方向+A进入前强攻击并设定slot0，绑定原版
+`Atk_HighFront_SetB`的300等待计数、120预延时、类型6、取消等级30。两个实际设定
+发生于计数761、1049；第一条预延时到890归零，保持段和一次双减都由原版逐字确认，
+不能把帧数直接当预延时。其后魔理沙实际走入300以内范围，937自动进入1230，
+此前剩余计数254，清空队列并使autoAttackTimes[0]成为1；恋此时没有新的按键输入。
+
+第二次将双方实际拉开，目标始终在300范围外；1467剩余计数1，1468变0、类型和
+取消等级清零、回调引用成为null，次数成为2，没有进入1230攻击；再观察184更新。
+slot1／2保持初始值。第二条预延时到1168归零，也有一次双减；这些计时细节记录于
+报告，未臆断每次保持或双减的内部调用来源。
+
+真实双轨1652更新录像正常菜单播放，原版6608条演员、62776个队伍值、全声明
+标量和29736个数组值完全一致，冻结录制／GPU的事件及正式GPU逐更新状态一致，
+原版自然回浏览器并结束渐入。观察事件与正式录像关键状态逐项配对。
+
+控制器审计见 `native_koishi_front_queue_inspection_20261211.json`：第一份粗报告的
+两次消费其实都是超时，不能当范围触发；第二份虽触发但控制策略停在initial2，
+不作为最终流程验收。改为依据实际队列存在推进后通过；两个旧捕获原样保留。
+本阶段123文件、41327212字节，无整套资源副本或逐帧图像。所选地面type6队列
+通过不等于其他方向／槽位、射击／技能队列、受击、换人清除和完整人物已验收。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-koishi-auto --case koishi-auto --combat-frames 2400 --frames 5200
+python tools/qualify_native_koishi_queue.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/koishi-auto-complete-control --recording artifacts/koishi-auto-recording --live-gpu artifacts/koishi-auto-live-gpu --native artifacts/koishi-auto-native --original artifacts/koishi-auto-original --output artifacts/NEW-koishi-front-queue.json
+```

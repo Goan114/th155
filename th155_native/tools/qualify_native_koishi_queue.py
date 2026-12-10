@@ -1,0 +1,87 @@
+"""Qualify selected front auto-attack queue arming, range trigger and expiry against retail."""
+import argparse, collections, hashlib, json
+from pathlib import Path
+from actor_sprites import GameResources
+from closure import Closure
+from compare_script_state_values import read_values
+from compare_script_state_watch import number
+
+
+def read(p):return json.loads(p.read_text('utf8'))
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for n in ['game','assets','producer','recording','live-gpu','native','original','output']:p.add_argument('--'+n,type=Path,required=True)
+    a=p.parse_args();q=read(a.original/'qualification.json');arrays=read(a.original/'full-values.json')
+    for report in[q,arrays]:
+        for f,h in report.get('references',report.get('input_sha256',{})).items():assert sha(Path(f))==h,f
+    v,ambiguous,_=read_values(a.native/'audit.txt');counts=sorted(k[0]for k in v if k[1:]==(1,0,'autoCount'))
+    values=lambda k,name:[number(x)for x in v[(k,1,0,name)][1]]
+    scalar=lambda k,name:values(k,name)[0]
+    present=lambda k:[kind!=0x01000001 for kind,bits in v[(k,1,0,'autoAttack')][1]]
+    entries=[k for k in counts if k>1 and present(k)[0]and not present(k-1)[0]]
+    consumed=[k for k in counts if k>1 and scalar(k,'autoAttackTimes')>scalar(k-1,'autoAttackTimes')]
+    assert len(entries)==len(consumed)==2
+    first,second=entries;trigger,expired=consumed;last=counts[-1]
+    actors={}
+    for line in(a.native/'behavior.txt').read_text('ascii').splitlines():
+        r=line.split()
+        if r[5]=='0':actors[(int(r[1]),int(r[4]))]=r
+    owner=lambda k:actors[(k,1)]
+    distance=lambda k:(float(actors[(k,0)][7])-float(owner(k)[7]))*int(owner(k)[11])
+    pre_zero=[next(k for k in range(start,end)if scalar(k,'preAutoCount')==0)for start,end in zip(entries,consumed)]
+    pre_deltas=[dict(collections.Counter(scalar(k,'preAutoCount')-scalar(k-1,'preAutoCount')for k in range(start+1,zero+1)))for start,zero in zip(entries,pre_zero)]
+    live,record,gpu=[read(d/'report.json')for d in[a.producer,a.recording,a.live_gpu]];plan=read(a.recording/'plan.json')
+    states=read(a.producer/'states.json');first_state=next(s for s in states if s['scene']=='battle');offset=first_state['frame']-first_state['count']
+    bridge=set();mismatches=[];pairs=0
+    for e in read(a.producer/'events.json'):
+        if 'koishi'not in e:continue
+        k=e['frame']-offset
+        if k not in counts:continue
+        bridge.add(k);row=e['koishi']
+        expected={name:values(k,field)for name,field in [('count','autoCount'),('pre','preAutoCount'),('kind','attackType'),('level','autoCancelLevel'),('times','autoAttackTimes')]}
+        expected.update(present=present(k),motion=int(owner(k)[12]))
+        for name,value in expected.items():
+            pairs+=1
+            if row[name]!=value:mismatches.append(dict(count=k,field=name))
+    raw=(a.producer/'physical.bin').read_bytes()
+    pad_neutral=lambda begin,end:all(not any(raw[16+(offset+k-1)*320+256:16+(offset+k)*320])for k in range(begin,end+1))
+    resources=GameResources(a.game);manifest=read(a.assets/'manifest.json');sources={}
+    for name in['data/actor/koishi.nut','data/actor/koishi_base.nut']:
+        source=resources.read(name);digest=hashlib.sha256(source).hexdigest();prepared=[n for n,h in manifest.items()if h==digest]
+        assert prepared and all((a.assets/n).read_bytes()==source for n in prepared);sources[name]=dict(sha256=digest,prepared=prepared)
+    script=Closure(resources.read('data/actor/koishi.nut'));base=Closure(resources.read('data/actor/koishi_base.nut'))
+    assert script.functions[255][0]==b'Atk_HighFront_SetB'and base.functions[9][0]==b'AutoAttackCheck'and base.functions[11][0]==b'CommonAutoAttackReset'
+    literals,ops=script.functions[255][1:];assigned={literals[op[0]].decode():ops[i+1][0]for i,op in enumerate(ops[:-2])if op[1]==1 and ops[i+1][1]==2 and ops[i+2][1]==11}
+    assert {n:assigned[n]for n in['autoCount','preAutoCount','attackType','autoCancelLevel']}==dict(autoCount=300,preAutoCount=120,attackType=6,autoCancelLevel=30)
+    assert script.functions[257][1][1]==b'Atk_HighFrontAuto_Init'and any(op[1]==2 and op[0]==1230 for op in script.functions[265][2])
+    checks=dict(complete_original_pair=q['passed']and arrays['passed'],correct_characters=q['masters']==['marisa','koishi'],
+        exact_array_input=arrays['input_sha256'][str(a.native/'audit.txt')]==sha(a.native/'audit.txt')and arrays['input_sha256'][str(a.original/'retail-replay-state.tsv')]==sha(a.original/'retail-replay-state.tsv'),
+        six_complete_triplets=set(arrays['names'])=={'autoCount','preAutoCount','attackType','autoCancelLevel','autoAttackTimes','autoAttack'}and all(len(v[(k,1,0,n)][1])==3 for k in counts for n in arrays['names']),
+        actual_live_and_recording=live['passed']and record['passed']and gpu['passed']and record['recording']['sha256']==q['replay_sha256']==sha(a.recording/'recorded.rep'),
+        frozen_observations=all((a.producer/f).read_bytes()==(d/f).read_bytes()for d in[a.recording,a.live_gpu]for f in['physical.bin','states.json','events.json']),
+        no_game_state_writes=not plan['actor_device_or_outcome_writes'],same_resources=plan['manifest_sha256']==q['resource_manifest_sha256']==sha(a.assets/'manifest.json'),
+        live_critical_pairs=not ambiguous and not mismatches and all(k in bridge for k in entries+consumed+pre_zero),
+        neutral_automatic_inputs=pad_neutral(first+10,trigger)and pad_neutral(second+10,expired),
+        unaffected_queue_slots=all(all(x==0 for x in values(k,n)[1:])for k in counts for n in arrays['names']if n!='autoAttack')and all(present(k)[1:]==[False,False]for k in counts))
+    cleared=lambda k:all(values(k,n)==[0,0,0]for n in['autoCount','preAutoCount','attackType','autoCancelLevel'])and present(k)==[False,False,False]
+    conditions=dict(front_queue_profile_and_predelay=all(scalar(k,'autoCount')==300 and scalar(k,'preAutoCount')==120 and scalar(k,'attackType')==6 and scalar(k,'autoCancelLevel')==30 and present(k)==[True,False,False]for k in entries)and
+        all(scalar(k,'autoCount')==300 for start,zero in zip(entries,pre_zero)for k in range(start,zero+1))and all(sum(delta*times for delta,times in changes.items())==-120 for changes in pre_deltas),
+        range_trigger_before_expiry=pre_zero[0]<trigger and scalar(trigger-1,'autoCount')>1 and 0<distance(trigger-1)<300 and abs(float(actors[(trigger-1,0)][8])-float(owner(trigger-1)[8]))<=20 and int(owner(trigger)[12])==1230 and cleared(trigger)and scalar(trigger,'autoAttackTimes')==1,
+        distant_queue_expiry_and_reset=all(distance(k)>300 for k in range(second,expired+1))and scalar(expired-1,'preAutoCount')==0 and scalar(expired-1,'autoCount')==1 and int(owner(expired)[12])==0 and cleared(expired)and scalar(expired,'autoAttackTimes')==2 and last-expired>=180 and all(cleared(k)and scalar(k,'autoAttackTimes')==2 for k in range(expired,last+1)))
+    valid=all(checks.values());items=[dict(id=n,passed=valid and value)for n,value in conditions.items()]
+    refs=[a.original/'qualification.json',a.original/'full-values.json',a.producer/'report.json',a.producer/'policy-steps.json',a.producer/'events.json',a.recording/'report.json',a.recording/'recorded.rep',a.live_gpu/'report.json']
+    files={f for directory in a.producer.parent.glob('koishi-auto*')if directory.is_dir()for f in directory.rglob('*')if f.is_file()}
+    result=dict(scope=__doc__,passed=valid and all(conditions.values()),completed=sum(x['passed']for x in items),total=3,percentage=100*sum(x['passed']for x in items)/3,checks=checks,items=items,
+        entries=entries,pre_zero=pre_zero,pre_step_distributions=pre_deltas,trigger_count=trigger,remaining_before_trigger=scalar(trigger-1,'autoCount'),expiry_count=expired,observed_after_expiry=last-expired,
+        paired_array_words=arrays['paired_words'],live_pairs=pairs,mismatches=mismatches[:8],sources=sources,references={str(f):sha(f)for f in refs},verifier_sha256=sha(Path(__file__)),game_fix_candidates=0,
+        inventory=dict(files=len(files),bytes=sum(f.stat().st_size for f in files),full_resource_copies=0,frame_images=0),pixels=False,whole_character_complete=False,
+        limits=['Selected ground front-type6 queue only; other directions, slots, shot/skill queues, damage and partner resets require separate evidence.',
+                'Opaque closure array entries prove only presence. Actual range and expiry witnesses are separately required; function identity and nested table contents are not compared.',
+                'Observed timer holds/double steps are preserved; this evidence does not assign every hold or double step to a particular internal callback.'])
+    a.output.write_text(json.dumps(result,indent=2)+'\n','utf8');print(json.dumps({k:result[k]for k in['passed','completed','total','entries','trigger_count','expiry_count','inventory']}));return 0 if result['passed']else 1
+
+
+if __name__=='__main__':raise SystemExit(main())
