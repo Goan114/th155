@@ -1,0 +1,26 @@
+{
+  "scope": "Audit original replay completion verifier against real early-stop and complete Present streams.",
+  "passed": true,
+  "completed": 3,
+  "total": 3,
+  "checks": {
+    "fade_still_active_rejected": true,
+    "complete_stream_accepted": true,
+    "legacy_stream_accepted": true
+  },
+  "finding": "The default memory-polling controller can report browser return while the Present fade flag remains1. A missing last_ui previously crashed the qualifier. Qualification now independently requires terminal Present replay/fade/pause zero and browser/title, and binds frozen controller hashes.",
+  "game_fix_candidates": 0,
+  "reference_runs_excluded_from_acceptance": [
+    "jyoon-timeout-original",
+    "jyoon-owner-hit-original"
+  ],
+  "references": {
+    "artifacts\\jyoon-timeout-original\\qualification.json": "f022e2f490f352b3f3b0f7c8b2d7f6b0026fedb5be4c50cb016e5f436e073ca6",
+    "artifacts\\jyoon-owner-hit-original\\qualification.json": "0ab77421acc288a2b5ffbf62243ceb049c103b4fcdc61636b807f5ab9093913d",
+    "artifacts\\jyoon-timeout-original-ui\\qualification.json": "1f27cc9f111f77b6436d513277dfc8bbd2bd75b2361981ebf1ecbb15528d56b8",
+    "artifacts\\jyoon-timeout-original\\qualifier-legacy-b3.json": "d8a194ba2be9e48e1f2a5d4a68fbc3bca56890e0db54d0bc6122c6cd18a61028"
+  },
+  "limits": [
+    "The early-stop reports are preserved; no capture report was edited to pass. No game behavior changed."
+  ]
+}

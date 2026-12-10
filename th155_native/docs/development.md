@@ -1096,3 +1096,12 @@ python tools/prepare_native_character_fixture.py --fixture profiles/default --dr
 python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture artifacts/jyoon-occult-fixture/profile --output artifacts/NEW-jyoon-occult --case jyoon-occult --combat-frames 3200 --frames 6200
 python tools/qualify_native_jyoon_occult.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --fixture artifacts/jyoon-occult-fixture --producer artifacts/jyoon-occult-active-chord --recording artifacts/jyoon-occult-recording --gpu artifacts/jyoon-occult-live-gpu --native artifacts/jyoon-occult-native --original artifacts/jyoon-occult-original --output artifacts/NEW-jyoon-check.json
 ```
+
+## 原版录像返回的 Present 尾段验收
+
+`native_replay_terminal_ui_verifier_20261211.json`记录验证器审计3/3通过：
+默认内存轮询控制器可能在浏览器pause归零、渐入fade仍为1时结束，且其报告没有
+`last_ui`。完整配对验收现在独立读取已绑定原版流最后一条UI，要求replay/fade/pause
+均为0且处于浏览器或标题，同时校验冻结控制器文件哈希。两个真实提前结束捕获
+被拒绝；使用 `--observer tools/observe_retail_stream_replay.py` 的完整尾段通过，
+既有B3流也通过兼容回归。原失败捕获保留，没有改报告或游戏实现来通过。

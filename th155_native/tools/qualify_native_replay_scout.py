@@ -2,6 +2,7 @@
 import argparse,hashlib,json
 from pathlib import Path
 from check_native_story_flow import ROOT
+from observe_retail_stream_replay import read_ui
 
 
 def read(p):return json.loads(p.read_text('utf8'))
@@ -20,9 +21,12 @@ def main():
     if a.retail_instrumentation and not a.instrumentation:p.error('--retail-instrumentation requires --instrumentation')
     native=read(n/'report.json');gpu=read(g/'report.json');original=read(r/'reference/report.json');comparison=read(r/'comparison.json');actors=read(r/'comparison.actors.json');plan=read(r/'plan.json')
     current=ROOT/'build/prepared-resources/manifest.json';stock_driver=a.stock_driver or Path(gpu['command'][0])
+    terminal=read_ui(r/'retail-replay-state.tsv')
+    def returned(ui):return bool(ui)and ui['replay']==ui['fade']==ui['pause']==0 and bool(ui['browser']or ui['title'])
     checks=dict(native_full_playback=native['passed'],GPU_every_update=gpu['passed']and gpu['window']['updates']==gpu['window']['rendered_frames']and gpu['window']['frames_with_missing_visuals']==0,
         native_GPU_identical=all((n/f).read_bytes()==(g/f).read_bytes()for f in ['behavior.txt','teams.txt','physical.bin']),
-        original_natural_return=original['passed']and original['last_ui']['replay']==original['last_ui']['fade']==original['last_ui']['pause']==0 and(original['last_ui']['browser']or original['last_ui']['title']),
+        original_natural_return=original['passed']and returned(terminal)and('last_ui'not in original or returned(original['last_ui'])),
+        original_controller_bound=all(sha(r/'frozen-tools'/name)==digest for name,digest in plan['frozen_tools_sha256'].items())and(original.get('observer_sha256')is None or original['observer_sha256']==plan['frozen_tools_sha256']['observe_retail_natural_replay.py']),
         all_actor_words_match=actors['passed']and actors['mismatch_rows']==actors['missing_rows']==actors['extra_rows']==actors['ambiguous_count']==0,
         all_typed_team_words_match=comparison['passed']and comparison['mismatch_rows']==0,
         immutable_replay=native['replay_sha256']==gpu['replay_sha256']==selected['sha256']==plan['replay_sha256']==original['initial_files']['replay/phase1.rep'],
@@ -75,7 +79,7 @@ def main():
         team_rows=comparison['compared_team_rows'],typed_team_values=comparison['typed_resource_values'],team_fields=fields,
         team_fields_with_temporal_variation=[k for k in fields if any(len(v[k])>1 for v in values)],team_constants_by_side=[{k:next(iter(v[k]))for k in fields if len(v[k])==1}for v in values],actor_motion_summary=motion_rows,
         resource_manifest_sha256=native['base_manifest_sha256'],driver_sha256=dict(input=native['driver_sha256'],GPU=gpu['driver_sha256']),
-        original_observer=dict(DLL_sha256=plan['DLL_sha256'],source_sha256=plan['DLL_source_sha256'],instrumentation='Present dispatch interception for read-only sampling in isolated process; no VM calls or actor/input/clock/random replacement.'),
+        original_observer=dict(DLL_sha256=plan['DLL_sha256'],source_sha256=plan['DLL_source_sha256'],terminal_UI=terminal,instrumentation='Present dispatch interception for read-only sampling in isolated process; no VM calls or actor/input/clock/random replacement.'),
         references={f.as_posix():sha(f)for f in refs},verifier_sha256=sha(Path(__file__)),inventory=dict(files=len(files),bytes=sum(f.stat().st_size for f in files),full_resource_copies=0),
         stages=stages,stage_progress=dict(completed=sum(stages.values()),total=len(stages),percentage=100*sum(stages.values())/len(stages)),scalar_audit=scalar,pixels=False,whole_character_or_game_complete=False,limits=['Only listed actor fields, typed team slots and optional primitive actor-slot digests; opaque object contents, children and other branches are separate requirements.','Recorded partner metadata or constant state does not prove active partner behavior.','Present state sampling is not framebuffer or pixel equality.'])
     a.output.write_bytes((json.dumps(result,indent=2)+'\n').encode());print(json.dumps({k:result[k]for k in ['passed','completed','total','actor_rows','team_rows','typed_team_values']}));return 0 if passed else 1
