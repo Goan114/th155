@@ -1,0 +1,49 @@
+{
+  "scope": "Control and child-pose verifier audit for the Jyoon occult case.",
+  "passed": true,
+  "game_fix_candidates": 0,
+  "control_attempts": [
+    {
+      "path": "artifacts/jyoon-occult-pilot",
+      "accepted": false,
+      "reason": "Waiting for free action delayed teleport until the first occult had already ended; coarse motion checks were insufficient."
+    },
+    {
+      "path": "artifacts/jyoon-occult-active-swap",
+      "accepted": false,
+      "reason": "B3 triggered ordinary partner change, not active occult teleport."
+    },
+    {
+      "path": "artifacts/jyoon-occult-active-chord",
+      "accepted": true,
+      "reason": "A+B during the active occult triggers owner2502/child5310 while shion_act stays true."
+    }
+  ],
+  "verifier_checks": {
+    "legacy_child_without_pose": true,
+    "single_bit_child_x_mutation_rejected": true,
+    "mutated_pose_rows": 1,
+    "unchanged_child_slot_mismatch_rows": 0
+  },
+  "no_three_failed_game_fix_threshold": true,
+  "references": {
+    "artifacts\\jyoon-occult-verifier\\legacy-child.json": "9820bd0eb26b58ff6200ab608ef149bc38c7fc44bf02033831b431cfbfdf40e6",
+    "artifacts\\jyoon-occult-verifier\\negative-pose.json": "bbc67ccb9ee25194e215cc7c8addb05c13b95263533514f118a9880176b3d796",
+    "artifacts\\jyoon-occult-pilot\\report.json": "9d3e724697b132d71dec253db21935fbd87132684da37cf52e86d3a8c0efcb68",
+    "artifacts\\jyoon-occult-active-swap\\report.json": "33001d4c7ba35bdeae94a22c93271a0820237f3202c2d38dfc461b8319832f13",
+    "artifacts\\jyoon-occult-active-chord\\report.json": "ac1ee2db6c8f7efb573f4e6dbfcfc8c2b0a88f55129bc98607bcac860619c17e",
+    "evidence\\native_jyoon_occult_20261211.json": "71c159a86d168ab0b628146b162dad877370f8dea916720cc66ab9c741f1a1da"
+  },
+  "limits": [
+    "Controller attempts are not game repair candidates.",
+    "The private fixture changes only character.jyoon; this is not natural-unlock acceptance.",
+    "The B3 attempt records the native outcome; its original path has not yet been paired, so it is not evidence that the original cannot teleport via that button under other conditions."
+  ],
+  "inventory": {
+    "files": 137,
+    "bytes": 32447423,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  },
+  "pending_B3_original_comparison": true
+}

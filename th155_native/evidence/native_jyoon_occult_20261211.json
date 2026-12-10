@@ -1,0 +1,103 @@
+{
+  "scope": "Qualify actual Shion occult entry, active teleport and shot-down return.",
+  "passed": true,
+  "completed": 3,
+  "total": 3,
+  "percentage": 100.0,
+  "items": [
+    {
+      "id": "ordinary_occult_entry",
+      "passed": true
+    },
+    {
+      "id": "active_occult_teleport",
+      "passed": true
+    },
+    {
+      "id": "child_depletion_damage_return",
+      "passed": true
+    }
+  ],
+  "checks": {
+    "complete_original_comparisons": true,
+    "selected_characters": true,
+    "exact_watch_inputs": true,
+    "all_motion_child": true,
+    "complete_child_pose": true,
+    "unchanged_ordinary_live_flow": true,
+    "frozen_inputs_and_observations": true,
+    "actual_saved_replay": true,
+    "private_unlock_only": true,
+    "same_private_fixture": true,
+    "source_and_resource_pins": true,
+    "complete_live_bridges": true
+  },
+  "entry_counts": [
+    774,
+    1146
+  ],
+  "teleport_count": 829,
+  "damage_count": 1182,
+  "first_damage_state_count": 1183,
+  "return_count": 1260,
+  "child_life_after_hit": -20,
+  "observed_after_return_updates": 194,
+  "original_child_present_records": 1454,
+  "original_exact_watch_values": 5816,
+  "live_replay_pairs": 3376,
+  "live_mismatches": [],
+  "sources": {
+    "data/actor/jyoon.nut": {
+      "sha256": "7e0ac570e38930bf53ca9b14a4ae14c557a8b74eb9c37e0a5181d2a11c530c4c",
+      "prepared": [
+        "actor-definition-291.bin"
+      ]
+    },
+    "data/actor/jyoon_base.nut": {
+      "sha256": "bd8b56da2e3b3016c28172c4a74275a70f2bdf93061d852096f6eec5a4a04485",
+      "prepared": [
+        "actor-definition-293.bin"
+      ]
+    },
+    "data/actor/shion_option.nut": {
+      "sha256": "0042efc5903274ec34e0ff63919831f45a845e64faa148f847b81d99dbbd2940",
+      "prepared": [
+        "actor-definition-292.bin"
+      ]
+    },
+    "data/script/name.nut": {
+      "sha256": "e334ad40d451d6fa28f843a9f11da8aca41497ca23f1093b7c9401f6383f1740",
+      "prepared": [
+        "3d3cbe56.bin",
+        "select-script-0.bin"
+      ]
+    }
+  },
+  "references": {
+    "artifacts\\jyoon-occult-original\\qualification.json": "9851c63d22321c60357d3ed57686cd5ad949a0a26aca380746d991ec8e6f434d",
+    "artifacts\\jyoon-occult-original\\full-watch.json": "3f5cfed61047c6f1b82990a76eb86f0a5af4442e1d4b9880c21ef484d1528a24",
+    "artifacts\\jyoon-occult-original\\full-child.json": "c9af4f5ffc935286474f9768bea08d76ac3b705c4bc6985fde52e5a5c19e8957",
+    "artifacts\\jyoon-occult-active-chord\\report.json": "ac1ee2db6c8f7efb573f4e6dbfcfc8c2b0a88f55129bc98607bcac860619c17e",
+    "artifacts\\jyoon-occult-active-chord\\events.json": "b50e3c194a6e14bd591d8ee5bd4979252e962ff78a54b219513d0accb2c51ccb",
+    "artifacts\\jyoon-occult-active-chord\\states.json": "a551afa242d3bf53f5249da6a9c2868bb9363245fbe6fcfb1a13137d8ddbe7a7",
+    "artifacts\\jyoon-occult-recording\\report.json": "4be4ebd3f0d3c1dfb03513a2108c5f9d6534e36e54e8949a7d3e7a28781ebcd7",
+    "artifacts\\jyoon-occult-recording\\plan.json": "db7ae37c4cab59a8d171514f1ae64b918836418f078b3f21d0a51a5b1a064fce",
+    "artifacts\\jyoon-occult-recording\\recorded.rep": "f644dea9cf23cf10bda567c5f7b2e0a4ee3ea7f91c63bd78730d3eeaf26ed834",
+    "artifacts\\jyoon-occult-live-gpu\\report.json": "28d95195403e5be80f467d2b3356109002e51864aa8442e472197c0327a5016f",
+    "artifacts\\jyoon-occult-fixture\\report.json": "c5876e62c759db3290c1aecea89edfec5b7dc190560585f5a9190c10e2161e1b"
+  },
+  "verifier_sha256": "2a90f13f6b3c81dca962056eccb72cb0ece6b6e724fc9575c8af01853e0c1dfc",
+  "game_fix_candidates": 0,
+  "inventory": {
+    "files": 88,
+    "bytes": 17031849,
+    "full_resource_copies": 0
+  },
+  "whole_character_complete": false,
+  "pixels": false,
+  "limits": [
+    "Selected ground entry, active teleport and child shot-down return only; natural timeout, offscreen exit, owner-only damage, air variants and role changes require separate evidence.",
+    "The owner is hit in the same event; the source checks child life<=0 first, so this is not credited as an isolated owner-hurt exit.",
+    "Child presence/pose and life/count are directly paired; this does not establish every emitted projectile, persistent native identity or destructor/refcount behavior."
+  ]
+}

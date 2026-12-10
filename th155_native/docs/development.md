@@ -1062,3 +1062,34 @@ motion／take／key及x/y/vx/vy原始字；不调用对象方法，不跨更新�
 tools\build_script_state_audit.cmd --watch-field shion_act --watch-field shion_ban --watch-field wait_input --watch-field stg_mode --child-motion -1 --child-member shion --child-field life --child-field count
 python tools/compare_script_state_child.py --native artifacts/jyoon-occult-native/audit.txt --original artifacts/jyoon-occult-original/retail-replay-state.tsv --build-report artifacts/jyoon-occult-instrumentation/instrumentation-build.json --output artifacts/NEW-child-pose-check.json
 ```
+
+## 女苑：秘术出场、主动换位、紫苑被击落后的返回
+
+`native_jyoon_occult_20261211.json` 三项清单3/3通过，游戏实现未修改。
+私有score只增加 `character.jyoon=1`，其余带类型存档值及system字节保持不变；
+原版与原生使用相同配置。此夹具用于选人，不计自然解锁，也不改战斗数值。
+
+物理选择魔理沙／女苑，A+B于战斗计数774、1146两次正常施放，紫苑进入5300，
+生命重置100，各消耗200 MP。第一次出场期间再次A+B，于829进入主人2502／
+紫苑5310；前后位置精确互换：女苑768/360与紫苑575.5/310互换，生命仍为100。
+第二次出场受到激光，1182生命100降至-20，1183进入5100受击，1260返回5000，
+shion_act清除，之后再观察194更新。主人同时受击，源码先检查紫苑life<=0，
+所以这里只验收紫苑被击落路径，不算主人单独受击退出。
+
+3210次物理更新自然回标题并确认原生演员归零，冻结保存及正式GPU的状态／事件／
+输入一致。真实双轨1454更新录像经正常菜单播放，原版自然返回后，5816条演员
+记录、55252个队伍值、声明标量摘要、5816个选定字段值完全一致。紫苑全程1454条
+引用存在、原生姿态、life/count也逐项一致，没有用恢复捕获状态替代自然启动。
+
+首次控制等到自由动作才尝试，换位已落在秘术结束后；第二次B3在原生触发普通
+搭档切换。最后A+B在秘术仍活动时完成换位。B3这一路的原版表现仍待单独配对，
+不能从未满足本测试目标断言它在原版一定无秘术用途。控制器和验证器审计见
+`native_jyoon_occult_inspection_20261211.json`；本阶段137文件、32447423字节，
+没有新增整套资源或逐帧图像。自然计时结束、离屏、主人单独受击、空中变化、
+每枚发射物以及完整对象析构仍不在本组三项结论内。
+
+```powershell
+python tools/prepare_native_character_fixture.py --fixture profiles/default --driver bin/th155-input.exe --game D:/Touhou-project/Game/th155-1.21b --character jyoon --output artifacts/NEW-jyoon-fixture
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture artifacts/jyoon-occult-fixture/profile --output artifacts/NEW-jyoon-occult --case jyoon-occult --combat-frames 3200 --frames 6200
+python tools/qualify_native_jyoon_occult.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --fixture artifacts/jyoon-occult-fixture --producer artifacts/jyoon-occult-active-chord --recording artifacts/jyoon-occult-recording --gpu artifacts/jyoon-occult-live-gpu --native artifacts/jyoon-occult-native --original artifacts/jyoon-occult-original --output artifacts/NEW-jyoon-check.json
+```
