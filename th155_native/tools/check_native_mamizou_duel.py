@@ -45,7 +45,8 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
     role=p==t.master?"master":"slave",life=t.life,regain_life=t.regain_life,enable_regain=t.enable_regain,sp=t.sp,sp_max=t.sp_max,spell_active=t.spell_active,
     device=t.input.GetLastDevice(),x=p.x,y=p.y,direction=p.direction,motion=p.motion,free=p.IsFree(),damage=p.IsDamage(),
     input={x=t.input.x,y=t.input.y,b0=t.input.b0,b1=t.input.b1,b2=t.input.b2,b3=t.input.b3}});
-    if("chant"in p)row.teams.top().chant <- p.chant;}
+    if("chant"in p)row.teams.top().chant <- p.chant;
+    if("chant"in t.master){row.teams.top().master_chant <- t.master.chant;row.teams.top().master_sub_chant <- t.master.sub_chant;}}
   }
  }
  else if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,pause=loop.pause_count};
@@ -116,6 +117,31 @@ class Policy:
         if scene!='battle' or row['state']!=8:return 0,0
         if row['teams'][0]['master']!='mamizou':raise ValueError('Physical selection did not choose Mamizou')
         p,q=row['teams'];pkeys=pads=0
+        if self.case=='hijiri-interrupt':
+            if q['master']!='hijiri':raise ValueError('Physical selection did not choose Hijiri')
+            if self.phase=='start':
+                if abs(p['x']-q['x'])>100:return 2,0
+                self.phase='chant';self.until=0
+            if self.phase=='chant':
+                if q['damage']:
+                    self.phase='recover';self.until=frame+90;return 0,0
+                if q.get('chant',0)>=1 and q['motion']==3009 and p['free']and frame-self.last_pulse>120:
+                    self.last_pulse=frame;self.until=frame+12
+                return 16 if frame<self.until else 0,64
+            if self.phase=='recover':
+                if frame<self.until or not q['free']:return 0,0
+                self.phase='swap';self.low_life_seen=q['master_chant'];self.until=frame+12
+            if self.phase=='swap':
+                if q['role']=='slave':self.phase='passive';return 0,0
+                return 0,128 if frame<self.until else 0
+            if self.phase=='passive':
+                if q['master_chant']<=self.low_life_seen:return 0,0
+                self.phase='return';self.until=frame+12
+            if self.phase=='return':
+                if q['role']=='master':self.phase='finished';self.success_at=frame;return 0,0
+                return 0,128 if frame<self.until else 0
+            if frame-self.success_at>=180:self.returning=True
+            return 0,0
         if self.case=='hijiri-chant':
             if q['master']!='hijiri':raise ValueError('Physical selection did not choose Hijiri')
             if self.phase=='start':
@@ -244,7 +270,7 @@ class Policy:
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ['assets','driver','fixture','output']:p.add_argument('--'+n,type=Path,required=True)
-    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA','mokou-health','hijiri-chant'],default='aliens');p.add_argument('--producer',type=Path)
+    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA','mokou-health','hijiri-chant','hijiri-interrupt'],default='aliens');p.add_argument('--producer',type=Path)
     p.add_argument('--targets',default='A,B,C',help='Alien families that stop the physical controller after observed resource loss.')
     p.add_argument('--spell-attack',choices=['charged','grab'],default='charged')
     p.add_argument('--save-frame',type=int,default=0,help='Save the actual live recorder at this physical update; no actor state loaded.')
@@ -293,7 +319,7 @@ def main():
             confirm=next(i for i,k in enumerate(opening)if i>moves[-1]and k[44])
             opening=opening[:confirm]+[bytes(256)]*91+opening[confirm:]
             pad_navigation=dict(zip(moves+[confirm],[1,1,8,8,8,8]))
-        if a.case=='hijiri-chant':
+        if a.case.startswith('hijiri-'):
             moves=[i for i,k in enumerate(opening)if i>640 and any(k[j]for j in[200,203,205,208])]
             pad_navigation=dict(zip(moves,[1,1,8,8]))
         policy=Policy(len(opening),a.case,a.combat_frames,set(a.targets.split(',')),a.spell_attack);rows=[];mask=pmask=0;pad_down=0
@@ -353,7 +379,7 @@ def main():
             metadata,tracks=read_tracks((out/'recorded.rep').read_bytes())
             recording=dict(sha256=sha(out/'recorded.rep'),metadata=metadata,frames=[len(t)for t in tracks],original_save_path=saved_files[0]['path'])
             checks['two_real_tracks_saved']=len(tracks)==2 and len(tracks[0])==len(tracks[1])>0
-            checks['recording_metadata_matches_selected']=metadata['master_name']==['mamizou','hijiri'if a.case=='hijiri-chant'else'mokou'if a.case=='mokou-health'else'kasen'if a.case.startswith('kasen-')else'marisa']
+            checks['recording_metadata_matches_selected']=metadata['master_name']==['mamizou','hijiri'if a.case.startswith('hijiri-')else'mokou'if a.case=='mokou-health'else'kasen'if a.case.startswith('kasen-')else'marisa']
             first=next(s for s in states if s['scene']=='battle')
             checks['recording_covers_requested_update']=all(len(t)==a.save_frame-first['frame']+first['count']for t in tracks)
         if previous_replay is not None:(bank/'replay/phase1.rep').write_bytes(previous_replay)

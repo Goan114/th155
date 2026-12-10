@@ -1,0 +1,121 @@
+{
+  "passed": true,
+  "scope": "Qualify selected Hijiri chant conditions against unchanged retail replay inputs.",
+  "checks": {
+    "native_flow": true,
+    "GPU_frozen_exact": true,
+    "unchanged_actual_recording": true,
+    "two_tracks_correct_actors": true,
+    "original_natural_return": true,
+    "original_exe_pinned": true,
+    "inputs_bound": true,
+    "current_resources": true,
+    "sample_phase": true,
+    "paired_states_match": true,
+    "substantial_pairs": true,
+    "no_state_replacement": true
+  },
+  "rows": [
+    {
+      "condition": "hit_interrupt_preserves_earned_stock",
+      "native": true,
+      "original": true,
+      "paired": true
+    },
+    {
+      "condition": "inactive_chant_increments_after_420_updates",
+      "native": true,
+      "original": true,
+      "paired": true
+    },
+    {
+      "condition": "return_preserves_stock_and_freezes_passive_clock",
+      "native": true,
+      "original": true,
+      "paired": true
+    }
+  ],
+  "completed": 3,
+  "total": 3,
+  "percentage": 100.0,
+  "paired_samples": 256,
+  "mismatches": [],
+  "native_transitions": {
+    "charging_count": 836,
+    "hit_count": 854,
+    "recovered_count": 884,
+    "inactive_first": 950,
+    "inactive_last": 1370,
+    "boundaries": [
+      {
+        "before": 1364,
+        "after": 1370,
+        "stock_before": 1,
+        "stock_after": 2,
+        "period": 420
+      }
+    ],
+    "return_first": 1376,
+    "return_timer": 6
+  },
+  "original_transitions": {
+    "charging_count": 836,
+    "hit_count": 854,
+    "recovered_count": 884,
+    "inactive_first": 950,
+    "inactive_last": 1370,
+    "boundaries": [
+      {
+        "before": 1364,
+        "after": 1370,
+        "stock_before": 1,
+        "stock_after": 2,
+        "period": 420
+      }
+    ],
+    "return_first": 1376,
+    "return_timer": 6
+  },
+  "sources": {
+    "hijiri_init.nut": {
+      "prepared": "actor-definition-109.bin",
+      "sha256": "9145f0347e2941a1cf8fc43a300ce4b8d4bdc93cf77214776fbc48488f40837d"
+    },
+    "hijiri.nut": {
+      "prepared": "actor-definition-110.bin",
+      "sha256": "afe32f9388fff4fa42e23fee0840cfd4032e298194596f1fafe3f2b7f1e61f63"
+    },
+    "hijiri_base.nut": {
+      "prepared": "actor-definition-111.bin",
+      "sha256": "8efe99a8b094e40c89b1cf367786547f2477965b07d07d1497062945c200cf88"
+    }
+  },
+  "producer": "artifacts\\hijiri-interrupt-natural",
+  "gpu": "artifacts\\hijiri-interrupt-natural-gpu",
+  "recording": "artifacts\\hijiri-interrupt-recording",
+  "original": "artifacts\\hijiri-interrupt-original",
+  "manifest_sha256": "acd7ce1d163a083908bea50e7660fa08add89ef9e7d563e611ecf06c73f8faa9",
+  "original_report_sha256": "59358ffeffb496e7972bad37f0aef094485a909597beea374df6295df43caf3b",
+  "original_samples_sha256": "8cd47e4b15143bfd2d54559cba9c30a28981d61ecd8b2b2435775b1eb5ff947b",
+  "verifier_sha256": "2f4ab41d467e3807ca8c76874acdd50b7856b1257511ffe60a595189b7603510",
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "normal_numbers_changed": false,
+  "case": "interrupt",
+  "limits": [
+    "Only the explicitly enumerated conditions, not all skills, hits or team combinations.",
+    "Original polling is sampled, not every-update. Coordinates compared at native serializer six-significant-digit precision."
+  ],
+  "artifact_inventory": {
+    "files": 37,
+    "bytes": 7157762,
+    "full_resource_copies": 0
+  },
+  "verifier_audit": {
+    "initial_period_expectation": 421,
+    "correct_period": 420,
+    "reason": "Original JCMP uses CMP_GE (2), and stock/timer boundary conserves exactly 420 ticks. Corrected the verifier before changing game code.",
+    "game_repair_candidates": 0
+  }
+}

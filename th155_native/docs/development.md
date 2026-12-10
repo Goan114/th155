@@ -449,3 +449,29 @@ python tools/qualify_native_hijiri_chant.py --game D:\Touhou-project\Game\th155-
 共用输入生成器追加的观察字段不改变游戏状态；原版观察器只读新增chant。
 编译器、二进制、资源清单和正常运行数值未改变。下一组针对受击中断与搭档切换，
 不把本组默认资源循环代替这些条件验收。狸猫特殊回调阶段仍10/11。
+
+
+## 白莲咏唱：受击中断与后台恢复
+
+`native_hijiri_interrupt_original_20261211.json`另列三项，3/3通过：
+咏唱中被实际普攻打断，已获得的1次保留；换灵梦上场后后台计时每420更新补1次；
+切回白莲保留2次且后台计时冻结。本组没有发现游戏实现差异，没有更改正常数值。
+原生3312更新并自然回标题；冻结GPU版状态／事件完全相同且没有缺失绘制通道。
+原版1532更新录像从标题自然播放并返回，256个双方状态样本无差异；
+额外配对当前角色身份、白莲主角色的chant和sub_chant。不能只看当前角色：
+灵梦上场时白莲的资源仍须从主角色实例读取。
+
+原生采样：count836咏唱获得1次，854受击，884已恢复自由动作；
+950至1370为灵梦上场，1364为1次／计时417，1370为2次／计时3；
+1376白莲返回时计时6，此后保持。原版在相同采样计数匹配。
+最初验收预期误写421，先核查原版JCMP：比较码2为CMP_GE，阈值420。
+修正验收器后通过；没有为迎合预期去修改游戏。审计记录保存在报告中。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-hijiri-interrupt --case hijiri-interrupt --combat-frames 3000
+python tools/qualify_native_hijiri_chant.py --case interrupt --game D:\Touhou-project\Game\th155-1.21b --assets build/prepared-resources --producer artifacts/hijiri-interrupt-natural --gpu artifacts/hijiri-interrupt-natural-gpu --recording artifacts/hijiri-interrupt-recording --original artifacts/hijiri-interrupt-original --output artifacts/NEW-hijiri-interrupt-check.json
+```
+
+本次两组明确清单合计7/7，不代表白莲全部行为完成；强制换人、反复受击、
+其他技能及搭档组合不在本次清单。仍为采样状态配对，不声称同一Present或像素一致。
+下一项转向华扇怪奇对象主人受击时的收回／释放条件。

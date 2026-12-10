@@ -60,6 +60,10 @@ def main():
             lo,hi=g.pair(ctrl+0x90);assert hi>=lo and(hi-lo)%8==0
             flag=g.pair(frame+0x10)[0];x,y=struct.unpack('<2f',g.read(native+0xc,8))
             actor=dict(motion=motion,take=take,x=x,y=y,hurt=(hi-lo)//8,flagState=flag)
+            master_kind,master_obj=g.pair(t[b'master']);master=g.instance_fields(master_kind,master_obj)
+            actor['role']='master'if obj==master_obj else'slave'
+            if b'chant'in master:
+                for key in [b'chant',b'sub_chant']:actor['master_'+key.decode()]=scalar(g,master[key])
             for k in [b'chant',b'raccoon',b'revive',b'invinGrab',b'centerStop',b'hitResult',b'hitStopTime',b'damageStopTime']:
                 if k in f:actor[k.decode()]=scalar(g,f[k])
             if b'event_getAttack'in f:actor['event_getAttack_nonnull']=g.pair(f[b'event_getAttack'])[0]!=0x01000001
