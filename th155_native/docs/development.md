@@ -525,3 +525,34 @@ python tools/qualify_native_kasen_owner_hit.py --game D:\Touhou-project\Game\th1
 尚未排除，不能据本审查宣布已抓目标后主人受击释放完成。失败的实时控制配方
 未加入正式CLI；没有修改游戏实现。后续转向其他人物可实际触发的资源与命中分支，
 保留此强制伤害路径待办。
+
+
+## 布都盘子生命周期与破盘计数
+
+`native_futo_dish_original_20261211.json`明确列四项，4/4通过：普通B生成留场盘子；
+最多保留5个，第六个淘汰最旧者且不增加破盘计数；蓄力B破盘按被移除盘子数计数；
+达到10后再补满一批并再次蓄力破坏，计数仍封顶10。第一份短捕获只到10，
+不能证明溢出封顶，因此保留它并另跑包含第三批破盘的完整输入。
+
+VS PLAYER实际选布都：第二只设备从默认魔理沙向下一格；第一队狸猫只保持后方向，
+无攻击输入。进入战斗后停止菜单确认，正常数值不变。原生5346更新自然回标题，
+演员释放完毕；冻结GPU版状态／事件完全相同且没有缺失绘制通道。
+实际在物理更新5208保存双轨录像，长度3530，原版从标题自然进入并播放返回；
+589个双方状态及有序盘子姿态样本无差异。盘子弱引用只读取原始对象，
+不调用游戏方法或持有跨更新强引用。进程间不比较地址，只比较有序motion/take；
+最旧盘淘汰用各自进程内的稳定身份顺序独立确认。
+
+采样见证：count1478的5个身份替换满足old[1:]==new[:-1]；
+1694计数0到3且盘子5到2，1700到5且盘子清空；2540计数到10；
+3164在10时再次补满5个，随后实际进入2020蓄力发射，3410再次清空且计数仍10。
+原版源码SetDish在append后循环删除直到len<6，故上限为5；BreakDishCount
+加一后大于10即改回10。源码与prepared定义逐字一致。没有改游戏逻辑或编译产物。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-futo-dish --case futo-dish --combat-frames 6000
+python tools/qualify_native_futo_dish.py --game D:\Touhou-project\Game\th155-1.21b --assets build/prepared-resources --producer artifacts/futo-dish-cap-natural --gpu artifacts/futo-dish-cap-gpu --recording artifacts/futo-dish-cap-recording --original artifacts/futo-dish-cap-original --output artifacts/NEW-futo-dish-check.json
+```
+
+本清单不包含怪奇消耗、其他技能的盘子利用、搭档中断及回合重置，不能当布都
+全人物完成。轮询依旧不代表逐更新、同一Present或像素一致。初始／结束过渡
+空实例读取错误保留在原版报告中；稳定样本已配对。全部资源共用，没有新建整套bank。

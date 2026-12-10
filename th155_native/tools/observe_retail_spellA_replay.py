@@ -70,6 +70,16 @@ def main():
             actor['life']=scalar(g,t[b'life']);actor['sp']=scalar(g,t[b'sp'])
             for key in[b'regain_life',b'enable_regain']:
                 actor[key.decode()]=scalar(g,t[key])
+            if b'brokenDish'in f:
+                actor['brokenDish']=scalar(g,f[b'brokenDish']);actor['dishLevel']=scalar(g,f[b'dishLevel'])
+                kind,array=g.pair(f[b'dish']);assert kind==ARRAY;data,total=g.pair(array+0x18);assert 0<=total<=6;plates=[]
+                for j in range(total):
+                    kind,instance=g.pair(data+8*j)
+                    if kind==0x08010000:kind,instance=g.pair(instance+0xc)
+                    assert kind==0x0a008000
+                    plate=g.pair(instance+0x1c)[1];controller=g.pair(plate+0x3c)[0];m,k=g.pair(controller+0x1c)
+                    plates.append(dict(address=plate,motion=m,take=k))
+                actor['plates']=plates
             teams.append(actor)
             if i==1 and a.observe_motion:
                 group=g.pair(native+0x6c)[0];begin,end,capacity,size=struct.unpack('<4I',g.read(group+0x14,16))

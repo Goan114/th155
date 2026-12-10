@@ -1,0 +1,142 @@
+{
+  "passed": true,
+  "scope": "Pair Futo plate creation, oldest eviction, charge breaks and cap10 with retail.",
+  "completed": 4,
+  "total": 4,
+  "percentage": 100.0,
+  "checks": {
+    "native_flow": true,
+    "GPU_frozen_exact": true,
+    "export_frozen_exact": true,
+    "original_natural_return": true,
+    "actual_two_tracks": true,
+    "recording_bound": true,
+    "input_bound": true,
+    "plans_bound": true,
+    "current_resources": true,
+    "original_EXE_pinned": true,
+    "P0_never_attacks": true,
+    "substantial_pairs": true,
+    "observed_states_match": true,
+    "no_state_replacement": true
+  },
+  "rows": [
+    {
+      "condition": "normal_shot_leaves_plates",
+      "native": true,
+      "original": true,
+      "paired": true
+    },
+    {
+      "condition": "at_most_five_and_oldest_evicted",
+      "native": true,
+      "original": true,
+      "paired": true
+    },
+    {
+      "condition": "charge_breaks_increment_counter",
+      "native": true,
+      "original": true,
+      "paired": true
+    },
+    {
+      "condition": "further_breaks_clamp_at_ten",
+      "native": true,
+      "original": true,
+      "paired": true
+    }
+  ],
+  "paired_samples": 589,
+  "mismatches": [],
+  "native_witness": {
+    "eviction_counts": [
+      1478
+    ],
+    "breaks": [
+      {
+        "count": 1694,
+        "before": 0,
+        "after": 3,
+        "removed": 3
+      },
+      {
+        "count": 1700,
+        "before": 3,
+        "after": 5,
+        "removed": 2
+      },
+      {
+        "count": 2540,
+        "before": 5,
+        "after": 10,
+        "removed": 5
+      }
+    ],
+    "first_cap": 2540,
+    "refill_after_cap": 3164,
+    "clear_after_cap": 3410
+  },
+  "original_witness": {
+    "eviction_counts": [
+      1478
+    ],
+    "breaks": [
+      {
+        "count": 1694,
+        "before": 0,
+        "after": 3,
+        "removed": 3
+      },
+      {
+        "count": 1700,
+        "before": 3,
+        "after": 5,
+        "removed": 2
+      },
+      {
+        "count": 2540,
+        "before": 5,
+        "after": 10,
+        "removed": 5
+      }
+    ],
+    "first_cap": 2540,
+    "refill_after_cap": 3164,
+    "clear_after_cap": 3410
+  },
+  "sources": {
+    "futo_init.nut": {
+      "prepared": "actor-definition-121.bin",
+      "sha256": "b470df8ad643cc3273a2f54e2f7622e64f9000d7ad4e9719d7bada0f6116048d"
+    },
+    "futo.nut": {
+      "prepared": "actor-definition-122.bin",
+      "sha256": "2ce6d1d5c2cdec1946b0bdb82e030c073a961814d404908cb0e9d9ed59f0215f"
+    },
+    "futo_shot.nut": {
+      "prepared": "actor-definition-126.bin",
+      "sha256": "ed6c4a17bd5044a3b75d26689a552994987f4501c581ca68cd14961db0481b67"
+    }
+  },
+  "manifest_sha256": "acd7ce1d163a083908bea50e7660fa08add89ef9e7d563e611ecf06c73f8faa9",
+  "producer": "artifacts\\futo-dish-cap-natural",
+  "gpu": "artifacts\\futo-dish-cap-gpu",
+  "recording": "artifacts\\futo-dish-cap-recording",
+  "original": "artifacts\\futo-dish-cap-original",
+  "original_report_sha256": "da4825d6438546203a2e9fc22d7ad23b46ff2b12fd16d26d476bb220520f9dad",
+  "original_samples_sha256": "b85c213e802aa0e38ab40de8c5fc9c5d5e52e2cd43c9b82b3daedee17f4dd257",
+  "verifier_sha256": "fc5eade9c77000b588dcbc15fcb00cf96f4f069ee4203cb65d920ce974e503ef",
+  "inventory": {
+    "files": 37,
+    "bytes": 13713194,
+    "full_resource_copies": 0
+  },
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "normal_numbers_changed": false,
+  "limits": [
+    "Only the listed plate lifecycle and counter conditions; no claim for all Futo skills, occult expenditure or team interruptions.",
+    "Polling is sampled. Actor identifiers are compared only within their own process for eviction; cross-process pairs use ordered motion/take."
+  ]
+}
