@@ -19,9 +19,9 @@ def read_ui(path):
  return None
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);p.add_argument('--playback-timeout',type=int,default=150);a=p.parse_args();a.output.mkdir()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);p.add_argument('--playback-timeout',type=int,default=150);p.add_argument('--repeat',type=int,default=1);a=p.parse_args();assert a.repeat>0;a.output.mkdir()
  sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
- report=dict(passed=False,scope=__doc__,actions=[],VM_calls=0,VM_field_writes=0,clocks_random_or_actor_state_replaced=False,pixels_captured=False,initial_files={n:sha(Path('/game')/n)for n in ['th155.exe','th155.pak','th155b.pak','system.dat','score.dat','config.ini','replay/phase1.rep']})
+ report=dict(passed=False,scope=__doc__,actions=[],playbacks=[],requested_playbacks=a.repeat,VM_calls=0,VM_field_writes=0,clocks_random_or_actor_state_replaced=False,pixels_captured=False,initial_files={n:sha(Path('/game')/n)for n in ['th155.exe','th155.pak','th155b.pak','system.dat','score.dat','config.ini','replay/phase1.rep']})
  def save():(a.output/'progress.json').write_text(json.dumps(report,indent=2)+'\n')
  def ui():
   # UI records occur every Present; bounded tail reads avoid repeatedly
@@ -45,14 +45,19 @@ def main():
   save();Path('/game/draw-capture.timeline').touch();Path('/game/draw-capture.inject').touch()
   wait(lambda s:ready(s)and s['title']and s['active'],120)
   windows=subprocess.check_output(['xdotool','search','--onlyvisible','--name','Antinomy of Common Flowers'],text=True).splitlines();assert len(windows)==1;window=windows[0]
-  for _ in range(12):
+  for index in range(a.repeat):
    s=wait(ready,20)
-   if s['cursor']==5:break
-   press('Down'if s['cursor']<5 else'Up')
-  else:raise ValueError('Replay menu cursor not reached')
-  press('z');wait(lambda s:ready(s)and s['browser'],60);time.sleep(.3);press('z');wait(lambda s:s['vs']and s['replay']==2,60)
-  report['playback_started']=True;save();wait(lambda s:ready(s)and s['replay']==0 and(s['browser']or s['title']),a.playback_timeout)
-  report['replay_file_unchanged']=sha(Path('/game/replay/phase1.rep'))==report['initial_files']['replay/phase1.rep'];report['passed']=report['replay_file_unchanged'];report['last_ui']=ui();save();(a.output/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+   if s['title']:
+    for _ in range(12):
+     s=wait(ready,20)
+     if s['cursor']==5:break
+     press('Down'if s['cursor']<5 else'Up')
+    else:raise ValueError('Replay menu cursor not reached')
+    press('z')
+   wait(lambda s:ready(s)and s['browser'],60);time.sleep(.3);press('z');started=wait(lambda s:s['vs']and s['replay']==2,60)
+   report['playback_started']=True;save();returned=wait(lambda s:ready(s)and s['replay']==0 and(s['browser']or s['title']),a.playback_timeout)
+   report['playbacks'].append(dict(index=index+1,started=started,returned=returned));save()
+  report['replay_file_unchanged']=sha(Path('/game/replay/phase1.rep'))==report['initial_files']['replay/phase1.rep'];report['passed']=report['replay_file_unchanged']and len(report['playbacks'])==a.repeat;report['last_ui']=ui();save();(a.output/'report.json').write_text(json.dumps(report,indent=2)+'\n')
  except Exception as e:report['error']=repr(e);save();raise
 
 if __name__=='__main__':main()

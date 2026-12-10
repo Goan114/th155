@@ -1,0 +1,215 @@
+{
+  "scope": "Read-only diagnosis of input command registration lifetime across real repeated playback.",
+  "native_before": {
+    "three_full_playbacks": true,
+    "other_checks_passed": true,
+    "command_rows": [
+      [
+        "1",
+        "0",
+        "0",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      [
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      [
+        "1",
+        "1",
+        "0",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      [
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      [
+        "2",
+        "0",
+        "0",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13"
+      ],
+      [
+        "2",
+        "0",
+        "1",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13"
+      ],
+      [
+        "2",
+        "1",
+        "0",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13"
+      ],
+      [
+        "2",
+        "1",
+        "1",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13"
+      ],
+      [
+        "3",
+        "0",
+        "0",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20"
+      ],
+      [
+        "3",
+        "0",
+        "1",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20"
+      ],
+      [
+        "3",
+        "1",
+        "0",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20"
+      ],
+      [
+        "3",
+        "1",
+        "1",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20"
+      ]
+    ],
+    "ids_by_match": [
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    ],
+    "actor_count_returns_to_zero": true
+  },
+  "original": {
+    "natural_playbacks": 3,
+    "unique_typed_values": 252,
+    "observed_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "VM_calls": 0,
+    "VM_field_writes": 0,
+    "full_natural_returns": true
+  },
+  "finding": "Native reinstalls actor definitions at every match and appends seven global patterns. Original initializes definitions once at startup, retaining seven IDs across matches.",
+  "source_route": [
+    "data/script/initialize.nut -> data/script/actor.nut -> data/actor/initialize.nut -> input_command.nut",
+    "native session vs.Initialize -> native_battle_services.nut -> actor_definition_host.nut on every match",
+    "NativeInputCommandVM::register_pattern appends to the VM-lifetime pattern vector; shutdown clears only at VM teardown"
+  ],
+  "references": {
+    "artifacts/input-command-sequence-before/report.json": "694ce7f2032b0ffb1e6171161645e6164da7cc91bd032bebde170f0c0fd25116",
+    "artifacts/input-command-sequence-before/plan.json": "ee952897e92eba852e4b73368d152b4903350f7c4555c04ed6ac6834a86c7280",
+    "artifacts/input-command-original-repeat/reference/report.json": "6008d4333e08b610d2e0070ddabddd4d05164d0fcdeb8897ecabe41af70e8868",
+    "artifacts/input-command-original-repeat/command-registration.json": "ef6c02637c8aa9778a62b28bbcadf53b8ae190426e731a3637d345adb9ac5236",
+    "artifacts/input-command-original-repeat/plan.json": "0dc939eaa451e96a5c70920481c8d92ebcc5bdc426fb29d6861ae0e0c0776f29"
+  },
+  "original_repeat_scope": "Same unchanged 972-update recording played three times through the original title/browser; Present raw data-slot sampling. Not different-character or pixel acceptance.",
+  "repair_acceptance": "Separate native_input_command_lifetime_20261211.json",
+  "whole_game_complete": false
+}

@@ -41,6 +41,9 @@ vs.Initialize=function(param){local result=initialize.call(this,param);
   local beginResult=battle.BeginResult;
   battle.BeginResult=function(){print(format("CHAIN_RESULT %d %d %d %d %d %d %d\n",segment,frames,battle.count,battle.state,battle.round,battle.win[0],battle.win[1]));return beginResult.call(this);};
   actors("playing",segment);
+  if(CHAIN_WATCH_COMMANDS)foreach(side,t in battle.team)foreach(role,a in [t.master,t.slave])
+   print(format("CHAIN_COMMAND %d %d %d %d %d %d %d %d %d %d\n",segment,side,role,
+    a.N6N6,a.N4N4,a.N6N6A,a.N6N6B,a.BB,a.DD,a.EE));
  }
  return result;
 };
@@ -100,6 +103,7 @@ def main():
     p.add_argument('--baseline',type=Path,action='append',required=True)
     p.add_argument('--workspace',type=Path,default=ROOT/'sandbox/replay-worker')
     p.add_argument('--timeout',type=float,default=180)
+    p.add_argument('--command-registry',action='store_true',help='Read the seven declared command IDs on all actors at each natural match entry.')
     a=p.parse_args();assert len(a.replay)==len(a.baseline)==3
     assert a.output.resolve().is_relative_to(ROOT/'artifacts') and not a.output.exists()
     metadata_tracks=[read_tracks(r.read_bytes())for r in a.replay]
@@ -126,7 +130,7 @@ def main():
     checkpoint_source='{'+','.join('[%d]=%d'%item for item in checkpoints.items())+'}'
     entry=(b'::Now <- 1000;NativeWindowHost.TimeMS <- function(){return Now;};NativeWindowHost.SleepMS <- function(ms){Now+=ms;};\n'
         +(a.assets/'battle_host.nut').read_bytes()+BEHAVIOR+team_script(DETAIL_FIELDS)
-        +('::CHAIN_CHECKPOINTS <- '+checkpoint_source+';::CHAIN_FINAL_FRAME <- '+str(len(rows))+';\n').encode()+PROBE)
+        +('::CHAIN_CHECKPOINTS <- '+checkpoint_source+';::CHAIN_FINAL_FRAME <- '+str(len(rows))+';::CHAIN_WATCH_COMMANDS <- '+str(a.command_registry).lower()+';\n').encode()+PROBE)
     (a.output/'entry.nut').write_bytes(entry);(a.output/'verifier.py').write_bytes(Path(__file__).read_bytes())
     if not a.workspace.exists():prepare(a.assets,a.workspace)
     lease=Lease(a.workspace,a.assets);bank=lease.bank;extra=[]
@@ -169,7 +173,7 @@ def main():
         lease.close()
     text=(a.output/'stderr.txt').read_text('cp932',errors='replace');window=json.loads((a.output/'stdout.txt').read_text())if code==0 else None
     lines=text.splitlines();events={n:[s.split()[1:]for s in lines if s.startswith('CHAIN_'+n+' ')]for n in
-        ['START','BEGIN','END','TRACK','RESULT','FINISHED','IDLE','FILE','COUNTS','ACTOR','RECORDER_LIVE']}
+        ['START','BEGIN','END','TRACK','RESULT','FINISHED','IDLE','FILE','COUNTS','ACTOR','RECORDER_LIVE','COMMAND']}
     segments=[];behavior=[];teams=[]
     for line in lines:
         if line.startswith('BEHAVIOR_SEGMENT '):
@@ -213,9 +217,14 @@ def main():
         idle_native_actor_count_stable=counts_equal,
         old_recorders_released=len(events['RECORDER_LIVE'])==4 and all(r[1]=='0'for r in events['RECORDER_LIVE']),
         fixture_unchanged=all(sha(a.fixture/n)==h for n,h in plan['fixture_sha256'].items()),no_script_errors=not errors)
+    if a.command_registry:
+        commands=[list(map(int,row))for row in events['COMMAND']]
+        command_keys={(s,side,role)for s in range(1,4)for side in range(2)for role in range(2)}
+        checks['command_ids_keep_original_registration']=len(commands)==12 and {tuple(row[:3])for row in commands}==command_keys and all(row[3:]==list(range(7))for row in commands)
     report=dict(passed=all(checks.values()),checks=checks,scope=__doc__,pid=process.pid,process_launches=1,
         comparisons=comparisons,idle_events=idle_events,idle_actor_counts=counts,idle_counts_equal=counts_equal,
         idle_recorder_live=events['RECORDER_LIVE'],
+        command_registry_observed=a.command_registry,command_ids=events['COMMAND'],
         previous_idle_actors_surviving={str(i):len(idle_ids.get(i-1,set())&ids)for i,ids in idle_ids.items()if i},
         memory_samples=memory_samples,idle_memory_approximate=idle_memory,memory_limitations='OS samples and received stdio markers are asynchronous; cache growth is not proof of a leak. Only three plays, not a long soak.',
         errors=errors,window=window,exit_code=code,timed_out=timed_out,command=command,

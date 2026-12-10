@@ -12,12 +12,13 @@ def main():
     p.add_argument('--state-dll',type=Path,help='Explicit read-only Present observer DLL; requires its actual --state-source.')
     p.add_argument('--state-source',type=Path)
     p.add_argument('--container',required=True);p.add_argument('--start',action='store_true');p.add_argument('--playback-timeout',type=int,default=900)
+    p.add_argument('--playback-repeat',type=int,default=1,help='Repeat through the same process; use the stream observer with --repeat support.')
     p.add_argument('--podman-runtime',help='Owned Linux runtime directory with a separate rootless store; reuse existing images read-only')
     p.add_argument('--observer',type=Path,help='Explicit observer controller; source is frozen with the experiment')
     p.add_argument('--reuse-private',action='store_true',help='Reuse an owned private worker; archive previous observer markers/stream before starting.')
     p.add_argument('--podman-exe',type=Path,help='Windows Podman client; bypass the historical WSL machine name.')
     p.add_argument('--image',default='localhost/th16-native-replay:gl')
-    a=p.parse_args();assert a.playback_timeout>0
+    a=p.parse_args();assert a.playback_timeout>0 and a.playback_repeat>0
     assert bool(a.state_dll)==bool(a.state_source),'Explicit observer DLL and source must be paired'
     state_dll=a.state_dll or ROOT/'build/native/logic3052-retail-replay-state.dll'
     state_source=a.state_source or ROOT/'tests/retail_replay_state_stream.cpp'
@@ -64,6 +65,7 @@ if [ -f /game/retail-replay-state.tsv ]; then mv /game/retail-replay-state.tsv /
 exit "$status"
 '''
     run=run.replace('/results/reference >/results/observer-stdout.txt',f'/results/reference --playback-timeout {a.playback_timeout} >/results/observer-stdout.txt')
+    if a.playback_repeat>1:run=run.replace(f'--playback-timeout {a.playback_timeout}',f'--playback-timeout {a.playback_timeout} --repeat {a.playback_repeat}')
     (a.output/'run.sh').write_text(run,'ascii',newline='\n')
     command=['wsl','-d','podman-th13-dev','--','podman','run','--rm','--detach','--name',a.container,'--network=none','--workdir','/game','-v',linux(a.private_game)+':/game:rw','-v',linux(a.output)+':/results:rw']
     if a.podman_runtime:
@@ -78,6 +80,7 @@ exit "$status"
         command+=[a.image,'sh','/results/run.sh']
     plan=dict(scope=__doc__,command=command,original_tuple=pins,private_game=str(a.private_game.resolve()),fixture=str(a.fixture.resolve()),fixture_sha256={n:sha(a.fixture/n)for n in ['system.dat','score.dat']},replay=str(a.replay.resolve()),replay_sha256=sha(a.replay),DLL_sha256=sha(a.private_game/'retail-replay-state.dll'),DLL_source_sha256=sha(state_source),DLL_source=str(state_source),injector_sha256=sha(a.private_game/'draw-capture.exe'),frozen_tools_sha256={n.name:sha(n)for n in frozen.iterdir()},run_script_sha256=sha(a.output/'run.sh'),rootless=True,elevation_requested=False,extra_capabilities=[],other_containers_modified=False,original_files_or_scripts_modified=False)
     plan['playback_timeout_seconds']=a.playback_timeout
+    plan['playback_repeat']=a.playback_repeat
     plan['private_worker_reused']=a.reuse_private;plan['previous_worker_metadata']=previous
     (a.output/'plan.json').write_text(json.dumps(plan,indent=2)+'\n','utf8');shutil.copyfile(Path(__file__),a.output/'prepare.py')
     if a.start:
