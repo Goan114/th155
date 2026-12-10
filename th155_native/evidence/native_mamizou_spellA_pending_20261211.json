@@ -55,14 +55,17 @@
     "Original Marisa Update_Input also requires both actors centerStop squared<=1 and horizontal distance<=60 for grab. Long dash arrives after the spell starts rising; early A turns into dash attack1500. Walking approach produced real grab motion1800 but no successful throw/stock loss.",
     "Cold original natural title/replay entry and return completed3922 updates. 654 paired team snapshots and857 Mamizou event snapshots match; original grab motion1800 during armed take3/4 has hitResult0 for12 sampled updates, stock4. Coordinate comparison is at six-significant-digit serialized precision.",
     "Ordinary stance positive control now actually locks Mamizou in301 while Marisa is1802, then lowers life9449 to8472. Original complete972-update replay returns and matches162 paired team and165 actor samples, plus frozen GPU states/events. Generic grab is implemented; protected-window whiff is not a universal missing-grab artifact.",
-    "Kasen actual occult catch/forced-damage positive control matches171 original samples. Native protected SpellA trial launches its occult shot during the armed window without stock loss; full original pairing of that protected input remains pending. This trial found a real missing result portrait registry and its natural repair is separately accepted."
+    "Kasen actual occult catch/forced-damage positive control matches171 original samples. Native protected SpellA trial launches its occult shot during the armed window without stock loss; full original pairing of that protected input remains pending. This trial found a real missing result portrait registry and its natural repair is separately accepted.",
+    "Original protected Kasen replay completes2822 updates/return:471 paired team samples and674 actor/projectile samples match.43 armed-window projectile samples have hitResult0 and takes0..3, with return without capture. Ordinary ShotCounter is inapplicable because original Kasen2509 take attackLV is0 in all4 takes; its guard exits before changing cancelCount. No actual SpellA callback firing is claimed."
   ],
-  "next": "Pair Kasen protected SpellA input with original; retain callback branch pending. Audit literal and forced KnockBackTarget routes separately.",
+  "next": "Retain SpellA forced-damage reachability as pending; stop ordinary shot-cancel timing probes. Continue other actual character conditions while keeping owner-damage interruption and other forced damage routes on the backlog.",
   "game_repair_candidates_attempted": 0,
   "branch_completed": false,
   "original_generic_grab_replay": "native_mamizou_spellA_original_replay_20261211.json",
   "original_generic_grab_positive_control": "native_mamizou_grab_positive_original_20261211.json",
   "callback_route_inventory": "native_mamizou_callback_routes_20261211.json",
   "Kasen_positive_original": "native_kasen_occult_catch_original_20261211.json",
-  "Kasen_protected_native": "artifacts/mamizou-duel-kasen-spellA-result-message-fixed"
+  "Kasen_protected_native": "artifacts/mamizou-duel-kasen-spellA-result-message-fixed",
+  "Kasen_protected_original": "native_mamizou_kasen_protected_original_20261211.json",
+  "Kasen_shot_counter_audit": "native_kasen_shot_counter_audit_20261211.json"
 }

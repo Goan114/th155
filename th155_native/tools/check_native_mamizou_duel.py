@@ -7,7 +7,7 @@ from native_replay_workspace import Lease
 from native_ui_replay_fixture import fresh_output
 
 OBSERVER=r'''
-::DuelProbe <- {frame=0,last="",chosen=null,watched=[],seen={},portraits=0};
+::DuelProbe <- {frame=0,last="",chosen=null,watched=[],seen={},portraits=0,kasen_object=null};
 local resourceFile=dofile;
 ::dofile=function(path,environment=null){local value=environment==null?resourceFile.call(this,path):resourceFile.call(this,path,environment);
  if(path.find("/result-portrait-")==0){++DuelProbe.portraits;print("DUEL_PORTRAIT "+json({frame=DuelProbe.frame,path=path})+"\n");}
@@ -34,6 +34,10 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
   event.invinGrab <- a.invinGrab;event.centerStop <- a.centerStop;
   event.children <- children;event.targets <- [];
   event.kasen_shots <- kasenShots;
+  local q=battle.team[1].master;
+  if(battle.team[1].master_name=="kasen" && (q.motion==2500 || q.motion==2501) && q.flag1)DuelProbe.kasen_object=q.flag1.weakref();
+  local object=DuelProbe.kasen_object;
+  event.kasen_object <- object?{motion=object.motion,take=object.keyTake,hitResult=object.hitResult,cancelCount=object.cancelCount,life=object.life,count=object.count,captured=object.flag3!=null}:null;
   foreach(v in targets)event.targets.append({id=v.id,kind=v.kind,motion=v.motion,life=v.life});
   if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,state=battle.state,count=battle.count,
    round=battle.round,win=clone battle.win,stock=a.raccoon,revive=a.revive,handler=event.handler,targets=targets,teams=[]};
@@ -261,7 +265,7 @@ def main():
                     keys=bytearray(256);physical_pad=0
                     if i<len(opening):
                         keys=opening[i];physical_pad=16 if i>640 and keys[44]else 0
-                        if a.case in['kasen-occult','kasen-spellA']and i>640 and keys[208]and pad_down<3:
+                        if a.case.startswith('kasen-')and i>640 and keys[208]and pad_down<3:
                             physical_pad=8;pad_down+=1
                     else:
                         for bit,scan in mapping:
@@ -305,7 +309,7 @@ def main():
             metadata,tracks=read_tracks((out/'recorded.rep').read_bytes())
             recording=dict(sha256=sha(out/'recorded.rep'),metadata=metadata,frames=[len(t)for t in tracks],original_save_path=saved_files[0]['path'])
             checks['two_real_tracks_saved']=len(tracks)==2 and len(tracks[0])==len(tracks[1])>0
-            checks['recording_metadata_matches_selected']=metadata['master_name']==['mamizou','kasen'if a.case in['kasen-occult','kasen-spellA']else'marisa']
+            checks['recording_metadata_matches_selected']=metadata['master_name']==['mamizou','kasen'if a.case.startswith('kasen-')else'marisa']
             first=next(s for s in states if s['scene']=='battle')
             checks['recording_covers_requested_update']=all(len(t)==a.save_frame-first['frame']+first['count']for t in tracks)
         if previous_replay is not None:(bank/'replay/phase1.rep').write_bytes(previous_replay)

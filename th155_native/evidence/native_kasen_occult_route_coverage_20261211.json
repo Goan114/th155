@@ -1,0 +1,38 @@
+{
+  "scope": "Two explicitly selected Kasen occult natural-original replay routes; not full Kasen completion.",
+  "completed": 2,
+  "total": 2,
+  "percentage": 100.0,
+  "rows": [
+    {
+      "path": "neutral target capture and forced damage",
+      "report": "native_kasen_occult_catch_original_20261211.json",
+      "sha256": "ebdf479bd426aebb368a93e391875fa333065b31bfeef07f1c7b8fc46f210036",
+      "passed": true,
+      "state_pairs": 171,
+      "actor_pairs": 171
+    },
+    {
+      "path": "SpellA protected target whiff and projectile return",
+      "report": "native_mamizou_kasen_protected_original_20261211.json",
+      "sha256": "39472e3fec255d7320310dedeb0481fb8b0005d3387faac31067b5810426b6d5",
+      "passed": true,
+      "state_pairs": 471,
+      "actor_pairs": 674
+    }
+  ],
+  "ordinary_shot_cancel_audit": {
+    "report": "native_kasen_shot_counter_audit_20261211.json",
+    "sha256": "71f0c0707c5fff331471a0cbfd42c76a0dcb5c0d58e17e44a2c452dac5ef9695",
+    "ordinary_shot_cancellation_required": false
+  },
+  "not_verified": [
+    "Owner damage while the occult projectile is live.",
+    "All screen/return boundaries and state combinations.",
+    "Other special capture/forced-damage routes for Mamizou SpellA."
+  ],
+  "Mamizou_SpellA_callback_firing_witnessed": false,
+  "whole_character_complete": false,
+  "same_Present": false,
+  "pixels": false
+}

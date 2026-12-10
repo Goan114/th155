@@ -15,7 +15,8 @@ def sha(path):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);p.add_argument('--timeout',type=int,default=150);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);p.add_argument('--timeout',type=int,default=150)
+    p.add_argument('--observe-motion',type=int,action='append',default=[]);a=p.parse_args()
     a.output.mkdir();g=None;samples=[];actions=[];phases=[];errors=[];began=time.monotonic()
     report=dict(passed=False,scope=__doc__,VM_calls=0,process_writes=0,injection=False,same_Present=False,pixels=False,actions=actions,phases=phases)
     def save():
@@ -51,7 +52,7 @@ def main():
     def snapshot():
         s,n,pause=scene();replay=fields(b'replay');row=dict(scene=s,replay_state=g.integer(replay[b'state'][2]),depth=n)
         if s!='vs':return row
-        b=fields(b'battle');count=g.integer(b[b'count'][2]);ptr,n=g.pair(b[b'team'][1]+0x18);assert n==2;teams=[]
+        b=fields(b'battle');count=g.integer(b[b'count'][2]);ptr,n=g.pair(b[b'team'][1]+0x18);assert n==2;teams=[];objects=[]
         for i in range(2):
             t=g.instance_fields(*g.pair(ptr+8*i));kind,obj=g.pair(t[b'current']);f=g.instance_fields(kind,obj);native=g.pair(obj+0x1c)[1]
             ctrl=g.pair(native+0x3c)[0];motion,take=g.pair(ctrl+0x1c);frame=g.pair(ctrl+0x12c)[1]
@@ -62,8 +63,24 @@ def main():
                 if k in f:actor[k.decode()]=scalar(g,f[k])
             if b'event_getAttack'in f:actor['event_getAttack_nonnull']=g.pair(f[b'event_getAttack'])[0]!=0x01000001
             actor['life']=scalar(g,t[b'life']);actor['sp']=scalar(g,t[b'sp']);teams.append(actor)
+            if i==1 and a.observe_motion:
+                group=g.pair(native+0x6c)[0];begin,end,capacity,size=struct.unpack('<4I',g.read(group+0x14,16))
+                assert begin<=end<=capacity and size<=(end-begin)//4<=4096
+                for target in struct.unpack(f'<{size}I',g.read(begin,4*size)):
+                    controller=g.pair(target+0x3c)[0]
+                    if not controller:continue
+                    m,take=g.pair(controller+0x1c)
+                    if m not in a.observe_motion:continue
+                    kind,obj=g.pair(target+0x74);assert g.pair(obj+0x1c)[1]==target
+                    attrs=g.instance_fields(kind,obj);x,y=struct.unpack('<2f',g.read(target+0xc,8))
+                    data=dict(address=target,motion=m,take=take,x=x,y=y)
+                    for key in[b'hitResult',b'count',b'life',b'cancelCount']:
+                        if key in attrs:data[key.decode()]=scalar(g,attrs[key])
+                    objects.append(data)
         if g.integer(b[b'count'][2])!=count:return None
-        row.update(count=count,state=g.integer(b[b'state'][2]),teams=teams);return row
+        row.update(count=count,state=g.integer(b[b'state'][2]),teams=teams)
+        if a.observe_motion:row['objects']=objects
+        return row
     try:
         report['initial_files']={n:sha(Path('/game',n))for n in ['th155.exe','th155.pak','th155b.pak','system.dat','score.dat','config.ini','replay/phase1.rep']};save()
         metadata,tracks=read_tracks(Path('/game/replay/phase1.rep').read_bytes())
@@ -100,7 +117,7 @@ def main():
                         count=row['count'];maximum=max(maximum,count)
                         if count!=last:
                             last=count
-                            if count%6==2 or row['teams'][0]['motion']==4000 or row['teams'][1]['motion']==1800:
+                            if count%6==2 or row['teams'][0]['motion']==4000 or row['teams'][1]['motion']==1800 or row.get('objects'):
                                 samples.append(row);log.write(json.dumps(row)+'\n');log.flush()
                     if time.monotonic()-lastsave>5:
                         report.update(maxcount=maximum,samples=len(samples),last=row);save();lastsave=time.monotonic()

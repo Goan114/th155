@@ -378,4 +378,22 @@ python tools/qualify_native_result_portraits.py --game D:\Touhou-project\Game\th
 
 狸猫回调绑定阶段仍10/11。全PAK字面引用审计覆盖468份生效编译脚本，仅公共伤害／
 防御重置直接读取受击回调，但`KnockBackTarget`存在独立强制伤害路径，不能据无受击框
-直接宣布所有特殊路径不可达。保护窗口下华扇输入的原版配对继续待做。
+直接宣布所有特殊路径不可达。
+
+随后华扇保护窗口输入已由`native_mamizou_kasen_protected_original_20261211.json`
+补齐原版自然录像／返回：2822更新、471个双方样本、674个演员及飞行物样本配对，
+其中43个回调开启时的飞行物样本hitResult为0，经过未抓取的收回姿态并释放。
+`native_kasen_occult_route_coverage_20261211.json`只统计中立抓中及符卡保护未抓中这
+两条原版路径，2/2；不代表华扇全人物完成，狸猫回调绑定阶段仍10/11。
+
+对照工具现在只取实际`recording_save_frame`之前的原生轨迹。完整生产运行会进入
+赛后消息，VS仍在栈上但battle.count停止，因此不能要求完整生产运行的物理更新与
+战斗更新始终保持固定差值。修正的是配对范围，没有修改游戏计时。
+原版轮询可用`--observe-motion 2509`读取第二队演员向量中该对象的姿态及命中字段，
+不执行游戏回调，不修改内存；仍不等同于同一Present捕获。
+
+普通弹幕打断尝试没有作为通过证据。审计确认：`actor_member.nut`将attackLV绑定
+take变量0；华扇2509全部4个take为0；原版`ShotCounter`遇任一方等级0直接返回，
+不会修改cancelCount。见`native_kasen_shot_counter_audit_20261211.json`。
+此前蓄力弹还会以(6,-6)速度抛射，不能把按键已输入当成正面碰撞。已移除普通弹幕
+取消这一无效实时控制配方，保留其捕获和生成器快照；主人受击中断等路径仍待验证。

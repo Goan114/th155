@@ -1,0 +1,125 @@
+{
+  "passed": true,
+  "scope": "Prove the original ordinary ShotCounter exclusion for Kasen occult motion2509.",
+  "checks": {
+    "attackLV_bound_to_take_variable0": true,
+    "original_either_level_zero_returns_before_counter": true,
+    "all_four_original_takes_zero": true,
+    "original_PAT_equal_prepared": true
+  },
+  "attack_levels": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "original_pattern": {
+    "path": "data/actor/kasen/kasen.pat",
+    "sha256": "01a089c3da7d968e9864cdccb62f624906530dedc758e4b59cf838be0d110d09",
+    "prepared": "actor-pattern-2.bin"
+  },
+  "bind_source_sha256": "77f6e5e4d2c21ad9f97e5d742894a1597a2993c21edbd001adaaa30f136080cb",
+  "counter_source_sha256": "252fe541bde7c67b29821631455744068201570a5376382a48c381140b17bceb",
+  "counter_guard_instructions": [
+    [
+      595,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      9,
+      4,
+      1,
+      0
+    ],
+    [
+      1,
+      9,
+      4,
+      4,
+      0
+    ],
+    [
+      0,
+      2,
+      5,
+      0,
+      0
+    ],
+    [
+      5,
+      15,
+      4,
+      4,
+      0
+    ],
+    [
+      5,
+      44,
+      4,
+      4,
+      0
+    ],
+    [
+      0,
+      9,
+      5,
+      2,
+      0
+    ],
+    [
+      1,
+      9,
+      5,
+      5,
+      0
+    ],
+    [
+      0,
+      2,
+      6,
+      0,
+      0
+    ],
+    [
+      6,
+      15,
+      5,
+      5,
+      0
+    ],
+    [
+      5,
+      10,
+      4,
+      0,
+      0
+    ],
+    [
+      1,
+      30,
+      4,
+      0,
+      0
+    ],
+    [
+      0,
+      23,
+      255,
+      4,
+      0
+    ]
+  ],
+  "verifier_sha256": "13498bea6d032a1527db1edd4fe2388205d60092c033667fb4140a1e54e0488e",
+  "ordinary_shot_cancel_case_required": false,
+  "SpellA_callback_branch_closed": false,
+  "game_implementation_changed": false,
+  "conclusion": "Ordinary ShotCounter cannot reduce this projectile cancelCount because its attackLV is0 in every take. Failed projectile-cancel input trials are not evidence of a native game defect.",
+  "limits": [
+    "Does not exclude owner-damage interruption, screen/lifetime return, or any other explicit scripted cancel path.",
+    "Does not claim that the projectile overlaps each attempted counterattack."
+  ]
+}
