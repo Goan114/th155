@@ -787,5 +787,20 @@ python tools/compare_script_state_audit.py --native artifacts/replay-scout-maris
 python tools/qualify_native_replay_scout.py --native artifacts/replay-scout-marisa-nitori-native --gpu artifacts/replay-scout-marisa-nitori-gpu --reference artifacts/replay-scout-marisa-nitori-original-complete --selection artifacts/replay-scout-selection06/plan.json --scalar-audit artifacts/replay-scout-marisa-nitori-original-complete/full-audit.json --instrumentation artifacts/replay-scout-marisa-nitori-instrumentation --output artifacts/NEW-marisa-nitori-check.json
 ```
 
-下一份华扇／哆来咪（搭档灵梦／华扇）原生和GPU已通过2/4，原版配对另行进行。
-其中后台华扇仅3910待机，不计作主动人物覆盖。狸猫符卡受击回调仍10/11。
+## 真实录像：华扇／哆来咪，搭档灵梦／华扇的内部标量
+
+`evidence/native_replay_kasen_doremy_scalars_20261211.json` 四项清单4/4通过。
+双轨7636更新，原生从标题自然播放并返回，共9243次物理更新；逐更新GPU版的
+输入、演员、队伍轨迹完全相同，没有缺失绘制通道。隔离原版完整播放并返回后，
+30540条演员状态、15270条队伍记录（290130个带类型值）及30540条内部标量摘要
+全部相同。四实例共5978205个声明槽参与摘要，两个华扇实例使用相同类结构。
+复用上一用例冻结的通用诊断构建，不复制资源；报告含本例及共享诊断材料72文件，
+35760523字节。没有更改游戏实现和正常数值。
+
+哆来咪及灵梦有实际主动招式，右侧后台华扇始终3910待机，不能据角色元数据计作
+其主动行为覆盖。摘要不比较对象／数组内容；梦魂库存及收集、消耗等条件另列专项，
+此整场结果不能代替专项完成。狸猫符卡受击回调仍10/11。
+
+```powershell
+python tools/qualify_native_replay_scout.py --native artifacts/replay-scout-kasen-doremy-native --gpu artifacts/replay-scout-kasen-doremy-gpu --reference artifacts/replay-scout-kasen-doremy-original --selection artifacts/replay-scout-selection07/plan.json --scalar-audit artifacts/replay-scout-kasen-doremy-original/full-audit.json --instrumentation artifacts/replay-scout-marisa-nitori-instrumentation --output artifacts/NEW-kasen-doremy-check.json
+```
