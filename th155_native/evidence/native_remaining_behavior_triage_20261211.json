@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-11",
+  "scope": "First triage for remaining native behavior Goal; candidates are not assumed to be defects",
+  "reviewed_candidates": [
+    {
+      "id": "world-map-API",
+      "source": "src/native_world.h",
+      "source_sha256": "67aa98490109484bf97861fb1afd70a0f4c91d8cd95dd3601bbf7c59ae56acb9",
+      "compiled_script_files_scanned": 540,
+      "literal_references_found": 0,
+      "methods": [
+        "CreateCollisionByMap",
+        "RemoveCollisionByMap"
+      ],
+      "disposition": "deprioritize; no prepared script literal caller, dynamic construction not ruled out"
+    },
+    {
+      "id": "cached-contact-native-closure",
+      "source": "src/native_actor_contact_vm.h",
+      "source_sha256": "5cf0685d241206d571958d30e78033720a712e295c851fe9c2f56a378c0c4aa5",
+      "original_native_entry": "49b960",
+      "type_matrix_passed": 4,
+      "type_matrix_total": 4,
+      "disposition": "not a defect; preserve original script-closure-only gate",
+      "report": "artifacts\\contact-callback-types\\report.json",
+      "report_sha256": "949a137e3af918b007e22d8c289838e25289831ec7a8113e96643ef7123effab"
+    }
+  ],
+  "next_work": {
+    "id": "mamizou-raccoon-hit-lifecycle",
+    "status": "source-entry-located; natural-hit behavior not yet accepted",
+    "reason": "Historical tests covered resource menu set/reset and default move entries, not hit-dependent consumption/depletion and child lifetime",
+    "source_files": {
+      "actor-definition-169.bin": "32dff944f67175d8976d89670125b99ad2627c0a82a1b62f0a1268443111108e",
+      "actor-definition-170.bin": "2d9458bea2876eef59d6662a0a611ca522e1340fc2a6b196fb205662f077fe85",
+      "actor-definition-171.bin": "5754cbe71fcfdd3ebe64beba0337cbbcc4a7a8e8cb26b6e660f9565a65d484ad"
+    },
+    "entry": {
+      "file": "actor-definition-171.bin",
+      "function_index": 1,
+      "name": "Lost_Raccoon",
+      "related_fields": [
+        "raccoon",
+        "revive",
+        "tanuki_gauge"
+      ],
+      "zero_stock_revival_timer_literal": 900
+    },
+    "plan": [
+      "Trace original callers and exact depletion/revival conditions",
+      "Create bounded actual-input cases at nonzero/depleted stock and observe related children",
+      "Only repair a proven mismatch; pair original execution where needed"
+    ]
+  },
+  "production_game_code_changed": false,
+  "full_resource_tree_copies": 0,
+  "completed_triage_candidates": 2,
+  "total_triage_candidates": 2,
+  "whole_game_completion_percentage": null
+}
