@@ -4,6 +4,7 @@ from pathlib import Path
 from actor_sprites import GameResources
 from closure import Closure
 from compare_script_state_watch import watched,number
+from compare_script_state_array import read_array
 
 
 def read(p):return json.loads(p.read_text('utf8'))
@@ -13,7 +14,9 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for name in ['game','assets','producer','recording','gpu','native','original','output']:p.add_argument('--'+name,type=Path,required=True)
+ p.add_argument('--case',choices=['resources','stock'],default='resources');p.add_argument('--array-report',type=Path)
  a=p.parse_args();r=a.original;q=read(r/'qualification.json');watch=read(r/'full-watch.json');audit=read(r/'full-audit.json')
+ if a.case=='stock'and not a.array_report:p.error('--case stock requires --array-report')
  refs=[r/'qualification.json',r/'full-watch.json',r/'full-audit.json']
  for report in [q,watch,audit]:
   for name,h in report.get('references',report.get('input_sha256',{})).items():assert sha(Path(name))==h,name
@@ -56,16 +59,38 @@ def main():
  conditions=dict(actual_pickup_accumulation=charges[0]==0 and 25 in charges and all((b-a)%5==0 for a,b in zip(charges,charges[1:])if b>a),
   repeated_pickup_at_100=bool(saturated)and max(charges)==100 and min(charges)>=0,
   occult_consumes_25=bool(spent)and all(s['native_first_stock_removed']and s['native_stock_before']==4 and s['native_stock_after']==3 for s in spent))
+ stock=None
+ if a.case=='stock':
+  ar=read(a.array_report);build=next(Path(name)for name in q['references']if Path(name).name=='instrumentation-build.json')
+  checks['exact_original_stock_arrays_and_children']=ar['passed']and ar['member']=='mukon_stock'
+  checks['stock_array_inputs_bound']=ar['input_sha256']=={str(f):sha(f)for f in [a.native/'audit.txt',r/'retail-replay-state.tsv',build]}
+  data=read_array(a.native/'audit.txt',False);arrays={c:ids for(c,s,k),(declared,ids)in data['arrays'].items()if(s,k)==(1,0)}
+  transitions=[dict(count=c,ids=arrays[c])for c in sorted(arrays)if c==1 or arrays[c]!=arrays[c-1]];releases=[]
+  for change in spent:
+   c=change['count'];removed=arrays[c-1][0]
+   child=lambda count:data['children'][(count,1,0,removed)]
+   detached=next((k for k in counts if k>=c and child(k)[0]==0),None)
+   releases.append(dict(removed_count=c,child=removed,first_detached_count=detached,
+    live_at_array_removal=bool(child(c)[0]),live_until_detach=detached is not None and all(child(k)[0]for k in range(c,detached)),
+    never_reattached=detached is not None and all(not child(k)[0]for k in range(detached,counts[-1]+1))))
+  conditions=dict(stock_length_follows_charge=set(map(len,arrays.values()))==set(range(5))and all(len(ids)==scalar(c,'mukon_charge')//25 for c,ids in arrays.items()),
+   oldest_stock_removed=bool(spent)and all(arrays[s['count']]==arrays[s['count']-1][1:]for s in spent)and all(b['ids'][:-1]==a0['ids']if len(b['ids'])>len(a0['ids'])else b['ids']==a0['ids'][1:]for a0,b in zip(transitions,transitions[1:])),
+   removed_child_group_release=bool(releases)and all(s['live_at_array_removal']and s['live_until_detach']and s['never_reattached']for s in releases))
+  fade=closures['data/actor/doremy_shot.nut'].functions[11]
+  assert fade[1]==[b'sx',b'sy',b'alpha',b'ReleaseActor']and fade[2][7]==(1045220557,3,2,0,0)and fade[2][13]==(3,8,1,0,2)
+  assert cast[2][102:106]==[(8,9,2,0,0),(12,8,2,2,3),(0,2,4,0,0),(2,6,255,3,2)]
+  stock=dict(transitions=transitions,releases=releases,parent_rows=ar['parent_rows'],declared_array_rows=ar['declared_array_rows'],child_rows=ar['child_rows'],attached_child_rows=ar['attached_child_rows'],child_fields=ar['child_fields'])
+  refs.append(a.array_report)
  prerequisites=all(checks.values());items=[dict(id=k,passed=prerequisites and v)for k,v in conditions.items()]
  refs += [a.producer/'report.json',a.recording/'report.json',a.gpu/'report.json',a.producer/'events.json',a.producer/'states.json',a.recording/'recorded.rep',a.recording/'plan.json']
  files={f.resolve()for d in [a.producer,a.recording,a.gpu,a.native,r,Path(read(a.native/'report.json')['command'][0]).parent]for f in d.rglob('*')if f.is_file()}
- result=dict(scope=__doc__,passed=prerequisites and all(conditions.values()),completed=sum(i['passed']for i in items),total=3,percentage=100*sum(i['passed']for i in items)/3,items=items,checks=checks,
+ result=dict(scope=__doc__ if a.case=='resources'else 'Qualify original stock-array lengths, order and consumed child group-release boundary.',case=a.case,passed=prerequisites and all(conditions.values()),completed=sum(i['passed']for i in items),total=3,percentage=100*sum(i['passed']for i in items)/3,items=items,checks=checks,stock_array=stock,
   first_25_count=next(c for c in counts if scalar(c,'mukon_charge')==25),first_100_count=next(c for c in counts if scalar(c,'mukon_charge')==100),saturated_pickups=saturated,consumption=spent,
   exact_original_primitive_words=watch['paired_values'],scalar_digest_rows=audit['paired_rows'],live_field_pairs=2*len(rows),live_mismatches=mismatches[:8],live_physical_offset=offset,
   sources=sources,original_source_rules=dict(charge_cap=100,stock_step=25,pickup_mid_value=5,occult_charge_cost=25),references={str(f):sha(f)for f in refs},verifier_sha256=sha(Path(__file__)),
   inventory=dict(files=len(files),bytes=sum(f.stat().st_size for f in files),full_resource_copies=0),game_repair_candidates=0,whole_character_complete=False,pixels=False,
-  limits=['Three selected resource conditions only; other charge levels, empty stock, interruptions, partners and round resets remain separate requirements.',
-   'Charge and sound-timer raw words are paired with original. Stock weak-reference order and pickup identities are native witnesses, not original array/object-content comparisons.',
+  limits=['Three selected stock-array/group-lifetime conditions only; empty stock, other removal paths, interruptions, partners and round resets remain separate requirements.'if a.case=='stock'else 'Three selected resource conditions only; other charge levels, empty stock, interruptions, partners and round resets remain separate requirements.',
+   'Stock arrays, local birth ordinals, child poses and group-removal counts are directly paired; object destructor/refcount timing is not compared.'if a.case=='stock'else 'Charge and sound-timer raw words are paired with original. Stock weak-reference order and pickup identities are native witnesses, not original array/object-content comparisons.',
    'Positions guide physical input through a read-only diagnostic API; they are not part of canonical GPU telemetry or original object-position acceptance.'])
  a.output.write_text(json.dumps(result,indent=2)+'\n','utf8');print(json.dumps({k:result[k]for k in ['passed','completed','total','exact_original_primitive_words','first_100_count','consumption']}));return 0 if result['passed']else 1
 

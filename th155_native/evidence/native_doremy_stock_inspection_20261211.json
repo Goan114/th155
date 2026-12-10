@@ -1,0 +1,51 @@
+{
+  "scope": "Read-only ordered actor-array inspection provenance, sensitivity and bounded inventory.",
+  "passed": true,
+  "actor_array": "mukon_stock",
+  "original_layout": {
+    "array_values": 24,
+    "array_size": 28,
+    "instance_native": 32,
+    "native_group": 108,
+    "group_cached_begin": 20,
+    "group_cached_end": 24,
+    "group_cached_capacity": 28,
+    "group_cached_size": 32,
+    "weakref_object": 12
+  },
+  "inspection": {
+    "native_cross_update_references": "std::weak_ptr only, no SQ strong references",
+    "original_cross_update_references": "observer-owned integer addresses only; never dereference child after absence from owning group cache",
+    "identity": "First-observed array ordinal, not cross-process address",
+    "group_absence_is_not_destructor_proof": true
+  },
+  "compiler": "VS2015 Update3 190024210 x86 /fp:strict",
+  "game_fix_candidates": 0,
+  "production_executables_changed": false,
+  "reused_GPU": "artifacts/doremy-mukon-replay-gpu",
+  "GPU_reuse_gate": "Exact physical input, behavior and team traces bound by complete qualification report.",
+  "sensitivity_cases": 2,
+  "resource_qualifier_regression_passed": true,
+  "inventory": {
+    "files": 63,
+    "bytes": 15733325,
+    "full_resource_copies": 0,
+    "folders": [
+      "artifacts\\doremy-stock-native",
+      "artifacts\\doremy-stock-original",
+      "artifacts\\doremy-stock-instrumentation"
+    ]
+  },
+  "references": {
+    "evidence\\native_doremy_stock_20261211.json": "06aa927a834696850bef51808d38b7ce77ce1a3c8dd46effe4e8805e82707085",
+    "artifacts\\doremy-stock-original\\array-sensitivity\\report.json": "a2eb675c38f96f9a8403b91f77791daa6d99509d0a9c197d1d33c4236775af96",
+    "artifacts\\doremy-stock-original\\resource-regression.json": "d8f824170fa6b8017564fc101b9e6a8eeebbc348866ac55878ef1391c7289021",
+    "tools\\observe_retail_spellA_replay.py": "ac2da81b28fbcbac64f9401e027248ffa696fd22db704845d74fcb8eae260977",
+    "tests\\retail_replay_ui_team_stream.cpp": "b0f2ac3306b25c2086a0751b3973d18270626f5cdd5c48ee3a4e95ba85c4c821"
+  },
+  "limits": [
+    "This case tracks four stock children and one actual consumption; other spawn/remove paths, empty stock, all charge levels, partner and round reset cases remain.",
+    "Remaining three stock children at replay EOF and actual destructor/refcount timing have not been directly compared through scene teardown."
+  ],
+  "single_cold_match_scope": true
+}

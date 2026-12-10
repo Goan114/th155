@@ -1,0 +1,232 @@
+{
+  "scope": "Qualify original stock-array lengths, order and consumed child group-release boundary.",
+  "case": "stock",
+  "passed": true,
+  "completed": 3,
+  "total": 3,
+  "percentage": 100.0,
+  "items": [
+    {
+      "id": "stock_length_follows_charge",
+      "passed": true
+    },
+    {
+      "id": "oldest_stock_removed",
+      "passed": true
+    },
+    {
+      "id": "removed_child_group_release",
+      "passed": true
+    }
+  ],
+  "checks": {
+    "full_original_actor_team_and_scalar_pair": true,
+    "exact_original_charge_and_sound_timer": true,
+    "selected_original_characters": true,
+    "live_recording_and_GPU_pass": true,
+    "frozen_observations_identical": true,
+    "actual_live_fields_match_replay": true,
+    "real_recorder_is_original_input": true,
+    "recorder_covers_consumption": true,
+    "ordinary_values_and_physical_devices": true,
+    "current_resources": true,
+    "exact_original_stock_arrays_and_children": true,
+    "stock_array_inputs_bound": true
+  },
+  "stock_array": {
+    "transitions": [
+      {
+        "count": 1,
+        "ids": []
+      },
+      {
+        "count": 1102,
+        "ids": [
+          1
+        ]
+      },
+      {
+        "count": 1350,
+        "ids": [
+          1,
+          2
+        ]
+      },
+      {
+        "count": 1488,
+        "ids": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "count": 1727,
+        "ids": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "count": 2465,
+        "ids": [
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "releases": [
+      {
+        "removed_count": 2465,
+        "child": 1,
+        "first_detached_count": 2470,
+        "live_at_array_removal": true,
+        "live_until_detach": true,
+        "never_reattached": true
+      }
+    ],
+    "parent_rows": 10664,
+    "declared_array_rows": 2666,
+    "child_rows": 5001,
+    "attached_child_rows": 4804,
+    "child_fields": [
+      "group_attached",
+      "motion",
+      "take",
+      "key",
+      "x_binary32",
+      "y_binary32"
+    ]
+  },
+  "first_25_count": 1102,
+  "first_100_count": 1727,
+  "saturated_pickups": [
+    {
+      "count": 1739,
+      "new_pickups": 1
+    },
+    {
+      "count": 1858,
+      "new_pickups": 1
+    },
+    {
+      "count": 1866,
+      "new_pickups": 1
+    },
+    {
+      "count": 1982,
+      "new_pickups": 1
+    },
+    {
+      "count": 1985,
+      "new_pickups": 1
+    },
+    {
+      "count": 1992,
+      "new_pickups": 1
+    },
+    {
+      "count": 2098,
+      "new_pickups": 1
+    },
+    {
+      "count": 2112,
+      "new_pickups": 1
+    },
+    {
+      "count": 2118,
+      "new_pickups": 1
+    },
+    {
+      "count": 2226,
+      "new_pickups": 2
+    },
+    {
+      "count": 2244,
+      "new_pickups": 1
+    },
+    {
+      "count": 2352,
+      "new_pickups": 1
+    },
+    {
+      "count": 2363,
+      "new_pickups": 1
+    }
+  ],
+  "consumption": [
+    {
+      "count": 2465,
+      "native_first_stock_removed": true,
+      "native_stock_before": 4,
+      "native_stock_after": 3
+    }
+  ],
+  "exact_original_primitive_words": 5332,
+  "scalar_digest_rows": 10664,
+  "live_field_pairs": 866,
+  "live_mismatches": [],
+  "live_physical_offset": 1678,
+  "sources": {
+    "data/actor/doremy_init.nut": {
+      "sha256": "210185704cd774d4c2d478dddf4daa5c7e23b8f22a4365e8e7f7e149a939e2e9",
+      "prepared": [
+        "actor-definition-254.bin"
+      ]
+    },
+    "data/actor/doremy_base.nut": {
+      "sha256": "6a9c320f6ac488c0d1239165b5edba5f28cd56231915ad6e6a1bc0a67db60f7c",
+      "prepared": [
+        "actor-definition-256.bin"
+      ]
+    },
+    "data/actor/doremy.nut": {
+      "sha256": "c3e5b8b83e9f0245261debf8aa43bebb70342fcb174b9d8e0667d62e0ae9c3f9",
+      "prepared": [
+        "actor-definition-255.bin"
+      ]
+    },
+    "data/actor/doremy_shot.nut": {
+      "sha256": "841153fc5c7ccdfc0cb0d2d1b185dae1ccf68069e2c9c4a2d28bc396e012d9b6",
+      "prepared": [
+        "actor-definition-259.bin"
+      ]
+    }
+  },
+  "original_source_rules": {
+    "charge_cap": 100,
+    "stock_step": 25,
+    "pickup_mid_value": 5,
+    "occult_charge_cost": 25
+  },
+  "references": {
+    "artifacts\\doremy-stock-original\\qualification.json": "7afb689544120c9c8c793a47b14063b2e3dd69ef2e78528727533c4f20086e16",
+    "artifacts\\doremy-stock-original\\full-watch.json": "bf262c0921f9c68af9e57f988a7bb3bd0723c365338ff69bbd8a0b36a9bc1ce0",
+    "artifacts\\doremy-stock-original\\full-audit.json": "4789e9c1401b816f75120fe16749519ef5e279419b0dd81fd45e4f43d287ad4c",
+    "artifacts\\doremy-stock-original\\full-array.json": "4d8878fe33a6b321dcbd5b321577ffaa4e9f107bfa480dbcf861a491c2dc4aba",
+    "artifacts\\doremy-mukon-live\\report.json": "d1b69e90452656846cfdc02acd470a36178eaf43a029deec5849f6e5740238d3",
+    "artifacts\\doremy-mukon-recording\\report.json": "7fa25c0ec4d2908bbf76eb7f6ea9377df1f4cadd90fe414be5f75264c9d6ea57",
+    "artifacts\\doremy-mukon-gpu\\report.json": "06a9c2955f9dbc6e3e5d15bf6510aeecf47f3cd05351b22fbab1ba76c15b4adf",
+    "artifacts\\doremy-mukon-live\\events.json": "77f356e5cc717e1c3e1eea83b11d7f167085e78686619c1657c60b8cd7b58dec",
+    "artifacts\\doremy-mukon-live\\states.json": "854c82b7bdbab68cf749033eb332bcca083e156a3cff71903ebc0923d038c44d",
+    "artifacts\\doremy-mukon-recording\\recorded.rep": "e93a175fff467c97929bdab94019d8ab5f57771524c7523d64504d1d3fdc17f4",
+    "artifacts\\doremy-mukon-recording\\plan.json": "15d25db4e0a0386f4fec063e99c0f12f142834687baf0099850bd901067204ef"
+  },
+  "verifier_sha256": "2f2a320a93c66d44595b5024978b836e8b041bb4cb84f966581ab9a6bb00d1e9",
+  "inventory": {
+    "files": 98,
+    "bytes": 38783406,
+    "full_resource_copies": 0
+  },
+  "game_repair_candidates": 0,
+  "whole_character_complete": false,
+  "pixels": false,
+  "limits": [
+    "Three selected stock-array/group-lifetime conditions only; empty stock, other removal paths, interruptions, partners and round resets remain separate requirements.",
+    "Stock arrays, local birth ordinals, child poses and group-removal counts are directly paired; object destructor/refcount timing is not compared.",
+    "Positions guide physical input through a read-only diagnostic API; they are not part of canonical GPU telemetry or original object-position acceptance."
+  ]
+}

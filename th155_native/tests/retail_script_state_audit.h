@@ -1,9 +1,52 @@
 // Included inside the original observer's private namespace, after its raw-memory helpers.
 std::map<Word,std::vector<ScriptStateAudit::Field>> auditSchemas;
 std::map<Word,std::vector<ScriptStateAudit::Field>> auditAdapters;
+#if defined(TH155_AUDIT_ARRAY_WATCH) && TH155_AUDIT_ARRAY_WATCH
+struct ArrayChild {Word native,script,group;bool ended;};
+std::map<Word,std::vector<ArrayChild>> arrayChildren;
+void audit_array(FILE* out,Word owner,int count,unsigned side,unsigned role){
+    const Word slot=member(owner,TH155_AUDIT_ARRAY_MEMBER);std::vector<Word> ids;auto& children=arrayChildren[owner];
+    if(slot && word(slot)!=arrayType){std::fprintf(out,"AUDIT_ERROR array_member_not_array\n");return;}
+    if(slot){const Word a=word(slot+4),begin=word(a+0x18),size=word(a+0x1c);
+        if(size>256){std::fprintf(out,"AUDIT_ERROR array_member_bound\n");return;}
+        for(Word i=0;i<size;++i){Object value=object(begin+8*i);if(value.type==0x08010000)value=object(value.value+0x0c);
+            if(value.type==0x01000001){ids.push_back(0);continue;}
+            if(value.type!=instanceType){std::fprintf(out,"AUDIT_ERROR array_member_not_actor\n");return;}
+            const Word native=word(value.value+0x20);
+            if(!native || word(native+0x74)!=instanceType || word(native+0x78)!=value.value){std::fprintf(out,"AUDIT_ERROR array_actor_binding\n");return;}
+            auto found=std::find_if(children.begin(),children.end(),[&](const ArrayChild& c){return !c.ended && c.native==native && c.script==value.value;});
+            if(found==children.end()){children.push_back({native,value.value,word(native+0x6c),false});ids.push_back(unsigned(children.size()));}
+            else ids.push_back(unsigned(found-children.begin())+1);
+        }
+    }
+    std::fprintf(out,"AUDIT_ARRAY %d %u %u %u %u",count,side,role,unsigned(slot!=0),unsigned(ids.size()));
+    for(Word id:ids)std::fprintf(out," %u",id);std::fputc('\n',out);
+    std::map<Word,std::vector<Word>> groups;
+    for(unsigned i=0;i<children.size();++i){auto& tracked=children[i];ScriptStateAudit::ArrayChildState state;
+        if(!tracked.ended){auto group=groups.find(tracked.group);
+            if(group==groups.end()){std::vector<Word> actors;
+                if(tracked.group){const Word begin=word(tracked.group+0x14),end=word(tracked.group+0x18),capacity=word(tracked.group+0x1c),size=word(tracked.group+0x20);
+                    if(begin>end || end>capacity || size>(end-begin)/4 || size>4096){std::fprintf(out,"AUDIT_ERROR array_actor_group_bound\n");return;}
+                    for(Word j=0;j<size;++j)actors.push_back(word(begin+4*j));
+                }
+                group=groups.emplace(tracked.group,std::move(actors)).first;
+            }
+            // Never dereference an old actor after it leaves its owning group.
+            const Word n=tracked.native;
+            if(std::find(group->second.begin(),group->second.end(),n)!=group->second.end() && word(n+0x78)==tracked.script){
+                const Word ctrl=word(n+0x3c);state.attached=1;state.motion=word(ctrl+0x1c);state.take=word(ctrl+0x20);state.key=word(ctrl+0x24);state.x=word(n+0xc);state.y=word(n+0x10);
+            }else tracked.ended=true;
+        }
+        ScriptStateAudit::print_array_child(out,count,side,role,i+1,state);
+    }
+}
+#endif
 void audit_actors(FILE* out,int count,Word actors[2][2]){
     for(unsigned side=0;side<2;++side)for(unsigned role=0;role<2;++role){
         const Word instance=word(actors[side][role]+0x78),cls=word(instance+0x1c);auto found=auditSchemas.find(cls);
+#if defined(TH155_AUDIT_ARRAY_WATCH) && TH155_AUDIT_ARRAY_WATCH
+        audit_array(out,instance,count,side,role);
+#endif
 #if defined(TH155_AUDIT_CHILD_MOTION) && TH155_AUDIT_CHILD_MOTION>0
         const bool eligible=int(word(word(actors[side][role]+0x3c)+0x1c))==TH155_AUDIT_CHILD_MOTION;
         const Word parent=eligible?member(instance,TH155_AUDIT_CHILD_MEMBER):0;Object child={0x01000001,0};if(parent)child=object(parent);

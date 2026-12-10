@@ -256,7 +256,7 @@ if(REPLAY_SCRIPT_STATE_AUDIT && !("NativeScriptStateAudit"in getroottable()))thr
     run=subprocess.CompletedProcess(command,exit_code,(args.output/'stdout.txt').read_bytes(),(args.output/'stderr.txt').read_bytes())
     text = run.stderr.decode('cp932', errors='replace').replace('\r\n', '\n')
     if args.script_state_audit:
-        audit='\n'.join(line for line in text.splitlines()if line.startswith(('AUDIT ','AUDIT_SCHEMA ','AUDIT_DETAIL ','AUDIT_WATCH ','AUDIT_CHILD ','AUDIT_ERROR ')))+'\n'
+        audit='\n'.join(line for line in text.splitlines()if line.startswith(('AUDIT ','AUDIT_SCHEMA ','AUDIT_DETAIL ','AUDIT_WATCH ','AUDIT_CHILD ','AUDIT_ARRAY ','AUDIT_ARRAY_CHILD ','AUDIT_ERROR ')))+'\n'
         (args.output/'audit.txt').write_bytes(audit.encode('ascii'))
     samples = {name: [line.split()[1:] for line in text.splitlines() if line.startswith('REPLAY_'+name+' ')] for name in ['RUN', 'TRACK', 'BATTLE', 'LIFE', 'BROWSER', 'RETURN', 'END', 'FLOW', 'RESULT_BEGIN','FINISHED']}
     errors = re.findall(r'AN ERROR HAS OCCUR(?:E|RE)D \[([^\r\n]*)\]', text)

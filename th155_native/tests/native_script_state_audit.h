@@ -9,17 +9,48 @@
 #include "../reference/SQUIRREL3/squirrel/sqstring.h"
 #include "../reference/SQUIRREL3/squirrel/sqtable.h"
 #include "../reference/SQUIRREL3/squirrel/sqclass.h"
+#include "../reference/SQUIRREL3/squirrel/sqstate.h"
+#include "../reference/SQUIRREL3/squirrel/sqvm.h"
+#include "../reference/SQUIRREL3/squirrel/sqarray.h"
 #pragma pop_macro("Yield")
 namespace NativeScriptStateAudit {
 static_assert(_MSC_FULL_VER==190024210 && sizeof(void*)==4,"pinned compiler and x86 required");
 inline std::map<SQClass*,std::vector<ScriptStateAudit::Field>>& schemas(){static std::map<SQClass*,std::vector<ScriptStateAudit::Field>> value;return value;}
-#if defined(TH155_AUDIT_CHILD_MOTION) && TH155_AUDIT_CHILD_MOTION>0
 inline const SQObjectPtr* data_slot(SQInstance* instance,const char* name){
     SQObjectPtr pos,key,index;SQInteger next;
     while((next=instance->_class->_members->Next(false,pos,key,index))!=-1){pos=next;
         if(sq_type(key)==OT_STRING && !std::strcmp(_stringval(key),name) && sq_type(index)==OT_INTEGER && _member_type(index)==MEMBER_TYPE_FIELD)return &instance->_values[_member_idx(index)];
     }return nullptr;
 }
+#if defined(TH155_AUDIT_ARRAY_WATCH) && TH155_AUDIT_ARRAY_WATCH
+struct ArrayChild {unsigned serial;std::weak_ptr<NativeActorVM::Instance> actor;bool ended;};
+inline std::map<SQInstance*,std::vector<ArrayChild>>& array_children(){static std::map<SQInstance*,std::vector<ArrayChild>> children;return children;}
+inline void array(HSQUIRRELVM v,SQInstance* owner,int count,unsigned side,unsigned role){
+    const auto slot=data_slot(owner,TH155_AUDIT_ARRAY_MEMBER);std::vector<unsigned> ids;auto& children=array_children()[owner];
+    if(slot && sq_type(*slot)!=OT_ARRAY){std::fprintf(stderr,"AUDIT_ERROR array_member_not_array\n");return;}
+    if(slot)for(SQInteger index=0;index<_array(*slot)->Size();++index){
+        const auto& entry=_array(*slot)->_values[index];
+        const auto& value=_realval(entry);
+        if(sq_type(value)==OT_NULL){ids.push_back(0);continue;}
+        if(sq_type(value)!=OT_INSTANCE){std::fprintf(stderr,"AUDIT_ERROR array_member_not_actor\n");return;}
+        const auto child=static_cast<NativeActorVM::Handle*>(_instance(value)->_userpointer)->instance;
+        auto found=std::find_if(children.begin(),children.end(),[&](const ArrayChild& c){return c.serial==child->serial;});
+        if(found==children.end()){children.push_back({child->serial,child,false});ids.push_back(unsigned(children.size()));}
+        else ids.push_back(unsigned(found-children.begin())+1);
+    }
+    std::fprintf(stderr,"AUDIT_ARRAY %d %u %u %u %u",count,side,role,unsigned(slot!=nullptr),unsigned(ids.size()));
+    for(unsigned id:ids)std::fprintf(stderr," %u",id);std::fputc('\n',stderr);
+    for(unsigned i=0;i<children.size();++i){auto& tracked=children[i];ScriptStateAudit::ArrayChildState state;
+        if(!tracked.ended){const auto child=tracked.actor.lock();
+            if(child && child->group){state.attached=1;state.motion=child->animation->motion;state.take=child->animation->take;state.key=child->animation->key;
+                std::memcpy(&state.x,&child->x,4);std::memcpy(&state.y,&child->y,4);}
+            else tracked.ended=true;
+        }
+        ScriptStateAudit::print_array_child(stderr,count,side,role,i+1,state);
+    }
+}
+#endif
+#if defined(TH155_AUDIT_CHILD_MOTION) && TH155_AUDIT_CHILD_MOTION>0
 inline void child(HSQUIRRELVM v,SQInstance* owner,int count,unsigned side,unsigned role){
     auto& native=NativeActorVM::get(v,2);const bool eligible=native.animation && native.animation->motion==TH155_AUDIT_CHILD_MOTION;
     const auto parent=eligible?data_slot(owner,TH155_AUDIT_CHILD_MEMBER):nullptr;
@@ -37,6 +68,9 @@ inline SQInteger capture(HSQUIRRELVM v){
     HSQOBJECT raw;sq_getstackobj(v,2,&raw);if(sq_type(raw)!=OT_INSTANCE)return sq_throwerror(v,"audit expects an instance");
     SQInteger count,side,role;sq_getinteger(v,3,&count);sq_getinteger(v,4,&side);sq_getinteger(v,5,&role);
     auto instance=_instance(raw);auto cls=instance->_class;auto found=schemas().find(cls);
+#if defined(TH155_AUDIT_ARRAY_WATCH) && TH155_AUDIT_ARRAY_WATCH
+    array(v,instance,int(count),unsigned(side),unsigned(role));
+#endif
 #if defined(TH155_AUDIT_CHILD_MOTION) && TH155_AUDIT_CHILD_MOTION>0
     child(v,instance,int(count),unsigned(side),unsigned(role));
 #endif

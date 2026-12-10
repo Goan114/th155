@@ -821,8 +821,8 @@ GPU程序的规范状态／事件完全相同，GPU无缺失绘制通道。只�
 四份相关编译脚本逐字节一致，源码明确每个此类梦魂加5、封顶100、每25生成库存、
 怪奇消耗25。本组没有发现游戏实现差异。
 
-原生库存见证为0到4，消耗后最旧者退出列表且剩3个。原版数组的长度、顺序及子对象
-释放边界尚未直接比较，不能因父对象资源数值相同就宣称这些生命周期完成。
+原生库存见证为0到4，消耗后最旧者退出列表且剩3个。该资源用例未直接比较原版数组
+及子对象释放边界，由下节库存专项另行验证，不能因父对象资源相同就宣称生命周期完成。
 其他资源档位、空资源、中断、搭档及回合重置另待验证。
 
 前两套控制输入都未真正收集到梦魂，明确失败并保留；先核对原版收集回调和PAT碰撞框，
@@ -837,3 +837,33 @@ python tools/qualify_native_doremy_mukon.py --game D:/Touhou-project/Game/th155-
 
 诊断器构建参数为 `tools\build_script_state_audit.cmd --watch-field mukon_charge
 --watch-field mukon_se`。规范验收未将辅助位置加入GPU／原版对象位置比较。
+
+## 哆来咪库存：原版数组、对象顺序与组释放边界
+
+`evidence/native_doremy_stock_20261211.json` 另列三项，3/3通过：库存长度随梦魂
+依次0／1／2／3／4再到3；怪奇移除最旧成员，顺序[1,2,3,4]变为[2,3,4]；
+退出数组的对象继续淡出，随后从其原始演员组中移除。局部编号来自每个进程内
+首次出现在数组中的顺序，不比较跨进程地址。
+
+复用上一节真实2666更新录像及逐更新GPU证据，新诊断器的物理输入、演员及队伍
+轨迹与该GPU结果完全相同。原版重新自然播放并返回；2666份实际库存数组、
+5001条追踪记录全部配对，其中4804条对象仍在演员组，197条为移除后的空记录。
+存活时的motion／take／key及x／y原始binary32值全部一致。count2465退出库存，
+2465至2469仍在组，2470首次离组；不是退出数组时就已释放。演员、队伍、内部摘要
+及5332个梦魂／音效计时原始值也继续匹配。
+
+新增 `--array-member mukon_stock` 只用于诊断构建。原生仅跨更新保留C++弱引用，
+原版仅保留观察器自己的整数地址，离开原始组缓存后不再解引用旧对象；不调用
+Foreach或游戏方法、不持有Squirrel强引用。组移除边界不等于析构／引用计数证明，
+录像EOF仍剩的三个对象跨场景释放也未在此直接比较。
+
+负对照保持演员摘要不变，分别交换一个实际库存记录的顺序、提前移除一个对象，
+都得到恰好一处相应差异并返回退出码1；旧资源验收默认模式仍3/3通过。
+出处、边界和文件体积见 `native_doremy_stock_inspection_20261211.json`。
+本组没有更改游戏实现或正常数值，默认运行程序未重新构建。
+
+```powershell
+tools\build_script_state_audit.cmd --watch-field mukon_charge --watch-field mukon_se --array-member mukon_stock
+python tools/compare_script_state_array.py --native artifacts/doremy-stock-native/audit.txt --original artifacts/doremy-stock-original/retail-replay-state.tsv --build-report artifacts/doremy-stock-instrumentation/instrumentation-build.json --output artifacts/NEW-stock-arrays.json
+python tools/qualify_native_doremy_mukon.py --case stock --array-report artifacts/doremy-stock-original/full-array.json --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/doremy-mukon-live --recording artifacts/doremy-mukon-recording --gpu artifacts/doremy-mukon-gpu --native artifacts/doremy-stock-native --original artifacts/doremy-stock-original --output artifacts/NEW-stock-check.json
+```

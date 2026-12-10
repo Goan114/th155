@@ -27,6 +27,10 @@ inline void print_schema(FILE* out,const std::vector<Field>& fields){
     std::fprintf(out,"AUDIT_SCHEMA %016llx %u",schema(fields),unsigned(fields.size()));
     for(const auto& f:fields){std::fputc(' ',out);for(unsigned char b:f.name)std::fprintf(out,"%02x",unsigned(b));}std::fputc('\n',out);
 }
+struct ArrayChildState {Word attached=0,motion=0,take=0,key=0,x=0,y=0;};
+inline void print_array_child(FILE* out,int count,unsigned side,unsigned role,unsigned id,const ArrayChildState& s){
+    std::fprintf(out,"AUDIT_ARRAY_CHILD %d %u %u %u %u %u %u %u %08x %08x\n",count,side,role,id,s.attached,s.motion,s.take,s.key,s.x,s.y);
+}
 struct Values {
     Hash hash;unsigned numeric=0,nulls=0,opaque=0;
     FILE* detail;int count;unsigned side,role;
