@@ -1,0 +1,128 @@
+{
+  "scope": "Inventory every effective original PAK closure for SpellA callback/reset routes.\n\nThis is a literal-reference audit, not a proof about arbitrary computed names.\nIt explicitly reports missing prepared closures and preserves special-grab limits.\n",
+  "compiled_resources": 468,
+  "unique_compiled_payloads": 466,
+  "compiled_bytes": 14184624,
+  "effective_resources": 18158,
+  "all_effective_compiled_prepared": false,
+  "direct_callback_literal_reads": [
+    {
+      "source": "data/actor/script/player_game.nut",
+      "id": "6f86aabe",
+      "function": 11,
+      "name": "GetDamageReset",
+      "uses": [
+        {
+          "pc": 1,
+          "opcode": 9
+        },
+        {
+          "pc": 5,
+          "opcode": 9
+        },
+        {
+          "pc": 10,
+          "opcode": 1
+        }
+      ]
+    },
+    {
+      "source": "data/actor/script/player_game.nut",
+      "id": "6f86aabe",
+      "function": 12,
+      "name": "GetGuardReset",
+      "uses": [
+        {
+          "pc": 1,
+          "opcode": 9
+        },
+        {
+          "pc": 5,
+          "opcode": 9
+        },
+        {
+          "pc": 10,
+          "opcode": 1
+        }
+      ]
+    }
+  ],
+  "EXE_literal_offsets": {
+    "event_getAttack": {
+      "ascii": -1,
+      "utf16": -1
+    },
+    "GetDamageReset": {
+      "ascii": -1,
+      "utf16": -1
+    },
+    "GetGuardReset": {
+      "ascii": -1,
+      "utf16": -1
+    },
+    "KnockBackSetValue": {
+      "ascii": -1,
+      "utf16": -1
+    },
+    "DamageGrab_Common": {
+      "ascii": -1,
+      "utf16": -1
+    },
+    "hitAction": {
+      "ascii": -1,
+      "utf16": -1
+    },
+    "guardAction": {
+      "ascii": -1,
+      "utf16": -1
+    },
+    "PlayerhitAction_Normal": {
+      "ascii": -1,
+      "utf16": -1
+    },
+    "PlayerhitAction_Boss": {
+      "ascii": -1,
+      "utf16": -1
+    },
+    "KnockBackTarget": {
+      "ascii": -1,
+      "utf16": -1
+    }
+  },
+  "EXE_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "PAK_sha256": {
+    "th155.pak": "4e754599f4e3e704986b50dc27473780541d12a67cc263ddd2c7dc1af1eb10a9",
+    "th155b.pak": "d8fc55e129948fac4b288506e7f77bf55c172934709f226d5727a2f1e69ed705"
+  },
+  "manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab",
+  "observer_sha256": "bda9570154d269744ba6dcc27d265406a9048e20ecc084ee3765902520fd75de",
+  "original_modified": false,
+  "callback_branch_closed": false,
+  "limits": [
+    "Literal references only; computed property names and indirect call aliases are not excluded.",
+    "A special grab lock is not itself a call to GetDamageReset. Reachability must follow the actual public hit/callback route.",
+    "No new physical input or original-process run is supplied by this source inventory."
+  ],
+  "full_inventory": "artifacts\\mamizou-spellA-original-wine\\effective-callback-routes-final.json",
+  "full_inventory_sha256": "a50f3cb4be847f8aefffd9df4cb987f3fd41d357e75cf523d5df643a581f5aa8",
+  "unprepared_compiled_count": 23,
+  "unprepared_local_paths": [
+    "data/script/component.nut",
+    "data/script/effect.nut",
+    "data/script/graphics.nut",
+    "data/script/renderer_vm.nut",
+    "data/actor/dummy_base.nut",
+    "82c2b976",
+    "data/script/const.nut",
+    "data/script/menu.nut",
+    "c1aa741e",
+    "c1f2a3eb",
+    "data/script/base.nut",
+    "data/script/initialize.nut",
+    "data/actor/dummy.nut",
+    "data/script/const_key.nut"
+  ],
+  "forced_damage_callers": 71,
+  "next_candidate": "Kasen Shot_Okult: actor script227 creates shot; actor228 requires flag1.hitResult&1 before Okult_Catch_Init230 calls shot.func[1] to run shot106 direct lock; trace full hit branch and delayed KnockBackTarget rather than assuming the lock closure itself is independently callable.",
+  "unprepared_payload_note": "Payload equality inventory only: native hosts and extracted replacements can intentionally differ. This is not a count of23 missing functional modules."
+}
