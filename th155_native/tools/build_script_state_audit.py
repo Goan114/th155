@@ -27,7 +27,7 @@ def main():
         if cmd[0]=='cl':cmd[1:1]=['/FI'+str(watch),'/DTH155_AUDIT_DETAIL_BEGIN='+str(args.detail_begin),'/DTH155_AUDIT_DETAIL_END='+str(args.detail_end)]
         with(out/('build-'+str(i)+'.log')).open('wb')as log:run=subprocess.run(cmd,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT)
         if run.returncode:print((out/('build-'+str(i)+'.log')).read_text('utf8',errors='replace'));return run.returncode
-    sources=[base,generated,watch,ROOT/'tests/script_state_digest.h',ROOT/'tests/native_script_state_audit.h',ROOT/'tests/retail_script_state_audit.h',ROOT/'src/battle_runtime.cpp']
+    sources=[base,generated,watch,ROOT/'tests/script_state_digest.h',ROOT/'tests/native_script_state_audit.h',ROOT/'tests/retail_script_state_audit.h',ROOT/'src/battle_runtime.cpp',ROOT/'src/native_actor_proc_group_vm.h']
     report=dict(compiler='VS2015 Update3 190024210 x86 /fp:strict',diagnostic_only=True,detail_range=[args.detail_begin,args.detail_end],watch_fields=sorted(set(args.watch_field)),child_watch=dict(owner_motion=args.child_motion,member=args.child_member,fields=args.child_field),seconds=time.monotonic()-start,
         sources={str(p.relative_to(ROOT)):sha(p)for p in sources},reused_objects_digest=hashlib.sha256(''.join(sha(p)for p in objects+[driver[0]]).encode()).hexdigest(),
         outputs={p.name:sha(p)for p in [out/'th155-audit-input.exe',out/'retail-script-state.dll']},production_binaries={p.name:sha(p)for p in [ROOT/'bin/th155-input.exe',ROOT/'bin/th155-native.exe']})

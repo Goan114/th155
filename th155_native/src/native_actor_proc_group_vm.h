@@ -30,6 +30,7 @@ inline SQInteger members(HSQUIRRELVM v){
         sq_newtable(v);NativeWorldVM::integer(v,"id",actor->id);
         NativeWorldVM::integer(v,"motion",actor->animation?actor->animation->motion:0);
         NativeWorldVM::integer(v,"take",actor->animation?actor->animation->take:0);
+        NativeWorldVM::scalar(v,"x",actor->x);NativeWorldVM::scalar(v,"y",actor->y);
         NativeWorldVM::integer(v,"group_attached",bool(actor->group));
         sq_arrayappend(v,-2);
     }

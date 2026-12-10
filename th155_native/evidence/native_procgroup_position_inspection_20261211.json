@@ -1,0 +1,32 @@
+{
+  "scope": "Read-only NativeActorProcGroupHost.Members position telemetry; no new actor references, Foreach call or weak-list pruning.",
+  "passed": true,
+  "checks": {
+    "identical_physical_tape": true,
+    "identical_scene_frames": true,
+    "identical_all_sampled_team_values": true,
+    "identical_resource_values": true,
+    "stock_GPU_frozen_live_match": true
+  },
+  "sampled_rows": 1418,
+  "physical_frames": 8508,
+  "position_fields": [
+    "x",
+    "y"
+  ],
+  "game_simulation_changed": false,
+  "production_executables_rebuilt": false,
+  "feedback_only_positions_excluded_from_GPU_canonical_observation": true,
+  "limits": [
+    "Transparency covers this actual physical input and listed sampled values, not all game behavior.",
+    "No original object-position acceptance from this diagnostic."
+  ],
+  "references": {
+    "artifacts\\doremy-mukon-close\\report.json": "188ce3818b3aa388440a4b4e31686759f1cc0275630ca4c858a7529766f5bf5f",
+    "artifacts\\doremy-mukon-position-audit\\report.json": "048ff6bcc438336468fd1814c373ef32acb47acc83a466b8b8652196dcbb695c",
+    "artifacts\\doremy-mukon-close\\states.json": "91d0404341dd5a69fabb8f347fcd03262e20d24b6d2e7b1462b3959c162b97f4",
+    "artifacts\\doremy-mukon-position-audit\\states.json": "8d7bc00d1251351d4679bd4a228ae8c68d65df0d5febde8e911da9b155927aef",
+    "artifacts\\doremy-mukon-gpu\\report.json": "06a9c2955f9dbc6e3e5d15bf6510aeecf47f3cd05351b22fbab1ba76c15b4adf",
+    "artifacts\\doremy-mukon-instrumentation\\instrumentation-build.json": "f7edacf7fa73337617e4897d52f58edd6360859cfae50a74594b55cda290d8d8"
+  }
+}
