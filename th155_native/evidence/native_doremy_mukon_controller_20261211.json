@@ -1,0 +1,66 @@
+{
+  "scope": "Doremy physical-controller audit and complete stage inventory, not an additional game acceptance case.",
+  "passed": true,
+  "failed_controller_candidates": 2,
+  "game_repair_candidates": 0,
+  "three_failed_game_repairs": false,
+  "failures": [
+    {
+      "folder": "artifacts\\doremy-mukon-pilot",
+      "reason": "Forward shots created floating dream objects, while neutral-C converted them into attack shots; no actual pickup."
+    },
+    {
+      "folder": "artifacts\\doremy-mukon-close",
+      "reason": "Moving close on the center line still missed upward-floating items after front-shot recoil."
+    }
+  ],
+  "diagnosis": {
+    "folder": "artifacts\\doremy-mukon-position-audit",
+    "same_physical_tape_as_second_failure": true,
+    "API": "Read-only process-group member x/y snapshots, no Foreach callback or retained actor references.",
+    "finding": "Items already y=200..300 while Doremy remained y=360 and was pushed away by front-shot recoil."
+  },
+  "successful_control": {
+    "folder": "artifacts/doremy-mukon-live",
+    "physical_inputs_only": true,
+    "feedback_positions_used": true,
+    "canonical_GPU_stream_has_no_diagnostic_positions": true,
+    "physical_sha256": "72a93d06d7725a82d1fab2d363d5025d33eb95a42f9b0d9f0f87e7690ba622d9",
+    "diagnostic_and_canonical_variants_same_tape": true
+  },
+  "references": {
+    "artifacts\\doremy-mukon-pilot\\report.json": "c554c4eb0880a1a76271e8a672e042142cd1d8645887edd3368de270fa4da5fb",
+    "artifacts\\doremy-mukon-close\\report.json": "188ce3818b3aa388440a4b4e31686759f1cc0275630ca4c858a7529766f5bf5f",
+    "artifacts\\doremy-mukon-position-audit\\report.json": "048ff6bcc438336468fd1814c373ef32acb47acc83a466b8b8652196dcbb695c",
+    "artifacts\\doremy-mukon-collect\\report.json": "87abe495467709d8b736a4649199469054c41c7dcad42d6f93425c529dee1bc7",
+    "artifacts\\doremy-mukon-live\\report.json": "d1b69e90452656846cfdc02acd470a36178eaf43a029deec5849f6e5740238d3",
+    "artifacts\\doremy-mukon-recording\\report.json": "7fa25c0ec4d2908bbf76eb7f6ea9377df1f4cadd90fe414be5f75264c9d6ea57",
+    "artifacts\\doremy-mukon-gpu\\report.json": "06a9c2955f9dbc6e3e5d15bf6510aeecf47f3cd05351b22fbab1ba76c15b4adf",
+    "artifacts\\doremy-mukon-replay-native\\report.json": "c7840b20466dfee31f763e019dc32a646ae8ee521e3ef5f589f9b9bade58542f",
+    "artifacts\\doremy-mukon-replay-gpu\\report.json": "21751484929c2f78e31d7c6de334ebfed75d139439dddc536341ad7085b7ba7b",
+    "evidence\\native_doremy_mukon_20261211.json": "951db5c6b94bf216f590663381e9d10e6ace851bc0403037c1575609c49310d1",
+    "evidence\\native_procgroup_position_inspection_20261211.json": "a87e6ad6adf440f8592e1ead71e7d6f13b4505bd8c33d3fdc5dac310493c221d"
+  },
+  "inventory": {
+    "files": 152,
+    "bytes": 71404736,
+    "full_resource_copies": 0,
+    "folders": [
+      "artifacts\\doremy-mukon-pilot",
+      "artifacts\\doremy-mukon-close",
+      "artifacts\\doremy-mukon-position-audit",
+      "artifacts\\doremy-mukon-collect",
+      "artifacts\\doremy-mukon-live",
+      "artifacts\\doremy-mukon-recording",
+      "artifacts\\doremy-mukon-gpu",
+      "artifacts\\doremy-mukon-replay-native",
+      "artifacts\\doremy-mukon-replay-gpu",
+      "artifacts\\doremy-mukon-original",
+      "artifacts\\doremy-mukon-instrumentation"
+    ]
+  },
+  "remaining": [
+    "Original stock-array length/order and child release boundary have not been directly compared.",
+    "Other charge levels and empty-resource occult, interruptions, partner and round reset conditions remain."
+  ]
+}

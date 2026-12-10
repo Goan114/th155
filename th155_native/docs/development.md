@@ -804,3 +804,36 @@ python tools/qualify_native_replay_scout.py --native artifacts/replay-scout-mari
 ```powershell
 python tools/qualify_native_replay_scout.py --native artifacts/replay-scout-kasen-doremy-native --gpu artifacts/replay-scout-kasen-doremy-gpu --reference artifacts/replay-scout-kasen-doremy-original --selection artifacts/replay-scout-selection07/plan.json --scalar-audit artifacts/replay-scout-kasen-doremy-original/full-audit.json --instrumentation artifacts/replay-scout-marisa-nitori-instrumentation --output artifacts/NEW-kasen-doremy-check.json
 ```
+
+## 哆来咪梦魂：实际拾取、满额继续拾取与怪奇消耗
+
+`evidence/native_doremy_mukon_20261211.json` 三项资源条件3/3通过。
+VS PLAYER以正常物理输入选狸猫／哆来咪，实际前向B射击生成梦魂，飞行接触收集；
+没有写演员、资源或胜负。原生4440更新自然返回标题，冻结保存版和未重建的正式
+GPU程序的规范状态／事件完全相同，GPU无缺失绘制通道。只读对象位置用于实时输入
+决策，独立于规范验收流；位置API及透明性证据见
+`native_procgroup_position_inspection_20261211.json`。
+
+物理4344保存真实双轨2666更新录像。原版从标题自然播放并返回后，10664条演员状态、
+101308个带类型队伍值、10664条内部摘要均相同；另直接比较5332个梦魂数值与音效
+计时原始类型／32位值，全部匹配。count1102达到25，1727达到100；随后继续实际拾取，
+梦魂保持100并再次设置拾取音效计时3；怪奇在2465执行消耗至75。原包及prepared的
+四份相关编译脚本逐字节一致，源码明确每个此类梦魂加5、封顶100、每25生成库存、
+怪奇消耗25。本组没有发现游戏实现差异。
+
+原生库存见证为0到4，消耗后最旧者退出列表且剩3个。原版数组的长度、顺序及子对象
+释放边界尚未直接比较，不能因父对象资源数值相同就宣称这些生命周期完成。
+其他资源档位、空资源、中断、搭档及回合重置另待验证。
+
+前两套控制输入都未真正收集到梦魂，明确失败并保留；先核对原版收集回调和PAT碰撞框，
+再用同一物理输入的只读位置捕获确认：前向射击把本体推远，梦魂则上浮。改为追踪
+实际位置后通过。没有因控制器未触发就修改游戏。失败配方及全阶段文件体积见
+`evidence/native_doremy_mukon_controller_20261211.json`。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver build/script-state-audit/th155-audit-input.exe --fixture profiles/default --output artifacts/NEW-doremy --case doremy-mukon --combat-frames 9000 --frames 14000
+python tools/qualify_native_doremy_mukon.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/doremy-mukon-live --recording artifacts/doremy-mukon-recording --gpu artifacts/doremy-mukon-gpu --native artifacts/doremy-mukon-replay-native --original artifacts/doremy-mukon-original --output artifacts/NEW-doremy-check.json
+```
+
+诊断器构建参数为 `tools\build_script_state_audit.cmd --watch-field mukon_charge
+--watch-field mukon_se`。规范验收未将辅助位置加入GPU／原版对象位置比较。
