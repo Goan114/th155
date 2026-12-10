@@ -1,8 +1,8 @@
 {
   "scope": "Mamizou original DamageLostRaccoon bindings and ShotRaccoonKO callers, excluding declaration tables and shared helper definitions",
-  "completed": 6,
+  "completed": 7,
   "total": 11,
-  "percentage": 54.54545454545455,
+  "percentage": 63.63636363636363,
   "paths": [
     {
       "file": 170,
@@ -62,7 +62,8 @@
       "file": 174,
       "function": 149,
       "entry": "SPShot_E3",
-      "status": "pending"
+      "status": "inactive_original_entry_audited",
+      "audit": "native_mamizou_E3_entry_audit_20261211.json"
     },
     {
       "file": 174,
@@ -80,7 +81,8 @@
     "native_mamizou_karasaka_lifecycle_20261211.json",
     "native_mamizou_upC_center_lifecycle_20261211.json",
     "native_mamizou_upC_high_lifecycle_20261211.json",
-    "native_mamizou_forwardC_lifecycle_20261211.json"
+    "native_mamizou_forwardC_lifecycle_20261211.json",
+    "native_mamizou_E3_entry_audit_20261211.json"
   ],
   "game_repair_candidates_attempted": 0,
   "verifier_findings": [
@@ -94,5 +96,8 @@
     "bytes": 96390712,
     "full_resource_tree_copies": 0,
     "shared_bank": "sandbox/replay-worker"
-  }
+  },
+  "native_witness_completed": 6,
+  "inactive_entry_audited": 1,
+  "completion_definition": "Processed static call sites: native hit witness OR original public entry proven inactive. These evidence kinds are reported separately."
 }

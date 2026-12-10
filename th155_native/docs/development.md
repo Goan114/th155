@@ -246,3 +246,10 @@ motion 3031／3030 的资源扣除及掉落对象退出，均通过 8184 更新�
 python -X utf8 tools/check_native_practice_settings.py --assets build/prepared-resources --driver bin/th155-native.exe --fixture profiles/default --producer artifacts/NEW-forwardC --audit-no-object-trace --gpu --output artifacts/NEW-forwardC-control --timeout 120
 python -X utf8 tools/qualify_native_mamizou_lifecycle.py --branch forwardC --producer artifacts/NEW-forwardC --gpu artifacts/NEW-forwardC-gpu --observer-control artifacts/NEW-forwardC-control --output evidence/NEW-forwardC.json
 ```
+
+唐伞 E3 不属于当前原版入口可达的招式变体。审计
+`native_mamizou_E3_entry_audit_20261211.json` 扫描 540 个原版预处理闭包：
+唯一工厂引用在 SP_F_Init 子闭包319，而原字节码以常量6选择分支，只有子闭包
+1、2、5 被创建，E3 对应的子闭包0不会创建。声明表中保留函数并不说明玩家能触发它。
+复核命令为 `python tools/audit_native_mamizou_E3_entry.py --assets build/prepared-resources --output evidence/NEW-E3-audit.json`。
+该项在清单中记为静态审计关闭，不计作实际受击通过；动态构造名字或外部修改不在此证明范围。
