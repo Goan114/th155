@@ -1,0 +1,17 @@
+{
+  "stage": "scalar observer construction; full original pairing pending",
+  "completed": 3,
+  "total": 4,
+  "scope": "Declared actor instance slots, sorted by name. Numeric type and raw binary32/integer/bool bits are hashed; null is explicit. Other references are opaque and their contents or identities are not verified.",
+  "instrumentation": "Diagnostic-only native raw SQInstance reader and read-only original Present observer; no getters, actor callbacks, state restoration or actor writes.",
+  "excluded_original_adapter_tables": ["__getTable", "__setTable", "_staticTable"],
+  "adapter_reason": "Original Sqrat binding caches have native C++ binding/static dispatch equivalents. Their table type remains checked on every original sample.",
+  "field_counts": [196, 199, 198, 208],
+  "native_transparency": "All 8057 updates preserve stock physical input, actor and typed team traces byte for byte.",
+  "original_acceptance": false,
+  "bounded_diagnostic": "artifacts/script-audit-usami-miko-original-detail/field-differences.json",
+  "bounded_result": "Counts 1..3 contain 2403 unique field slots per implementation; 84 differences are seven InputCommand IDs on four actors for three updates. Native IDs are original +7. All other bounded fields match.",
+  "raw_difference_fields": ["N6N6", "N4N4", "N6N6A", "N6N6B", "BB", "DD", "EE"],
+  "game_fix_attempts": 0,
+  "limits": "Original runs are deliberately stopped partial diagnostics. They cannot substitute for a full natural replay return or establish complete character behavior. No pixel comparison. Hashes are compact summaries, not a proof against collisions."
+}

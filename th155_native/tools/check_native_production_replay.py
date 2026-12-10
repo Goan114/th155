@@ -67,6 +67,7 @@ def main():
     parser.add_argument('--behavior-trace',action='store_true',help='Emit read-only semantic state keyed by actual device cursor.')
     parser.add_argument('--team-trace',action='store_true',help='Also observe typed life/regain/MP/OP/SP/maxima; requires --behavior-trace.')
     parser.add_argument('--team-detail-trace',action='store_true',help='Include team stop counters, combo, slave ban and spell state; implies --team-trace.')
+    parser.add_argument('--script-state-audit',action='store_true',help='Diagnostic build only: hash all declared actor instance data slots without invoking getters.')
     parser.add_argument('--function-catalog',type=Path,help='Observe source-catalogued input entries on the actual four replay actors; stock pairing remains required.')
     parser.add_argument('--workspace',type=Path,default=ROOT/'sandbox/replay-worker',help='Reusable isolated resource bank; defaults to one shared worker instead of a per-case resource tree.')
     parser.add_argument('--fixture',type=Path,default=ROOT/'artifacts/menu262-fixture',help='Owned persistent player preferences/score;never a restored battle state.')
@@ -189,6 +190,8 @@ NativeReplayHost.BeginPlay=function(handle,slot){local result=begin(handle,slot)
 NativeReplayHost.Next=function(handle){local masks=next(handle);++steps;
  foreach(side,value in masks)if(value!=0)++active[side];return masks;};
 local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
+local scriptAuditCount=-1;
+if(REPLAY_SCRIPT_STATE_AUDIT && !("NativeScriptStateAudit"in getroottable()))throw "script-state audit requires its diagnostic driver";
 ::FontRenderPacket=function(){
  if(!REPLAY_GPU || !(frames%REPLAY_DRAW_EVERY==0 || frames==REPLAY_FINAL_FRAME))return "[]";
  local packet=serialize();
@@ -205,6 +208,9 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
 };
 ::AdvanceLocalBattle=function(l,r,f){Now+=16;++frames;local packet=advance(l,r,f);
  if(REPLAY_BEHAVIOR_TRACE)NativeBehaviorTrace(true);
+ if(REPLAY_SCRIPT_STATE_AUDIT && replay.GetState()==replay.PLAY && "team"in battle && battle.team.len()==2 && battle.count>0 && battle.count!=scriptAuditCount){
+  scriptAuditCount=battle.count;foreach(side,t in battle.team)foreach(role,a in [t.master,t.slave])NativeScriptStateAudit.Capture(a,battle.count,side,role);
+ }
  if("count"in battle && "team"in battle && battle.team.len()==2){
   local flow=format("%d %d %d %d %d",battle.round,battle.state,battle.winner,battle.win[0],battle.win[1]);
   if(flow!=previousFlow){previousFlow=flow;
@@ -234,6 +240,7 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
         plan=dict(scope='Read-only original input-entry observation during unmodified production-browser replay.',manifest_sha256=sha(args.assets/'manifest.json'),driver_sha256=sha(args.driver),fixture_sha256=fixture_pins,catalog_sha256=sha(args.function_catalog),observer_sha256=sha(args.output/'observer.nut'),replay_sha256=sha(args.replay),physical_sha256=sha(physical),helper_sha256=sha(ROOT/'tools/native_replay_entry_trace.py'),verifier_sha256=sha(args.output/'verifier.py'))
         (args.output/'entry-trace-helper.py').write_bytes((ROOT/'tools/native_replay_entry_trace.py').read_bytes())
         (args.output/'plan.json').write_text(json.dumps(plan,indent=2)+'\n','utf8')
+    observation=b'::REPLAY_SCRIPT_STATE_AUDIT <- '+str(args.script_state_audit).lower().encode()+b';\n'+observation
     entry = clock+(args.assets/'battle_host.nut').read_bytes()+observation
     (bank/'battle_host.nut').write_bytes(entry)
     (args.output/'entry.nut').write_bytes(entry)
@@ -248,6 +255,9 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
         except subprocess.TimeoutExpired:timed_out=True
     run=subprocess.CompletedProcess(command,exit_code,(args.output/'stdout.txt').read_bytes(),(args.output/'stderr.txt').read_bytes())
     text = run.stderr.decode('cp932', errors='replace').replace('\r\n', '\n')
+    if args.script_state_audit:
+        audit='\n'.join(line for line in text.splitlines()if line.startswith(('AUDIT ','AUDIT_SCHEMA ','AUDIT_DETAIL ')))+'\n'
+        (args.output/'audit.txt').write_bytes(audit.encode('ascii'))
     samples = {name: [line.split()[1:] for line in text.splitlines() if line.startswith('REPLAY_'+name+' ')] for name in ['RUN', 'TRACK', 'BATTLE', 'LIFE', 'BROWSER', 'RETURN', 'END', 'FLOW', 'RESULT_BEGIN','FINISHED']}
     errors = re.findall(r'AN ERROR HAS OCCUR(?:E|RE)D \[([^\r\n]*)\]', text)
     packets = run.stdout.splitlines()

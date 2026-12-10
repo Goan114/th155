@@ -58,6 +58,9 @@
 #ifdef TH155_TEST_FUNCTION_TRACE
 #include "../tests/native_function_trace.h"
 #endif
+#ifdef TH155_TEST_SCRIPT_STATE_AUDIT
+#include "../tests/native_script_state_audit.h"
+#endif
 #endif
 #include <new>
 
@@ -1316,6 +1319,9 @@ int start_battle_mode(bool replay, const int* replaySeed) {
     NativeTextInputVM::register_api(vm);
 #ifdef TH155_TEST_FUNCTION_TRACE
     NativeFunctionTrace::register_api(vm);
+#endif
+#ifdef TH155_TEST_SCRIPT_STATE_AUDIT
+    NativeScriptStateAudit::register_api(vm);
 #endif
 #endif
     return SQ_SUCCEEDED(sqstd_dofile(vm, "/battle_host.nut", SQFalse, SQTrue));
