@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "scope": "Accept the user's damage-scaled whole-route ending criterion after GPU replay.",
+  "accepted_criterion": "Whole-route clears, original ending and return to title with declared test damage multiplier; user accepted 2026-12-10",
+  "route": "reimu",
+  "difficulty": 2,
+  "checks": {
+    "producer_ending": true,
+    "complete_GPU_route": true,
+    "full_route_start_zero": true,
+    "same_route": true,
+    "matching_phase_transitions": true,
+    "matching_damage_calls": true,
+    "declared_multiplier": true,
+    "actual_scaled_arguments": true,
+    "same_inputs": true,
+    "same_profile": true,
+    "same_resources": true,
+    "plan_bindings": true,
+    "fixture_unchanged": true,
+    "no_missing_GPU_channels": true,
+    "incoming_damage_fixture_matches": true
+  },
+  "stage_count": 4,
+  "frames": 9692,
+  "multiplier": 100,
+  "player_damage_percent": 0,
+  "damage_calls": 17,
+  "player_damage_calls": 7,
+  "phase_transitions": 33,
+  "producer_report_sha256": "18cf252287ab02c2f744857cb5e7b016aa7a536f8d807043bcc14d01891f84ef",
+  "GPU_report_sha256": "0ee4c6606f1d461d862f9b236ba60dd72234394ad13342967ed3c9957f966be3",
+  "physical_sha256": "b1411d12ac96408528a66c928f8a8754fa06a083a2f8842eb4388c535eca1fa4",
+  "producer": "artifacts\\reimu-d2-scaled",
+  "gpu": "artifacts\\reimu-d2-scaled-gpu",
+  "profile_provenance": {
+    "test_fixture": true,
+    "proof": "artifacts\\nitori-OD-prefix\\fixture-proof.json",
+    "proof_sha256": "38136abad76cad6363ddca955a639d1235288ebf7c1f5960f38f7957311b25a4",
+    "changed_leaves": [
+      "Imported pre-edited OD checkpoint profile from pinned delivery; no additional profile editing"
+    ],
+    "natural_unlock_accepted": false
+  },
+  "unmodified_combat_accepted": false,
+  "natural_unlock_accepted": false,
+  "original_pixels_compared": false,
+  "verifier_sha256": "5138ee9fae5580f245ccc26f74f267ec47c6584dfd8b50875342a48b7c9ee10c"
+}

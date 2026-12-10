@@ -164,3 +164,21 @@ python -X utf8 tools/check_native_story_mode_entries.py --assets build/prepared-
 旧生成报告中的 `passed=false` 保留其“普通数值验收未声明”的历史语义，
 倍率流程成功读 `endpoint_flow_complete`；最终合格报告按当前用户标准给出 `passed=true`。
 自然解锁历史记录单独保留，不混写成这次修改存档后的测试结果。
+
+## 剧情选择分支与模式支线验收
+
+`validation/story-selection-branches.json` 列出本轮 14 项选择：四档普通难度，
+以及普通／OD 首关和后续关卡搭配不同符卡。检查同时读取 `story.stage`、
+`story.spell` 和实际主角色的 `spellcard.id`，不能只凭菜单光标判断选择生效。
+14 项均经过相同物理输入的 GPU 轨迹核对。示例命令沿用前面的
+`check_native_story_mode_entries.py`，增加
+`--selection-plan validation/story-selection-branches.json`。
+
+四档普通难度另各完成一次灵梦路线的全关卡、结局及标题返回，采用用户授权的
+伤害倍率及免伤测试数值。结果为 `native_reimu_d0_endpoint_20261210.json` 至
+`native_reimu_d3_endpoint_20261210.json`。这些与 OD 剩余五条、隐藏教学契约审计
+共同构成当前模式支线的验收记录；它们不表示全游戏人物、所有模式组合或像素对齐完成。
+
+GPU 重放从 producer 留存的 `verifier.py` 提取原观测脚本，避免新版增加字段后，
+把旧捕获的字段差异误报为游戏差异。旧开局记录已单独通过兼容检查，未将缺失的
+符卡观测字段计成新增验收。完成审查见 `evidence/native_mode_goal_audit_20261210.json`。

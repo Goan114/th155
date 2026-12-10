@@ -1,0 +1,287 @@
+{
+  "date": "2026-12-10",
+  "scope": "Completion audit for the current native mode-branch Goal under user-authorized numerical endpoint acceptance; not whole-game reconstruction",
+  "acceptance_change": "User 2026-12-10 explicitly accepted numerical tuning and successful completion as passing the mode flows",
+  "requirements": [
+    {
+      "id": "story-difficulties",
+      "result": "proved",
+      "evidence": [
+        {
+          "difficulty": 0,
+          "stages": 4,
+          "frames": 9872,
+          "passed": true,
+          "evidence": "evidence\\native_reimu_d0_endpoint_20261210.json"
+        },
+        {
+          "difficulty": 1,
+          "stages": 4,
+          "frames": 9512,
+          "passed": true,
+          "evidence": "evidence\\native_reimu_d1_endpoint_20261210.json"
+        },
+        {
+          "difficulty": 2,
+          "stages": 4,
+          "frames": 9692,
+          "passed": true,
+          "evidence": "evidence\\native_reimu_d2_endpoint_20261210.json"
+        },
+        {
+          "difficulty": 3,
+          "stages": 4,
+          "frames": 9872,
+          "passed": true,
+          "evidence": "evidence\\native_reimu_d3_endpoint_20261210.json"
+        }
+      ]
+    },
+    {
+      "id": "stage-spell-selection",
+      "result": "proved-bounded-selection-list",
+      "completed": 14,
+      "total": 14,
+      "evidence": [
+        {
+          "request": {
+            "id": "difficulty0",
+            "difficulty": 0,
+            "stage": 0,
+            "spell": 0,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "09398dfc9bc29bde549c0c9a26d4d1333deca2b7e64408ea97ff202448ab2385"
+        },
+        {
+          "request": {
+            "id": "difficulty1",
+            "difficulty": 1,
+            "stage": 0,
+            "spell": 0,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "53204569d4741e8cf195b5159abac2d574b39a2859693d16e5f44536b3c89817"
+        },
+        {
+          "request": {
+            "id": "difficulty2",
+            "difficulty": 2,
+            "stage": 0,
+            "spell": 0,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "67969a21cb80885db9ece443c2e3367ea7c6c5701024dc0a20feb5277c3152f3"
+        },
+        {
+          "request": {
+            "id": "difficulty3",
+            "difficulty": 3,
+            "stage": 0,
+            "spell": 0,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "2172917bed0e42e2d72641aca022d1616bbf159672371a54bb26f4eca44bec1c"
+        },
+        {
+          "request": {
+            "id": "d1-stage0-spell1",
+            "difficulty": 1,
+            "stage": 0,
+            "spell": 1,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "1987060fd01e0b96f77bdc0ebcb9e7aab856821b7ff9f39233fd58da6c67d521"
+        },
+        {
+          "request": {
+            "id": "d1-stage0-spell2",
+            "difficulty": 1,
+            "stage": 0,
+            "spell": 2,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "6aa05fe4043b86257bd9136d5e6ab64b09ced5557446da82fc030304a7cb6a4e"
+        },
+        {
+          "request": {
+            "id": "d1-stage3-spell0",
+            "difficulty": 1,
+            "stage": 3,
+            "spell": 0,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "b8e23d637d1cdbb69ff4917978673656802c120f4f4ad19663891f0042923257"
+        },
+        {
+          "request": {
+            "id": "d1-stage3-spell1",
+            "difficulty": 1,
+            "stage": 3,
+            "spell": 1,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "ef6f0f21be244cb724334d9f8a979fb9426863c6b8e2e81a0b65a652a191086f"
+        },
+        {
+          "request": {
+            "id": "d1-stage3-spell2",
+            "difficulty": 1,
+            "stage": 3,
+            "spell": 2,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "2421be5b79c41eb837dfc8229650226d2d64f6b88e23b95c97870177540355ee"
+        },
+        {
+          "request": {
+            "id": "d4-stage0-spell1",
+            "difficulty": 4,
+            "stage": 0,
+            "spell": 1,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "0fc4a1d06872eddc7b972e2f57cae0522fb07f8639d4f98b7dde2052f6985113"
+        },
+        {
+          "request": {
+            "id": "d4-stage0-spell2",
+            "difficulty": 4,
+            "stage": 0,
+            "spell": 2,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "df0913ed892a152a8422271316267b658518b2d0711affd1338e371baeec1166"
+        },
+        {
+          "request": {
+            "id": "d4-stage3-spell0",
+            "difficulty": 4,
+            "stage": 3,
+            "spell": 0,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "ba3af3401b58a932b2280af26da3a7bb79123078941abe684ad35c0cbae9f130"
+        },
+        {
+          "request": {
+            "id": "d4-stage3-spell1",
+            "difficulty": 4,
+            "stage": 3,
+            "spell": 1,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "ecdfb7e617da79f062b91d08e0d737e66eec0f091a0286f7750a6050e50009d9"
+        },
+        {
+          "request": {
+            "id": "d4-stage3-spell2",
+            "difficulty": 4,
+            "stage": 3,
+            "spell": 2,
+            "unlocked": true
+          },
+          "passed": true,
+          "report_sha256": "16ccbb0143609aa5630006d24dcd83b12c23177b72b76f6fb21ba70be73fe0a1"
+        }
+      ]
+    },
+    {
+      "id": "remaining-OD-routes",
+      "result": "proved-under-user-numerical-criterion",
+      "completed": 5,
+      "total": 5,
+      "evidence": "evidence\\native_OD_endpoint_coverage_20261210.json",
+      "sha256": "9a76068a0341f93e180ae9999200ad59914387685d9a46c784b435af7cc75770",
+      "persisted_clear_flags": [
+        {
+          "route": "nitori",
+          "ed": 18,
+          "stage_overdrive": 4,
+          "post_score_sha256": "2fe4c905474ed84d064e8ca22780379cc86f431c7d0705d44baad7df595302ad"
+        },
+        {
+          "route": "mamizou",
+          "ed": 18,
+          "stage_overdrive": 4,
+          "post_score_sha256": "a389b1013ae643a46fbdbde73eb3e08dc009ed02e4da9620163b3ef1fba4cab2"
+        },
+        {
+          "route": "futo",
+          "ed": 18,
+          "stage_overdrive": 4,
+          "post_score_sha256": "49a3c155a912bb42f34dc0313a2d624d771f22bb0572e689506a33d395a20b3d"
+        },
+        {
+          "route": "tenshi",
+          "ed": 18,
+          "stage_overdrive": 4,
+          "post_score_sha256": "302da272c5068c9c2fe47bb17a4130215bdd320e691b6f539a433f21522c1c5a"
+        },
+        {
+          "route": "yukari",
+          "ed": 18,
+          "stage_overdrive": 1,
+          "post_score_sha256": "d8cb72c1d1802ec48dfdde5bc3ff25c6ee30d3350f9bbe086b25be4511155b49"
+        }
+      ]
+    },
+    {
+      "id": "hidden-tutorial-original-contract",
+      "result": "source-contract-and-native-diagnostic-proved",
+      "evidence": "artifacts\\tutorial-entry-audit\\report.json",
+      "sha256": "e6b8edfa4848365193d67f37db99bf3c0b5150907ffabd6b5ea55a8ae31f05ef",
+      "public_title_has_tutorial": false,
+      "original_Begin_empty": true,
+      "battle_callback_null": true
+    },
+    {
+      "id": "known-discrepancies",
+      "result": "no-new-game-implementation-discrepancy-established; portable input and verifier compatibility defects fixed",
+      "commits": [
+        "223318d",
+        "dba9e46"
+      ],
+      "legacy_capture_regression_sha256": "f26441cec49f9c0ce0ff830463d68ce0edc39c7e3d0df408f6d939e92fac7cc7"
+    },
+    {
+      "id": "toolchain-and-isolation",
+      "result": "preserved",
+      "compiler_file_version": "19.00.24210.0",
+      "native_sources_recompiled_this_goal": false,
+      "manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab",
+      "original_game_written": false,
+      "shared_resource_bank": true,
+      "full_resource_tree_copies": 0
+    }
+  ],
+  "normal_ending_reports": {
+    "evidence\\native_reimu_d0_endpoint_20261210.json": "8736b51b8b1e87d65fee869cae5647cea20eb9acaf6dc9d856b5d548de913998",
+    "evidence\\native_reimu_d1_endpoint_20261210.json": "408a484a07c466f98acff78229e6a51430254d361ac0794cc0c2895317efacd3",
+    "evidence\\native_reimu_d2_endpoint_20261210.json": "aadab3a71195f2200c5d962f8a53a7d2aa8f0217c1ccac5599581516a5286711",
+    "evidence\\native_reimu_d3_endpoint_20261210.json": "97c02fb72dfc660b6449ee9526ce76115d8f6b70409b2c30a36ac46a2f6d9aa1"
+  },
+  "legacy_probe_has_no_false_new_spell_coverage": true,
+  "this_turn_artifact_budget": {
+    "files": 272,
+    "bytes": 66024661
+  },
+  "completion_limits": [
+    "Mode-flow completion uses the accepted damage multiplier and edited unlock fixture. Historical natural OD unlock counts remain separate.",
+    "Hidden tutorial contract audit is not a claim of a playable public tutorial or stock runtime pairing.",
+    "Not whole-game, all-character combat, pixel parity or EXE hash parity."
+  ]
+}
