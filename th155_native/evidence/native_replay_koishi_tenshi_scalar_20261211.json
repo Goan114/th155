@@ -1,0 +1,85 @@
+{
+  "scope": "Complete unchanged Koishi/Tenshi replay paired against retail, with every-update stock GPU agreement.",
+  "passed": true,
+  "completed": 1,
+  "total": 1,
+  "percentage": 100,
+  "replay_sha256": "8733b6115b7852328389ab53cf454d111235c69ee154b8eb59ce9115f12ae2e2",
+  "masters": [
+    "koishi",
+    "tenshi"
+  ],
+  "slaves": [
+    "marisa",
+    "mokou"
+  ],
+  "track_frames": [
+    7859,
+    7862
+  ],
+  "paired_updates": 7859,
+  "actor_rows": 31436,
+  "typed_team_values": 298642,
+  "scalar_field_slots": 6240046,
+  "source_game_changes": 0,
+  "game_fix_candidates": 0,
+  "completion": {
+    "policy": "pinned-original-terminal-branch",
+    "native_branch": "result",
+    "native_consumed": {
+      "0": [
+        7859,
+        7859,
+        5435
+      ],
+      "1": [
+        7859,
+        7862,
+        4409
+      ]
+    },
+    "unread_tail_words": [
+      0,
+      3
+    ],
+    "retail_last_UI": {
+      "present": 8369,
+      "depth": 1,
+      "pause": 0,
+      "cursor": 5,
+      "active": 1,
+      "title": 1,
+      "browser": 0,
+      "vs": 0,
+      "fade": 0,
+      "replay": 0
+    }
+  },
+  "controller_audit": {
+    "initial_exact_EOF_report_passed": false,
+    "only_failed_gate": [
+      "expected_track_consumption"
+    ],
+    "finding": "The initial default demanded full consumption of both unequal tracks. The pinned original result callback policy accepts native result return at7859; the complete retail state stream confirms the same7859-update key set and natural title return. The original callback itself was not hooked. Input bytes and both track lengths remain unchanged."
+  },
+  "references": {
+    "artifacts\\replay-scout-koishi-tenshi-original\\qualification.json": "909d6b85160732e94288db218db96da3545fa8e5739add720867c8d529692ee0",
+    "artifacts\\replay-scout-koishi-tenshi-original\\full-audit.json": "29b33cdd9fbb447cc2f04336094e796ab30db340f4a47e00216feb19d56ad052",
+    "artifacts\\replay-scout-koishi-tenshi-native\\report.json": "ec840fc5d18f9c6ac95dc0b475fc03fefcd747894f84da55f78f1cac043d848d",
+    "artifacts\\replay-scout-koishi-tenshi-native-terminal\\report.json": "60c361181827a3b36e4e157939cce240cec124082bf7da319eef3d9e7d5bb60b",
+    "artifacts\\replay-scout-selection10\\plan.json": "fcd5cef3eec88d006524c31f2a38e4d4a3219b8ec7715123c4d2a364b13e5766"
+  },
+  "inventory": {
+    "files": 75,
+    "bytes": 70397275,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  },
+  "whole_character_or_game_complete": false,
+  "pixels": false,
+  "limits": [
+    "Primitive declared actor slots are compared by canonical summaries; opaque nested tables, child/projectile contents and persistent identities need separate evidence.",
+    "Observed motions and active partner states are specific to this unchanged recording; roster metadata alone is not branch coverage.",
+    "No new game repair was necessary and the rejected exact-EOF control report remains unchanged."
+  ]
+}

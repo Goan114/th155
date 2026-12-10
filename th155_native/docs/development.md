@@ -1155,3 +1155,21 @@ GPU观察事件一致；正式GPU逐更新状态亦一致，原版浏览器返�
 python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture artifacts/jyoon-occult-fixture/profile --output artifacts/NEW-jyoon-air --case jyoon-air-swap --combat-frames 1800 --frames 4400
 python tools/qualify_native_jyoon_occult.py --air-swap --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --fixture artifacts/jyoon-occult-fixture --producer artifacts/jyoon-air-rise-control --recording artifacts/jyoon-air-recording --gpu artifacts/jyoon-air-live-gpu --native artifacts/jyoon-air-native --original artifacts/jyoon-air-original --output artifacts/NEW-jyoon-air-check.json
 ```
+
+## 恋／天子完整录像标量配对
+
+`native_replay_koishi_tenshi_scalar_20261211.json`单份完整对照1/1通过，无游戏实现
+修改。原始录像SHA为8733b611…f12ae2e2，两条轨道7859／7862更新，搭档魔理沙／
+妹红，舞台3；正常标题／录像菜单播放，正式GPU每次更新绘制与诊断原生轨迹一致。
+原版自然返回标题并等到fade为0，完整7859更新的31436条演员记录、298642个
+带类型队伍值及全部声明标量摘要均匹配，没有部分捕获替代完整验收。
+
+首次默认exact-EOF要求两条轨道都耗尽，因而报告失败。使用已固定原版脚本的
+`--original-terminal` 后，本例原生观察到result回调分支，自然消费7859／7859，
+第二轨3字尾部保留，原版完整状态键集也恰好到7859。没有编辑轨道长度，
+原失败报告仍保留。与标量摘要一致不等于嵌套表、每枚子对象、完整人物条件或像素
+已经验收；具体动作覆盖见完整配对报告，而非仅凭选人元数据计算。
+
+```powershell
+python tools/qualify_native_replay_scout.py --native artifacts/replay-scout-koishi-tenshi-native-terminal --gpu artifacts/replay-scout-koishi-tenshi-gpu --reference artifacts/replay-scout-koishi-tenshi-original --selection artifacts/replay-scout-selection10/plan.json --scalar-audit artifacts/replay-scout-koishi-tenshi-original/full-audit.json --instrumentation artifacts/jyoon-occult-instrumentation --output artifacts/NEW-koishi-tenshi-check.json
+```
