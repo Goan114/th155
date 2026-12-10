@@ -37,7 +37,7 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
   if(TRACE_OBJECTS && !PracticeProbe.objectTraceInstalled && loop.GetCurrentScene()==vs && "team"in battle && battle.team.len()==2){
    local a=battle.team[0].master,create=a.SetObject;
    a.getclass().SetObject <- function(...){local args=[this];args.extend(vargv);local object=create.acall(args);
-    foreach(name in ["SPShot_E2","SPShot_E3","Occult_AlienA","Occult_AlienB","Occult_AlienC"])
+    foreach(name in ["SPShot_E2","SPShot_E3"])
      if(object && vargv[3]==this[name])PracticeProbe.summons.append({kind=name,object=object.weakref()});
     return object;
    };
@@ -56,7 +56,12 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
     event.motion <- a.motion;event.handler <- a.event_getAttack==a.DamageLostRaccoon;
     event.master_id <- NativeActorHost.Snapshot(a).id;
     event.proxies=proxies.filter(function(i,p){return p.motion!=3079 || p.parent==event.master_id;});
-    event.karasaka <- a.karasaka?{id=NativeActorHost.Snapshot(a.karasaka).id,life=a.karasaka.life,motion=a.karasaka.motion}:null;}
+    event.karasaka <- a.karasaka?{id=NativeActorHost.Snapshot(a.karasaka).id,life=a.karasaka.life,motion=a.karasaka.motion}:null;
+    event.alien_slots <- a.alien.len();event.alien_nulls <- 0;
+    foreach(object in a.alien){if(object){local kind=object.motion==2505?"Occult_AlienA":object.motion==2506?"Occult_AlienB":"Occult_AlienC";
+      summons.append({kind=kind,id=NativeActorHost.Snapshot(object).id,life=object.life,motion=object.motion});}
+     else ++event.alien_nulls;}
+   }
   }
   if(event.scene!="battle")event.live_count <- live.len();
   event.frame=0;local signature=json(event);event.frame=PracticeProbe.frame;
@@ -142,6 +147,14 @@ class PhysicalPolicy:
         if case.get('combat')=='mamizou_forwardC':
             offset=(frame-self.action_start)%180
             return (2 if self.back==1 else 1)|64 if offset<24 else self.back if offset<90 else 0
+        if case.get('combat')=='mamizou_occult':
+            offset=(frame-self.action_start)%900
+            if offset<540:
+                phase=offset%180
+                return 48 if phase<24 else self.back if phase<90 else 0
+            return (2 if self.back==1 else 1)|48 if offset<564 else 0
+        if case.get('combat')=='mamizou_spellA':
+            return 96 if (frame-self.action_start)%120<24 else 0
         if case.get('combat')!='shoot_tag':return None
         offset=frame-self.action_start
         return (32 if 600<=offset<660 else 0)|(130 if 611<=offset<624 else 128 if 1008<=offset<1020 else 0)
@@ -192,12 +205,12 @@ class PhysicalPolicy:
             return 0,False
         if self.stage=='reset_wait':
             if frame<self.wait:
-                if case.get('combat')in ['shoot','tag','shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka','mamizou_upC','mamizou_upC_high','mamizou_forwardC']and scene=='battle':
+                if case.get('combat')in ['shoot','tag','shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka','mamizou_upC','mamizou_upC_high','mamizou_forwardC','mamizou_occult','mamizou_spellA']and scene=='battle':
                     if self.action_start is None:self.action_start=frame+case.get('settle_frames',0)
                     if frame<self.action_start:return 0,False
                     self.back=1 if row['teams'][0]['actor']['direction']>0 else 2
                     offset=frame-self.action_start
-                    if case['combat']in ['shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka','mamizou_upC','mamizou_upC_high','mamizou_forwardC']:
+                    if case['combat']in ['shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka','mamizou_upC','mamizou_upC_high','mamizou_forwardC','mamizou_occult','mamizou_spellA']:
                         self.hold=self.timed_keys(frame)
                     else:self.hold=(32 if offset<120 and offset%48<12 else 0)if case['combat']=='shoot'else(128 if offset in [0,252]else 0)
                     return self.hold,False

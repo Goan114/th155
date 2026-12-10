@@ -92,12 +92,13 @@
     "SetObject diagnostic now delegates the concrete class method; all three failed observer installations retained. Frozen no-hook control preserves core actor/resource states."
   ],
   "new_phase_artifact_inventory": {
-    "files": 253,
-    "bytes": 96390712,
+    "files": 393,
+    "bytes": 137814596,
     "full_resource_tree_copies": 0,
     "shared_bank": "sandbox/replay-worker"
   },
   "native_witness_completed": 6,
   "inactive_entry_audited": 1,
-  "completion_definition": "Processed static call sites: native hit witness OR original public entry proven inactive. These evidence kinds are reported separately."
+  "completion_definition": "Processed static call sites: native hit witness OR original public entry proven inactive. These evidence kinds are reported separately.",
+  "pending_trials": "native_mamizou_remaining_hit_trials_20261211.json"
 }

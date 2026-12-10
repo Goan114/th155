@@ -253,3 +253,12 @@ python -X utf8 tools/qualify_native_mamizou_lifecycle.py --branch forwardC --pro
 1、2、5 被创建，E3 对应的子闭包0不会创建。声明表中保留函数并不说明玩家能触发它。
 复核命令为 `python tools/audit_native_mamizou_E3_entry.py --assets build/prepared-resources --output evidence/NEW-E3-audit.json`。
 该项在清单中记为静态审计关闭，不计作实际受击通过；动态构造名字或外部修改不在此证明范围。
+
+剩余符卡 A 和外星人 A/B/C 的有界试跑记录见
+`native_mamizou_remaining_hit_trials_20261211.json`，尚未验收：符卡 A 已进入
+motion4000 并绑定受击回调，但 CPU 未在该窗口命中；三种外星人均已生成，
+试跑期间 life 未下降，不能据此声明受击扣除正常。它们按 space%3 轮换，
+上下输入影响发射角度，并不直接选择 A/B/C。中立 A+B 继续召唤，前+A+B 才下达攻击指令；
+待机与攻击中的 life 检查位置不同，后续应使用独立双方输入明确安排命中时机。
+`generate_native_match_inputs.py --second-player-pad` 已有独立设备输入编码可复用，
+但旧脚本使用整套 overlay，不能直接重跑；新用例须继续采用共享资源 Lease。

@@ -1,0 +1,71 @@
+{
+  "scope": "Pending real-hit witnesses, not accepted branches",
+  "runs": [
+    {
+      "directory": "artifacts\\mamizou-occult-pilot",
+      "report_sha256": "cf6e035f419b32d0e8de42ceaa4c240dc604f139db5220da92ca5edf7aee2e8e",
+      "plan_sha256": "5a58eed78837829d9f5f84f3b4ee303fe9ddb2afea23c35074835f21720f0ffe",
+      "physical_sha256": "1369ca9534a1c9b86d62120a7303799fa6a9cc51da9ced6dddb381f3307e96da",
+      "cold_flow_passed": true,
+      "natural_stock_values": [
+        4
+      ],
+      "summon_life": {
+        "Occult_AlienA": [
+          1
+        ],
+        "Occult_AlienB": [
+          200
+        ],
+        "Occult_AlienC": [
+          200
+        ]
+      },
+      "spellA_entered": false,
+      "armed_spellA_observed": false,
+      "hit_acceptance": false
+    },
+    {
+      "directory": "artifacts\\mamizou-occult-command",
+      "report_sha256": "022039b58116916fb87843609de24ad86916540f62143d6bfa41ce4eed22c1ca",
+      "plan_sha256": "c6b9ae8e81d43218995ea1d0b395face8e9beceb8827d9ff43348e464a856f00",
+      "physical_sha256": "cef6e51c6c254aa245cc3b0f5ac668b39901ef7a6a7ace107b027bc9ef901f79",
+      "cold_flow_passed": true,
+      "natural_stock_values": [
+        4
+      ],
+      "summon_life": {
+        "Occult_AlienA": [
+          1
+        ]
+      },
+      "spellA_entered": false,
+      "armed_spellA_observed": false,
+      "hit_acceptance": false
+    },
+    {
+      "directory": "artifacts\\mamizou-spellA-lifecycle",
+      "report_sha256": "dbf89d8388daad7685412e83dcd2eb4cbe229e598c1c0c3ca9ed5393aea29797",
+      "plan_sha256": "bab49e96b482b57fe3ca34096c964015d9bf65b4efe32f5221f12da7b84bad5a",
+      "physical_sha256": "eea6ba991e1880e276c66f4a3ee7754e3c2a68beb19d15f3938aabe206ec07a3",
+      "cold_flow_passed": true,
+      "natural_stock_values": [
+        4
+      ],
+      "summon_life": {},
+      "spellA_entered": true,
+      "armed_spellA_observed": true,
+      "hit_acceptance": false
+    }
+  ],
+  "remaining": [
+    "Spell_A_Init/334",
+    "Occult_AlienA/62",
+    "Occult_AlienB/76",
+    "Occult_AlienC/89"
+  ],
+  "next_method": "Cold natural VS PLAYER with keyboard and separate physical pad; use existing physical64-byte pad encoding and shared Lease, control opponent to attack the target object or the armed SpellA window. Do not infer hits from animation entry or force callback/life/outcome.",
+  "implementation_mismatch_proven": false,
+  "game_repair_candidates_attempted": 0,
+  "original_game_modified": false
+}
