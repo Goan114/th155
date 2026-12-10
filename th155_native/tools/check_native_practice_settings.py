@@ -112,6 +112,7 @@ class PhysicalPolicy:
 
     def timed_keys(self,frame):
         if self.stage!='reset_wait' or self.action_start is None:return None
+        if frame<self.action_start:return 0
         case=self.cases[self.index]
         if case.get('combat')=='mamizou_defense':
             offset=frame-self.action_start
@@ -122,6 +123,11 @@ class PhysicalPolicy:
         if case.get('combat')=='mamizou_karasaka':
             offset=(frame-self.action_start)%180
             return 72 if offset<24 else self.back if offset<90 else 0
+        if case.get('combat')=='mamizou_upC':
+            return 68 if (frame-self.action_start)%120<24 else 0
+        if case.get('combat')=='mamizou_upC_high':
+            offset=(frame-self.action_start)%180
+            return 4 if offset<36 else 68 if offset<60 else 0
         if case.get('combat')!='shoot_tag':return None
         offset=frame-self.action_start
         return (32 if 600<=offset<660 else 0)|(130 if 611<=offset<624 else 128 if 1008<=offset<1020 else 0)
@@ -172,11 +178,12 @@ class PhysicalPolicy:
             return 0,False
         if self.stage=='reset_wait':
             if frame<self.wait:
-                if case.get('combat')in ['shoot','tag','shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka']and scene=='battle':
-                    if self.action_start is None:self.action_start=frame
+                if case.get('combat')in ['shoot','tag','shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka','mamizou_upC','mamizou_upC_high']and scene=='battle':
+                    if self.action_start is None:self.action_start=frame+case.get('settle_frames',0)
+                    if frame<self.action_start:return 0,False
                     self.back=1 if row['teams'][0]['actor']['direction']>0 else 2
                     offset=frame-self.action_start
-                    if case['combat']in ['shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka']:
+                    if case['combat']in ['shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka','mamizou_upC','mamizou_upC_high']:
                         self.hold=self.timed_keys(frame)
                     else:self.hold=(32 if offset<120 and offset%48<12 else 0)if case['combat']=='shoot'else(128 if offset in [0,252]else 0)
                     return self.hold,False

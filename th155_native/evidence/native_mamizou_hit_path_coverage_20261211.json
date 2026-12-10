@@ -1,8 +1,8 @@
 {
   "scope": "Mamizou original DamageLostRaccoon bindings and ShotRaccoonKO callers, excluding declaration tables and shared helper definitions",
-  "completed": 3,
+  "completed": 5,
   "total": 11,
-  "percentage": 27.272727272727273,
+  "percentage": 45.45454545454545,
   "paths": [
     {
       "file": 170,
@@ -14,13 +14,13 @@
       "file": 170,
       "function": 289,
       "entry": "SP_D_Init / motion3030",
-      "status": "pending"
+      "status": "native_witness"
     },
     {
       "file": 170,
       "function": 297,
       "entry": "SP_D_Init / motion3031",
-      "status": "pending"
+      "status": "native_witness"
     },
     {
       "file": 170,
@@ -77,6 +77,20 @@
   "reports": [
     "native_mamizou_hit_lifecycle_20261211.json",
     "native_mamizou_taiko_lifecycle_20261211.json",
-    "native_mamizou_karasaka_lifecycle_20261211.json"
-  ]
+    "native_mamizou_karasaka_lifecycle_20261211.json",
+    "native_mamizou_upC_center_lifecycle_20261211.json",
+    "native_mamizou_upC_high_lifecycle_20261211.json"
+  ],
+  "game_repair_candidates_attempted": 0,
+  "verifier_findings": [
+    "Initial pilot selected Hijiri rather than Mamizou; corrected physical grid navigation before acceptance.",
+    "SPShot_E animation intentionally sets life=1; only actual nonpositive life followed by stock loss counts as hit destruction.",
+    "High up+C fixed-zero case now waits60 neutral updates after reset; immediate movement can precede practice stock override."
+  ],
+  "new_phase_artifact_inventory": {
+    "files": 253,
+    "bytes": 96390712,
+    "full_resource_tree_copies": 0,
+    "shared_bank": "sandbox/replay-worker"
+  }
 }

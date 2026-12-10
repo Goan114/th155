@@ -9,7 +9,7 @@ def read(path):return json.loads(path.read_text('utf8'))
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--branch',choices=['neutral','taiko','karasaka'],default='neutral')
+    parser.add_argument('--branch',choices=['neutral','taiko','karasaka','upC_center','upC_high'],default='neutral')
     for name in ['producer','gpu','output']:parser.add_argument('--'+name,type=Path,required=True)
     a=parser.parse_args();p=a.producer;g=a.gpu
     report=read(p/'report.json');gpu=read(g/'report.json');plan=read(p/'plan.json');gp=read(g/'plan.json')
@@ -81,6 +81,11 @@ def main():
             d['after'].get('karasaka')is None and not d['after']['proxies']for d in drops)
         checks['summon_created_with_600_life']=any(v.get('karasaka')and v['karasaka']['motion']==6040 and v['karasaka']['life']==600 for v in events)
         checks['depleted_blocks_transform']=all(v.get('motion')!=3040 and not v.get('karasaka')for v in events if v.get('stock')==0)
+    if a.branch in ['upC_center','upC_high']:
+        del checks['depletion_and_recovery_exact']
+        motion=3031 if a.branch=='upC_center'else 3030
+        checks['actual_attack_callback_consumes_one']=bool(drops)and all(d['before']['handler']and d['before']['motion']==motion and d['after']['damage']and d['before']['stock']-d['after']['stock']==1 for d in drops)
+        checks['depleted_blocks_transform']=all(v.get('motion')not in[3030,3031]and not v.get('handler',False)for v in events if v.get('stock')==0)
     sources={f'actor-definition-{i}.bin':sha(ROOT/f'build/prepared-resources/actor-definition-{i}.bin')for i in [169,170,171,174]}
     result=dict(passed=all(checks.values()),scope=__doc__,branch=a.branch,checks=checks,drops=drops,recoveries=recoveries,children=children,
         fixed_zero=dict(start=zero_lo,end=zero_hi,physical_C_pressed_updates=pressed),
@@ -88,6 +93,7 @@ def main():
         source_contract={'171:1':'Lost_Raccoon(amount) subtracts and clamps at zero; empty sets revive=900; updates gauge',
             '171:2':'DamageLostRaccoon consumes 1 and spawns CommonSmoke_Core + FallRaccoon',
             '170:277':'SP_B_Init binds event_getAttack=DamageLostRaccoon and motion=3010',
+            '170:286-303':'SP_D_Init selects motion3030 above center with centerStop squared>=4, otherwise3031; keyAction closures289/297 bind DamageLostRaccoon',
             '171:5':'Update_Normal decrements revive and restores stock=4 at zero, before MainLoopFirst',
             '171:6':'rsv_k2 special branch requires raccoon>0',
             '169:6':'practice fixed stock overrides only nonnegative practice resource; natural setting stays -1',
@@ -99,7 +105,9 @@ def main():
         same_original_Present=False,pixels=False,
         limits=[dict(neutral='P0 master Mamizou neutral C under public CPU3; other transformations, ShotRaccoonKO, slave/side2 remain separate.',
             taiko='P0 master Mamizou airborne back+C Taiko under public CPU3; one actual parent-damage witness. Other ShotRaccoonKO callers and roles remain separate; no Taiko-specific depletion/revival witness.',
-            karasaka='P0 master Mamizou down+C summon under public CPU3; one actual summon-damage witness, no player damage at consumption. Other summon variants, roles and summon-specific depletion remain separate.')[a.branch],
+            karasaka='P0 master Mamizou down+C summon under public CPU3; one actual summon-damage witness, no player damage at consumption. Other summon variants, roles and summon-specific depletion remain separate.',
+            upC_center='P0 master Mamizou up+C motion3031 under public CPU3; actual callback hit witness, not every positional combination or a separate full depletion loop.',
+            upC_high='P0 master Mamizou up+C motion3030 under public CPU3; actual callback hit witness, not every positional combination or a separate full depletion loop.')[a.branch],
             'Original compiled-script contract and two native backends; no whole retail execution/state or pixel pairing claimed.'],
         verifier_sha256=sha(Path(__file__)))
     write(a.output,result);print(json.dumps(dict(passed=result['passed'],checks=checks,drops=len(drops),children=len(children),recoveries=recoveries)))

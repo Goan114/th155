@@ -217,3 +217,16 @@ motion 3079 对象实际附着到主角色；主角色受击后下一次对象�
 或 `validation/practice-mamizou-karasaka-lifecycle.json`，分别使用独立 NEW 输出目录。
 最终 qualifier 增加 `--branch taiko` 或 `--branch karasaka`。
 三条受击路径均未发现游戏实现差异；所有运行仍共享同一不可变资源银行。
+
+上+C 两个位置分支分别保存为 `native_mamizou_upC_center_lifecycle_20261211.json`
+和 `native_mamizou_upC_high_lifecycle_20261211.json`：各一次真实 CPU 攻击触发
+motion 3031／3030 的资源扣除及掉落对象退出，均通过 8184 更新的窗口冷启动重放。
+对应 case-plan 为 `practice-mamizou-upC-lifecycle.json`、
+`practice-mamizou-upC-high-lifecycle.json`，qualifier 分支为 `upC_center`、`upC_high`。
+高位测试的固定零资源例在重置后增加 60 次中立更新：重置先恢复角色默认资源，
+直接移动可能早于练习覆盖生效，不能把这种用例时序问题报为零资源技能失效。
+
+精确范围见 `evidence/native_mamizou_hit_path_coverage_20261211.json`：
+原脚本 4 处 DamageLostRaccoon 绑定及 7 处 ShotRaccoonKO 调用组成 11 项清单，
+目前有实际受击及窗口轨迹证据的为 5/11。该分母不是整个人物或全游戏完成率，
+每个已验收项也仅覆盖报告列明的角色侧、资源状态和操作见证。
