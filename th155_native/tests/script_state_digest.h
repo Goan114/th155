@@ -9,6 +9,9 @@ namespace ScriptStateAudit {
 #define TH155_AUDIT_DETAIL_BEGIN 0
 #define TH155_AUDIT_DETAIL_END 0
 #endif
+#ifndef TH155_AUDIT_WATCH_FIELD
+#define TH155_AUDIT_WATCH_FIELD(name) false
+#endif
 using Word=unsigned;
 struct Field {std::string name;Word index;};
 inline bool adapter_table(const std::string& name,Word type){return type==0x0a000020 && (name=="__getTable" || name=="__setTable" || name=="_staticTable");}
@@ -32,6 +35,9 @@ struct Values {
         if(type==0x05000002 || type==0x05000004 || type==0x01000008)++numeric;
         else if(type==0x01000001){++nulls;bits=0;}
         else{++opaque;type=0xffffffff;bits=0;}
+        if(detail && TH155_AUDIT_WATCH_FIELD(name)){
+            std::fprintf(detail,"AUDIT_WATCH %d %u %u ",count,side,role);for(unsigned char b:name)std::fprintf(detail,"%02x",unsigned(b));std::fprintf(detail," %08x %08x\n",type,bits);
+        }
         if(detail && TH155_AUDIT_DETAIL_BEGIN>0 && count>=TH155_AUDIT_DETAIL_BEGIN && count<=TH155_AUDIT_DETAIL_END){
             std::fprintf(detail,"AUDIT_DETAIL %d %u %u ",count,side,role);for(unsigned char b:name)std::fprintf(detail,"%02x",unsigned(b));std::fprintf(detail," %08x %08x\n",type,bits);
         }

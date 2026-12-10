@@ -1,12 +1,14 @@
 """Build diagnostic-only native and retail scalar-field readers with the pinned compiler."""
-import argparse,hashlib,json,subprocess,time
+import argparse,hashlib,json,re,subprocess,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--detail-begin',type=int,default=0);parser.add_argument('--detail-end',type=int,default=0);args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--detail-begin',type=int,default=0);parser.add_argument('--detail-end',type=int,default=0);parser.add_argument('--watch-field',action='append',default=[],help='Emit exact primitive words for selected declared fields, without dumping all slots.');args=parser.parse_args()
+    assert all(re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*',n)for n in args.watch_field)
     out=ROOT/'build/script-state-audit';out.mkdir(parents=True,exist_ok=True);start=time.monotonic()
+    watch=out/'watch-fields.h';watch.write_bytes(('#define TH155_AUDIT_WATCH_FIELD(name) ('+(' || '.join('(name)=='+json.dumps(n)for n in sorted(set(args.watch_field)))or'false')+')\n').encode())
     base=ROOT/'tests/retail_replay_ui_team_stream.cpp';text=base.read_text('utf8')
     assert text.count('using Present=')==1 and text.count('    const char* names[]=')==1
     text=text.replace('#include <cstring>','#include <cstring>\n#include <map>\n#include "script_state_digest.h"')
@@ -21,11 +23,11 @@ def main():
         ['link','/nologo','/out:'+str(out/'th155-audit-input.exe'),'@'+str(response),'winmm.lib','/nodefaultlib:OLDNAMES'],
         ['cl','/nologo','/O2','/EHsc','/MT','/fp:strict','/LD','/Itests',str(generated),'/Fo'+str(out/'retail-script-state.obj'),'/Fe'+str(out/'retail-script-state.dll'),'/link','/NODEFAULTLIB:OLDNAMES']]
     for i,cmd in enumerate(cmds):
-        if cmd[0]=='cl':cmd[1:1]=['/DTH155_AUDIT_DETAIL_BEGIN='+str(args.detail_begin),'/DTH155_AUDIT_DETAIL_END='+str(args.detail_end)]
+        if cmd[0]=='cl':cmd[1:1]=['/FI'+str(watch),'/DTH155_AUDIT_DETAIL_BEGIN='+str(args.detail_begin),'/DTH155_AUDIT_DETAIL_END='+str(args.detail_end)]
         with(out/('build-'+str(i)+'.log')).open('wb')as log:run=subprocess.run(cmd,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT)
         if run.returncode:print((out/('build-'+str(i)+'.log')).read_text('utf8',errors='replace'));return run.returncode
-    sources=[base,generated,ROOT/'tests/script_state_digest.h',ROOT/'tests/native_script_state_audit.h',ROOT/'tests/retail_script_state_audit.h',ROOT/'src/battle_runtime.cpp']
-    report=dict(compiler='VS2015 Update3 190024210 x86 /fp:strict',diagnostic_only=True,detail_range=[args.detail_begin,args.detail_end],seconds=time.monotonic()-start,
+    sources=[base,generated,watch,ROOT/'tests/script_state_digest.h',ROOT/'tests/native_script_state_audit.h',ROOT/'tests/retail_script_state_audit.h',ROOT/'src/battle_runtime.cpp']
+    report=dict(compiler='VS2015 Update3 190024210 x86 /fp:strict',diagnostic_only=True,detail_range=[args.detail_begin,args.detail_end],watch_fields=sorted(set(args.watch_field)),seconds=time.monotonic()-start,
         sources={str(p.relative_to(ROOT)):sha(p)for p in sources},reused_objects_digest=hashlib.sha256(''.join(sha(p)for p in objects+[driver[0]]).encode()).hexdigest(),
         outputs={p.name:sha(p)for p in [out/'th155-audit-input.exe',out/'retail-script-state.dll']},production_binaries={p.name:sha(p)for p in [ROOT/'bin/th155-input.exe',ROOT/'bin/th155-native.exe']})
     (out/'report.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print(json.dumps(report));return 0
