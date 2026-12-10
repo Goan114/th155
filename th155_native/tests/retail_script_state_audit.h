@@ -4,6 +4,17 @@ std::map<Word,std::vector<ScriptStateAudit::Field>> auditAdapters;
 void audit_actors(FILE* out,int count,Word actors[2][2]){
     for(unsigned side=0;side<2;++side)for(unsigned role=0;role<2;++role){
         const Word instance=word(actors[side][role]+0x78),cls=word(instance+0x1c);auto found=auditSchemas.find(cls);
+#if defined(TH155_AUDIT_CHILD_MOTION) && TH155_AUDIT_CHILD_MOTION>0
+        const bool eligible=int(word(word(actors[side][role]+0x3c)+0x1c))==TH155_AUDIT_CHILD_MOTION;
+        const Word parent=eligible?member(instance,TH155_AUDIT_CHILD_MEMBER):0;Object child={0x01000001,0};if(parent)child=object(parent);
+        if(child.type==0x08010000)child=object(child.value+0x0c);
+        const Word ci=child.type==instanceType?child.value:0;
+        std::fprintf(out,"AUDIT_CHILD %d %u %u %u %u",count,side,role,unsigned(eligible),unsigned(ci!=0));
+        const char* childNames[]=TH155_AUDIT_CHILD_FIELDS;
+        for(unsigned i=0;childNames[i];++i){const Word at=ci?member(ci,childNames[i]):0;std::fprintf(out," %08x:%08x",at?word(at):0x01000001,at?word(at+4):0);}
+        std::fputc('\n',out);
+        if(ci)for(unsigned i=0;childNames[i];++i){const Word at=member(ci,childNames[i]),type=at?word(at):0;if(type!=integerType && type!=0x01000008 && type!=0x05000004 && type!=0x01000001)std::fprintf(out,"AUDIT_ERROR child_field_not_primitive %s\n",childNames[i]);}
+#endif
         if(found==auditSchemas.end()){
             const Word members=word(cls+0x18),nodes=word(members+0x20),size=word(members+0x24);std::vector<ScriptStateAudit::Field> fields;
             for(Word i=0;i<size;++i){const Word at=nodes+20*i,index=word(at+4);
