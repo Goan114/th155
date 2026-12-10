@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-11",
+  "scope": "One unchanged corpus replay, four actor instances and19 typed team fields; not full character or full game completion",
+  "passed": true,
+  "completed": 1,
+  "total": 1,
+  "percentage": 100,
+  "checks": {
+    "native_full_playback": true,
+    "GPU_every_update": true,
+    "native_GPU_identical": true,
+    "original_natural_return": true,
+    "exact_actor_state_words": true,
+    "exact_typed_team_words": true,
+    "immutable_replay": true,
+    "current_resource_generation": true,
+    "readonly_VM_values": true,
+    "shared_private_worker": true
+  },
+  "masters": [
+    "futo",
+    "yukari"
+  ],
+  "slaves": [
+    "nitori",
+    "ichirin"
+  ],
+  "track_frames": [
+    8816,
+    8818
+  ],
+  "replay_sha256": "d8f9bff70849a2527ee4df7f96b27eb8e032b11d254e700e612926ab198fdc26",
+  "paired_actor_rows": 35260,
+  "actor_fields": [
+    "battle_count",
+    "state",
+    "round",
+    "side",
+    "master_or_slave",
+    "life",
+    "x",
+    "y",
+    "vx",
+    "vy",
+    "direction",
+    "motion",
+    "take",
+    "key"
+  ],
+  "paired_team_rows": 17630,
+  "typed_team_values": 334970,
+  "team_fields": [
+    "life",
+    "regain_life",
+    "mp",
+    "op",
+    "sp",
+    "sp_max",
+    "sp_max2",
+    "op_stop",
+    "op_stop_max",
+    "slave_ban",
+    "sp_stop",
+    "combo_count",
+    "combo_stun",
+    "damage_life",
+    "mp_stop",
+    "sp2_enable",
+    "spell_active",
+    "spell_time",
+    "spell_use_count"
+  ],
+  "team_fields_with_temporal_variation": [
+    "life",
+    "regain_life",
+    "mp",
+    "op",
+    "sp",
+    "op_stop",
+    "op_stop_max",
+    "sp_stop",
+    "combo_count",
+    "combo_stun",
+    "damage_life",
+    "mp_stop",
+    "spell_active",
+    "spell_time",
+    "spell_use_count"
+  ],
+  "team_constants_by_side": [
+    {
+      "sp_max": "i:500",
+      "sp_max2": "i:1200",
+      "slave_ban": "i:0",
+      "sp2_enable": "b:1"
+    },
+    {
+      "sp_max": "i:1100",
+      "sp_max2": "i:2400",
+      "op_stop": "i:0",
+      "slave_ban": "i:0",
+      "sp_stop": "i:0",
+      "sp2_enable": "b:1"
+    }
+  ],
+  "resource_manifest_sha256": "acd7ce1d163a083908bea50e7660fa08add89ef9e7d563e611ecf06c73f8faa9",
+  "driver_sha256": {
+    "input": "5f69b699f606fedbf56fe2a6e596a530c7473af028209bbfa2e898f38d6fb48c",
+    "GPU": "daeb4ac28b33029b3d57a56cbcd38746953a398b003a970fd85610343ceb2a0e"
+  },
+  "compiler": "VS2015 Update3 build24210 x86; existing strict/EPA-fast settings unchanged",
+  "original_observer": {
+    "DLL_sha256": "d333d3a26bf285f0e7dfb332bf9f6e8eedf092edec94877a6822bd5e0643c15e",
+    "source_sha256": "b0f2ac3306b25c2086a0751b3973d18270626f5cdd5c48ee3a4e95ba85c4c821",
+    "instrumentation": "Isolated process Present dispatch pointer intercepted for reads; no actor/VM/input/clock/random values changed; original EXE/PAK files mounted read-only."
+  },
+  "references": {
+    "artifacts/replay-scout-futo-yukari-native/report.json": "8e35933ced71812ee5f9d2d97ae3e3c8d49770f41865e33953f97d8b7ee4fbd0",
+    "artifacts/replay-scout-futo-yukari-gpu/report.json": "01ba82e92313b74c4a87c956f37ce7dbb37320908dfd385180a9c639c3add07e",
+    "artifacts/replay-scout-futo-yukari-original/comparison.json": "9ff7db9493c49d07166a68b02340c3471df32ce6ea30af081096ad34b74cddc2",
+    "artifacts/replay-scout-futo-yukari-original/comparison.actors.json": "176dae742bfeb5a9fa0e010bf5b4ca6f960e6e2e2a885d4a17b7ae64c26300d3",
+    "artifacts/replay-scout-futo-yukari-original/reference/report.json": "5845426f5f08c8942646587ce69e0f12dcb92276db604699499fc2e0e3ed8763",
+    "artifacts/replay-scout-futo-yukari-original/plan.json": "66d89ea2c71d19750da74bdb67a9e6ec884aea36b4bd892aa539fafbeb6abee8",
+    "artifacts/replay-scout-selection01/plan.json": "484b152f2eec680e196b7fa87fe87671d70257e8f0b867a9bd3b7da690f3a269"
+  },
+  "corpus_selection": {
+    "total": 1000,
+    "current_header_1551210": 762,
+    "other_header_1551191": 238,
+    "version_1551191_playback_not_accepted": true,
+    "metadata_or_input_scores_are_not_entry_proofs": true
+  },
+  "inventory": {
+    "files": 56,
+    "bytes": 32518583,
+    "full_resource_copies": 0
+  },
+  "pixels_compared": false,
+  "all_actor_fields_children_or_branches_complete": false,
+  "limits": [
+    "The listed actor fields and team slots only; child lifetimes and per-character internal counters remain separate work.",
+    "Only fields showing temporal variation support corresponding dynamic behavior; constant matches are not conditional-branch coverage.",
+    "This is Present-thread state sampling, not same-framebuffer or pixel equality."
+  ]
+}

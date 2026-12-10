@@ -585,3 +585,41 @@ python tools/qualify_native_futo_dish.py --case occult --game D:\Touhou-project\
 独立选择怪奇清单。原版观察器仍只读进程，不执行VM方法或写内存。
 本组不证明九盘特殊对象实际命中后的镜头／停顿分支，不覆盖所有怪奇珠组合、
 受击中断和搭档组合；仍为轮询状态，非同一Present或像素验收。
+
+
+## 真实录像：布都／紫，搭档河童／一轮
+
+`native_replay_futo_yukari_20261211.json`为新增整场用例1/1。1000份语料的文件哈希
+已核对；762份版本头1551210、238份1551191。后者本轮未播放，不能当损坏文件
+或已完成旧录像兼容。按尚缺人物及输入变化选择一份原始双轨8816／8818更新录像，
+不按元数据或按键边沿直接算角色入口完成。旧入口语料脚本引用的一些历史清单
+当前并不存在，未据此伪造完整覆盖，复用当前可运行的生产录像与Present比较工具。
+
+原生自然标题／录像菜单／对战／返回完整通过。逐更新GPU版实际绘制10425次，
+无缺失绘制通道，physical.bin、behavior.txt、teams.txt与无渲染运行逐字节一致。
+隔离原版用已有且哈希与12月9日证据一致的Present线程观察模块：
+retail-replay-ui-team.dll d333d3a26bf285f0e7dfb332bf9f6e8eedf092edec94877a6822bd5e0643c15e。
+它仅替换隔离进程Present分派指针以读取数据，不调用VM方法或更改演员／随机数／
+时钟／输入；不能把这种诊断说成完全无进程写入。原版文件以只读挂载复用。
+
+原版自然返回录像菜单，35260行四演员状态、17630行团队状态全部配对，
+334970个带类型团队值一致；无缺失、额外或歧义采样。演员浮点比较原始binary32
+字，不用六位有效数字近似。团队字段有19个，报告单列随时间变化的字段和常量，
+不能把常量相同当相应条件分支验收。所有演员内部字段、子对象和像素仍未全比较。
+
+原版准备工具新增Windows Podman后端及--reuse-private，复用sandbox/retail-worker/game，
+先将旧观察标记／流归档到当前精简输出，再写私有配置，结束后将完整流移动到
+输出中。EXE／PAK仍挂同一共享bank，不复制完整资源，不改其他工作区。
+
+```powershell
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay sample.rep --workspace sandbox/replay-worker --output artifacts/NEW-full-native --behavior-trace --team-detail-trace --original-terminal
+python tools/prepare_retail_natural_replay.py --fixture profiles/default --replay sample.rep --output artifacts/NEW-full-original --private-game sandbox/retail-worker/game --state-dll build/native/retail-replay-ui-team.dll --state-source tests/retail_replay_ui_team_stream.cpp --observer tools/observe_retail_stream_replay.py --reuse-private --podman-exe C:/path/to/podman.exe --image cc7f941f1a2d --container th155-main-NEW-reference --playback-timeout 360 --start
+python tools/compare_retail_replay_team_stream.py --reference artifacts/NEW-full-original --stream artifacts/NEW-full-original/retail-replay-state.tsv --native artifacts/NEW-full-native --output artifacts/NEW-full-original/comparison.json
+```
+
+观察模块及启动器的现有构建入口为`tools\build_retail_replay_ui_team_stream.cmd`，
+它调用项目本地v140_x86.cmd，观察源码静态检查190024210及x86。
+须等原版容器终结并产生reference/report.json后运行完整验收。partial-actors.json
+是中途诊断，未用于通过判定。示例观察DLL需要按现有VS2015配置构建；不得替换
+成来源不明的模块。此用例三个步骤（原生、全帧GPU、原版字段配对）均已通过，
+不表示全游戏或四个人物全部条件完成。
