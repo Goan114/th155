@@ -623,3 +623,30 @@ python tools/compare_retail_replay_team_stream.py --reference artifacts/NEW-full
 是中途诊断，未用于通过判定。示例观察DLL需要按现有VS2015配置构建；不得替换
 成来源不明的模块。此用例三个步骤（原生、全帧GPU、原版字段配对）均已通过，
 不表示全游戏或四个人物全部条件完成。
+
+
+## 真实录像：堇子／神子，搭档狸猫／恋
+
+`native_replay_usami_miko_20261211.json`新增一份整场验收1/1，三步骤均通过：
+原生完整播放、每更新GPU绘制、原版Present演员及团队配对。原始双轨均8057更新，
+原生输入、behavior.txt及teams.txt在有无GPU时逐字节一致；GPU无缺失绘制通道。
+原版自然播放并返回录像菜单，32224行演员状态、16112行团队状态、306128个
+带类型团队值一致，无缺失、额外或歧义采样。仍不比较画面像素或所有内部字段。
+
+报告新增各实例实际观察到的动作集合：恋始终为3910待机，因此不能因搭档
+元数据出现koishi就声称恋主动战斗已完成。堇子、神子及狸猫观察到实际招式、
+受击及换人相关动作；这也不代表其全部条件分支已验收。
+
+新增select_native_replay_scout.py从已核对哈希的语料中按待查人物和输入变化选择，
+完整区分762份1551210与238份1551191；不重写录像、不复制全套bank。
+qualify_native_replay_scout.py统一检查完整演员／团队配对、三种运行的绑定关系、
+每更新GPU、私有配置及只读挂载，并列出常量字段和实际动作。用前一份布都／紫
+数据回归通过；旧手工选取JSON的selection字段也可读取。
+
+```powershell
+python tools/select_native_replay_scout.py --corpus artifacts/replay-corpus --targets miko,koishi,sinmyoumaru,usami,udonge,doremy,jyoon --output artifacts/NEW-selection/plan.json
+python tools/qualify_native_replay_scout.py --native artifacts/replay-scout-usami-miko-native --gpu artifacts/replay-scout-usami-miko-gpu --reference artifacts/replay-scout-usami-miko-original --selection artifacts/replay-scout-selection02/plan.json --output artifacts/NEW-scout-check.json
+```
+
+选取评分、人物元数据、常量字段相同均不算动作入口或内部条件通过。历史覆盖
+与当前验收仍按各自有限清单报告，不相加为全游戏完成率。
