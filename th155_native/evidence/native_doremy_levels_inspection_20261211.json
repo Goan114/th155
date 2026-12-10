@@ -1,0 +1,59 @@
+{
+  "scope": "Doremy five-tier original child-field qualification: provenance, sensitivity, bounded observation and inventory.",
+  "passed": true,
+  "game_fix_candidates": 0,
+  "production_executables_changed": false,
+  "normal_game_values_changed": false,
+  "physical_updates": 5706,
+  "recorder_track_updates": 3938,
+  "diagnostic_fields": [
+    "flag1",
+    "flag5.shotRotSpeed"
+  ],
+  "nested_reads": "Declared class slot, then one raw table slot; no getter, actor method or retained script reference.",
+  "raw_original_comparison": {
+    "parent_actor_rows": 15752,
+    "typed_team_values": 149644,
+    "mukon_charge_and_sound_timer_words": 7876,
+    "tracked_child_records": 4198,
+    "attached_child_records": 2073,
+    "scale_rotation_words_while_attached": 4146
+  },
+  "empty_tier_observation": {
+    "first_count": 3735,
+    "last_count": 3938,
+    "sample_updates": 204,
+    "previous_child": 4,
+    "new_empty_child": 5,
+    "both_remain_in_array_and_group": true,
+    "unbounded_lifetime_claim": false
+  },
+  "default_array_comparator_regression": true,
+  "stock_qualifier_regression": true,
+  "sensitivity_cases": 2,
+  "inventory": {
+    "files": 116,
+    "bytes": 48181181,
+    "full_resource_copies": 0,
+    "folders": [
+      "artifacts\\doremy-levels-pilot",
+      "artifacts\\doremy-levels-recording",
+      "artifacts\\doremy-levels-gpu",
+      "artifacts\\doremy-levels-native",
+      "artifacts\\doremy-levels-replay-gpu",
+      "artifacts\\doremy-levels-original",
+      "artifacts\\doremy-levels-instrumentation"
+    ]
+  },
+  "references": {
+    "evidence\\native_doremy_levels_20261211.json": "088a4e71f2aaaec1f487f20441870069d1711b94577172fcbdc1344798e76c61",
+    "artifacts\\doremy-levels-original\\field-sensitivity\\report.json": "74c3c338890517d8c0547dc636e102718f117be71daa557307af22a58d50cf6c",
+    "artifacts\\doremy-levels-original\\stock-qualifier-regression.json": "3339d97f3cfdaa88b05914e2e801349c01c630f32d4de950a2e4ebf16a959c47",
+    "artifacts\\doremy-stock-original\\array-fields-regression.json": "76d497545c366feedf8b4cd0f5514795ac7b54a542e60a4d0766193f62d8668f"
+  },
+  "remaining": [
+    "Projectile absorption and retaliation conditions are not established by tier parameter equality.",
+    "Owner damage, partner changes, round resets and complete scene teardown need their own actual input witnesses."
+  ],
+  "production_binary_pins_verified": true
+}

@@ -25,6 +25,16 @@ inline const SQObjectPtr* data_slot(SQInstance* instance,const char* name){
 #if defined(TH155_AUDIT_ARRAY_WATCH) && TH155_AUDIT_ARRAY_WATCH
 struct ArrayChild {unsigned serial;std::weak_ptr<NativeActorVM::Instance> actor;bool ended;};
 inline std::map<SQInstance*,std::vector<ArrayChild>>& array_children(){static std::map<SQInstance*,std::vector<ArrayChild>> children;return children;}
+inline std::pair<unsigned,unsigned> array_field(SQInstance* actor,const char* path){
+    const char* dot=std::strchr(path,'.');const std::string name(path,dot?dot-path:std::strlen(path));const auto slot=data_slot(actor,name.c_str());
+    if(!slot)return {0,0};
+    if(!dot || sq_type(*slot)==OT_NULL)return {unsigned(sq_type(*slot)),sq_type(*slot)==OT_NULL?0:unsigned(_rawval(*slot))};
+    if(sq_type(*slot)!=OT_TABLE)return {0,0};
+    SQObjectPtr pos,key,value;SQInteger next;
+    while((next=_table(*slot)->Next(false,pos,key,value))!=-1){pos=next;
+        if(sq_type(key)==OT_STRING && !std::strcmp(_stringval(key),dot+1))return {unsigned(sq_type(value)),sq_type(value)==OT_NULL?0:unsigned(_rawval(value))};
+    }return {0,0};
+}
 inline void array(HSQUIRRELVM v,SQInstance* owner,int count,unsigned side,unsigned role){
     const auto slot=data_slot(owner,TH155_AUDIT_ARRAY_MEMBER);std::vector<unsigned> ids;auto& children=array_children()[owner];
     if(slot && sq_type(*slot)!=OT_ARRAY){std::fprintf(stderr,"AUDIT_ERROR array_member_not_array\n");return;}
@@ -40,12 +50,15 @@ inline void array(HSQUIRRELVM v,SQInstance* owner,int count,unsigned side,unsign
     }
     std::fprintf(stderr,"AUDIT_ARRAY %d %u %u %u %u",count,side,role,unsigned(slot!=nullptr),unsigned(ids.size()));
     for(unsigned id:ids)std::fprintf(stderr," %u",id);std::fputc('\n',stderr);
-    for(unsigned i=0;i<children.size();++i){auto& tracked=children[i];ScriptStateAudit::ArrayChildState state;
+    const char* fields[]=TH155_AUDIT_ARRAY_FIELDS;
+    for(unsigned i=0;i<children.size();++i){auto& tracked=children[i];ScriptStateAudit::ArrayChildState state;std::shared_ptr<NativeActorVM::Instance> actor;
         if(!tracked.ended){const auto child=tracked.actor.lock();
             if(child && child->group){state.attached=1;state.motion=child->animation->motion;state.take=child->animation->take;state.key=child->animation->key;
-                std::memcpy(&state.x,&child->x,4);std::memcpy(&state.y,&child->y,4);}
+                std::memcpy(&state.x,&child->x,4);std::memcpy(&state.y,&child->y,4);actor=child;}
             else tracked.ended=true;
         }
+        for(unsigned j=0;fields[j];++j){const auto value=actor?array_field(_instance(actor->script),fields[j]):std::make_pair(0x01000001u,0u);state.fields.push_back(value);
+            if(!ScriptStateAudit::primitive(value.first))std::fprintf(stderr,"AUDIT_ERROR array_child_field_not_primitive %s\n",fields[j]);}
         ScriptStateAudit::print_array_child(stderr,count,side,role,i+1,state);
     }
 }

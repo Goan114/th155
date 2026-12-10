@@ -27,9 +27,14 @@ inline void print_schema(FILE* out,const std::vector<Field>& fields){
     std::fprintf(out,"AUDIT_SCHEMA %016llx %u",schema(fields),unsigned(fields.size()));
     for(const auto& f:fields){std::fputc(' ',out);for(unsigned char b:f.name)std::fprintf(out,"%02x",unsigned(b));}std::fputc('\n',out);
 }
-struct ArrayChildState {Word attached=0,motion=0,take=0,key=0,x=0,y=0;};
+#ifndef TH155_AUDIT_ARRAY_FIELDS
+#define TH155_AUDIT_ARRAY_FIELDS {nullptr}
+#endif
+inline bool primitive(Word type){return type==0x05000002 || type==0x05000004 || type==0x01000008 || type==0x01000001;}
+struct ArrayChildState {Word attached=0,motion=0,take=0,key=0,x=0,y=0;std::vector<std::pair<Word,Word>> fields;};
 inline void print_array_child(FILE* out,int count,unsigned side,unsigned role,unsigned id,const ArrayChildState& s){
-    std::fprintf(out,"AUDIT_ARRAY_CHILD %d %u %u %u %u %u %u %u %08x %08x\n",count,side,role,id,s.attached,s.motion,s.take,s.key,s.x,s.y);
+    std::fprintf(out,"AUDIT_ARRAY_CHILD %d %u %u %u %u %u %u %u %08x %08x",count,side,role,id,s.attached,s.motion,s.take,s.key,s.x,s.y);
+    for(const auto& value:s.fields)std::fprintf(out," %08x:%08x",value.first,value.second);std::fputc('\n',out);
 }
 struct Values {
     Hash hash;unsigned numeric=0,nulls=0,opaque=0;

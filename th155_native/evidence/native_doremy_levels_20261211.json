@@ -1,0 +1,261 @@
+{
+  "scope": "Qualify actual 100/75/50/25/0 dream-charge casts and original child parameters.",
+  "case": "levels",
+  "passed": true,
+  "completed": 5,
+  "total": 5,
+  "percentage": 100.0,
+  "items": [
+    {
+      "id": "charge_100",
+      "passed": true
+    },
+    {
+      "id": "charge_75",
+      "passed": true
+    },
+    {
+      "id": "charge_50",
+      "passed": true
+    },
+    {
+      "id": "charge_25",
+      "passed": true
+    },
+    {
+      "id": "charge_0",
+      "passed": true
+    }
+  ],
+  "checks": {
+    "full_original_actor_team_and_scalar_pair": true,
+    "exact_original_charge_and_sound_timer": true,
+    "selected_original_characters": true,
+    "live_recording_and_GPU_pass": true,
+    "frozen_observations_identical": true,
+    "actual_live_fields_match_replay": true,
+    "real_recorder_is_original_input": true,
+    "recorder_covers_consumption": true,
+    "ordinary_values_and_physical_devices": true,
+    "current_resources": true,
+    "exact_original_hole_arrays_and_fields": true,
+    "hole_array_inputs_bound": true,
+    "five_actual_hole_creations": true
+  },
+  "stock_array": null,
+  "tiers": [
+    {
+      "before_charge": 100,
+      "count": 2465,
+      "after_charge": 75,
+      "child": 1,
+      "scale": 3.5,
+      "rotation": -6.0,
+      "scale_word": [
+        83886084,
+        1080033280
+      ],
+      "rotation_word": [
+        83886084,
+        3233808384
+      ],
+      "passed": true
+    },
+    {
+      "before_charge": 75,
+      "count": 2781,
+      "after_charge": 50,
+      "child": 2,
+      "scale": 3.0,
+      "rotation": -10.0,
+      "scale_word": [
+        83886084,
+        1077936128
+      ],
+      "rotation_word": [
+        83886084,
+        3240099840
+      ],
+      "passed": true
+    },
+    {
+      "before_charge": 50,
+      "count": 3099,
+      "after_charge": 25,
+      "child": 3,
+      "scale": 2.5,
+      "rotation": -15.0,
+      "scale_word": [
+        83886084,
+        1075838976
+      ],
+      "rotation_word": [
+        83886084,
+        3245342720
+      ],
+      "passed": true
+    },
+    {
+      "before_charge": 25,
+      "count": 3417,
+      "after_charge": 0,
+      "child": 4,
+      "scale": 2.0,
+      "rotation": -22.5,
+      "scale_word": [
+        83886084,
+        1073741824
+      ],
+      "rotation_word": [
+        83886084,
+        3249799168
+      ],
+      "passed": true
+    },
+    {
+      "before_charge": 0,
+      "count": 3735,
+      "after_charge": 0,
+      "child": 5,
+      "scale": 1.0,
+      "rotation": -30,
+      "scale_word": [
+        83886084,
+        1065353216
+      ],
+      "rotation_word": [
+        83886082,
+        4294967266
+      ],
+      "passed": true
+    }
+  ],
+  "first_25_count": 1102,
+  "first_100_count": 1727,
+  "saturated_pickups": [
+    {
+      "count": 1739,
+      "new_pickups": 1
+    },
+    {
+      "count": 1858,
+      "new_pickups": 1
+    },
+    {
+      "count": 1866,
+      "new_pickups": 1
+    },
+    {
+      "count": 1982,
+      "new_pickups": 1
+    },
+    {
+      "count": 1985,
+      "new_pickups": 1
+    },
+    {
+      "count": 1992,
+      "new_pickups": 1
+    },
+    {
+      "count": 2098,
+      "new_pickups": 1
+    },
+    {
+      "count": 2112,
+      "new_pickups": 1
+    },
+    {
+      "count": 2118,
+      "new_pickups": 1
+    },
+    {
+      "count": 2226,
+      "new_pickups": 2
+    },
+    {
+      "count": 2244,
+      "new_pickups": 1
+    },
+    {
+      "count": 2352,
+      "new_pickups": 1
+    },
+    {
+      "count": 2363,
+      "new_pickups": 1
+    }
+  ],
+  "consumption": [
+    {
+      "count": 2465,
+      "native_first_stock_removed": true,
+      "native_stock_before": 4,
+      "native_stock_after": 3
+    }
+  ],
+  "exact_original_primitive_words": 7876,
+  "scalar_digest_rows": 15752,
+  "live_field_pairs": 1386,
+  "live_mismatches": [],
+  "live_physical_offset": 1678,
+  "sources": {
+    "data/actor/doremy_init.nut": {
+      "sha256": "210185704cd774d4c2d478dddf4daa5c7e23b8f22a4365e8e7f7e149a939e2e9",
+      "prepared": [
+        "actor-definition-254.bin"
+      ]
+    },
+    "data/actor/doremy_base.nut": {
+      "sha256": "6a9c320f6ac488c0d1239165b5edba5f28cd56231915ad6e6a1bc0a67db60f7c",
+      "prepared": [
+        "actor-definition-256.bin"
+      ]
+    },
+    "data/actor/doremy.nut": {
+      "sha256": "c3e5b8b83e9f0245261debf8aa43bebb70342fcb174b9d8e0667d62e0ae9c3f9",
+      "prepared": [
+        "actor-definition-255.bin"
+      ]
+    },
+    "data/actor/doremy_shot.nut": {
+      "sha256": "841153fc5c7ccdfc0cb0d2d1b185dae1ccf68069e2c9c4a2d28bc396e012d9b6",
+      "prepared": [
+        "actor-definition-259.bin"
+      ]
+    }
+  },
+  "original_source_rules": {
+    "charge_cap": 100,
+    "stock_step": 25,
+    "pickup_mid_value": 5,
+    "occult_charge_cost": 25
+  },
+  "references": {
+    "artifacts\\doremy-levels-original\\qualification.json": "4b42a78a8fa038bac8e55f14497f766b1181204f4f38312e30b856f06387becd",
+    "artifacts\\doremy-levels-original\\full-watch.json": "fdea30dba2e7aabce7d80acc9a3995f55afa2dcf0d4a10b018ab52bcddc48468",
+    "artifacts\\doremy-levels-original\\full-audit.json": "ebf41af357e0490697215bcd831ab80d2781e471028ff38f059f59ff3eac9040",
+    "artifacts\\doremy-levels-original\\full-array.json": "79aaf4cf5ef260975015150eca0b6c9d6bcd6b7ed54d9d00878c1be29cba1b94",
+    "artifacts\\doremy-levels-pilot\\report.json": "50b75245c86ffb073932289ec61d52fd66ec16165d8341d2e3bc48f68e7b6a2b",
+    "artifacts\\doremy-levels-recording\\report.json": "3b528765ad6b7cf2c9b06574c3707f2e1e4dd03fdf992a2599378f3e3823f563",
+    "artifacts\\doremy-levels-gpu\\report.json": "1ace91c216f04776a2988f816d22e5f3dcf8882abda6e2f5b5ff9dcf49c70c40",
+    "artifacts\\doremy-levels-pilot\\events.json": "767a2a15e557d1bb135cd5fa0620f7253077e85ef2802cdece0cc3818004f3ce",
+    "artifacts\\doremy-levels-pilot\\states.json": "2180c7a87e81bfd84b7c6d9a26e59343df27ac8676af5b8ff637adab2fe3bcd1",
+    "artifacts\\doremy-levels-recording\\recorded.rep": "0fe8cb76efd436911a46e742af39b57756da5c66bbca789f5133865a1e3c5438",
+    "artifacts\\doremy-levels-recording\\plan.json": "6dd69090221a48c9955915cc178b29f66e9ca92f401db1db79ce6fc5347ad6d6"
+  },
+  "verifier_sha256": "6ab517f972970feedd759a69d6e771672f741c2d73ca7978611b88e3f9520fa7",
+  "inventory": {
+    "files": 99,
+    "bytes": 43083732,
+    "full_resource_copies": 0
+  },
+  "game_repair_candidates": 0,
+  "whole_character_complete": false,
+  "pixels": false,
+  "limits": [
+    "Five actual charge tiers and hole parameters only; absorbed shots, interruptions, partners, round resets and scene-teardown lifetimes remain separate requirements.",
+    "Hole arrays, poses, scale and nested rotation-speed type/raw words are paired with original; this is not complete hole attack/absorption acceptance.",
+    "Positions guide physical input through a read-only diagnostic API; they are not part of canonical GPU telemetry or original object-position acceptance."
+  ]
+}

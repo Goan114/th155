@@ -13,7 +13,7 @@ def read_array(path,partial):
   if w[:1]==['AUDIT_ARRAY']:
    assert len(w)==6+int(w[5]);key=tuple(map(int,w[1:4]));value=(int(w[4]),tuple(map(int,w[6:])));target=arrays;index=0
   elif w[:1]==['AUDIT_ARRAY_CHILD']:
-   assert len(w)==11;key=tuple(map(int,w[1:5]));value=tuple(map(int,w[5:9]))+tuple(int(s,16)for s in w[9:]);target=children;index=1
+   assert len(w)>=11;key=tuple(map(int,w[1:5]));value=tuple(map(int,w[5:9]))+tuple(int(s,16)for s in w[9:11])+tuple(tuple(int(v,16)for v in s.split(':'))for s in w[11:]);target=children;index=1
   else:continue
   if key[0]<=0:continue
   records[index]+=1
@@ -47,12 +47,14 @@ def main():
  checks=dict(nonempty_actual_children=bool(keys)and bool(child_keys),native_structure=structure(n,member),original_structure=structure(o,member),
   unique_native=n['records']==[len(n['arrays']),len(n['children'])],stable_original=not o['ambiguous'],same_parent_keys=n['arrays'].keys()==o['arrays'].keys(),
   same_child_keys=n['children'].keys()==o['children'].keys(),all_array_entries_equal=not array_diff,all_child_values_equal=not child_diff,
-  no_instrumentation_error=not n['errors']and not o['errors'],detached_pose_zero=all(s[0]or not any(s[1:])for data in [n,o]for s in data['children'].values()))
+  no_instrumentation_error=not n['errors']and not o['errors'],child_field_count=all(len(s)==6+len(build.get('array_fields',[]))for data in [n,o]for s in data['children'].values()),
+  primitive_child_fields=all(t in [0x05000002,0x05000004,0x01000008,0x01000001]for data in [n,o]for s in data['children'].values()for t,v in s[6:]),
+  detached_pose_zero=all(s[0]or(not any(s[1:6])and all(v==(0x01000001,0)for v in s[6:]))for data in [n,o]for s in data['children'].values()))
  sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
  result=dict(scope=__doc__,passed=not a.partial and all(checks.values()),partial=a.partial,checks=checks,member=member,parent_rows=len(keys),declared_array_rows=sum(n['arrays'][k][0]for k in keys),
   maximum_array_length=max((len(n['arrays'][k][1])for k in keys),default=0),child_rows=len(child_keys),attached_child_rows=sum(n['children'][k][0]for k in child_keys),
   array_mismatches=len(array_diff),child_mismatches=len(child_diff),first_array_mismatches=array_diff[:8],first_child_mismatches=child_diff[:8],
-  child_fields=['group_attached','motion','take','key','x_binary32','y_binary32'],errors=n['errors']+o['errors'],
+  child_fields=['group_attached','motion','take','key','x_binary32','y_binary32']+build.get('array_fields',[]),errors=n['errors']+o['errors'],
   input_sha256={str(f):sha(f)for f in [a.native,a.original,a.build_report]},verifier_sha256=sha(Path(__file__)),
   identity='Local ordinal assigned on first observation in parent array, preserving position; no address equality across processes.',
   limits=['Track references are weak in native, plain observer-owned addresses in original; no strong script references survive a sample.',

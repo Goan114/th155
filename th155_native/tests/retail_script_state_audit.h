@@ -4,6 +4,11 @@ std::map<Word,std::vector<ScriptStateAudit::Field>> auditAdapters;
 #if defined(TH155_AUDIT_ARRAY_WATCH) && TH155_AUDIT_ARRAY_WATCH
 struct ArrayChild {Word native,script,group;bool ended;};
 std::map<Word,std::vector<ArrayChild>> arrayChildren;
+std::pair<Word,Word> array_field(Word actor,const char* path){
+    const char* dot=std::strchr(path,'.');const std::string name(path,dot?dot-path:std::strlen(path));Word at=member(actor,name.c_str());
+    if(dot && at && word(at)!=0x01000001)at=word(at)==tableType?field(word(at+4),dot+1):0;
+    return at?std::make_pair(word(at),word(at)==0x01000001?0:word(at+4)):std::make_pair(0u,0u);
+}
 void audit_array(FILE* out,Word owner,int count,unsigned side,unsigned role){
     const Word slot=member(owner,TH155_AUDIT_ARRAY_MEMBER);std::vector<Word> ids;auto& children=arrayChildren[owner];
     if(slot && word(slot)!=arrayType){std::fprintf(out,"AUDIT_ERROR array_member_not_array\n");return;}
@@ -21,7 +26,7 @@ void audit_array(FILE* out,Word owner,int count,unsigned side,unsigned role){
     }
     std::fprintf(out,"AUDIT_ARRAY %d %u %u %u %u",count,side,role,unsigned(slot!=0),unsigned(ids.size()));
     for(Word id:ids)std::fprintf(out," %u",id);std::fputc('\n',out);
-    std::map<Word,std::vector<Word>> groups;
+    std::map<Word,std::vector<Word>> groups;const char* fields[]=TH155_AUDIT_ARRAY_FIELDS;
     for(unsigned i=0;i<children.size();++i){auto& tracked=children[i];ScriptStateAudit::ArrayChildState state;
         if(!tracked.ended){auto group=groups.find(tracked.group);
             if(group==groups.end()){std::vector<Word> actors;
@@ -37,6 +42,8 @@ void audit_array(FILE* out,Word owner,int count,unsigned side,unsigned role){
                 const Word ctrl=word(n+0x3c);state.attached=1;state.motion=word(ctrl+0x1c);state.take=word(ctrl+0x20);state.key=word(ctrl+0x24);state.x=word(n+0xc);state.y=word(n+0x10);
             }else tracked.ended=true;
         }
+        for(unsigned j=0;fields[j];++j){const auto value=state.attached?array_field(tracked.script,fields[j]):std::make_pair(0x01000001u,0u);state.fields.push_back(value);
+            if(!ScriptStateAudit::primitive(value.first))std::fprintf(out,"AUDIT_ERROR array_child_field_not_primitive %s\n",fields[j]);}
         ScriptStateAudit::print_array_child(out,count,side,role,i+1,state);
     }
 }

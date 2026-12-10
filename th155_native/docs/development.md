@@ -823,7 +823,7 @@ GPU程序的规范状态／事件完全相同，GPU无缺失绘制通道。只�
 
 原生库存见证为0到4，消耗后最旧者退出列表且剩3个。该资源用例未直接比较原版数组
 及子对象释放边界，由下节库存专项另行验证，不能因父对象资源相同就宣称生命周期完成。
-其他资源档位、空资源、中断、搭档及回合重置另待验证。
+其他资源档位和空资源由后续五档用例另验；中断、搭档及回合重置仍待验证。
 
 前两套控制输入都未真正收集到梦魂，明确失败并保留；先核对原版收集回调和PAT碰撞框，
 再用同一物理输入的只读位置捕获确认：前向射击把本体推远，梦魂则上浮。改为追踪
@@ -866,4 +866,37 @@ Foreach或游戏方法、不持有Squirrel强引用。组移除边界不等于�
 tools\build_script_state_audit.cmd --watch-field mukon_charge --watch-field mukon_se --array-member mukon_stock
 python tools/compare_script_state_array.py --native artifacts/doremy-stock-native/audit.txt --original artifacts/doremy-stock-original/retail-replay-state.tsv --build-report artifacts/doremy-stock-instrumentation/instrumentation-build.json --output artifacts/NEW-stock-arrays.json
 python tools/qualify_native_doremy_mukon.py --case stock --array-report artifacts/doremy-stock-original/full-array.json --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/doremy-mukon-live --recording artifacts/doremy-mukon-recording --gpu artifacts/doremy-mukon-gpu --native artifacts/doremy-stock-native --original artifacts/doremy-stock-original --output artifacts/NEW-stock-check.json
+```
+
+## 哆来咪怪奇：100／75／50／25／0五档实际参数
+
+`evidence/native_doremy_levels_20261211.json` 五档清单5/5通过。先用已验证的实际
+射击和飞行收集攒到100，再等待正常OP停计及MP恢复后连续施放，依次获得五档，
+没有修改数值。原生5706次物理更新自然回标题，冻结保存版和正式GPU的规范状态／
+事件一致；物理5616保存真实双轨3938更新录像。原版自然播放并返回后，15752条
+演员状态／摘要、149644个带类型队伍值、7876个梦魂及音效计时原始值全部一致。
+
+| 施放前梦魂 | 施放计数 | 施放后梦魂 | 子对象缩放 | 子对象旋转速度 |
+| --- | --- | --- | --- | --- |
+| 100 | 2465 | 75 | 3.5 | -6.0（float） |
+| 75 | 2781 | 50 | 3.0 | -10.0（float） |
+| 50 | 3099 | 25 | 2.5 | -15.0（float） |
+| 25 | 3417 | 0 | 2.0 | -22.5（float） |
+| 0 | 3735 | 0 | 1.0 | -30（integer） |
+
+新增数组子对象字段 `flag1` 和 `flag5.shotRotSpeed` 的类型／原始32位值比较；
+后者直接读类槽中的表成员，不调用getter或游戏方法。全部4198条怪奇对象追踪记录
+匹配，其中2073条仍在演员组，2125条为移除后的空记录。对象顺序、动作与坐标也一致。
+本例0档生成新洞后，3735至3938的204次更新内，上一个洞及空档洞都仍在数组和组中；
+这只是该观察区间的事实，不证明无限存活。
+
+负对照分别把一条旋转速度改动1 ULP、把integer -30改成数值相同的float -30，
+均恰好检出一条对象字段差异并返回退出码1。旧的无附加字段数组比较和库存专项
+各通过必要回归。出处、文件体积和边界见 `native_doremy_levels_inspection_20261211.json`。
+没有修改游戏实现或正式EXE；此用例不证明吸弹、反击、主人受击、搭档切换和回合重置。
+
+```powershell
+tools\build_script_state_audit.cmd --watch-field mukon_charge --watch-field mukon_se --array-member back_hole --array-field flag1 --array-field flag5.shotRotSpeed
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver build/script-state-audit/th155-audit-input.exe --fixture profiles/default --output artifacts/NEW-doremy-levels --case doremy-levels --combat-frames 9000 --frames 14000
+python tools/qualify_native_doremy_mukon.py --case levels --array-report artifacts/doremy-levels-original/full-array.json --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/doremy-levels-pilot --recording artifacts/doremy-levels-recording --gpu artifacts/doremy-levels-gpu --native artifacts/doremy-levels-native --original artifacts/doremy-levels-original --output artifacts/NEW-levels-check.json
 ```
