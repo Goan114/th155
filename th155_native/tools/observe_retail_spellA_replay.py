@@ -1,0 +1,119 @@
+"""Physical original replay navigation and read-only bounded SpellA state polling.
+
+Runs in the pinned offline Wine container. No injection, VM calls, memory writes,
+actor restoration or Present/pixel equivalence claims.
+"""
+import argparse,hashlib,json,os,struct,subprocess,time
+from pathlib import Path
+from idle_observer import Battle,TABLE,ARRAY,STRING
+from reaction_observer import scalar
+
+
+def sha(path):
+    with path.open('rb')as f:return hashlib.file_digest(f,'sha256').hexdigest()
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);p.add_argument('--timeout',type=int,default=150);a=p.parse_args()
+    a.output.mkdir();g=None;samples=[];actions=[];phases=[];errors=[];began=time.monotonic()
+    report=dict(passed=False,scope=__doc__,VM_calls=0,process_writes=0,injection=False,same_Present=False,pixels=False,actions=actions,phases=phases)
+    def save():
+        (a.output/'progress.json').write_text(json.dumps(report,indent=2)+'\n')
+    def root():
+        vm=g.pair(0x8dace4)[0];kind,obj=g.pair(vm+0x30);assert kind==TABLE;return g.fields(obj)
+    def fields(name):return g.fields(root()[name][1])
+    def scene():
+        r=root();loop=g.fields(r[b'loop'][1]);ptr,n=g.pair(loop[b'env_stack'][1]+0x18);top=g.pair(ptr+8*(n-1))if n else None
+        menu=g.fields(r[b'menu'][1]);s=next((k.decode()for k,v in menu.items()if v[:2]==top),'vs'if r.get(b'vs',())[:2]==top else'other')
+        return s,n,g.integer(loop[b'pause_count'][2])
+    def fade_clear():
+        fade=fields(b'graphics')[b'fade_rect'][1];native=g.pair(fade+0x20)[0];return g.read(native+0x64,1)==b'\0'
+    def title_cursor():
+        t=g.fields(fields(b'menu')[b'title'][1]);c=g.instance_fields(*t[b'cursor'][:2]);return g.integer(c[b'val']),g.pair(c[b'active'])[1],t
+    def title_ready():
+        s,n,pause=scene();val,active,t=title_cursor()
+        return s=='title'and n==1 and pause==0 and active and t[b'Update'][:2]==t[b'UpdateMain'][:2]and fade_clear()
+    def wait(test,seconds=90):
+        end=time.monotonic()+seconds;error=None
+        while time.monotonic()<end:
+            try:
+                if test():return
+            except(OSError,KeyError,ValueError,AssertionError)as e:error=repr(e)
+            time.sleep(.01)
+        raise TimeoutError(str(error))
+    def press(key,test):
+        before=scene();subprocess.run(['xdotool','windowfocus','--sync',report['x11_window']],check=True)
+        subprocess.run(['xdotool','keydown',key],check=True)
+        try:wait(test,3)
+        finally:subprocess.run(['xdotool','keyup',key],check=True)
+        actions.append(dict(key=key,before=before,after=scene()));save();time.sleep(.15)
+    def snapshot():
+        s,n,pause=scene();replay=fields(b'replay');row=dict(scene=s,replay_state=g.integer(replay[b'state'][2]),depth=n)
+        if s!='vs':return row
+        b=fields(b'battle');count=g.integer(b[b'count'][2]);ptr,n=g.pair(b[b'team'][1]+0x18);assert n==2;teams=[]
+        for i in range(2):
+            t=g.instance_fields(*g.pair(ptr+8*i));kind,obj=g.pair(t[b'current']);f=g.instance_fields(kind,obj);native=g.pair(obj+0x1c)[1]
+            ctrl=g.pair(native+0x3c)[0];motion,take=g.pair(ctrl+0x1c);frame=g.pair(ctrl+0x12c)[1]
+            lo,hi=g.pair(ctrl+0x90);assert hi>=lo and(hi-lo)%8==0
+            flag=g.pair(frame+0x10)[0];x,y=struct.unpack('<2f',g.read(native+0xc,8))
+            actor=dict(motion=motion,take=take,x=x,y=y,hurt=(hi-lo)//8,flagState=flag)
+            for k in [b'raccoon',b'revive',b'invinGrab',b'centerStop',b'hitResult',b'hitStopTime',b'damageStopTime']:
+                if k in f:actor[k.decode()]=scalar(g,f[k])
+            if b'event_getAttack'in f:actor['event_getAttack_nonnull']=g.pair(f[b'event_getAttack'])[0]!=0x01000001
+            actor['life']=scalar(g,t[b'life']);actor['sp']=scalar(g,t[b'sp']);teams.append(actor)
+        if g.integer(b[b'count'][2])!=count:return None
+        row.update(count=count,state=g.integer(b[b'state'][2]),teams=teams);return row
+    try:
+        report['initial_files']={n:sha(Path('/game',n))for n in ['th155.exe','th155.pak','th155b.pak','system.dat','score.dat','config.ini','replay/phase1.rep']};save()
+        def attach():
+            nonlocal g
+            if g is None:g=Battle()
+            return title_ready()
+        wait(attach)
+        windows=subprocess.check_output(['xdotool','search','--onlyvisible','--name','Antinomy of Common Flowers'],text=True).splitlines();assert len(windows)==1;report['x11_window']=windows[0]
+        phases.append('natural-title-ready');save()
+        for _ in range(12):
+            value=title_cursor()[0]
+            if value==5:break
+            press('Down'if value<5 else'Up',lambda:title_cursor()[0]!=value)
+        assert title_cursor()[0]==5
+        press('z',lambda:scene()[0]!='title'or not title_cursor()[1])
+        wait(lambda:scene()[0]=='replay_select'and scene()[2]==0 and fade_clear(),30)
+        page=g.fields(fields(b'menu')[b'replay_select'][1]);ptr,n=g.pair(page[b'all'][1]+0x18);assert n==1
+        entry=g.fields(g.pair(ptr)[1]);assert entry[b'name'][0]==STRING
+        text=entry[b'name'][1];assert g.read(text+0x1c,g.pair(text+0x14)[0]).decode('cp932')=='phase1.rep'
+        phases.append('single-phase1-replay-selected');save()
+        press('z',lambda:scene()[0]!='replay_select'or scene()[2]>0)
+        wait(lambda:scene()[0]=='vs'and g.integer(fields(b'replay')[b'state'][2])==2,45)
+        phases.append('original-playback');last=None;maximum=0;done=False;started=time.monotonic();lastsave=started
+        with(a.output/'samples.jsonl').open('w')as log:
+            while time.monotonic()-started<a.timeout:
+                try:
+                    row=snapshot()
+                    if row is None:continue
+                    if row['replay_state']==0 and row['scene']in['replay_select','title']:done=True;break
+                    if 'count'in row and row['replay_state']==2:
+                        count=row['count'];maximum=max(maximum,count)
+                        if count!=last:
+                            last=count
+                            if count%6==2 or row['teams'][0]['motion']==4000 or row['teams'][1]['motion']==1800:
+                                samples.append(row);log.write(json.dumps(row)+'\n');log.flush()
+                    if time.monotonic()-lastsave>5:
+                        report.update(maxcount=maximum,samples=len(samples),last=row);save();lastsave=time.monotonic()
+                except(OSError,KeyError,ValueError,AssertionError)as e:
+                    if len(errors)<12:errors.append(repr(e))
+                time.sleep(.001)
+        report.update(passed=done and maximum>=3900,returned_browser_or_title=done,maxcount=maximum,samples=len(samples),
+            spellA_seen=any(v['teams'][0]['motion']==4000 for v in samples),polling_errors=errors,
+            original_spellA_armed_samples=[v for v in samples if v['teams'][0]['motion']==4000 and v['teams'][0].get('event_getAttack_nonnull')])
+        report['replay_file_unchanged']=sha(Path('/game/replay/phase1.rep'))==report['initial_files']['replay/phase1.rep'];report['passed']&=report['replay_file_unchanged']
+    except Exception as e:report['error']=repr(e)
+    finally:
+        report.update(elapsed_seconds=time.monotonic()-began,observer_sha256=sha(Path(__file__)));save()
+        (a.output/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+        if g:os.close(g.mem)
+    print(json.dumps({k:v for k,v in report.items()if k not in['original_spellA_armed_samples','last','initial_files']}))
+    return 0 if report['passed']else 1
+
+
+if __name__=='__main__':raise SystemExit(main())

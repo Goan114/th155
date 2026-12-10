@@ -314,3 +314,30 @@ python -X utf8 tools/audit_native_mamizou_spellA_window.py --game D:\Touhou-proj
 读取器构建入口只编译现有 PAT 读取测试，固定 `_MSC_FULL_VER==190024210`、x86、
 `/fp:strict`，不调用旧交付中缺少 archive_path.cpp 的预检。正常游戏程序未改变。
 本阶段截至此记录共614个捕获文件、约250.4MiB，完整资源目录副本为0。
+
+## 符卡 A 原版录像配对与导出审计
+
+`native_mamizou_spellA_original_replay_20261211.json` 补充了真正的原版进程证据：
+固定原版 EXE/PAK 只读挂载，私有配置和成绩，从标题实际按键进入录像菜单，
+完整播放3922次更新并返回。没有注入、VM调用或内存写入。654个双方状态采样点、
+857个狸猫事件采样点与原生输入产生器匹配，坐标仅按日志 `%g` 的6位有效数字比较，
+不能据此宣称浮点位相同、同一Present或像素相同。
+
+原版观察到124个符卡回调挂接采样点；其中12个采样点魔理沙确实处于投技1800，
+hitResult为0，狸猫没有受击框、资源仍为4，与重建版一致。普通投技已配对；特殊脚本
+抓取仍待追踪，第11项尚未关闭，阶段仍为10/11。没有为制造扣资源修改正常游戏逻辑。
+
+导出时曾发现 `replay.Save("phase1")` 避让同名文件，实际保存为 `phase1_1.rep`。
+旧验证读取了已有的另一份录像，现已撤销该通过结果并保留旧报告。
+`native_mamizou_replay_export_audit_20261211.json` 记录正确路径及修复：包装只转发保存
+接口，归档实际返回的文件，再核对狸猫／魔理沙元数据、输入长度和前后状态完全一致。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --producer artifacts/mamizou-duel-spellA-walk-grab --save-frame 5600 --output artifacts/NEW-spellA-recording
+# 已启动的固定离线原版容器中；/game/replay/phase1.rep 指向上述 recorded.rep 的私有副本：
+podman exec -e DISPLAY=:71 CONTAINER python3 /tools/observe_retail_spellA_replay.py /results/NEW-spellA-original
+python tools/qualify_retail_mamizou_spellA.py --original artifacts/mamizou-spellA-original-wine --producer artifacts/mamizou-duel-spellA-walk-grab --recording artifacts/mamizou-spellA-retail-recording-path-bound --output artifacts/NEW-spellA-paired.json
+```
+
+容器退出后移除，原版共享输入只保留一套。阶段体积盘点记录在
+`native_mamizou_hit_path_coverage_20261211.json`，不新增整套资源目录。

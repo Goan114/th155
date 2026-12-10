@@ -1,0 +1,69 @@
+"""Pair bounded read-only original polling with the exact native recording producer."""
+import argparse,bisect,json
+from pathlib import Path
+from check_native_story_flow import ROOT,sha,write
+from replay_info import read_tracks
+
+
+def read(path):return json.loads(path.read_text('utf8'))
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for name in ['original','producer','recording','output']:p.add_argument('--'+name,type=Path,required=True)
+    a=p.parse_args();r=read(a.original/'report.json');n=read(a.producer/'report.json');plan=read(a.producer/'plan.json');export=read(a.recording/'report.json')
+    original=[json.loads(line)for line in(a.original/'samples.jsonl').read_text().splitlines()]
+    states=[s for s in read(a.producer/'states.json')if s['scene']=='battle'];by_count={s['count']:s for s in states}
+    offsets={s['frame']-s['count']for s in states};assert len(offsets)==1;offset=offsets.pop()
+    events=[s for s in read(a.producer/'events.json')if s['scene']=='battle'];frames=[s['frame']for s in events]
+    mismatches=[];state_pairs=0;event_pairs=0
+    keys=[('raccoon','stock'),('revive','revive'),('take','take'),('motion','motion'),('hurt','hurt'),('flagState','flagState'),('invinGrab','invinGrab'),('centerStop','centerStop'),('event_getAttack_nonnull','handler')]
+    for row in original:
+        count=row['count'];actor=row['teams'][0]
+        if count in by_count:
+            state_pairs+=1;native=by_count[count]
+            for i in range(2):
+                for key in ['motion','life','sp','x','y']:
+                    value=row['teams'][i][key]
+                    # Native JSON serializer emits %g (six significant digits).
+                    # This checks equality at recorded precision, not float bits.
+                    if key in ['x','y']:value=float(format(value,'.6g'))
+                    expected=native['teams'][i][key]
+                    if value!=expected:mismatches.append(dict(count=count,team=i,field=key,original=value,native=expected))
+        index=bisect.bisect_right(frames,count+offset)-1
+        if index>=0:
+            event_pairs+=1;native=events[index]
+            for original_key,native_key in keys:
+                value=actor[original_key];expected=native[native_key]
+                if original_key=='flagState':value&=0xffffffff;expected&=0xffffffff
+                if value!=expected:mismatches.append(dict(count=count,team=0,field=original_key,original=value,native=expected))
+    armed=[s for s in original if s['teams'][0]['motion']==4000 and s['teams'][0]['event_getAttack_nonnull']]
+    grab=[s for s in armed if s['teams'][1]['motion']==1800]
+    metadata,tracks=read_tracks((a.recording/'recorded.rep').read_bytes())
+    checks=dict(original_natural_playback_and_return=r['passed']and r['returned_browser_or_title'],
+        unchanged_recording=r['replay_file_unchanged']and r['initial_files']['replay/phase1.rep']==sha(a.recording/'recorded.rep')==export['recording']['sha256'],
+        exact_producer_bound=sha(a.producer/'plan.json')==n['plan_sha256']and sha(a.producer/'physical.bin')==n['physical_sha256']==export['physical_sha256'],
+        original_EXE_pinned=r['initial_files']['th155.exe']==read(ROOT/'evidence/version.json')['files']['th155.exe']['sha256'],
+        same_prepared_tuple=plan['manifest_sha256']==sha(ROOT/'build/prepared-resources/manifest.json'),
+        two_actual_tracks=metadata['master_name']==['mamizou','marisa']and len(tracks)==2 and all(len(t)==3922 for t in tracks),
+        bounded_original_complete=r['maxcount']==3922 and state_pairs>=600 and event_pairs>=800,
+        observed_states_match=not mismatches,
+        armed_window_observed=bool(armed)and all(s['teams'][0]['take']in[3,4,5]and s['teams'][0]['hurt']==0 and s['teams'][0]['raccoon']==4 for s in armed),
+        actual_grab_whiff_during_window=bool(grab)and all(s['teams'][1]['hitResult']==0 for s in grab),
+        original_read_only=r['VM_calls']==r['process_writes']==0 and not r['injection'],
+        native_no_actor_or_outcome_writes=not plan['actor_device_or_outcome_writes'])
+    report=dict(passed=all(checks.values()),scope=__doc__,checks=checks,state_pairs=state_pairs,event_pairs=event_pairs,
+        mismatches=mismatches,armed_samples=len(armed),grab_samples=len(grab),grab_counts=[s['count']for s in grab],
+        producer=str(a.producer),original=str(a.original),recording=str(a.recording),
+        original_report_sha256=sha(a.original/'report.json'),original_samples_sha256=sha(a.original/'samples.jsonl'),
+        native_report_sha256=sha(a.producer/'report.json'),producer_offset=offset,verifier_sha256=sha(Path(__file__)),
+        coordinate_precision='Equality after six-significant-digit serialization; no float-bit equivalence claim.',
+        same_Present=False,pixels=False,whole_character_complete=False,callback_branch_closed=False,
+        limits=['One natural original replay; polling samples are not every update.',
+                'The generic forward+A grab was observed and missed in both versions. Special scripted grabs remain unverified.',
+                'No actual DamageLostRaccoon callback firing in SpellA is claimed.'])
+    write(a.output,report);print(json.dumps({k:report[k]for k in ['passed','state_pairs','event_pairs','armed_samples','grab_samples']}))
+    return 0 if report['passed']else 1
+
+
+if __name__=='__main__':raise SystemExit(main())
