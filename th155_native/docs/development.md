@@ -893,10 +893,44 @@ python tools/qualify_native_doremy_mukon.py --case stock --array-report artifact
 负对照分别把一条旋转速度改动1 ULP、把integer -30改成数值相同的float -30，
 均恰好检出一条对象字段差异并返回退出码1。旧的无附加字段数组比较和库存专项
 各通过必要回归。出处、文件体积和边界见 `native_doremy_levels_inspection_20261211.json`。
-没有修改游戏实现或正式EXE；此用例不证明吸弹、反击、主人受击、搭档切换和回合重置。
+没有修改游戏实现或正式EXE；此用例不证明实际发射与受击停火、搭档切换和回合重置。
 
 ```powershell
 tools\build_script_state_audit.cmd --watch-field mukon_charge --watch-field mukon_se --array-member back_hole --array-field flag1 --array-field flag5.shotRotSpeed
 python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver build/script-state-audit/th155-audit-input.exe --fixture profiles/default --output artifacts/NEW-doremy-levels --case doremy-levels --combat-frames 9000 --frames 14000
 python tools/qualify_native_doremy_mukon.py --case levels --array-report artifacts/doremy-levels-original/full-array.json --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/doremy-levels-pilot --recording artifacts/doremy-levels-recording --gpu artifacts/doremy-levels-gpu --native artifacts/doremy-levels-native --original artifacts/doremy-levels-original --output artifacts/NEW-levels-check.json
+```
+
+## 哆来咪梦洞：周期发射与主人受击后的停火
+
+`evidence/native_doremy_owner_hit_20261211.json` 两项动态条件2/2通过。
+此前“吸弹／反击”的称呼不准确：这里的正档位子状态按计数周期发射，不依赖敌方弹幕
+接触；多洞接近另有联动路径。本组验证单洞的周期发射及主人受击后的`flag5.damage`
+停火标志，不能据此断言全人物不存在其他弹幕相互作用。
+
+物理输入实际选魔理沙／哆来咪。正常收集、施放后，观察到11个发射更新、21个新
+Occult_Mukon实例；每个发射更新均满足子对象count%3==1、flag3>=25。
+魔理沙前+B激光造成187伤害，count2525进入213受击，2526停火标志置true。
+此时发射角24度仍在可发射范围，之后344次更新内计数57增至401，角度保持24，
+没有新发射；主人2628恢复后继续观察242次更新，标志未复位，梦洞仍在演员组中。
+
+原生4644次物理更新自然回标题，冻结保存及正式GPU的规范状态／事件完全一致，
+GPU无缺失绘制通道。物理4548保存真实双轨2870更新录像，原版自然播放并返回后，
+11480条演员状态／摘要、109060个队伍值、402条梦洞记录全部相同。子对象直接配对
+`flag5.damage`、count、flag3、`flag5.shotRot`、flag1、`flag5.shotRotSpeed`的类型／
+原始值及存活姿态；主人受击判定按原始IsDamage的motion区间核对。
+
+第一轮控制器误把2509/take2的Occult_Stump当子弹，并等到旋转扫过发射范围才试图
+进攻，未验收。先审计原版构造器确认Occult_Mukon使用take4，再改为远距激光命中。
+失败配方保留，过程和文件体积见 `native_doremy_owner_hit_inspection_20261211.json`。
+没有改游戏实现或正常数值。
+
+发射实例计数来自原生／GPU，原版直接比较的是发射器字段、姿态及演员／队伍轨迹，
+没有逐个配对所有子弹。激光可另行取消已有子弹，不把其消失归因于停火标志。
+本例置位时未恰好落在发射余数；源码设置标志后仍继续本次分支，同更新的余下条件
+若满足仍可能发射，不能泛化成“置位当刻绝无新弹”。搭档、多洞联动和回合重置另待验证。
+
+```powershell
+tools\build_script_state_audit.cmd --watch-field mukon_charge --watch-field mukon_se --array-member back_hole --array-field flag5.damage --array-field count --array-field flag3 --array-field flag5.shotRot --array-field flag1 --array-field flag5.shotRotSpeed
+python tools/qualify_native_doremy_owner_hit.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/doremy-owner-hit-marisa --recording artifacts/doremy-owner-hit-recording --gpu artifacts/doremy-owner-hit-gpu --native artifacts/doremy-owner-hit-native --original artifacts/doremy-owner-hit-original --output artifacts/NEW-owner-hit-check.json
 ```

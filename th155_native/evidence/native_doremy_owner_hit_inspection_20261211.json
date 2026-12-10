@@ -1,0 +1,55 @@
+{
+  "scope": "Portal-firing source correction, failed-controller audit and complete phase inventory.",
+  "passed": true,
+  "game_fix_candidates": 0,
+  "failed_controller_candidates": 1,
+  "source_correction": {
+    "previous_hypothesis": "Projectile absorption/retaliation",
+    "actual_path": "Positive-level portal emits periodically; current owner damage latches flag5.damage and inhibits subsequent firing blocks.",
+    "enemy_projectile_contact_not_a_gate_of_function_186": true,
+    "whole_character_absorption_claim": false
+  },
+  "failed_control": {
+    "folder": "artifacts\\doremy-owner-hit-pilot",
+    "accepted": false,
+    "wrong_observation": "motion2509/take2 is Occult_Stump, not Occult_Mukon (take4).",
+    "second_issue": "age>=120 waits until the unpaired emitter has already swept past its active firing angle.",
+    "game_implementation_modified": false
+  },
+  "successful_control": {
+    "folder": "artifacts\\doremy-owner-hit-marisa",
+    "physical_selection": "Marisa / Doremy",
+    "real_owner_damage_source": "Physical forward+B laser",
+    "owner_damage": 187,
+    "first_owner_damage_physical_update": 4203,
+    "first_stop_physical_update": 4204
+  },
+  "acceptance_limits": [
+    "Actual projectile births are native/GPU observations; original child emitter state is directly paired, not every fired shot instance.",
+    "Existing shots can be canceled by the laser, so their disappearance is not attributed to the owner-damage latch."
+  ],
+  "production_binary_pins_verified": true,
+  "inventory": {
+    "files": 120,
+    "bytes": 52492083,
+    "full_resource_copies": 0,
+    "folders": [
+      "artifacts\\doremy-owner-hit-pilot",
+      "artifacts\\doremy-owner-hit-marisa",
+      "artifacts\\doremy-owner-hit-recording",
+      "artifacts\\doremy-owner-hit-gpu",
+      "artifacts\\doremy-owner-hit-native",
+      "artifacts\\doremy-owner-hit-replay-gpu",
+      "artifacts\\doremy-owner-hit-original",
+      "artifacts\\doremy-owner-hit-instrumentation"
+    ]
+  },
+  "references": {
+    "evidence\\native_doremy_owner_hit_20261211.json": "c96a814021be0b7c2c3b52eb063105cdb076cdbf72fcc526b0e9fdf3d4d04dcf",
+    "artifacts\\doremy-owner-hit-pilot\\report.json": "3f7f5f7f7fdce883e0622a2339e5b8a3af69a6d349a2f4fa55ae7363d6c2f195",
+    "artifacts\\doremy-owner-hit-marisa\\report.json": "9f6619f536962f632a405966a0b3f746b0ddb4f8549d2b9ac10b85208ccdd80f",
+    "artifacts\\doremy-owner-hit-marisa\\generator.py": "38c09f191e5a22f8040fdc5910e059978095e8c6764d9f330483ebc2f0691064",
+    "artifacts\\doremy-owner-hit-instrumentation\\instrumentation-build.json": "467f39a4415648ed4dcdcc01378d1c486f897852d689a15397f61f5f4f06877b"
+  },
+  "next_work": "Review actual original call sites of currently unsupported local APIs before treating their guards as defects."
+}

@@ -1,0 +1,157 @@
+{
+  "scope": "Qualify actual periodic portal firing and the owner-damage stop latch.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "items": [
+    {
+      "id": "periodic_projectile_firing",
+      "passed": true
+    },
+    {
+      "id": "owner_hit_latches_stop",
+      "passed": true
+    }
+  ],
+  "checks": {
+    "full_original_comparisons": true,
+    "selected_characters": true,
+    "complete_hole_fields": true,
+    "array_inputs_bound": true,
+    "live_and_frozen_pass": true,
+    "frozen_inputs_and_observations": true,
+    "live_fields_match_replay": true,
+    "real_recording_bound": true,
+    "ordinary_physical_values": true,
+    "current_resources": true
+  },
+  "hole_creation_count": 2469,
+  "owner_hit_count": 2525,
+  "owner_damage": 187,
+  "owner_recovered_count": 2628,
+  "first_stop_count": 2526,
+  "stop_angle": 24.0,
+  "observed_after_stop_updates": 344,
+  "observed_after_recovery_updates": 242,
+  "projectile_birth_events": [
+    {
+      "count": 2494,
+      "new_shots": 1,
+      "age": 25,
+      "timer": 25
+    },
+    {
+      "count": 2497,
+      "new_shots": 2,
+      "age": 28,
+      "timer": 28
+    },
+    {
+      "count": 2500,
+      "new_shots": 2,
+      "age": 31,
+      "timer": 31
+    },
+    {
+      "count": 2503,
+      "new_shots": 2,
+      "age": 34,
+      "timer": 34
+    },
+    {
+      "count": 2506,
+      "new_shots": 2,
+      "age": 37,
+      "timer": 37
+    },
+    {
+      "count": 2509,
+      "new_shots": 2,
+      "age": 40,
+      "timer": 40
+    },
+    {
+      "count": 2512,
+      "new_shots": 2,
+      "age": 43,
+      "timer": 43
+    },
+    {
+      "count": 2515,
+      "new_shots": 2,
+      "age": 46,
+      "timer": 46
+    },
+    {
+      "count": 2518,
+      "new_shots": 2,
+      "age": 49,
+      "timer": 49
+    },
+    {
+      "count": 2521,
+      "new_shots": 2,
+      "age": 52,
+      "timer": 52
+    },
+    {
+      "count": 2524,
+      "new_shots": 2,
+      "age": 55,
+      "timer": 55
+    }
+  ],
+  "observed_new_projectiles": 21,
+  "exact_original_child_records": 402,
+  "live_field_pairs": 3216,
+  "live_mismatches": [],
+  "sources": {
+    "data/actor/doremy_shot.nut": {
+      "sha256": "841153fc5c7ccdfc0cb0d2d1b185dae1ccf68069e2c9c4a2d28bc396e012d9b6",
+      "prepared": [
+        "actor-definition-259.bin"
+      ]
+    },
+    "data/actor/doremy.nut": {
+      "sha256": "c3e5b8b83e9f0245261debf8aa43bebb70342fcb174b9d8e0667d62e0ae9c3f9",
+      "prepared": [
+        "actor-definition-255.bin"
+      ]
+    },
+    "data/actor/script/player_check.nut": {
+      "sha256": "3b4bc1621ac7f9428b9c8e2c3ee69863c777c9c47f304df730c8acdbd63a57ec",
+      "prepared": [
+        "361a6a26.bin",
+        "actor-definition-4.bin"
+      ]
+    }
+  },
+  "references": {
+    "artifacts\\doremy-owner-hit-original\\qualification.json": "26b3605117eb5c26bb90d0f175fce2790acce729daa3193fb7ecfce8668fc31c",
+    "artifacts\\doremy-owner-hit-original\\full-array.json": "69597d4116cfb134b9fbcfb2863011c2d38834414b625bd0062664173b0396bb",
+    "artifacts\\doremy-owner-hit-original\\full-audit.json": "db33a0ef83cc1251cb1513202ddb94daab5cf315412ef5ac654010e3844d5c56",
+    "artifacts\\doremy-owner-hit-marisa\\report.json": "9f6619f536962f632a405966a0b3f746b0ddb4f8549d2b9ac10b85208ccdd80f",
+    "artifacts\\doremy-owner-hit-recording\\report.json": "7b7451970d25767d0c9bf697e0b40a97fec3f2d9779b842d016bdf808b6253e9",
+    "artifacts\\doremy-owner-hit-gpu\\report.json": "c4f2426ef05f22ad55768b984d1462475257d4bc6c75457fd8f4d089c9377ff2",
+    "artifacts\\doremy-owner-hit-marisa\\events.json": "a838e9868dad1bf8d6fc740c9769c09ab03f9e6e66822b2ca83924afc930ab27",
+    "artifacts\\doremy-owner-hit-marisa\\states.json": "627e023add2352cbcd3a7c94b558718fbb564f37c25f59822627d690048bf04c",
+    "artifacts\\doremy-owner-hit-recording\\recorded.rep": "4e07c8d643223cfd788be99d0e71502725ea18c0761ca2663cb70bd6cc491527",
+    "artifacts\\doremy-owner-hit-recording\\plan.json": "dc6c5a4cc829e05daaae69b89f3b37947e612cd9838900a6f579148165440506"
+  },
+  "verifier_sha256": "5947493b356b4063f395c12be0e8a6da0c728441308d97144a8520543af69be0",
+  "inventory": {
+    "files": 92,
+    "bytes": 30683760,
+    "full_resource_copies": 0
+  },
+  "game_fix_candidates": 0,
+  "whole_character_complete": false,
+  "pixels": false,
+  "limits": [
+    "Actual projectile births are native/GPU observations; original emitter fields, actor/team states and poses are directly paired, not every emitted projectile instance.",
+    "This selected owner hit occurs off the firing remainder. A stop-flag write can still be followed by firing in the same update if the remaining source conditions hold.",
+    "No claim that existing projectiles disappear on owner damage; the laser can cancel them independently.",
+    "Portal linking, other charge tiers under damage, partner changes, round reset and complete scene teardown remain separate paths."
+  ]
+}
