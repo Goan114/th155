@@ -15,7 +15,7 @@ SETTINGS += [(2, name) for name in ['player2','difficulty','counter_mode','guard
 SETTINGS += [(3, 'macro_index')]
 
 OBSERVER = r'''
-::PracticeProbe <- {frame=0,apply=0,restart=0,options=null,lastResource="",lastRaccoon=""};
+::PracticeProbe <- {frame=0,apply=0,restart=0,options=null,lastResource="",lastRaccoon="",summons=[],objectTraceInstalled=false};
 local initialize=vs.Initialize;
 vs.Initialize=function(param){local result=initialize.call(this,param);
  foreach(name in ["Apply","PracticeRestart"]){local method=battle[name],label=name;
@@ -34,11 +34,22 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
 ::FontRenderPacket=function(){return GPU_MODE && PracticeProbe.frame%DRAW_EVERY==0?serialize():"[]";};
 ::AdvanceLocalBattle=function(l,r,f){Now+=16;++PracticeProbe.frame;local packet=advance(l,r,f),row=null;
  if(TRACE_RACCOON){
+  if(TRACE_OBJECTS && !PracticeProbe.objectTraceInstalled && loop.GetCurrentScene()==vs && "team"in battle && battle.team.len()==2){
+   local a=battle.team[0].master,create=a.SetObject;
+   a.getclass().SetObject <- function(...){local args=[this];args.extend(vargv);local object=create.acall(args);
+    foreach(name in ["SPShot_E2","SPShot_E3","Occult_AlienA","Occult_AlienB","Occult_AlienC"])
+     if(object && vargv[3]==this[name])PracticeProbe.summons.append({kind=name,object=object.weakref()});
+    return object;
+   };
+   PracticeProbe.objectTraceInstalled=true;
+  }
   local live=NativeActorHost.LiveActors(),children=[],proxies=[];
   foreach(child in live){if(child.motion==5996)children.append(child.serial);
    if(child.motion==3079 || child.motion==6040 || child.motion==6041 || child.motion==6042)
     proxies.append({serial=child.serial,motion=child.motion,parent=child.parent_id});}
-  local event={frame=PracticeProbe.frame,scene=loop.GetCurrentScene()==vs?"battle":"other",children=children,proxies=proxies};
+  local summons=[];foreach(entry in PracticeProbe.summons){local object=entry.object;
+   if(object)summons.append({kind=entry.kind,id=NativeActorHost.Snapshot(object).id,life=object.life,motion=object.motion});}
+  local event={frame=PracticeProbe.frame,scene=loop.GetCurrentScene()==vs?"battle":"other",children=children,proxies=proxies,summons=summons};
   foreach(name,tag in {practice="practice",title="title",character_select="select"})if(name in menu && loop.GetCurrentScene()==menu[name])event.scene=tag;
   if(loop.GetCurrentScene()==vs && "team"in battle && battle.team.len()==2){local a=battle.team[0].master;
    if("raccoon"in a){event.stock <- a.raccoon;event.revive <- a.revive;event.damage <- a.IsDamage();
@@ -128,6 +139,9 @@ class PhysicalPolicy:
         if case.get('combat')=='mamizou_upC_high':
             offset=(frame-self.action_start)%180
             return 4 if offset<36 else 68 if offset<60 else 0
+        if case.get('combat')=='mamizou_forwardC':
+            offset=(frame-self.action_start)%180
+            return (2 if self.back==1 else 1)|64 if offset<24 else self.back if offset<90 else 0
         if case.get('combat')!='shoot_tag':return None
         offset=frame-self.action_start
         return (32 if 600<=offset<660 else 0)|(130 if 611<=offset<624 else 128 if 1008<=offset<1020 else 0)
@@ -178,12 +192,12 @@ class PhysicalPolicy:
             return 0,False
         if self.stage=='reset_wait':
             if frame<self.wait:
-                if case.get('combat')in ['shoot','tag','shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka','mamizou_upC','mamizou_upC_high']and scene=='battle':
+                if case.get('combat')in ['shoot','tag','shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka','mamizou_upC','mamizou_upC_high','mamizou_forwardC']and scene=='battle':
                     if self.action_start is None:self.action_start=frame+case.get('settle_frames',0)
                     if frame<self.action_start:return 0,False
                     self.back=1 if row['teams'][0]['actor']['direction']>0 else 2
                     offset=frame-self.action_start
-                    if case['combat']in ['shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka','mamizou_upC','mamizou_upC_high']:
+                    if case['combat']in ['shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka','mamizou_upC','mamizou_upC_high','mamizou_forwardC']:
                         self.hold=self.timed_keys(frame)
                     else:self.hold=(32 if offset<120 and offset%48<12 else 0)if case['combat']=='shoot'else(128 if offset in [0,252]else 0)
                     return self.hold,False
@@ -212,9 +226,12 @@ def main():
     p.add_argument('--workspace',type=Path,default=ROOT/'sandbox/replay-worker',help='One shared private resource bank; each invocation still starts a cold process.')
     p.add_argument('--trace-command-change',action='store_true',help='Diagnostic only: delegate and log original master command_change preconditions.')
     p.add_argument('--trace-raccoon',action='store_true',help='Read-only stock/timer and motion-5996 child lifetime diagnostics.')
+    p.add_argument('--audit-no-object-trace',action='store_true',help='Frozen-input observer control: disable only the delegated SetObject logger.')
     args=p.parse_args();executed_source=Path(__file__).read_bytes();cases=json.loads(args.case_plan.read_text('utf8'))if args.case_plan else[dict(page=p,name=n)for p,n in SETTINGS]
     assert isinstance(cases,list)and cases and all(0<=v['page']<=3 and isinstance(v['name'],str)and v.get('soak_frames',108)>=108 for v in cases)
     if args.gpu and not args.producer:p.error('GPU verification requires frozen producer')
+    if args.audit_no_object_trace and not args.producer:p.error('Observer control requires frozen producer')
+    args.trace_objects=not args.audit_no_object_trace
     out=fresh_output(args.output);out.mkdir()
     if not args.workspace.exists():prepare(args.assets,args.workspace)
     lease=Lease(args.workspace,args.assets);atexit.register(lease.close);bank=lease.bank
@@ -233,9 +250,14 @@ def main():
         physical=(args.producer/'physical.bin').read_bytes();assert sha(args.producer/'physical.bin')==producer_report['physical_sha256']
         frames,pads=struct.unpack_from('<II',physical,8);assert physical[:8]==b'TH155INP'and pads==0 and len(physical)==16+frames*256
         (out/'physical.bin').write_bytes(physical)
+    legacy_object_guard=False
+    if args.audit_no_object_trace and 'TRACE_OBJECTS'not in source:
+        marker='if(!PracticeProbe.objectTraceInstalled'
+        assert source.count(marker)==1,'Frozen observer has no unique object logger to disable'
+        source=source.replace(marker,'if(TRACE_OBJECTS && !PracticeProbe.objectTraceInstalled');legacy_object_guard=True
     serializer=JSON_SERIALIZER
     clock=b'::Now <- 1000;NativeWindowHost.TimeMS <- function(){return Now;};NativeWindowHost.SleepMS <- function(ms){Now+=ms;};\n'
-    entry=clock+(args.assets/'battle_host.nut').read_bytes()+serializer.encode('ascii')+source.replace('GPU_MODE',str(args.gpu).lower()).replace('DRAW_EVERY',str(args.render_every)).replace('TRACE_COMMAND_CHANGE',str(args.trace_command_change).lower()).replace('TRACE_RACCOON',str(args.trace_raccoon).lower()).encode('ascii')
+    entry=clock+(args.assets/'battle_host.nut').read_bytes()+serializer.encode('ascii')+source.replace('GPU_MODE',str(args.gpu).lower()).replace('DRAW_EVERY',str(args.render_every)).replace('TRACE_COMMAND_CHANGE',str(args.trace_command_change).lower()).replace('TRACE_RACCOON',str(args.trace_raccoon).lower()).replace('TRACE_OBJECTS',str(args.trace_objects).lower()).encode('ascii')
     (bank/'battle_host.nut').write_bytes(entry);(out/'entry.nut').write_bytes(entry);(out/'generator.py').write_bytes(executed_source)
     (out/'support.py').write_bytes((ROOT/'tools/native_practice_support.py').read_bytes())
     plan=dict(driver_sha256=sha(args.driver),manifest_sha256=sha(args.assets/'manifest.json'),fixture_sha256=pins,fixture=str(args.fixture.resolve()),entry_sha256=sha(out/'entry.nut'),generator_sha256=sha(out/'generator.py'),settings=cases,arrows=args.arrows,slave_arrows=args.slave_arrows,actor_scene_or_config_writes=False,original_methods_only_delegated=True,producer=str(args.producer)if args.producer else None,workspace=str(args.workspace.resolve()),full_resource_copy=False)
@@ -244,6 +266,8 @@ def main():
     plan['support_sha256']=sha(out/'support.py')
     plan['trace_command_change']=args.trace_command_change
     plan['trace_raccoon']=args.trace_raccoon
+    plan['object_trace_enabled']=args.trace_objects
+    plan['observer_control_legacy_guard_added']=legacy_object_guard
     write(out/'plan.json',plan);started=time.monotonic();timed_out=[];policy_error=None;done=False
     if args.producer:
         command=[str(args.driver.resolve()),str(bank.resolve())]
@@ -306,7 +330,18 @@ def main():
             checks['frozen_resource_events_exact']=resources==json.loads((args.producer/'resource-events.json').read_text('utf8'))
         else:checks['legacy_producer_has_no_resource_events']=not resources
         checks['producer_passed']=producer_report['passed']
-        if args.trace_raccoon:checks['frozen_raccoon_events_exact']=raccoon==json.loads((args.producer/'raccoon-events.json').read_text('utf8'))
+        if args.trace_raccoon:
+            old=json.loads((args.producer/'raccoon-events.json').read_text('utf8'))
+            if args.audit_no_object_trace:
+                def core(values):
+                    result=[];last=None
+                    for v in values:
+                        item={k:x for k,x in v.items()if k not in ['frame','summons']}
+                        if item!=last:result.append(dict(frame=v['frame'],state=item));last=item
+                    return result
+                checks['core_raccoon_unchanged_without_object_trace']=core(raccoon)==core(old)
+                checks['object_observer_really_disabled']=not any(v.get('summons')for v in raccoon)
+            else:checks['frozen_raccoon_events_exact']=raccoon==old
     else:checks['all_requested_edits_apply_and_reset']=len(policy.samples)==len(cases)
     if args.gpu:checks['gpu_no_missing_visuals']=bool(window and window['frames_with_missing_visuals']==0)
     report=dict(passed=all(checks.values()),checks=checks,errors=errors,policy_error=policy_error,frames=frames,completed_settings=len(policy.samples)if not args.producer else producer_report['completed_settings'],settings_total=len(cases)if not args.producer else producer_report['settings_total'],plan_sha256=sha(out/'plan.json'),physical_sha256=sha(out/'physical.bin'),elapsed_seconds=time.monotonic()-started,window=window,original_state_or_pixels_compared=False,all_setting_choices_or_character_specific_settings_accepted=False)

@@ -1,8 +1,8 @@
 {
   "scope": "Mamizou original DamageLostRaccoon bindings and ShotRaccoonKO callers, excluding declaration tables and shared helper definitions",
-  "completed": 5,
+  "completed": 6,
   "total": 11,
-  "percentage": 45.45454545454545,
+  "percentage": 54.54545454545455,
   "paths": [
     {
       "file": 170,
@@ -56,7 +56,7 @@
       "file": 174,
       "function": 146,
       "entry": "SPShot_E2",
-      "status": "pending"
+      "status": "native_witness"
     },
     {
       "file": 174,
@@ -79,13 +79,15 @@
     "native_mamizou_taiko_lifecycle_20261211.json",
     "native_mamizou_karasaka_lifecycle_20261211.json",
     "native_mamizou_upC_center_lifecycle_20261211.json",
-    "native_mamizou_upC_high_lifecycle_20261211.json"
+    "native_mamizou_upC_high_lifecycle_20261211.json",
+    "native_mamizou_forwardC_lifecycle_20261211.json"
   ],
   "game_repair_candidates_attempted": 0,
   "verifier_findings": [
     "Initial pilot selected Hijiri rather than Mamizou; corrected physical grid navigation before acceptance.",
     "SPShot_E animation intentionally sets life=1; only actual nonpositive life followed by stock loss counts as hit destruction.",
-    "High up+C fixed-zero case now waits60 neutral updates after reset; immediate movement can precede practice stock override."
+    "High up+C fixed-zero case now waits60 neutral updates after reset; immediate movement can precede practice stock override.",
+    "SetObject diagnostic now delegates the concrete class method; all three failed observer installations retained. Frozen no-hook control preserves core actor/resource states."
   ],
   "new_phase_artifact_inventory": {
     "files": 253,

@@ -1,0 +1,37 @@
+{
+  "scope": "SetObject diagnostic installation audit; no game repair attempted",
+  "failures": [
+    {
+      "path": "artifacts\\mamizou-forwardC-pilot\\report.json",
+      "sha256": "aa92fb1833fed12d7d8b35313e28a5d01107e19554b57325de51f5b24b106256",
+      "errors": [
+        "the index 'SetObject' does not exist"
+      ],
+      "frames": 2171
+    },
+    {
+      "path": "artifacts\\mamizou-forwardC-lifecycle\\report.json",
+      "sha256": "2923ad9bd512e5658e297cd5d80714911821a452ceab5fbd12af72420b8e5917",
+      "errors": [
+        "the index 'SetObject' does not exist"
+      ],
+      "frames": 2171
+    },
+    {
+      "path": "artifacts\\mamizou-forwardC-late-observer\\report.json",
+      "sha256": "7ac7f157cb2d1b9ec95d9e83707381815e31937d96d84242c1e269adfcb617a7",
+      "errors": [
+        "the index 'SetObject' does not exist"
+      ],
+      "frames": 2171
+    }
+  ],
+  "root_cause": "SetObject lookup on instance succeeds, but assigning a class method through the instance fails. Module actor also does not export SetObject. Override the original concrete class method via getclass().SetObject <- closure, delegate original acall unchanged, retain only weak references.",
+  "source": "reference/SQUIRREL3/squirrel/sqclass.cpp:53",
+  "control_report": "artifacts\\mamizou-forwardC-observer-control\\report.json",
+  "control_report_sha256": "d4102886c5933896b698ebc9e6644495148452fc2d17b8941a502277ad6b61f1",
+  "control_passed": true,
+  "core_trajectory_exact": true,
+  "original_game_modified": false,
+  "production_game_code_changed": false
+}

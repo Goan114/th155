@@ -1,0 +1,6 @@
+[
+  {"page":2,"name":"player2","value":3},
+  {"page":2,"name":"difficulty","value":3},
+  {"page":0,"name":"mamizou","value":0,"combat":"mamizou_forwardC","soak_frames":3600},
+  {"page":0,"name":"mamizou","value":1,"combat":"mamizou_forwardC","settle_frames":60,"soak_frames":720}
+]

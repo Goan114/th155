@@ -9,7 +9,8 @@ def read(path):return json.loads(path.read_text('utf8'))
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--branch',choices=['neutral','taiko','karasaka','upC_center','upC_high'],default='neutral')
+    parser.add_argument('--branch',choices=['neutral','taiko','karasaka','upC_center','upC_high','forwardC'],default='neutral')
+    parser.add_argument('--observer-control',type=Path,help='Required for forwardC: frozen GPU run with SetObject observer disabled.')
     for name in ['producer','gpu','output']:parser.add_argument('--'+name,type=Path,required=True)
     a=parser.parse_args();p=a.producer;g=a.gpu
     report=read(p/'report.json');gpu=read(g/'report.json');plan=read(p/'plan.json');gp=read(g/'plan.json')
@@ -86,6 +87,17 @@ def main():
         motion=3031 if a.branch=='upC_center'else 3030
         checks['actual_attack_callback_consumes_one']=bool(drops)and all(d['before']['handler']and d['before']['motion']==motion and d['after']['damage']and d['before']['stock']-d['after']['stock']==1 for d in drops)
         checks['depleted_blocks_transform']=all(v.get('motion')not in[3030,3031]and not v.get('handler',False)for v in events if v.get('stock')==0)
+    if a.branch=='forwardC':
+        del checks['actual_attack_callback_consumes_one'];del checks['depletion_and_recovery_exact']
+        checks['actual_E2_damage_consumes_one']=bool(drops)and all(
+            not d['before']['handler']and not d['after']['handler']and d['before']['stock']-d['after']['stock']==1 and
+            d['after']['frame']==d['before']['frame']+1 and
+            any(s['kind']=='SPShot_E2'and s['motion']==6050 and s['life']<=0 and s['id']not in[t['id']for t in d['after']['summons']]for s in d['before']['summons'])for d in drops)
+        checks['E2_created_with_400_life']=any(s['kind']=='SPShot_E2'and s['life']==400 for v in events for s in v['summons'])
+        checks['depleted_blocks_transform']=all(v.get('motion')!=3050 and not v.get('summons')for v in events if v.get('stock')==0)
+        assert a.observer_control,'forwardC requires observer control'
+        control=read(a.observer_control/'report.json');cp=read(a.observer_control/'plan.json')
+        checks['observer_control_bound_and_passed']=control['passed']and not cp['object_trace_enabled']and sha(a.observer_control/'plan.json')==control['plan_sha256']and sha(a.observer_control/'physical.bin')==report['physical_sha256']and control['checks']['core_raccoon_unchanged_without_object_trace']
     sources={f'actor-definition-{i}.bin':sha(ROOT/f'build/prepared-resources/actor-definition-{i}.bin')for i in [169,170,171,174]}
     result=dict(passed=all(checks.values()),scope=__doc__,branch=a.branch,checks=checks,drops=drops,recoveries=recoveries,children=children,
         fixed_zero=dict(start=zero_lo,end=zero_hi,physical_C_pressed_updates=pressed),
@@ -100,6 +112,7 @@ def main():
             '174:27-28':'FallRaccoon uses motion5996, random take and velocity; ReleaseActor when IsScreen(100)',
             '174:131-133':'SPShot_E starts with life=600; subState invokes func when life<=0; func calls ShotRaccoonKO then ReleaseActor',
             '174:137':'SPShot_E keyAction intentionally assigns life=1; this alone is not a damage witness',
+            '174:142,146':'SPShot_E2 starts with life400 and motion6050; stateLabel calls ShotRaccoonKO then ReleaseActor at life<=0',
             '174:188-191':'SPShot_Taiko motion3079 parents to owner; on owner damage calls ShotRaccoonKO then func[0] to smoke and ReleaseActor'},
         production_game_code_changed=False,actor_or_damage_writes=False,original_complete_run_compared=False,
         same_original_Present=False,pixels=False,
@@ -107,7 +120,8 @@ def main():
             taiko='P0 master Mamizou airborne back+C Taiko under public CPU3; one actual parent-damage witness. Other ShotRaccoonKO callers and roles remain separate; no Taiko-specific depletion/revival witness.',
             karasaka='P0 master Mamizou down+C summon under public CPU3; one actual summon-damage witness, no player damage at consumption. Other summon variants, roles and summon-specific depletion remain separate.',
             upC_center='P0 master Mamizou up+C motion3031 under public CPU3; actual callback hit witness, not every positional combination or a separate full depletion loop.',
-            upC_high='P0 master Mamizou up+C motion3030 under public CPU3; actual callback hit witness, not every positional combination or a separate full depletion loop.')[a.branch],
+            upC_high='P0 master Mamizou up+C motion3030 under public CPU3; actual callback hit witness, not every positional combination or a separate full depletion loop.',
+            forwardC='P0 master Mamizou forward+C SPShot_E2 under public CPU3; two summon-damage witnesses and observer control. Other variants, roles and separate full depletion remain outside this run.')[a.branch],
             'Original compiled-script contract and two native backends; no whole retail execution/state or pixel pairing claimed.'],
         verifier_sha256=sha(Path(__file__)))
     write(a.output,result);print(json.dumps(dict(passed=result['passed'],checks=checks,drops=len(drops),children=len(children),recoveries=recoveries)))

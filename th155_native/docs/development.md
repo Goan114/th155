@@ -230,3 +230,19 @@ motion 3031／3030 的资源扣除及掉落对象退出，均通过 8184 更新�
 原脚本 4 处 DamageLostRaccoon 绑定及 7 处 ShotRaccoonKO 调用组成 11 项清单，
 目前有实际受击及窗口轨迹证据的为 5/11。该分母不是整个人物或全游戏完成率，
 每个已验收项也仅覆盖报告列明的角色侧、资源状态和操作见证。
+
+前+C 的 SPShot_E2 路径见 `native_mamizou_forwardC_lifecycle_20261211.json`。
+对象以 life400、motion6050 创建，两次实际攻击令其 life 非正，下一次对象更新
+扣资源并退出；生成的掉落对象、零资源限制和标题清理也通过。输入计划为
+`validation/practice-mamizou-forwardC-lifecycle.json`，qualifier 使用 `--branch forwardC`。
+
+这次需要对象 life 诊断，观测器在具体角色类上委托原 SetObject 方法，只保留弱引用。
+三个失败的安装保留在 `native_practice_object_observer_audit_20261211.json`：
+实例可读取方法，但不能用实例字段赋值覆盖类方法。修正发生在验证工具，未修改游戏逻辑。
+下面的无钩子对照使用同一物理输入，单独关闭 SetObject 诊断；角色、资源、场景轨迹
+与有钩子运行一致，报告也检查诊断确实关闭。forwardC qualifier 要求该对照通过。
+
+```powershell
+python -X utf8 tools/check_native_practice_settings.py --assets build/prepared-resources --driver bin/th155-native.exe --fixture profiles/default --producer artifacts/NEW-forwardC --audit-no-object-trace --gpu --output artifacts/NEW-forwardC-control --timeout 120
+python -X utf8 tools/qualify_native_mamizou_lifecycle.py --branch forwardC --producer artifacts/NEW-forwardC --gpu artifacts/NEW-forwardC-gpu --observer-control artifacts/NEW-forwardC-control --output evidence/NEW-forwardC.json
+```
