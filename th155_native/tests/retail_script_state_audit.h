@@ -1,6 +1,23 @@
 // Included inside the original observer's private namespace, after its raw-memory helpers.
 std::map<Word,std::vector<ScriptStateAudit::Field>> auditSchemas;
 std::map<Word,std::vector<ScriptStateAudit::Field>> auditAdapters;
+#ifdef TH155_AUDIT_VALUE_ARRAYS
+void audit_value_arrays(FILE* out,Word owner,int count,unsigned side,unsigned role){
+    const char* names[]=TH155_AUDIT_VALUE_ARRAYS;
+    for(unsigned j=0;names[j];++j){const Word slot=member(owner,names[j]);
+        if(slot && word(slot)!=arrayType){std::fprintf(out,"AUDIT_ERROR value_array_not_array %s\n",names[j]);continue;}
+        const Word array=slot?word(slot+4):0,begin=array?word(array+0x18):0,size=array?word(array+0x1c):0;
+        if(size>256){std::fprintf(out,"AUDIT_ERROR value_array_bound\n");continue;}
+        std::fprintf(out,"AUDIT_VALUES %d %u %u ",count,side,role);
+        for(const char* p=names[j];*p;++p)std::fprintf(out,"%02x",unsigned(static_cast<unsigned char>(*p)));
+        std::fprintf(out," %u %u",unsigned(slot!=0),size);
+        for(Word i=0;i<size;++i){Object value=object(begin+8*i);if(value.type==0x08010000)value=object(value.value+0x0c);
+            if(value.type==0x01000001)value.value=0;else if(!ScriptStateAudit::primitive(value.type)){value.type=0xffffffff;value.value=0;}
+            std::fprintf(out," %08x:%08x",value.type,value.value);
+        }std::fputc('\n',out);
+    }
+}
+#endif
 #if defined(TH155_AUDIT_ARRAY_WATCH) && TH155_AUDIT_ARRAY_WATCH
 struct ArrayChild {Word native,script,group;bool ended;};
 std::map<Word,std::vector<ArrayChild>> arrayChildren;
@@ -77,6 +94,9 @@ void audit_group(FILE* out,Word owner,Word native,int count,unsigned side,unsign
 void audit_actors(FILE* out,int count,Word actors[2][2]){
     for(unsigned side=0;side<2;++side)for(unsigned role=0;role<2;++role){
         const Word instance=word(actors[side][role]+0x78),cls=word(instance+0x1c);auto found=auditSchemas.find(cls);
+#ifdef TH155_AUDIT_VALUE_ARRAYS
+        audit_value_arrays(out,instance,count,side,role);
+#endif
 #if defined(TH155_AUDIT_GROUP_MOTION) && TH155_AUDIT_GROUP_MOTION>0
         audit_group(out,instance,actors[side][role],count,side,role);
 #endif

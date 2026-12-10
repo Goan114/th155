@@ -1,0 +1,36 @@
+{
+  "scope": "Bounded read-only declared array diagnostics and one-word negative validation.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "checks": {
+    "complete_native_retail_array_pair": true,
+    "one_timer_word_change_rejected": true
+  },
+  "paired_rows": 39648,
+  "paired_words": 29736,
+  "opaque_presence_words": 595,
+  "selected_arrays": [
+    "autoCount",
+    "preAutoCount",
+    "attackType",
+    "autoCancelLevel",
+    "autoAttackTimes",
+    "autoAttack"
+  ],
+  "record": "AUDIT_VALUES count side role hex_name declared length type:word...",
+  "reference_normalization": "Null is distinct from non-null opaque; reference pointers, identities and contents are never compared.",
+  "compiler": "VS2015 Update3 190024210 x86 /fp:strict",
+  "source_game_changes": 0,
+  "references": {
+    "artifacts\\koishi-auto-original\\full-values.json": "4f66ea08bc6c4575c4598c7f069142aaf9ac49863b2206c2b2dee03d78b786f9",
+    "artifacts\\koishi-auto-original\\qualification.json": "3155342a2a62055a75191138c10ddf37f72b9e3da0a1a2efb6e66e7960d8aa68",
+    "artifacts\\koishi-auto-verifier\\negative-values.json": "393f92579f4855a511a5087be333d137613aa9fa50bb29ef3f9b95906dd7dfa4",
+    "artifacts\\koishi-auto-instrumentation\\instrumentation-build.json": "3d7b90f371b958855b1807c8173cbe75a7b7895b398db91dca5d3185cd3d4f14"
+  },
+  "limits": [
+    "Default scalar digests treat arrays as opaque; these extra records separately validate selected array contents.",
+    "A closure/table entry normalized to opaque proves only non-null presence; queue callbacks still require actual motion/branch witnesses.",
+    "The partial comparison never passes complete acceptance; original Present duplicates must remain stable and complete actor/name keys are required."
+  ]
+}

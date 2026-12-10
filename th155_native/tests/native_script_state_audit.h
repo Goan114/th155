@@ -22,6 +22,23 @@ inline const SQObjectPtr* data_slot(SQInstance* instance,const char* name){
         if(sq_type(key)==OT_STRING && !std::strcmp(_stringval(key),name) && sq_type(index)==OT_INTEGER && _member_type(index)==MEMBER_TYPE_FIELD)return &instance->_values[_member_idx(index)];
     }return nullptr;
 }
+#ifdef TH155_AUDIT_VALUE_ARRAYS
+inline void value_arrays(SQInstance* owner,int count,unsigned side,unsigned role){
+    const char* names[]=TH155_AUDIT_VALUE_ARRAYS;
+    for(unsigned j=0;names[j];++j){const auto slot=data_slot(owner,names[j]);
+        if(slot && sq_type(*slot)!=OT_ARRAY){std::fprintf(stderr,"AUDIT_ERROR value_array_not_array %s\n",names[j]);continue;}
+        const unsigned size=slot?unsigned(_array(*slot)->Size()):0;
+        if(size>256){std::fprintf(stderr,"AUDIT_ERROR value_array_bound\n");continue;}
+        std::fprintf(stderr,"AUDIT_VALUES %d %u %u ",count,side,role);
+        for(const char* p=names[j];*p;++p)std::fprintf(stderr,"%02x",unsigned(static_cast<unsigned char>(*p)));
+        std::fprintf(stderr," %u %u",unsigned(slot!=nullptr),size);
+        for(unsigned i=0;i<size;++i){const auto& value=_realval(_array(*slot)->_values[i]);unsigned type=unsigned(sq_type(value)),bits=unsigned(_rawval(value));
+            if(type==0x01000001)bits=0;else if(!ScriptStateAudit::primitive(type)){type=0xffffffff;bits=0;}
+            std::fprintf(stderr," %08x:%08x",type,bits);
+        }std::fputc('\n',stderr);
+    }
+}
+#endif
 #if defined(TH155_AUDIT_ARRAY_WATCH) && TH155_AUDIT_ARRAY_WATCH
 struct ArrayChild {unsigned serial;std::weak_ptr<NativeActorVM::Instance> actor;bool ended;};
 inline std::map<SQInstance*,std::vector<ArrayChild>>& array_children(){static std::map<SQInstance*,std::vector<ArrayChild>> children;return children;}
@@ -109,6 +126,9 @@ inline SQInteger capture(HSQUIRRELVM v){
     HSQOBJECT raw;sq_getstackobj(v,2,&raw);if(sq_type(raw)!=OT_INSTANCE)return sq_throwerror(v,"audit expects an instance");
     SQInteger count,side,role;sq_getinteger(v,3,&count);sq_getinteger(v,4,&side);sq_getinteger(v,5,&role);
     auto instance=_instance(raw);auto cls=instance->_class;auto found=schemas().find(cls);
+#ifdef TH155_AUDIT_VALUE_ARRAYS
+      value_arrays(instance,int(count),unsigned(side),unsigned(role));
+#endif
 #if defined(TH155_AUDIT_GROUP_MOTION) && TH155_AUDIT_GROUP_MOTION>0
     group(v,instance,int(count),unsigned(side),unsigned(role));
 #endif

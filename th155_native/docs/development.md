@@ -1173,3 +1173,21 @@ python tools/qualify_native_jyoon_occult.py --air-swap --game D:/Touhou-project/
 ```powershell
 python tools/qualify_native_replay_scout.py --native artifacts/replay-scout-koishi-tenshi-native-terminal --gpu artifacts/replay-scout-koishi-tenshi-gpu --reference artifacts/replay-scout-koishi-tenshi-original --selection artifacts/replay-scout-selection10/plan.json --scalar-audit artifacts/replay-scout-koishi-tenshi-original/full-audit.json --instrumentation artifacts/jyoon-occult-instrumentation --output artifacts/NEW-koishi-tenshi-check.json
 ```
+
+## 原版／原生数组值只读观察
+
+`build_script_state_audit.cmd --value-array NAME`可重复选择声明数组，单数组上限256。
+`AUDIT_VALUES`逐项记录长度、声明存在、数字／布尔／null类型及原始字；非null引用
+统一为opaque，不比较进程地址，也不声称比较闭包身份或表内容。原版直接读内存，
+原生直接读VM槽，不调用VM、不持有跨更新强引用。只存在于诊断编译，正式程序不改。
+
+`compare_script_state_values.py`校验全部演员×所选数组的完整键集、声明和类型，
+原版重复Present必须稳定；部分捕获不予完整验收。`native_value_array_diagnostic_20261211.json`
+记录2/2验证：恋用例39648行／29736数组值精确一致；单独将计数761的preAutoCount[0]
+从120改121，准确拒绝1行，其他结构门槛仍通过。顶层标量摘要中的opaque数组不能
+替代这类内容验证。指针、闭包身份、嵌套表及析构仍不在本观察器结论内。
+
+```powershell
+tools\build_script_state_audit.cmd --value-array autoCount --value-array preAutoCount --value-array attackType --value-array autoCancelLevel --value-array autoAttackTimes --value-array autoAttack
+python tools/compare_script_state_values.py --native artifacts/koishi-auto-native/audit.txt --original artifacts/koishi-auto-original/retail-replay-state.tsv --build-report artifacts/koishi-auto-instrumentation/instrumentation-build.json --output artifacts/NEW-array-values.json
+```
