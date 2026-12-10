@@ -1,0 +1,28 @@
+{
+  "scope": "Kokoro physical controller and acceptance audit",
+  "game_implementation_modified": false,
+  "game_fix_candidates": 0,
+  "failed_control_candidates": 0,
+  "verification_tool_correction": {
+    "initial_issue": "Arbitrary pairs>=100 gate rejected 72 exact values from a change-only event stream with no differences.",
+    "correction": "Require every requested transition count and all three fields to bridge to live telemetry, plus earlier pre-transition state and no mismatches.",
+    "new_game_runs_for_correction": 0
+  },
+  "completed": 3,
+  "total": 3,
+  "pixels": false,
+  "inventory": {
+    "files": 78,
+    "bytes": 12288374,
+    "full_resource_copies": 0
+  },
+  "references": {
+    "tools\\check_native_mamizou_duel.py": "7e050fbb3f6458e4f1072177903b526d0943e0f202f1c861579a63bc01250547",
+    "tools\\qualify_native_kokoro_emotion.py": "88386f9ca665a6ae11f6835856b943735c3a72684037b4d668eb5dd1fda6aeee",
+    "evidence\\native_kokoro_emotion_20261211.json": "cee5f682e76fbaba7907ead20fb07bbced9e5fd09ca7d6077fd54f89c87e0994"
+  },
+  "limits": [
+    "Three selected normal skill transitions only; masks, UV contents, projectile hit/guard/cancel, same-emotion early return, emotion consumption, damage cleanup and spell interactions need separate evidence.",
+    "emotionChange and spellA_Charge stay at their default values in this case; no dynamic coverage is inferred for them."
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "scope": "Qualify three actual Kokoro emotion transitions, with full retail replay pairing.",
+  "passed": true,
+  "completed": 3,
+  "total": 3,
+  "percentage": 100.0,
+  "items": [
+    {
+      "id": "2",
+      "passed": true
+    },
+    {
+      "id": "0",
+      "passed": true
+    },
+    {
+      "id": "1",
+      "passed": true
+    }
+  ],
+  "checks": {
+    "complete_retail_pair": true,
+    "selected_characters": true,
+    "watch_inputs_bound": true,
+    "live_recording_GPU_pass": true,
+    "same_physical_inputs_and_observations": true,
+    "actual_ordinary_physical_inputs": true,
+    "actual_saved_replay_bound": true,
+    "live_fields_match_replay": true,
+    "current_resources": true,
+    "exactly_three_requested_changes": true
+  },
+  "transitions": [
+    {
+      "count": 761,
+      "before": -1,
+      "after": 2
+    },
+    {
+      "count": 953,
+      "before": 2,
+      "after": 0
+    },
+    {
+      "count": 1145,
+      "before": 0,
+      "after": 1
+    }
+  ],
+  "source_constructors": [
+    {
+      "function": 275,
+      "name": "SP_A_Init",
+      "emotion": 2,
+      "call_pc": 16
+    },
+    {
+      "function": 298,
+      "name": "SP_D_Init",
+      "emotion": 0,
+      "call_pc": 10
+    },
+    {
+      "function": 309,
+      "name": "SP_F_Init",
+      "emotion": 1,
+      "call_pc": 4
+    }
+  ],
+  "live_replay_field_pairs": 72,
+  "differences": [],
+  "original_watch_values": 3984,
+  "sources": {
+    "data/actor/kokoro.nut": {
+      "sha256": "4830a1270de868206aa1ff8742afd91774c68460bc32454a3f4a0ae939335bc0",
+      "prepared": [
+        "actor-definition-182.bin"
+      ]
+    },
+    "data/actor/kokoro_base.nut": {
+      "sha256": "083addf9c510ab6445cae157ea514910f95b396e45586f5f13205c793290f0b2",
+      "prepared": [
+        "actor-definition-183.bin"
+      ]
+    },
+    "data/actor/kokoro_init.nut": {
+      "sha256": "7231692fc8d6099a31b0c33c77fdd2dda6c6220e6261270f7f84ce0a70b13114",
+      "prepared": [
+        "actor-definition-181.bin"
+      ]
+    }
+  },
+  "references": {
+    "artifacts\\kokoro-emotion-original\\qualification.json": "6060e21b0a769972d1b8620daea42a7dc2c63fabaeffe1e1454b87fe2278b433",
+    "artifacts\\kokoro-emotion-original\\full-watch.json": "7073d50ec73f5d334220503a94fe4a2f023968d6b3f578ce180f51c7b134a139",
+    "artifacts\\kokoro-emotion-pilot\\report.json": "22e6691b29fc3b43f098b3d1c653923a82cf49127ea486b0e0a2e31bed7b99d5",
+    "artifacts\\kokoro-emotion-pilot\\states.json": "38031b259c56caf0bb00fe755def888911c4527b4ffea58a32a57bb3e30868f6",
+    "artifacts\\kokoro-emotion-pilot\\events.json": "e995f01299a0c9bc71cdffac9a7e46b5ee6999ad9e34df40e77f844aefbd663e",
+    "artifacts\\kokoro-emotion-recording\\report.json": "4cfb12f403b31bff21c028a35db0d57911aa90750ddeb502426db0c788e7c253",
+    "artifacts\\kokoro-emotion-recording\\plan.json": "3fccb4ae306f608b4ea88d810e353c23a003d90a7521c3737d0d8f3c6e2a5420",
+    "artifacts\\kokoro-emotion-recording\\recorded.rep": "dffd943b8233c9146e66d73dc550b5c14d8adae8beab209ac6f4e8bcfb487be6",
+    "artifacts\\kokoro-emotion-gpu\\report.json": "8f71e78c40e63c39c760c3d01c234a4b571d1b4f407dbd5b1d6262f1aa8a046b"
+  },
+  "verifier_sha256": "88386f9ca665a6ae11f6835856b943735c3a72684037b4d668eb5dd1fda6aeee",
+  "inventory": {
+    "files": 78,
+    "bytes": 12288374,
+    "full_resource_copies": 0
+  },
+  "game_fix_candidates": 0,
+  "pixels": false,
+  "whole_character_complete": false,
+  "limits": [
+    "Three selected normal skill transitions only; masks, UV contents, projectile hit/guard/cancel, same-emotion early return, emotion consumption, damage cleanup and spell interactions need separate evidence.",
+    "emotionChange and spellA_Charge stay at their default values in this case; no dynamic coverage is inferred for them."
+  ]
+}

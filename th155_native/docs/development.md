@@ -964,3 +964,24 @@ python tools/audit_native_effect_parameters.py --assets build/prepared-resources
 ```powershell
 python tools/qualify_native_replay_scout.py --native artifacts/replay-scout-kokoro-jyoon-native --gpu artifacts/replay-scout-kokoro-jyoon-gpu --reference artifacts/replay-scout-kokoro-jyoon-original --selection artifacts/replay-scout-selection08/plan.json --scalar-audit artifacts/replay-scout-kokoro-jyoon-original/full-audit.json --instrumentation artifacts/replay-scout-kokoro-jyoon-instrumentation --output artifacts/NEW-kokoro-jyoon-check.json
 ```
+
+## 心：三个正常技能的情绪变化
+
+`native_kokoro_emotion_20261211.json` 的三个变化3/3通过。
+物理选择狸猫／心，以前+C、无方向+C、上+C依次实际施放SP_A／SP_D／SP_F，
+emotion在战斗计数761由-1变2、953变0、1145变1，每段继续观察至少180次物理更新。
+3084次输入自然回标题，演员归零；冻结保存及正式GPU的状态／事件／物理输入一致。
+真实保存1328／1328双轨录像，再从正常录像菜单播放，原版自然返回后5312条演员
+记录、50464个队伍值及声明标量摘要全部一致，三字段3984个类型／原始值精确相同。
+逐次变化另与实时输入观测配对，源构造器及资源哈希也绑定原版。
+
+验收初稿任意要求至少100个事件值，但按变化记录的事件流仅72个相关值且没有差异。
+先修验收器为逐次变化及三个字段都须匹配、并有变化前状态，复用原始捕获通过；
+没有修改游戏实现。详情见 `native_kokoro_emotion_inspection_20261211.json`。
+同情绪重复调用、面具及UV内容、情绪消耗、受击清理和符卡交互不在本例结论内；
+emotionChange和spellA_Charge保持默认，也不计动态覆盖。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver artifacts/replay-scout-kokoro-jyoon-instrumentation/diagnostic-driver.exe --fixture profiles/default --output artifacts/NEW-kokoro-emotion --case kokoro-emotion --combat-frames 3200 --frames 6500
+python tools/qualify_native_kokoro_emotion.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/kokoro-emotion-pilot --recording artifacts/kokoro-emotion-recording --gpu artifacts/kokoro-emotion-gpu --native artifacts/kokoro-emotion-native --original artifacts/kokoro-emotion-original --output artifacts/NEW-emotion-check.json
+```
