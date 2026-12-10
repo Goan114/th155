@@ -1105,3 +1105,30 @@ python tools/qualify_native_jyoon_occult.py --game D:/Touhou-project/Game/th155-
 均为0且处于浏览器或标题，同时校验冻结控制器文件哈希。两个真实提前结束捕获
 被拒绝；使用 `--observer tools/observe_retail_stream_replay.py` 的完整尾段通过，
 既有B3流也通过兼容回归。原失败捕获保留，没有改报告或游戏实现来通过。
+
+## 女苑：自然超时与主人单独受击退出
+
+`native_jyoon_occult_exits_20261211.json`两项清单2/2通过，游戏实现未修改。
+两例都使用同一私有女苑选人存档、正常键盘／手柄输入、真实双轨录像和自然菜单
+播放；正式GPU逐更新与诊断原生轨迹一致，原版等待浏览器渐入完全结束才收尾。
+
+自然超时：计数774进入5300，781进入take1，856的子计时到75进入take2，869
+首次回5000；其后有正常5002等待动作，992恢复5000，再观察180更新。女苑全程
+9999生命且没有受击，紫苑全程100生命。1172更新录像中4688条演员、44536个
+队伍值、全声明标量、选定字段及1172条子对象槽位／姿态均与原版一致。
+
+主人单独受击：804进入5300，811进入take1；863女苑生命9999降至9749，紫苑
+仍100。864在子计时53时进入take2，877回5000，986最终回5000，再观察180更新。
+没有进入5100击落动作。1166更新录像中4664条演员、44308个队伍值、全声明标量、
+选定字段及1166条子对象槽位／姿态均与原版一致。观察事件与正式录像关键状态
+全部配对，不能把此前主人／紫苑同时受击的用例代替这条独立分支。
+
+两个控制配方首次即实际触发；0次游戏修复候选。包括被拒绝的轮询尾段捕获与复用
+诊断包，本阶段213文件、35257151字节，无整套资源副本及逐帧图像。地面所选分支
+通过不代表空中、离屏、角色切换、每枚发射物或对象析构／引用计数完整完成。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture artifacts/jyoon-occult-fixture/profile --output artifacts/NEW-jyoon-timeout --case jyoon-timeout --combat-frames 1600 --frames 4400
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture artifacts/jyoon-occult-fixture/profile --output artifacts/NEW-jyoon-owner --case jyoon-owner-hit --combat-frames 1600 --frames 4400
+python tools/qualify_native_jyoon_exits.py --fixture artifacts/jyoon-occult-fixture --game D:/Touhou-project/Game/th155-1.21b --output artifacts/NEW-jyoon-exits.json
+```
