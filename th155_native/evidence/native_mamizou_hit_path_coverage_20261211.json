@@ -88,7 +88,8 @@
     "native_mamizou_E3_entry_audit_20261211.json",
     "native_mamizou_alien_BC_lifecycle_20261211.json",
     "native_mamizou_alien_A_lifecycle_20261211.json",
-    "native_mamizou_spellA_original_replay_20261211.json"
+    "native_mamizou_spellA_original_replay_20261211.json",
+    "native_mamizou_grab_positive_original_20261211.json"
   ],
   "game_repair_candidates_attempted": 0,
   "verifier_findings": [
@@ -100,8 +101,8 @@
     "AlienA idle take0 has no hurt shape; active take1 has one. Charge-before-activation actual input produced the life1 to -99 hit, followed by180 neutral updates before title teardown."
   ],
   "new_phase_artifact_inventory": {
-    "files": 655,
-    "bytes": 280243706,
+    "files": 727,
+    "bytes": 289072407,
     "full_resource_tree_copies": 0,
     "shared_bank": "sandbox/replay-worker",
     "shared_original_bank": "sandbox/binaries",
@@ -112,5 +113,5 @@
   "completion_definition": "Processed static call sites: native hit witness OR original public entry proven inactive. These evidence kinds are reported separately.",
   "pending_trials": "native_mamizou_spellA_pending_20261211.json",
   "original_selected_replay_compared": true,
-  "original_scope": "One 3922-update input replay, read-only polling, no same-Present or pixels; SpellA special scripted grabs pending."
+  "original_scope": "Two natural original input replays (3922 and972 updates), read-only polling, no same-Present or pixels; SpellA special scripted grabs pending."
 }

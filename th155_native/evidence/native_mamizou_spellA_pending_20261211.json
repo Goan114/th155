@@ -53,10 +53,12 @@
     "Original PAK matches prepared actor PAT and script; native/Python readers agree on169163 metadata words.",
     "Callback active during takes3,4,5 where original hurt shapes are absent; take2 boundary has normal/object/grab invincibility flags.",
     "Original Marisa Update_Input also requires both actors centerStop squared<=1 and horizontal distance<=60 for grab. Long dash arrives after the spell starts rising; early A turns into dash attack1500. Walking approach produced real grab motion1800 but no successful throw/stock loss.",
-    "Cold original natural title/replay entry and return completed3922 updates. 654 paired team snapshots and857 Mamizou event snapshots match; original grab motion1800 during armed take3/4 has hitResult0 for12 sampled updates, stock4. Coordinate comparison is at six-significant-digit serialized precision."
+    "Cold original natural title/replay entry and return completed3922 updates. 654 paired team snapshots and857 Mamizou event snapshots match; original grab motion1800 during armed take3/4 has hitResult0 for12 sampled updates, stock4. Coordinate comparison is at six-significant-digit serialized precision.",
+    "Ordinary stance positive control now actually locks Mamizou in301 while Marisa is1802, then lowers life9449 to8472. Original complete972-update replay returns and matches162 paired team and165 actor samples, plus frozen GPU states/events. Generic grab is implemented; protected-window whiff is not a universal missing-grab artifact."
   ],
   "next": "Special scripted grab entry/callback reachability audit. Generic forward+A contact/SpellA window now has a real original witness; no game repair justified by this replay.",
   "game_repair_candidates_attempted": 0,
   "branch_completed": false,
-  "original_generic_grab_replay": "native_mamizou_spellA_original_replay_20261211.json"
+  "original_generic_grab_replay": "native_mamizou_spellA_original_replay_20261211.json",
+  "original_generic_grab_positive_control": "native_mamizou_grab_positive_original_20261211.json"
 }

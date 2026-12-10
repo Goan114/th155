@@ -7,6 +7,7 @@ import argparse,hashlib,json,os,struct,subprocess,time
 from pathlib import Path
 from idle_observer import Battle,TABLE,ARRAY,STRING
 from reaction_observer import scalar
+from replay_info import read_tracks
 
 
 def sha(path):
@@ -65,6 +66,9 @@ def main():
         row.update(count=count,state=g.integer(b[b'state'][2]),teams=teams);return row
     try:
         report['initial_files']={n:sha(Path('/game',n))for n in ['th155.exe','th155.pak','th155b.pak','system.dat','score.dat','config.ini','replay/phase1.rep']};save()
+        metadata,tracks=read_tracks(Path('/game/replay/phase1.rep').read_bytes())
+        assert len(tracks)==2 and len(tracks[0])==len(tracks[1])>0
+        report['expected_replay_updates']=len(tracks[0])
         def attach():
             nonlocal g
             if g is None:g=Battle()
@@ -103,7 +107,7 @@ def main():
                 except(OSError,KeyError,ValueError,AssertionError)as e:
                     if len(errors)<12:errors.append(repr(e))
                 time.sleep(.001)
-        report.update(passed=done and maximum>=3900,returned_browser_or_title=done,maxcount=maximum,samples=len(samples),
+        report.update(passed=done and maximum==report['expected_replay_updates'],returned_browser_or_title=done,maxcount=maximum,samples=len(samples),
             spellA_seen=any(v['teams'][0]['motion']==4000 for v in samples),polling_errors=errors,
             original_spellA_armed_samples=[v for v in samples if v['teams'][0]['motion']==4000 and v['teams'][0].get('event_getAttack_nonnull')])
         report['replay_file_unchanged']=sha(Path('/game/replay/phase1.rep'))==report['initial_files']['replay/phase1.rep'];report['passed']&=report['replay_file_unchanged']

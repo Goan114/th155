@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "scope": "Pair bounded read-only original polling with the exact native recording producer.",
+  "checks": {
+    "original_natural_playback_and_return": true,
+    "unchanged_recording": true,
+    "exact_producer_bound": true,
+    "original_EXE_pinned": true,
+    "same_prepared_tuple": true,
+    "two_actual_tracks": true,
+    "bounded_original_complete": true,
+    "observed_states_match": true,
+    "original_read_only": true,
+    "native_no_actor_or_outcome_writes": true,
+    "actual_grab_lock": true,
+    "actual_throw_damage_after_lock": true,
+    "resource_unchanged_and_handler_not_armed": true,
+    "frozen_gpu_states_and_events": true
+  },
+  "state_pairs": 162,
+  "event_pairs": 165,
+  "mismatches": [],
+  "armed_samples": 0,
+  "grab_samples": 3,
+  "grab_counts": [
+    812,
+    818,
+    824
+  ],
+  "case": "grab-control",
+  "producer": "artifacts\\mamizou-duel-grab-positive-control-final",
+  "original": "artifacts\\mamizou-grab-positive-original-wine",
+  "recording": "artifacts\\mamizou-duel-grab-positive-recording-final",
+  "original_report_sha256": "4ea57f251bdcc268b065ee7dd530f98c046d001207f358a293b84ba6671c4d50",
+  "original_samples_sha256": "8977d066f09b87896f64f709839441be379c995cc6cf2943980fb74e48506700",
+  "native_report_sha256": "e404718b95b1fffd914ab6ebd64580888d7571e18f6ae8f8e364ba8c4b983829",
+  "producer_offset": 1678,
+  "verifier_sha256": "0edf0bb08b8903ca6b9227c1fc6bf502b07a4e478b27369a7a55f641b28be150",
+  "coordinate_precision": "Equality after six-significant-digit serialization; no float-bit equivalence claim.",
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "callback_branch_closed": false,
+  "limits": [
+    "One natural original replay; polling samples are not every update.",
+    "Ordinary stance generic grab/throw positive control only; special scripted grabs remain unverified.",
+    "No actual DamageLostRaccoon callback firing in SpellA is claimed."
+  ]
+}

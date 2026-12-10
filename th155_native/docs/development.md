@@ -341,3 +341,14 @@ python tools/qualify_retail_mamizou_spellA.py --original artifacts/mamizou-spell
 
 容器退出后移除，原版共享输入只保留一套。阶段体积盘点记录在
 `native_mamizou_hit_path_coverage_20261211.json`，不新增整套资源目录。
+
+普通姿态成功抓取另有原版正对照
+`native_mamizou_grab_positive_original_20261211.json`：实际按键使魔理沙1802／
+狸猫301锁定，随后生命9449→8472。这里9449是先前普通攻击后的值，验收要求锁定后
+再次下降，不能拿先前伤害当投技伤害。完整972更新的原版自然录像及返回中，
+162个双方采样点、165个狸猫采样点匹配，窗口版状态和事件也完全匹配；没有像素声明。
+用 `check_native_mamizou_duel.py --case grab-control` 产生输入，成功锁定后等待实际
+扣血再保持180次中立更新并经暂停菜单回标题。冻结输入导出采用 `--save-frame 2650`，
+验收器增加 `--case grab-control --gpu artifacts/mamizou-duel-grab-positive-control-final-gpu`。
+原版观察器从实际录像轨道读取预期长度，短录像不再套用3922更新的固定门槛。
+这项正对照补齐普通抓取链条，并不关闭符卡A的特殊脚本抓取待核项。

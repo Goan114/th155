@@ -76,6 +76,8 @@ class Policy:
         self.spell_align=None;self.spell_charge=None;self.spell_started=False;self.spell_released=False
         self.spell_attack=spell_attack;self.spell_bound=False
         self.grab_stop=None
+        self.control_grab_seen=False
+        self.control_grab_life=None
 
     def decide(self,row):
         if row is None:return None
@@ -94,6 +96,17 @@ class Policy:
         if scene!='battle' or row['state']!=8:return 0,0
         if row['teams'][0]['master']!='mamizou':raise ValueError('Physical selection did not choose Mamizou')
         p,q=row['teams'];pkeys=pads=0
+        if self.case=='grab-control':
+            if q['motion']==1802 and p['motion']==301 and not self.control_grab_seen:
+                self.control_grab_seen=True;self.control_grab_life=p['life']
+            if self.control_grab_seen and p['life']<self.control_grab_life:
+                if self.success_at is None:self.success_at=frame
+                if frame-self.success_at>=180:self.returning=True
+                return 0,0
+            toward=2 if p['x']>q['x']else 1
+            if self.control_grab_seen:return 0,0
+            if abs(p['x']-q['x'])>45:return 0,toward
+            return 0,toward|(16 if frame%36<12 else 0)
         if self.previous is not None and row['stock']<self.previous['stock']:
             removed={v['id']:v['kind']for v in self.previous['targets']if v['id']not in{t['id']for t in row['targets']}}
             self.killed.update(removed.values())
@@ -164,7 +177,7 @@ class Policy:
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ['assets','driver','fixture','output']:p.add_argument('--'+n,type=Path,required=True)
-    p.add_argument('--case',choices=['aliens','spellA'],default='aliens');p.add_argument('--producer',type=Path)
+    p.add_argument('--case',choices=['aliens','spellA','grab-control'],default='aliens');p.add_argument('--producer',type=Path)
     p.add_argument('--targets',default='A,B,C',help='Alien families that stop the physical controller after observed resource loss.')
     p.add_argument('--spell-attack',choices=['charged','grab'],default='charged')
     p.add_argument('--save-frame',type=int,default=0,help='Save the actual live recorder at this physical update; no actor state loaded.')
