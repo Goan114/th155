@@ -1,0 +1,130 @@
+{
+  "scope": "Audit unsuccessful natural input recipes for Kasen occult owner damage, not a game implementation repair",
+  "completed": 0,
+  "total": 1,
+  "percentage": 0,
+  "condition": "Owner receives actual damage while occult projectile is live, followed by correct release",
+  "runs": [
+    {
+      "path": "artifacts\\kasen-owner-hit-early",
+      "flow_passed": true,
+      "frames": 4308,
+      "owner_damage_and_live_object_frames": [],
+      "accepted": false,
+      "physical_sha256": "4aea989b4b67c39d0802d2cb9aaf22289b2f48a30131e1c5d5a3f86ae8da939d",
+      "generator_sha256": "ce84f65dfd51797e8badfa467793e28d9fbb1d72d82864b691360af8d9781085"
+    },
+    {
+      "path": "artifacts\\kasen-owner-hit-neutral-shot",
+      "flow_passed": true,
+      "frames": 4308,
+      "owner_damage_and_live_object_frames": [],
+      "accepted": false,
+      "physical_sha256": "365ccfb4f01ade3407ec06ce47cc5bbc4624a3d14e32fc5c29bc2a10d5cd8b7a",
+      "generator_sha256": "43d0ae11d27403c9a31a5cc92a6afcf949061c2cb88bb132760dee6c5c1a6ef8"
+    },
+    {
+      "path": "artifacts\\kasen-owner-hit-pilot",
+      "flow_passed": true,
+      "frames": 4308,
+      "owner_damage_and_live_object_frames": [],
+      "accepted": false,
+      "physical_sha256": "eda3d7feeecf3ecf0a6b029fcadb286b82e761ae6626c0131aac70c0ab0c896d",
+      "generator_sha256": "d7d34b6199d572ea36713c271dfc4e5744bb1a1e1c1a85feca0cf1eea0e55301"
+    },
+    {
+      "path": "artifacts\\kasen-owner-hit-projectile-ahead",
+      "flow_passed": true,
+      "frames": 4308,
+      "owner_damage_and_live_object_frames": [],
+      "accepted": false,
+      "physical_sha256": "7adf4eb8ad97c1cb383bfb91728e4d0f76e11b0fda7ff246212322d92a7c3624",
+      "generator_sha256": "95df2a291ea735b673ae090b80649b93f01aac068864617c22360877b2544cf9"
+    },
+    {
+      "path": "artifacts\\kasen-owner-hit-ranged",
+      "flow_passed": true,
+      "frames": 4308,
+      "owner_damage_and_live_object_frames": [],
+      "accepted": false,
+      "physical_sha256": "539a8bc3fad49c8f48a07dd97e43c3d38e011050c91f2c74f1d18692d31d2a4b",
+      "generator_sha256": "3d7b0a9e969327881b858743cbd9f9dc6b398a1a9ac71a025c153dc964a58988"
+    },
+    {
+      "path": "artifacts\\kasen-owner-hit-short-delayed",
+      "flow_passed": true,
+      "frames": 4308,
+      "owner_damage_and_live_object_frames": [],
+      "accepted": false,
+      "physical_sha256": "b12a4609a803db922bc18d25759cd6b911086530ffa6ebfbd664933d17e4e836",
+      "generator_sha256": "900fbeaa587906636b6ed429eada17389ac4cca1b3e0418a9e02da07cbd5ee06"
+    },
+    {
+      "path": "artifacts\\kasen-owner-hit-short-shot",
+      "flow_passed": true,
+      "frames": 4308,
+      "owner_damage_and_live_object_frames": [],
+      "accepted": false,
+      "physical_sha256": "3d9f9ca08a5e2d5ed14d787b07bfa4dfe2739b2e38925bb394a16fc8dab5b803",
+      "generator_sha256": "5a8e3751741dc1e3cfa06681b9d4bcee02739fc35b2391f1484514e7a9bfab32"
+    },
+    {
+      "path": "artifacts\\kasen-owner-hit-shot",
+      "flow_passed": true,
+      "frames": 4308,
+      "owner_damage_and_live_object_frames": [],
+      "accepted": false,
+      "physical_sha256": "f7c5c72853548e793cf28d58dbc38330901811fce61a4bea47e14c1e9498279f",
+      "generator_sha256": "d3d15ec3e33408da819530e0fb573e255973f6cc6fb551f45ea9ef15ffe78e0b"
+    },
+    {
+      "path": "artifacts\\kasen-owner-hit-shot-early",
+      "flow_passed": true,
+      "frames": 4308,
+      "owner_damage_and_live_object_frames": [],
+      "accepted": false,
+      "physical_sha256": "60fca6052751f5d4e835e2eced9e3fa6d5c4ce87eb920f7ce65bb7bbe372caef",
+      "generator_sha256": "6010b2dca7646a85b589e5bb0fa827c394e62d719956e63742e26713061683e3"
+    },
+    {
+      "path": "artifacts\\kasen-owner-hit-timed-melee",
+      "flow_passed": false,
+      "frames": 14000,
+      "owner_damage_and_live_object_frames": [],
+      "accepted": false,
+      "physical_sha256": "b30613044710a645a5ae90874fe736fc9c41c043455229973dd6bfb4232352c7",
+      "generator_sha256": "06f6faf8ea88ecf5586932485562d12cf8b5ab4eac685f43cafa8866854b084a"
+    }
+  ],
+  "audits": [
+    {
+      "id": "physical_mapping",
+      "finding": "Observed native inputs b0/b1 and motions confirm button delivery; button labels alone do not prove a specific attack or collision."
+    },
+    {
+      "id": "feedback_granularity",
+      "finding": "Main policy feedback is sampled every six physical updates, so row-driven scheduling cannot resolve a one-update trade window."
+    },
+    {
+      "id": "prefix",
+      "finding": "Common eleven-confirm prefix continues after battle entry and causes a real opening exchange. Previous paired proofs include this actual input; new isolated recipes should stop menu confirms on observed battle entry."
+    },
+    {
+      "id": "private_timed_variant",
+      "finding": "The per-update experimental branch overrode return masks on null-feedback updates and failed to leave pause cleanly. Removed this branch; its failed trace is retained. No game runtime code changed."
+    }
+  ],
+  "original_source_contract": "kasen_shot.nut Shot_Okult function104: outbound child114 calls ReleaseActor if owner.IsDamage; child109/113 call func[0] for captured/return state. Requires real live-object owner-damage witness.",
+  "next_method": "Use a scene-aware neutral battle prefix and a P0 attack with an observed trajectory independent of a one-tick melee/capture race; preserve existing accepted recordings.",
+  "production_game_code_changed": false,
+  "game_repair_candidates": 0,
+  "original_pairing": false,
+  "same_Present": false,
+  "pixels": false,
+  "inventory": {
+    "files": 110,
+    "bytes": 41984172,
+    "full_resource_copies": 0
+  },
+  "goal_complete": false
+}

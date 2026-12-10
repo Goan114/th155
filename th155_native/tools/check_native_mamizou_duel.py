@@ -38,9 +38,11 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
   if(battle.team[1].master_name=="kasen" && (q.motion==2500 || q.motion==2501) && q.flag1)DuelProbe.kasen_object=q.flag1.weakref();
   local object=DuelProbe.kasen_object;
   event.kasen_object <- object?{motion=object.motion,take=object.keyTake,hitResult=object.hitResult,cancelCount=object.cancelCount,life=object.life,count=object.count,captured=object.flag3!=null}:null;
+  if(battle.team[1].master_name=="kasen")event.kasen_owner <- {motion=q.motion,damage=q.IsDamage(),life=q.team.life};
   foreach(v in targets)event.targets.append({id=v.id,kind=v.kind,motion=v.motion,life=v.life});
   if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,state=battle.state,count=battle.count,
    round=battle.round,win=clone battle.win,stock=a.raccoon,revive=a.revive,handler=event.handler,targets=targets,teams=[]};
+   row.kasen_object <- event.kasen_object;
    foreach(t in battle.team){local p=t.current;row.teams.append({master=t.master_name,slave=t.slave_name,
     role=p==t.master?"master":"slave",life=t.life,regain_life=t.regain_life,enable_regain=t.enable_regain,sp=t.sp,sp_max=t.sp_max,spell_active=t.spell_active,
     device=t.input.GetLastDevice(),x=p.x,y=p.y,direction=p.direction,motion=p.motion,free=p.IsFree(),damage=p.IsDamage(),
