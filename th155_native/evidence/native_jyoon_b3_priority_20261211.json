@@ -1,0 +1,36 @@
+{
+  "scope": "Paired B3 during the selected Jyoon occult ground context; ordinary partner change has priority in both implementations.",
+  "passed": true,
+  "completed": 1,
+  "total": 1,
+  "percentage": 100,
+  "ordinary_partner_change_count": 821,
+  "owner_motion": 3910,
+  "shion_motion": 5009,
+  "replay_sha256": "aafa8200534f539bcb7b835c738f69cc7de9445f35706abb2d3f8388f7763d6b",
+  "actor_rows": 3392,
+  "typed_team_values": 32224,
+  "child_present_rows": 848,
+  "references": {
+    "artifacts\\jyoon-b3-original\\qualification.json": "e135fdba5c77e6c766e300357f810642f5ae705356455858b30ed8a021bc6c72",
+    "artifacts\\jyoon-b3-original\\full-watch.json": "b3d444fe195de515d9f8f1d969548b7e99001e459e6799d49c59cc63ea853894",
+    "artifacts\\jyoon-b3-original\\full-child.json": "8509c9a134f5ceedccfa42109f3a6f39f97e439230a5ff192474fe899a225ddc",
+    "artifacts\\jyoon-b3-original\\full-audit.json": "bd408f19d32891ea8bdbfc24057f68856bd70c5a39874f3e46b344f773105c30",
+    "artifacts\\jyoon-b3-original\\comparison.json": "b18204909751affc71a7d8563ebf58a96f9637b1e4f0d4244d7b752934591ae9",
+    "artifacts\\jyoon-b3-original\\reference\\report.json": "2bd99d00964183d49ec75ce2863932cad8aa1cf880cc7b594105dc052221f122",
+    "artifacts\\jyoon-b3-recording\\report.json": "9ca9f1171413a8dda0844b2ab3de12b480b3a667d2842672305fe30aad278b1e",
+    "artifacts\\jyoon-b3-recording\\recorded.rep": "aafa8200534f539bcb7b835c738f69cc7de9445f35706abb2d3f8388f7763d6b",
+    "artifacts\\jyoon-b3-recording\\physical.bin": "70ef6a69440c64f9501108652e0a9f129d3e7c7729c96ab1f7916b4b530e1bf1"
+  },
+  "game_fix_candidates": 0,
+  "inventory": {
+    "files": 74,
+    "bytes": 13506951,
+    "full_resource_copies": 0
+  },
+  "limits": [
+    "Only the observed OP1000 ground context is accepted; this does not prove B3 is universally unreachable in the occult hold handler.",
+    "The source recording intentionally failed the active A+B teleport objective; its failed report is preserved.",
+    "No pixel comparison or full character/lifetime claim."
+  ]
+}
