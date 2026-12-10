@@ -650,3 +650,20 @@ python tools/qualify_native_replay_scout.py --native artifacts/replay-scout-usam
 
 选取评分、人物元数据、常量字段相同均不算动作入口或内部条件通过。历史覆盖
 与当前验收仍按各自有限清单报告，不相加为全游戏完成率。
+
+
+## 恋SP_D2强制抓取的命中门槛
+
+`native_koishi_grab_hit_gate_20261211.json`审查了狸猫符卡待办的一个候选入口，
+没有执行新的无效命中试探。原版koishi.nut的SP_D2_Init子闭包476明确检查
+flag5.arm.hitResult & 1后才调用target.DamageGrab_Common；原版HitActor
+向hitResult按位或2，无法让原本为0的结果满足玩家命中位1。因此不能把
+“伸手打中狸猫分身”等普通子对象事件直接当成本体强制抓取的触发证据。
+
+两个生效脚本与prepared payload逐字一致，报告钉住原版指令字；没有改游戏实现。
+此前已经存在玩家命中位、混合命中、其他抓取或强制伤害仍未排除，不能据此
+宣称整个符卡回调不可达或已还原完。狸猫特殊回调阶段仍10/11。
+
+```powershell
+python tools/audit_native_koishi_grab_hit_gate.py --game D:\Touhou-project\Game\th155-1.21b --assets build/prepared-resources --output artifacts/NEW-koishi-gate.json
+```

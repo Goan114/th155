@@ -1,0 +1,127 @@
+{
+  "passed": true,
+  "scope": "Audit whether a fresh child-object hit can satisfy Koishi SP_D2's player grab gate.",
+  "sources": {
+    "data/actor/koishi.nut": {
+      "sha256": "3721e97af5265c2459b66c30b6c5aa75b41f7d7aef112a96656acacd7e6a1a66",
+      "prepared": [
+        "actor-definition-158.bin"
+      ]
+    },
+    "data/script/battle/battle_on_hit.nut": {
+      "sha256": "252fe541bde7c67b29821631455744068201570a5376382a48c381140b17bceb",
+      "prepared": [
+        "actor-definition-43.bin",
+        "d51de161.bin"
+      ]
+    }
+  },
+  "player_hit_mask": 1,
+  "HitActor_OR_mask": 2,
+  "zero_then_child_hit_result": 2,
+  "fresh_child_hit_satisfies_grab": false,
+  "grab_gate_words": [
+    [
+      3719,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      9,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      9,
+      1,
+      1,
+      0
+    ],
+    [
+      2,
+      9,
+      1,
+      1,
+      0
+    ],
+    [
+      1,
+      2,
+      2,
+      0,
+      0
+    ],
+    [
+      2,
+      22,
+      1,
+      1,
+      0
+    ],
+    [
+      31,
+      30,
+      1,
+      0,
+      0
+    ]
+  ],
+  "child_hit_words": [
+    [
+      15,
+      4,
+      7,
+      8,
+      14
+    ],
+    [
+      1,
+      14,
+      8,
+      8,
+      0
+    ],
+    [
+      15,
+      9,
+      8,
+      8,
+      0
+    ],
+    [
+      2,
+      2,
+      9,
+      0,
+      0
+    ],
+    [
+      9,
+      22,
+      8,
+      8,
+      2
+    ],
+    [
+      6,
+      13,
+      255,
+      7,
+      8
+    ]
+  ],
+  "game_code_changed": false,
+  "SpellA_callback_firing_accepted": false,
+  "SpellA_callback_unreachable_proved": false,
+  "conclusion": "A fresh nonplayer-only contact adds bit2, so it cannot satisfy SP_D2 arm.hitResult &1. Do not schedule a child-only arm-hit trial as a player-capture witness.",
+  "limits": [
+    "Prior or mixed player-hit flags, other grabs and forced-damage routes remain unexcluded.",
+    "This is a source gate audit, not dynamic execution or full Koishi completion."
+  ],
+  "verifier_sha256": "8fcc372e2cf8e590eef60e819c2b327143ee98462ba1671c563b17ccce6d855d"
+}
