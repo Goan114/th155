@@ -282,3 +282,9 @@ python -X utf8 tools/qualify_native_mamizou_duel.py --producer artifacts/NEW-due
 
 运行报告的 passed 只判冷启动、流程、窗口轨迹和退出；受击是否通过必须再看 qualifier。
 当前控制器尚未使 A 受击，不能把所有外星人均生成或设备接入计成三种受击都通过。
+
+后续 A 已由 `native_mamizou_alien_A_lifecycle_20261211.json` 补齐：待机 take0
+没有受击框，攻击 take1 才有1个受击框。控制 P1 提前蓄力，随后实际前+A+B 激活
+外星人，命中后 life1→-99，下一次对象更新扣1并释放。成功后额外保留180次中立
+更新，确认掉落对象在战斗中自然退出，再通过暂停菜单回标题，避免把世界销毁当自然释放。
+4998更新与窗口版轨迹一致。复现采用 `--case aliens --targets A`，qualifier 用 `--required A`。

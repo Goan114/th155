@@ -65,10 +65,12 @@ def pad(mask,mapping):
 
 
 class Policy:
-    def __init__(self,opening,case,combat_frames):
+    def __init__(self,opening,case,combat_frames,required):
         self.opening=opening;self.case=case;self.combat_frames=combat_frames;self.start=None
         self.returning=False;self.done=False;self.killed=set();self.previous=None;self.last_pulse=-999
         self.until=0;self.keys=0;self.phase='start';self.cast=False
+        self.required=required;self.a_target=None;self.a_start=None
+        self.success_at=None
 
     def decide(self,row):
         if row is None:return None
@@ -92,19 +94,29 @@ class Policy:
             self.killed.update(removed.values())
             if self.case=='spellA'and self.previous['handler']:self.cast=True
         self.previous=row
-        if (self.case=='aliens'and self.killed=={'A','B','C'})or(self.case=='spellA'and self.cast):
-            self.returning=True;return 0,0
+        if (self.case=='aliens'and self.killed>=self.required)or(self.case=='spellA'and self.cast):
+            if self.success_at is None:self.success_at=frame
+            if frame-self.success_at>=180:self.returning=True
+            return 0,0
         forward=2 if p['direction']>0 else 1
         if self.case=='aliens':
             targets=row['targets'];target=next((v for v in targets if v['kind']not in self.killed),targets[0]if targets else None)
             if target:
-                side=1 if target['x']>=p['x']else-1;tx=target['x']+side*180;ty=360
+                side=1 if target['x']>=p['x']else-1;tx=target['x']+side*(300 if target['kind']=='A'else 180);ty=360
                 dx=tx-q['x'];dy=ty-q['y']
                 if target['life']>0:
                     if abs(dx)>22:pads|=2 if dx>0 else 1
-                    if abs(q['x']-target['x'])<270 and abs(dy)<65:
+                    if target['kind']!='A'and abs(q['x']-target['x'])<270 and abs(dy)<65:
                         pads|=64 if frame%120<12 else 32 if 40<=frame%120<70 else 0
-                if p['free']and frame-self.last_pulse>90 and (target['life']<=0 or(abs(dx)<45 and abs(dy)<65 and 2000<=q['motion']<4000)):
+                if target['kind']=='A':
+                    if self.a_target!=target['id']:self.a_target=target['id'];self.a_start=None
+                    if self.a_start is None and abs(dx)<45 and abs(dy)<65 and q['free']and p['free']:self.a_start=frame
+                    if self.a_start is not None:
+                        age=frame-self.a_start;pads=32 if age<96 else forward if age>=110 else 0
+                        if 110<=age<124 and p['free']and frame-self.last_pulse>90:
+                            self.keys=48|forward;self.until=frame+12;self.last_pulse=frame
+                        if age>300:self.a_start=None
+                elif p['free']and frame-self.last_pulse>90 and (target['life']<=0 or(abs(dx)<45 and abs(dy)<65 and 2000<=q['motion']<4000)):
                     self.keys=48|forward;self.until=frame+12;self.last_pulse=frame
             elif p['free']and frame-self.last_pulse>120:
                 self.keys=48;self.until=frame+12;self.last_pulse=frame
@@ -126,6 +138,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ['assets','driver','fixture','output']:p.add_argument('--'+n,type=Path,required=True)
     p.add_argument('--case',choices=['aliens','spellA'],default='aliens');p.add_argument('--producer',type=Path)
+    p.add_argument('--targets',default='A,B,C',help='Alien families that stop the physical controller after observed resource loss.')
     p.add_argument('--gpu',action='store_true');p.add_argument('--frames',type=int,default=14000)
     p.add_argument('--combat-frames',type=int,default=7200);p.add_argument('--timeout',type=int,default=120)
     p.add_argument('--workspace',type=Path,default=ROOT/'sandbox/replay-worker');a=p.parse_args()
@@ -139,7 +152,7 @@ def main():
     source=OBSERVER;old=None
     if a.producer:
         plan0=json.loads((a.producer/'plan.json').read_text());old=json.loads((a.producer/'report.json').read_text())
-        a.case=plan0['case']
+        a.case=plan0['case'];a.targets=plan0.get('target_families','A,B,C')
         assert sha(a.producer/'plan.json')==old['plan_sha256']and pins==plan0['fixture_sha256']and sha(a.assets/'manifest.json')==plan0['manifest_sha256']
         source=(a.producer/'observer.nut').read_text();assert sha(a.producer/'observer.nut')==plan0['observer_sha256']
         raw=(a.producer/'physical.bin').read_bytes();assert sha(a.producer/'physical.bin')==old['physical_sha256'];frames,pads=struct.unpack_from('<II',raw,8)
@@ -149,7 +162,7 @@ def main():
     (bank/'battle_host.nut').write_bytes(entry);(out/'entry.nut').write_bytes(entry);(out/'observer.nut').write_text(source,encoding='utf8');(out/'generator.py').write_bytes(Path(__file__).read_bytes())
     plan=dict(scope=__doc__,case=a.case,driver_sha256=sha(a.driver),manifest_sha256=sha(a.assets/'manifest.json'),fixture_sha256=pins,
         observer_sha256=sha(out/'observer.nut'),entry_sha256=sha(out/'entry.nut'),generator_sha256=sha(out/'generator.py'),
-        original_clock='16ms/update',keyboard_and_physical_pad=True,actor_device_or_outcome_writes=False,full_resource_copy=False,workspace=str(a.workspace),producer=str(a.producer)if a.producer else None)
+        target_families=a.targets,original_clock='16ms/update',keyboard_and_physical_pad=True,actor_device_or_outcome_writes=False,full_resource_copy=False,workspace=str(a.workspace),producer=str(a.producer)if a.producer else None)
     write(out/'plan.json',plan);start=time.monotonic();error=None;timed_out=[];complete=False;policy=None
     if a.producer:
         (out/'physical.bin').write_bytes(raw);cmd=[str(a.driver.resolve()),str(bank.resolve())]
@@ -158,7 +171,7 @@ def main():
         code=run.returncode;complete=True
     else:
         opening=make_inputs('vs_player',['down','down','down','down','right'],0)+[bytes(256)]*240
-        policy=Policy(len(opening),a.case,a.combat_frames);rows=[];mask=pmask=0
+        policy=Policy(len(opening),a.case,a.combat_frames,set(a.targets.split(',')));rows=[];mask=pmask=0
         with(out/'stdout.txt').open('wb')as stdout,(out/'stderr.txt').open('wb')as stderr:
             child=subprocess.Popen([str(a.driver.resolve()),str(bank.resolve()),'-'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=stderr,bufsize=0)
             def deadline():
