@@ -64,7 +64,7 @@ def main():
             actor['role']='master'if obj==master_obj else'slave'
             if b'chant'in master:
                 for key in [b'chant',b'sub_chant']:actor['master_'+key.decode()]=scalar(g,master[key])
-            for k in [b'chant',b'raccoon',b'revive',b'invinGrab',b'centerStop',b'hitResult',b'hitStopTime',b'damageStopTime']:
+            for k in [b'chant',b'raccoon',b'revive',b'invin',b'invinObject',b'invinGrab',b'centerStop',b'hitResult',b'hitStopTime',b'damageStopTime']:
                 if k in f:actor[k.decode()]=scalar(g,f[k])
             if b'event_getAttack'in f:actor['event_getAttack_nonnull']=g.pair(f[b'event_getAttack'])[0]!=0x01000001
             actor['life']=scalar(g,t[b'life']);actor['sp']=scalar(g,t[b'sp'])
@@ -72,6 +72,7 @@ def main():
                 actor[key.decode()]=scalar(g,t[key])
             if b'brokenDish'in f:
                 actor['brokenDish']=scalar(g,f[b'brokenDish']);actor['dishLevel']=scalar(g,f[b'dishLevel'])
+                actor['mp']=scalar(g,t[b'mp']);actor['op_stop']=scalar(g,t[b'op_stop'])
                 kind,array=g.pair(f[b'dish']);assert kind==ARRAY;data,total=g.pair(array+0x18);assert 0<=total<=6;plates=[]
                 for j in range(total):
                     kind,instance=g.pair(data+8*j)

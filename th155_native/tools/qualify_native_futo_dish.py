@@ -1,5 +1,5 @@
-"""Pair Futo plate creation, oldest eviction, charge breaks and cap10 with retail."""
-import argparse,json
+"""Pair selected natural Futo plate and occult branches with retail."""
+import argparse,bisect,json
 from pathlib import Path
 from actor_sprites import GameResources
 from closure import Closure
@@ -10,7 +10,23 @@ from check_native_story_flow import ROOT,sha
 def read(p):return json.loads(p.read_text('utf8'))
 
 
-def conditions(rows):
+def occult_conditions(rows):
+    starts=[i for i,r in enumerate(rows)if r['motion']==2501 and(i==0 or rows[i-1]['motion']!=2501)];checks={};witness=[]
+    for ordinal,target in enumerate([0,5,9,10]):
+        if ordinal>=len(starts):checks['occult_'+str(target)]=False;continue
+        start=starts[ordinal];stop=starts[ordinal+1]if ordinal+1<len(starts)else len(rows);segment=rows[start:stop]
+        end=next((i for i,r in enumerate(segment)if r['motion']not in [2501,2502]),len(segment)-1);body=segment[:end+1]
+        shots=[r for r in segment if r['shots']];families=sorted({p['motion']for r in shots for p in r['shots']});peak=max(r['invin']for r in body)
+        equal_invin=all(r['invin']==r['invinObject']for r in body)
+        if target==0:ok=not shots and any(r['motion']==2502 for r in body)and all(r['broken']==0 and r['mp']==body[0]['mp']for r in body)and peak==0
+        else:ok=families==([2508]if target==9 else[2509])and shots[0]['broken']==0 and any(r['broken']==0 for r in body)and(peak==0 if target==10 else peak>0)and min(r['mp']for r in body)<body[0]['mp']
+        checks['occult_'+str(target)]=segment[0]['broken']==target and equal_invin and ok
+        witness.append(dict(stock=target,start=segment[0]['count'],body_end=body[-1]['count'],families=families,first_shot=shots[0]['count']if shots else None,invin_peak_sampled=peak,mp_min=min(r['mp']for r in body)))
+    checks={k:v and len(starts)==4 for k,v in checks.items()};return checks,witness
+
+
+def conditions(rows,case='plate'):
+    if case=='occult':return occult_conditions(rows)
     ids=lambda r:[p['id']for p in r['plates']];evictions=[];breaks=[]
     for a,b in zip(rows,rows[1:]):
         old,new=ids(a),ids(b)
@@ -28,10 +44,12 @@ def conditions(rows):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--case',choices=['plate','occult'],default='plate')
     for name in ['game','assets','producer','gpu','recording','original','output']:p.add_argument('--'+name,type=Path,required=True)
     a=p.parse_args();native=read(a.producer/'report.json');gpu=read(a.gpu/'report.json');export=read(a.recording/'report.json');original=read(a.original/'report.json');plan=read(a.producer/'plan.json')
     cut=read(a.recording/'plan.json')['recording_save_frame'];states=[s for s in read(a.producer/'states.json')if s['scene']=='battle'and s['frame']<=cut]
     offsets={s['frame']-s['count']for s in states};assert len(offsets)==1;offset=offsets.pop();by_count={s['count']:s for s in states}
+    events=[e for e in read(a.producer/'events.json')if e['scene']=='battle'and e['frame']<=cut];frames=[e['frame']for e in events];object_pairs=0
     retail=[json.loads(l)for l in(a.original/'samples.jsonl').read_text().splitlines()];pairs=0;diff=[]
     for s in retail:
         if s['count']not in by_count:continue
@@ -48,14 +66,32 @@ def main():
             if q[key]!=n['futo'][nkey]:diff.append(dict(count=s['count'],field=key,original=q[key],native=n['futo'][nkey]))
         shape=lambda plates:[(p['motion'],p['take'])for p in plates]
         if shape(q['plates'])!=shape(n['futo']['plates']):diff.append(dict(count=s['count'],field='ordered plate motions/takes',original=shape(q['plates']),native=shape(n['futo']['plates'])))
+        if a.case=='occult':
+            for key in ['invin','invinObject','mp','op_stop']:
+                value=float(format(q[key],'.6g'))
+                if value!=n['futo'][key]:diff.append(dict(count=s['count'],field=key,original=value,native=n['futo'][key]))
+    if a.case=='occult':
+        for s in retail:
+            index=bisect.bisect_right(frames,s['count']+offset)-1
+            if index<0:continue
+            object_pairs+=1;e=events[index]['futo'];shape=lambda plates:sorted((p['motion'],p['take'])for p in plates)
+            if shape(s['objects'])!=shape(e['shots']):diff.append(dict(count=s['count'],field='occult live motion/take',original=shape(s['objects']),native=shape(e['shots'])))
     nr=[dict(count=s['count'],motion=s['teams'][1]['motion'],**s['futo'])for s in states]
     rr=[dict(count=s['count'],motion=s['teams'][1]['motion'],broken=s['teams'][1]['brokenDish'],plates=[dict(id=p['address'],motion=p['motion'],take=p['take'])for p in s['teams'][1]['plates']])for s in retail]
-    nk,nw=conditions(nr);ok,ow=conditions(rr);metadata,tracks=read_tracks((a.recording/'recorded.rep').read_bytes());r=GameResources(a.game);sources={}
+    if a.case=='occult':
+        for row,s in zip(rr,retail):
+            q=s['teams'][1];row.update({k:q[k]for k in ['invin','invinObject','mp','op_stop']});row['shots']=s['objects']
+    nk,nw=conditions(nr,a.case);ok,ow=conditions(rr,a.case);metadata,tracks=read_tracks((a.recording/'recorded.rep').read_bytes());r=GameResources(a.game);sources={}
     for name,prepared in [('futo_init.nut','actor-definition-121.bin'),('futo.nut','actor-definition-122.bin'),('futo_shot.nut','actor-definition-126.bin')]:
         raw=r.read('data/actor/'+name);assert raw==(a.assets/prepared).read_bytes();sources[name]=dict(prepared=prepared,sha256=sha(a.assets/prepared))
     c=Closure(r.read('data/actor/futo_shot.nut'));assert c.functions[16][0]==b'SetDish'and c.functions[24][0]==b'BreakDishCount'
     assert c.functions[16][2][39]==(6,2,4,0,0)and c.functions[16][2][40]==(19,29,4,3,2)
     assert c.functions[24][2][7]==(10,2,3,0,0)and c.functions[24][2][8]==(4,29,3,2,0)
+    if a.case=='occult':
+        player=Closure(r.read('data/actor/futo.nut'));assert player.functions[244][0]==b'Okult_Init'
+        assert player.functions[244][2][20][:2]==(4,2)and player.functions[244][2][32][:2]==(7,2)and player.functions[244][2][44][:2]==(10,2)
+        assert player.functions[248][2][2][:2]==(9,2)and player.functions[248][2][50][:2]==(0,2)
+        assert c.functions[83][0]==b'Shot_Okult'and c.functions[83][2][16][:2]==(9,2)
     checks=dict(native_flow=native['passed'],GPU_frozen_exact=gpu['passed']and gpu['checks']['frozen_states_exact']and gpu['checks']['frozen_events_exact'],
         export_frozen_exact=export['passed']and export['checks']['frozen_states_exact']and export['checks']['frozen_events_exact'],
         original_natural_return=original['passed']and original['returned_browser_or_title']and original['replay_file_unchanged'],
@@ -71,10 +107,11 @@ def main():
     rows=[dict(condition=k,native=nk[k],original=ok[k],paired=not diff)for k in nk];completed=sum(all(row[k]for k in ['native','original','paired'])for row in rows)
     files=[p for folder in [a.producer,a.gpu,a.recording,a.original]for p in folder.rglob('*')if p.is_file()]
     result=dict(passed=all(checks.values())and completed==len(rows),scope=__doc__,completed=completed,total=len(rows),percentage=100*completed/len(rows),checks=checks,rows=rows,
-        paired_samples=pairs,mismatches=diff,native_witness=nw,original_witness=ow,sources=sources,manifest_sha256=plan['manifest_sha256'],
+        paired_samples=pairs,object_pairs=object_pairs,case=a.case,mismatches=diff,native_witness=nw,original_witness=ow,sources=sources,manifest_sha256=plan['manifest_sha256'],
         producer=str(a.producer),gpu=str(a.gpu),recording=str(a.recording),original=str(a.original),original_report_sha256=sha(a.original/'report.json'),original_samples_sha256=sha(a.original/'samples.jsonl'),verifier_sha256=sha(Path(__file__)),
         inventory=dict(files=len(files),bytes=sum(p.stat().st_size for p in files),full_resource_copies=0),same_Present=False,pixels=False,whole_character_complete=False,normal_numbers_changed=False,
-        limits=['Only the listed plate lifecycle and counter conditions; no claim for all Futo skills, occult expenditure or team interruptions.','Polling is sampled. Actor identifiers are compared only within their own process for eviction; cross-process pairs use ordered motion/take.'])
+        limits=['Only explicitly listed conditions; no full-character, other skill or team-interruption completion.','Polling is sampled. Actor identifiers are compared only within their own process for eviction; cross-process pairs use ordered motion/take.'])
+    if a.case=='occult':result['limits'].append('Occult creation, stock reset, invincibility and resource trajectories only; special on-hit camera/hit-stop and all attack-ball combinations remain unverified.')
     a.output.write_bytes((json.dumps(result,indent=2)+'\n').encode());print(json.dumps({k:result[k]for k in ['passed','completed','total','paired_samples','mismatches']}));return 0 if result['passed']else 1
 
 

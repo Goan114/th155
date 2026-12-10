@@ -1,0 +1,177 @@
+{
+  "passed": true,
+  "scope": "Pair selected natural Futo plate and occult branches with retail.",
+  "completed": 4,
+  "total": 4,
+  "percentage": 100.0,
+  "checks": {
+    "native_flow": true,
+    "GPU_frozen_exact": true,
+    "export_frozen_exact": true,
+    "original_natural_return": true,
+    "actual_two_tracks": true,
+    "recording_bound": true,
+    "input_bound": true,
+    "plans_bound": true,
+    "current_resources": true,
+    "original_EXE_pinned": true,
+    "P0_never_attacks": true,
+    "substantial_pairs": true,
+    "observed_states_match": true,
+    "no_state_replacement": true
+  },
+  "rows": [
+    {
+      "condition": "occult_0",
+      "native": true,
+      "original": true,
+      "paired": true
+    },
+    {
+      "condition": "occult_5",
+      "native": true,
+      "original": true,
+      "paired": true
+    },
+    {
+      "condition": "occult_9",
+      "native": true,
+      "original": true,
+      "paired": true
+    },
+    {
+      "condition": "occult_10",
+      "native": true,
+      "original": true,
+      "paired": true
+    }
+  ],
+  "paired_samples": 898,
+  "object_pairs": 999,
+  "case": "occult",
+  "mismatches": [],
+  "native_witness": [
+    {
+      "stock": 0,
+      "start": 764,
+      "body_end": 842,
+      "families": [],
+      "first_shot": null,
+      "invin_peak_sampled": 0,
+      "mp_min": 1000
+    },
+    {
+      "stock": 5,
+      "start": 1664,
+      "body_end": 1712,
+      "families": [
+        2509
+      ],
+      "first_shot": 1682,
+      "invin_peak_sampled": 5,
+      "mp_min": 800
+    },
+    {
+      "stock": 9,
+      "start": 3344,
+      "body_end": 3392,
+      "families": [
+        2508
+      ],
+      "first_shot": 3362,
+      "invin_peak_sampled": 10,
+      "mp_min": 800
+    },
+    {
+      "stock": 10,
+      "start": 5180,
+      "body_end": 5228,
+      "families": [
+        2509
+      ],
+      "first_shot": 5198,
+      "invin_peak_sampled": 0,
+      "mp_min": 800
+    }
+  ],
+  "original_witness": [
+    {
+      "stock": 0,
+      "start": 764,
+      "body_end": 842,
+      "families": [],
+      "first_shot": null,
+      "invin_peak_sampled": 0,
+      "mp_min": 1000
+    },
+    {
+      "stock": 5,
+      "start": 1664,
+      "body_end": 1711,
+      "families": [
+        2509
+      ],
+      "first_shot": 1679,
+      "invin_peak_sampled": 5,
+      "mp_min": 800
+    },
+    {
+      "stock": 9,
+      "start": 3344,
+      "body_end": 3391,
+      "families": [
+        2508
+      ],
+      "first_shot": 3359,
+      "invin_peak_sampled": 10,
+      "mp_min": 800
+    },
+    {
+      "stock": 10,
+      "start": 5180,
+      "body_end": 5227,
+      "families": [
+        2509
+      ],
+      "first_shot": 5195,
+      "invin_peak_sampled": 0,
+      "mp_min": 800
+    }
+  ],
+  "sources": {
+    "futo_init.nut": {
+      "prepared": "actor-definition-121.bin",
+      "sha256": "b470df8ad643cc3273a2f54e2f7622e64f9000d7ad4e9719d7bada0f6116048d"
+    },
+    "futo.nut": {
+      "prepared": "actor-definition-122.bin",
+      "sha256": "2ce6d1d5c2cdec1946b0bdb82e030c073a961814d404908cb0e9d9ed59f0215f"
+    },
+    "futo_shot.nut": {
+      "prepared": "actor-definition-126.bin",
+      "sha256": "ed6c4a17bd5044a3b75d26689a552994987f4501c581ca68cd14961db0481b67"
+    }
+  },
+  "manifest_sha256": "acd7ce1d163a083908bea50e7660fa08add89ef9e7d563e611ecf06c73f8faa9",
+  "producer": "artifacts\\futo-occult-natural",
+  "gpu": "artifacts\\futo-occult-gpu",
+  "recording": "artifacts\\futo-occult-recording",
+  "original": "artifacts\\futo-occult-original",
+  "original_report_sha256": "b18f11ce0b50524334e3595a8b4a710676cdb7396822d94a1b334df9e08f1c17",
+  "original_samples_sha256": "e536ec9aceb83da9b6bc4342c4189e1ba5fa83c2e4de9c00fe3bf8efd2189b68",
+  "verifier_sha256": "88046278b780e347d4ea7bf6f48ea725ea9376e82477097e75426ad2a2752047",
+  "inventory": {
+    "files": 37,
+    "bytes": 24188427,
+    "full_resource_copies": 0
+  },
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "normal_numbers_changed": false,
+  "limits": [
+    "Only explicitly listed conditions; no full-character, other skill or team-interruption completion.",
+    "Polling is sampled. Actor identifiers are compared only within their own process for eviction; cross-process pairs use ordered motion/take.",
+    "Occult creation, stock reset, invincibility and resource trajectories only; special on-hit camera/hit-stop and all attack-ball combinations remain unverified."
+  ]
+}

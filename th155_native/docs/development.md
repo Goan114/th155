@@ -556,3 +556,32 @@ python tools/qualify_native_futo_dish.py --game D:\Touhou-project\Game\th155-1.2
 本清单不包含怪奇消耗、其他技能的盘子利用、搭档中断及回合重置，不能当布都
 全人物完成。轮询依旧不代表逐更新、同一Present或像素一致。初始／结束过渡
 空实例读取错误保留在原版报告中；稳定样本已配对。全部资源共用，没有新建整套bank。
+
+
+## 布都怪奇：空放、普通、九盘特殊及十盘分支
+
+`native_futo_occult_original_20261211.json`列四项，4/4通过。破盘数完全由实际
+普通B生成盘子及蓄力B破坏积累，依次获得0、5、9、10，未写角色字段。
+0进入2502空放失败，不生成怪奇对象且MP保持1000；5与10生成2509普通对象；
+9生成2508特殊对象。成功发射后破盘数清零、MP出现200消耗和正常恢复。
+原版Okult_Init在>=4时设10更新无敌，>=7改为15，>=10又清为0；
+采样时5／9的最大剩余计时为5／10，10则为0，不能把采样峰值当初始计时。
+
+原生7176物理更新完整回标题并释放演员；冻结GPU及保存版的状态／事件相同，
+没有缺失绘制通道。物理7068更新保存真实双轨5390更新录像，原版从标题
+自然播放并返回；898个双方状态样本和999个对象相关样本无差异。
+配对包括盘子有序姿态、破盘计数、无敌及对象无敌计时、MP与op_stop，以及
+怪奇对象2508／2509的存活姿态。源码及prepared定义逐字一致，正常数值未改。
+原生与原版采样的四次进入计数分别764、1664、3344、5180；
+公共六更新采样点1682、3362、5198的对象族及计数清零一致；原版较密的对象采样
+首次出现于1679、3359、5195，与原生逐变化事件中的生成计数相同。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-futo-occult --case futo-occult --frames 18000 --combat-frames 15000
+python tools/qualify_native_futo_dish.py --case occult --game D:\Touhou-project\Game\th155-1.21b --assets build/prepared-resources --producer artifacts/futo-occult-natural --gpu artifacts/futo-occult-gpu --recording artifacts/futo-occult-recording --original artifacts/futo-occult-original --output artifacts/NEW-futo-occult-check.json
+```
+
+共享验收器默认仍检查盘子清单，旧盘子数据4/4回归通过；新增--case occult
+独立选择怪奇清单。原版观察器仍只读进程，不执行VM方法或写内存。
+本组不证明九盘特殊对象实际命中后的镜头／停顿分支，不覆盖所有怪奇珠组合、
+受击中断和搭档组合；仍为轮询状态，非同一Present或像素验收。
