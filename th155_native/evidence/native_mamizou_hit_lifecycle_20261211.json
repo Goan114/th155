@@ -1,0 +1,220 @@
+{
+  "passed": true,
+  "scope": "Bounded physical Mamizou hit/resource/child-lifetime acceptance, not a retail match.",
+  "checks": {
+    "producer_passed": true,
+    "gpu_passed": true,
+    "input_and_plan_bindings": true,
+    "frozen_trajectory_exact": true,
+    "master_is_mamizou": true,
+    "CPU_is_public_difficulty3": true,
+    "initial_four": true,
+    "actual_attack_callback_consumes_one": true,
+    "depletion_and_recovery_exact": true,
+    "depleted_blocks_transform": true,
+    "fixed_zero_held_under_physical_C": true,
+    "hit_children_created_and_retired": true,
+    "title_teardown": true,
+    "shared_bank_only": true,
+    "immutable_script_tuple": true
+  },
+  "drops": [
+    {
+      "frame": 3951,
+      "before": {
+        "frame": 3940,
+        "stock": 4,
+        "children": [],
+        "handler": true,
+        "motion": 3010,
+        "scene": "battle",
+        "damage": 0,
+        "revive": 0
+      },
+      "after": {
+        "frame": 3951,
+        "stock": 3,
+        "children": [
+          494
+        ],
+        "handler": false,
+        "motion": 211,
+        "scene": "battle",
+        "damage": 2,
+        "revive": 0
+      }
+    },
+    {
+      "frame": 5028,
+      "before": {
+        "frame": 4994,
+        "stock": 3,
+        "children": [],
+        "handler": true,
+        "motion": 3010,
+        "scene": "battle",
+        "damage": 0,
+        "revive": 0
+      },
+      "after": {
+        "frame": 5028,
+        "stock": 2,
+        "children": [
+          891
+        ],
+        "handler": false,
+        "motion": 212,
+        "scene": "battle",
+        "damage": 2,
+        "revive": 0
+      }
+    },
+    {
+      "frame": 5188,
+      "before": {
+        "frame": 5186,
+        "stock": 2,
+        "children": [],
+        "handler": true,
+        "motion": 3010,
+        "scene": "battle",
+        "damage": 0,
+        "revive": 0
+      },
+      "after": {
+        "frame": 5188,
+        "stock": 1,
+        "children": [
+          923
+        ],
+        "handler": false,
+        "motion": 201,
+        "scene": "battle",
+        "damage": 1,
+        "revive": 0
+      }
+    },
+    {
+      "frame": 5784,
+      "before": {
+        "frame": 5762,
+        "stock": 1,
+        "children": [],
+        "handler": true,
+        "motion": 3010,
+        "scene": "battle",
+        "damage": 0,
+        "revive": 0
+      },
+      "after": {
+        "frame": 5784,
+        "stock": 0,
+        "children": [
+          1087
+        ],
+        "handler": false,
+        "motion": 212,
+        "scene": "battle",
+        "damage": 2,
+        "revive": 900
+      }
+    },
+    {
+      "frame": 6752,
+      "before": {
+        "frame": 6722,
+        "stock": 4,
+        "children": [],
+        "handler": true,
+        "motion": 3010,
+        "scene": "battle",
+        "damage": 0,
+        "revive": 0
+      },
+      "after": {
+        "frame": 6752,
+        "stock": 3,
+        "children": [
+          1236
+        ],
+        "handler": false,
+        "motion": 212,
+        "scene": "battle",
+        "damage": 2,
+        "revive": 0
+      }
+    }
+  ],
+  "recoveries": [
+    {
+      "start": 5784,
+      "end": 6684,
+      "exact_900_updates": true
+    }
+  ],
+  "children": [
+    {
+      "serial": 494,
+      "born": 3951,
+      "retired": 4038,
+      "before_trial_exit": true
+    },
+    {
+      "serial": 891,
+      "born": 5028,
+      "retired": 5075,
+      "before_trial_exit": true
+    },
+    {
+      "serial": 923,
+      "born": 5188,
+      "retired": 5210,
+      "before_trial_exit": true
+    },
+    {
+      "serial": 1087,
+      "born": 5784,
+      "retired": 5820,
+      "before_trial_exit": true
+    },
+    {
+      "serial": 1236,
+      "born": 6752,
+      "retired": 6799,
+      "before_trial_exit": true
+    }
+  ],
+  "fixed_zero": {
+    "start": 7296,
+    "end": 8004,
+    "physical_C_pressed_updates": 191
+  },
+  "updates": 8184,
+  "producer": "artifacts\\mamizou-hit-lifecycle",
+  "gpu": "artifacts\\mamizou-hit-lifecycle-gpu",
+  "source_sha256": {
+    "actor-definition-169.bin": "32dff944f67175d8976d89670125b99ad2627c0a82a1b62f0a1268443111108e",
+    "actor-definition-170.bin": "2d9458bea2876eef59d6662a0a611ca522e1340fc2a6b196fb205662f077fe85",
+    "actor-definition-171.bin": "5754cbe71fcfdd3ebe64beba0337cbbcc4a7a8e8cb26b6e660f9565a65d484ad",
+    "actor-definition-174.bin": "bcbde2b14e096c10b7803520043710191ae9d8332750f48b589fc742face74b8"
+  },
+  "source_contract": {
+    "171:1": "Lost_Raccoon(amount) subtracts and clamps at zero; empty sets revive=900; updates gauge",
+    "171:2": "DamageLostRaccoon consumes 1 and spawns CommonSmoke_Core + FallRaccoon",
+    "170:277": "SP_B_Init binds event_getAttack=DamageLostRaccoon and motion=3010",
+    "171:5": "Update_Normal decrements revive and restores stock=4 at zero, before MainLoopFirst",
+    "171:6": "rsv_k2 special branch requires raccoon>0",
+    "169:6": "practice fixed stock overrides only nonnegative practice resource; natural setting stays -1",
+    "174:27-28": "FallRaccoon uses motion5996, random take and velocity; ReleaseActor when IsScreen(100)"
+  },
+  "production_game_code_changed": false,
+  "actor_or_damage_writes": false,
+  "original_complete_run_compared": false,
+  "same_original_Present": false,
+  "pixels": false,
+  "limits": [
+    "P0 master Mamizou neutral C under public CPU3; other transformations, ShotRaccoonKO, slave/side2 remain separate.",
+    "Original compiled-script contract and two native backends; no whole retail execution/state or pixel pairing claimed."
+  ],
+  "verifier_sha256": "bd7ae615b77c8689980b29246936ad72dbf8f0b016a5c5d7bd5c044d699d5ba6"
+}

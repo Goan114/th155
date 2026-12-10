@@ -1,0 +1,84 @@
+"""Bounded physical Mamizou hit/resource/child-lifetime acceptance, not a retail match."""
+import argparse,bisect,json,struct
+from pathlib import Path
+from check_native_story_flow import ROOT,sha,write
+
+
+def read(path):return json.loads(path.read_text('utf8'))
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    for name in ['producer','gpu','output']:parser.add_argument('--'+name,type=Path,required=True)
+    a=parser.parse_args();p=a.producer;g=a.gpu
+    report=read(p/'report.json');gpu=read(g/'report.json');plan=read(p/'plan.json');gp=read(g/'plan.json')
+    samples=read(p/'settings-samples.json');events=read(p/'raccoon-events.json');states=read(p/'states.json')
+    natural,fixed=[s for s in samples if s['name']=='mamizou']
+    assert natural['expected']==0 and fixed['expected']==1
+    frames=[v['frame']for v in events]
+    def at(frame):return events[bisect.bisect_right(frames,frame)-1]
+    lo,hi=natural['trial_start'],natural['trial_end']
+    drops=[];previous=at(lo)
+    for v in events:
+        if lo<v['frame']<=hi and 'stock'in v:
+            if v['stock']<previous['stock']:drops.append(dict(frame=v['frame'],before=previous,after=v))
+            previous=v
+    empty=[v for v in events if lo<=v['frame']<=hi and v.get('stock')==0 and v.get('revive')==900]
+    recoveries=[]
+    for v in empty:
+        start=v['frame'];end=start+900
+        ok=end<=hi and all(at(start+i).get('stock')==0 and at(start+i).get('revive')==900-i for i in range(900))
+        ok=ok and at(end).get('stock')==4 and at(end).get('revive')==0
+        recoveries.append(dict(start=start,end=end,exact_900_updates=ok))
+    zero_lo,zero_hi=fixed['trial_start'],fixed['trial_end']
+    zero=[at(f)for f in range(zero_lo,zero_hi+1)]
+    ids={s for d in drops for s in d['after']['children']if s not in d['before']['children']}
+    children=[]
+    for serial in sorted(ids):
+        birth=next(v['frame']for v in events if serial in v['children'])
+        retirement=next((v['frame']for v in events if v['frame']>birth and serial not in v['children']),None)
+        children.append(dict(serial=serial,born=birth,retired=retirement,before_trial_exit=retirement is not None and retirement<hi))
+    data=(p/'physical.bin').read_bytes();n,pads=struct.unpack_from('<II',data,8)
+    assert data[:8]==b'TH155INP'and pads==0 and len(data)==16+n*256
+    from check_native_table import decode,data_only
+    code=data_only(decode(Path(plan['fixture'])/'system.dat'))[b'input'][b'key'][0][b'b2']
+    pressed=sum(data[16+(f-1)*256+code]!=0 for f in range(zero_lo,zero_hi+1))
+    checks=dict(
+        producer_passed=report['passed'],gpu_passed=gpu['passed'],
+        input_and_plan_bindings=sha(p/'physical.bin')==report['physical_sha256']==sha(g/'physical.bin') and sha(p/'plan.json')==report['plan_sha256'] and sha(g/'plan.json')==gpu['plan_sha256'],
+        frozen_trajectory_exact=gpu['checks']['frozen_state_trajectory_exact'] and events==read(g/'raccoon-events.json'),
+        master_is_mamizou=all(s['reset']['teams'][0]['master']=='mamizou'for s in samples),
+        CPU_is_public_difficulty3=natural['reset']['teams'][1]['actor']['cpuState'] and natural['reset']['teams'][1]['actor']['com_difficulty']==3,
+        initial_four=at(lo).get('stock')==4,
+        actual_attack_callback_consumes_one=len(drops)>=4 and all(d['before']['handler'] and d['before']['motion']==3010 and d['after']['damage'] and d['before']['stock']-d['after']['stock']==1 for d in drops),
+        depletion_and_recovery_exact=bool(recoveries)and all(r['exact_900_updates']for r in recoveries),
+        depleted_blocks_transform=all(v.get('motion')!=3010 and not v.get('handler',False)for v in events if v.get('stock')==0),
+        fixed_zero_held_under_physical_C=pressed>=120 and all(v.get('stock')==0 and v.get('revive')==0 for v in zero),
+        hit_children_created_and_retired=len(children)==len(drops)and all(c['before_trial_exit']for c in children),
+        title_teardown=states[-1]['scene']=='title'and events[-1]['scene']=='title'and events[-1]['live_count']==0 and not events[-1]['children'],
+        shared_bank_only=not plan['full_resource_copy']and not gp['full_resource_copy'],
+        immutable_script_tuple=all(sha(ROOT/'build/prepared-resources'/name)==digest for name,digest in {
+            'actor-definition-169.bin':'32dff944f67175d8976d89670125b99ad2627c0a82a1b62f0a1268443111108e',
+            'actor-definition-170.bin':'2d9458bea2876eef59d6662a0a611ca522e1340fc2a6b196fb205662f077fe85',
+            'actor-definition-171.bin':'5754cbe71fcfdd3ebe64beba0337cbbcc4a7a8e8cb26b6e660f9565a65d484ad'}.items()))
+    sources={f'actor-definition-{i}.bin':sha(ROOT/f'build/prepared-resources/actor-definition-{i}.bin')for i in [169,170,171,174]}
+    result=dict(passed=all(checks.values()),scope=__doc__,checks=checks,drops=drops,recoveries=recoveries,children=children,
+        fixed_zero=dict(start=zero_lo,end=zero_hi,physical_C_pressed_updates=pressed),
+        updates=report['frames'],producer=str(p),gpu=str(g),source_sha256=sources,
+        source_contract={'171:1':'Lost_Raccoon(amount) subtracts and clamps at zero; empty sets revive=900; updates gauge',
+            '171:2':'DamageLostRaccoon consumes 1 and spawns CommonSmoke_Core + FallRaccoon',
+            '170:277':'SP_B_Init binds event_getAttack=DamageLostRaccoon and motion=3010',
+            '171:5':'Update_Normal decrements revive and restores stock=4 at zero, before MainLoopFirst',
+            '171:6':'rsv_k2 special branch requires raccoon>0',
+            '169:6':'practice fixed stock overrides only nonnegative practice resource; natural setting stays -1',
+            '174:27-28':'FallRaccoon uses motion5996, random take and velocity; ReleaseActor when IsScreen(100)'},
+        production_game_code_changed=False,actor_or_damage_writes=False,original_complete_run_compared=False,
+        same_original_Present=False,pixels=False,
+        limits=['P0 master Mamizou neutral C under public CPU3; other transformations, ShotRaccoonKO, slave/side2 remain separate.',
+            'Original compiled-script contract and two native backends; no whole retail execution/state or pixel pairing claimed.'],
+        verifier_sha256=sha(Path(__file__)))
+    write(a.output,result);print(json.dumps(dict(passed=result['passed'],checks=checks,drops=len(drops),children=len(children),recoveries=recoveries)))
+    return 0 if result['passed']else 1
+
+
+if __name__=='__main__':raise SystemExit(main())

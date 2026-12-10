@@ -15,7 +15,7 @@ SETTINGS += [(2, name) for name in ['player2','difficulty','counter_mode','guard
 SETTINGS += [(3, 'macro_index')]
 
 OBSERVER = r'''
-::PracticeProbe <- {frame=0,apply=0,restart=0,options=null,lastResource=""};
+::PracticeProbe <- {frame=0,apply=0,restart=0,options=null,lastResource="",lastRaccoon=""};
 local initialize=vs.Initialize;
 vs.Initialize=function(param){local result=initialize.call(this,param);
  foreach(name in ["Apply","PracticeRestart"]){local method=battle[name],label=name;
@@ -33,6 +33,20 @@ vs.Initialize=function(param){local result=initialize.call(this,param);
 local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
 ::FontRenderPacket=function(){return GPU_MODE && PracticeProbe.frame%DRAW_EVERY==0?serialize():"[]";};
 ::AdvanceLocalBattle=function(l,r,f){Now+=16;++PracticeProbe.frame;local packet=advance(l,r,f),row=null;
+ if(TRACE_RACCOON){
+  local live=NativeActorHost.LiveActors(),children=[];
+  foreach(child in live)if(child.motion==5996)children.append(child.serial);
+  local event={frame=PracticeProbe.frame,scene=loop.GetCurrentScene()==vs?"battle":"other",children=children};
+  foreach(name,tag in {practice="practice",title="title",character_select="select"})if(name in menu && loop.GetCurrentScene()==menu[name])event.scene=tag;
+  if(loop.GetCurrentScene()==vs && "team"in battle && battle.team.len()==2){local a=battle.team[0].master;
+   if("raccoon"in a){event.stock <- a.raccoon;event.revive <- a.revive;event.damage <- a.IsDamage();
+    event.motion <- a.motion;event.handler <- a.event_getAttack==a.DamageLostRaccoon;}
+  }
+  if(event.scene!="battle")event.live_count <- live.len();
+  event.frame=0;local signature=json(event);event.frame=PracticeProbe.frame;
+  if(signature!=PracticeProbe.lastRaccoon){PracticeProbe.lastRaccoon=signature;
+   print("RACCOON_STATE "+json(event)+"\n");}
+ }
  if(loop.GetCurrentScene()==vs && "team"in battle && battle.team.len()==2){
   local t=battle.team[0],a=t.current,role=a==t.master?"master":"slave";
   local key=format("%d %d %d %s %d %d %d",t.mp,t.op,a.motion,role,a.IsAttack(),a.cancelLV,a.command.rsv_k3);
@@ -93,6 +107,9 @@ class PhysicalPolicy:
     def timed_keys(self,frame):
         if self.stage!='reset_wait' or self.action_start is None:return None
         case=self.cases[self.index]
+        if case.get('combat')=='mamizou_defense':
+            offset=frame-self.action_start
+            return 64 if offset%96<24 else 0
         if case.get('combat')!='shoot_tag':return None
         offset=frame-self.action_start
         return (32 if 600<=offset<660 else 0)|(130 if 611<=offset<624 else 128 if 1008<=offset<1020 else 0)
@@ -143,10 +160,10 @@ class PhysicalPolicy:
             return 0,False
         if self.stage=='reset_wait':
             if frame<self.wait:
-                if case.get('combat')in ['shoot','tag','shoot_tag']and scene=='battle':
+                if case.get('combat')in ['shoot','tag','shoot_tag','mamizou_defense']and scene=='battle':
                     if self.action_start is None:self.action_start=frame
                     offset=frame-self.action_start
-                    if case['combat']=='shoot_tag':
+                    if case['combat']in ['shoot_tag','mamizou_defense']:
                         self.hold=self.timed_keys(frame)
                     else:self.hold=(32 if offset<120 and offset%48<12 else 0)if case['combat']=='shoot'else(128 if offset in [0,252]else 0)
                     return self.hold,False
@@ -174,6 +191,7 @@ def main():
     p.add_argument('--frames',type=int,default=14000);p.add_argument('--timeout',type=int,default=240)
     p.add_argument('--workspace',type=Path,default=ROOT/'sandbox/replay-worker',help='One shared private resource bank; each invocation still starts a cold process.')
     p.add_argument('--trace-command-change',action='store_true',help='Diagnostic only: delegate and log original master command_change preconditions.')
+    p.add_argument('--trace-raccoon',action='store_true',help='Read-only stock/timer and motion-5996 child lifetime diagnostics.')
     args=p.parse_args();executed_source=Path(__file__).read_bytes();cases=json.loads(args.case_plan.read_text('utf8'))if args.case_plan else[dict(page=p,name=n)for p,n in SETTINGS]
     assert isinstance(cases,list)and cases and all(0<=v['page']<=3 and isinstance(v['name'],str)and v.get('soak_frames',108)>=108 for v in cases)
     if args.gpu and not args.producer:p.error('GPU verification requires frozen producer')
@@ -186,6 +204,7 @@ def main():
     if args.producer:
         plan0=json.loads((args.producer/'plan.json').read_text('utf8'));producer_report=json.loads((args.producer/'report.json').read_text('utf8'))
         args.trace_command_change=plan0.get('trace_command_change',False)
+        args.trace_raccoon=plan0.get('trace_raccoon',False)
         cases=[dict(page=v[0],name=v[1])if isinstance(v,list)else v for v in plan0['settings']]
         assert sha(args.producer/'generator.py')==plan0['generator_sha256']
         assert sha(args.producer/'plan.json')==producer_report['plan_sha256']
@@ -196,7 +215,7 @@ def main():
         (out/'physical.bin').write_bytes(physical)
     serializer=JSON_SERIALIZER
     clock=b'::Now <- 1000;NativeWindowHost.TimeMS <- function(){return Now;};NativeWindowHost.SleepMS <- function(ms){Now+=ms;};\n'
-    entry=clock+(args.assets/'battle_host.nut').read_bytes()+serializer.encode('ascii')+source.replace('GPU_MODE',str(args.gpu).lower()).replace('DRAW_EVERY',str(args.render_every)).replace('TRACE_COMMAND_CHANGE',str(args.trace_command_change).lower()).encode('ascii')
+    entry=clock+(args.assets/'battle_host.nut').read_bytes()+serializer.encode('ascii')+source.replace('GPU_MODE',str(args.gpu).lower()).replace('DRAW_EVERY',str(args.render_every)).replace('TRACE_COMMAND_CHANGE',str(args.trace_command_change).lower()).replace('TRACE_RACCOON',str(args.trace_raccoon).lower()).encode('ascii')
     (bank/'battle_host.nut').write_bytes(entry);(out/'entry.nut').write_bytes(entry);(out/'generator.py').write_bytes(executed_source)
     (out/'support.py').write_bytes((ROOT/'tools/native_practice_support.py').read_bytes())
     plan=dict(driver_sha256=sha(args.driver),manifest_sha256=sha(args.assets/'manifest.json'),fixture_sha256=pins,fixture=str(args.fixture.resolve()),entry_sha256=sha(out/'entry.nut'),generator_sha256=sha(out/'generator.py'),settings=cases,arrows=args.arrows,slave_arrows=args.slave_arrows,actor_scene_or_config_writes=False,original_methods_only_delegated=True,producer=str(args.producer)if args.producer else None,workspace=str(args.workspace.resolve()),full_resource_copy=False)
@@ -204,6 +223,7 @@ def main():
         shutil.copyfile(args.case_plan,out/'case-plan.json');plan['case_plan_sha256']=sha(out/'case-plan.json')
     plan['support_sha256']=sha(out/'support.py')
     plan['trace_command_change']=args.trace_command_change
+    plan['trace_raccoon']=args.trace_raccoon
     write(out/'plan.json',plan);started=time.monotonic();timed_out=[];policy_error=None;done=False
     if args.producer:
         command=[str(args.driver.resolve()),str(bank.resolve())]
@@ -252,6 +272,9 @@ def main():
     write(out/'options.json',options)
     resources=[json.loads(l[len('PRACTICE_RESOURCE '):])for l in text.splitlines()if l.startswith('PRACTICE_RESOURCE ')]
     write(out/'resource-events.json',resources)
+    if args.trace_raccoon:
+        raccoon=[json.loads(l[len('RACCOON_STATE '):])for l in text.splitlines()if l.startswith('RACCOON_STATE ')]
+        write(out/'raccoon-events.json',raccoon)
     (out/'assets').mkdir()
     for name in pins:shutil.copyfile(bank/name,out/'assets'/name)
     window=json.loads((out/'stdout.txt').read_text('ascii'))if args.gpu and returncode==0 else None
@@ -263,6 +286,7 @@ def main():
             checks['frozen_resource_events_exact']=resources==json.loads((args.producer/'resource-events.json').read_text('utf8'))
         else:checks['legacy_producer_has_no_resource_events']=not resources
         checks['producer_passed']=producer_report['passed']
+        if args.trace_raccoon:checks['frozen_raccoon_events_exact']=raccoon==json.loads((args.producer/'raccoon-events.json').read_text('utf8'))
     else:checks['all_requested_edits_apply_and_reset']=len(policy.samples)==len(cases)
     if args.gpu:checks['gpu_no_missing_visuals']=bool(window and window['frames_with_missing_visuals']==0)
     report=dict(passed=all(checks.values()),checks=checks,errors=errors,policy_error=policy_error,frames=frames,completed_settings=len(policy.samples)if not args.producer else producer_report['completed_settings'],settings_total=len(cases)if not args.producer else producer_report['settings_total'],plan_sha256=sha(out/'plan.json'),physical_sha256=sha(out/'physical.bin'),elapsed_seconds=time.monotonic()-started,window=window,original_state_or_pixels_compared=False,all_setting_choices_or_character_specific_settings_accepted=False)

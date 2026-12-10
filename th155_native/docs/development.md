@@ -182,3 +182,24 @@ python -X utf8 tools/check_native_story_mode_entries.py --assets build/prepared-
 GPU 重放从 producer 留存的 `verifier.py` 提取原观测脚本，避免新版增加字段后，
 把旧捕获的字段差异误报为游戏差异。旧开局记录已单独通过兼容检查，未将缺失的
 符卡观测字段计成新增验收。完成审查见 `evidence/native_mode_goal_audit_20261210.json`。
+
+## 狸猫受击资源与子对象生命周期
+
+`evidence/native_mamizou_hit_lifecycle_20261211.json` 验证 P0 主狸猫中立 C
+的受击分支。全部操作经实际键盘输入进入练习菜单，公开设置 CPU 与难度 3，
+资源保持自然档；没有写角色、伤害、资源或战斗结果。
+8184 次更新中观察到 5 次受击，每次扣 1 并生成一个 motion 5996 狸猫对象；
+4→0 后计时恰为 900 次更新，再恢复 4。五个对象均在战斗中退出，返回标题后
+LiveActors 为 0。固定零资源档仍实际按 C，但不进入中立 C 变身。
+
+```powershell
+python -X utf8 tools/check_native_practice_settings.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --case-plan validation/practice-mamizou-hit-lifecycle.json --arrows down,down,down,down,right --trace-raccoon --output artifacts/NEW-mamizou-hit --frames 12000 --timeout 120
+python -X utf8 tools/check_native_practice_settings.py --assets build/prepared-resources --driver bin/th155-native.exe --fixture profiles/default --producer artifacts/NEW-mamizou-hit --gpu --output artifacts/NEW-mamizou-hit-gpu --timeout 120
+python -X utf8 tools/qualify_native_mamizou_lifecycle.py --producer artifacts/NEW-mamizou-hit --gpu artifacts/NEW-mamizou-hit-gpu --output evidence/NEW-mamizou-hit.json
+```
+
+只读诊断冻结到 producer，GPU 冷启动重放逐条核对资源和对象事件。
+本次未发现实现差异，因此未修改游戏代码；它核对原版编译脚本契约和两个原生后端，
+没有宣称原版整场状态、同一 Present 或像素一致。其他变身、ShotRaccoonKO、
+副角色及另一侧仍是独立覆盖项。本轮四份精简目录共 62 文件、约 18.6 MiB，
+共享已有资源银行，没有新增完整资源目录。
