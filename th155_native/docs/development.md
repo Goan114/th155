@@ -81,6 +81,15 @@ WSL 挂载目录的临时 `ENODATA` 读取故障仅跳过本次 UI 采样，保�
 `--partial` 始终不判通过，仅供定位。首次闭环及输入指令重复注册修复见
 `evidence/native_input_command_registration_20261211.json`。
 
+该修复跳过原版 actor 模块初始化后重复执行的 `input_command.nut`，保留原始
+0..6 指令编号，减少每次输入更新中的重复模式匹配。`prepare_resources.py` 同步
+固定并生成修复后的宿主脚本；当前资源清单为
+`7bfe557887896a072bce2c19a373db500ff77566aabbbc589a3291fb2ba70f8d`。
+堇子／神子整场的32,224条摘要和6,452,856个声明槽位全部配对；随后狸猫／妹红
+整场31,500条摘要、6,181,875个槽位也通过，详见
+`evidence/native_replay_mamizou_mokou_scalars_20261211.json`。狸猫库存与恢复计时在
+后者始终为4和0，因此没有新增耗尽恢复或符卡受击回调的动态覆盖。
+
 ## 同一进程连续录像
 
 `tools/check_native_replay_sequence.py` 接收恰好三组 `--replay` 和 `--baseline`，
