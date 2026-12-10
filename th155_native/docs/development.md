@@ -262,3 +262,23 @@ motion4000 并绑定受击回调，但 CPU 未在该窗口命中；三种外星�
 待机与攻击中的 life 检查位置不同，后续应使用独立双方输入明确安排命中时机。
 `generate_native_match_inputs.py --second-player-pad` 已有独立设备输入编码可复用，
 但旧脚本使用整套 overlay，不能直接重跑；新用例须继续采用共享资源 Lease。
+
+独立双方输入现使用 `tools/check_native_mamizou_duel.py`，从自然 VS PLAYER
+选人进入 P0 狸猫／P1 魔理沙，实际设备为键盘 -1 和手柄0，无设备赋值 API 调用。
+`native_mamizou_alien_BC_lifecycle_20261211.json` 已验证 B、C 各两次受击：
+life 从200变为非正，下一次对象更新扣1并释放；4个掉落对象均退出，标题 LiveActors=0。
+9708 更新在窗口版重放逐条核对。原版整场状态／Present／像素仍未配对。
+
+外星人激活时会从 owner.alien 中移除，观测器因此保存弱引用继续跟踪，直到实际释放。
+仅观察 owner.alien 会把“离开待机列表”误当作对象消失，也会漏掉之后的受击 life 变化。
+所有观测只复制原始字段，不替换创建或伤害方法。控制器按6帧读状态，物理按键持续到
+下一次决策；旧的单帧脉冲试跑和一次误读不存在 key 字段的观测器均保留作工具排查记录。
+
+```powershell
+python -X utf8 tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --case aliens --output artifacts/NEW-duel --combat-frames 7200 --frames 14000 --timeout 120
+python -X utf8 tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-native.exe --fixture profiles/default --producer artifacts/NEW-duel --gpu --output artifacts/NEW-duel-gpu --timeout 120
+python -X utf8 tools/qualify_native_mamizou_duel.py --producer artifacts/NEW-duel --gpu artifacts/NEW-duel-gpu --required B,C --output evidence/NEW-duel-BC.json
+```
+
+运行报告的 passed 只判冷启动、流程、窗口轨迹和退出；受击是否通过必须再看 qualifier。
+当前控制器尚未使 A 受击，不能把所有外星人均生成或设备接入计成三种受击都通过。

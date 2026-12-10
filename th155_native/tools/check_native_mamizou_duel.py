@@ -1,0 +1,206 @@
+"""Cold VS PLAYER: actual keyboard + pad inputs; observers only copy primitive state."""
+import argparse,atexit,json,re,shutil,struct,subprocess,threading,time
+from pathlib import Path
+from check_native_story_flow import ROOT,sha,write
+from native_practice_support import make_inputs,JSON_SERIALIZER
+from native_replay_workspace import Lease
+from native_ui_replay_fixture import fresh_output
+
+OBSERVER=r'''
+::DuelProbe <- {frame=0,last="",chosen=null,watched=[],seen={}};
+local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
+::FontRenderPacket=function(){return GPU_MODE && DuelProbe.frame%120==0?serialize():"[]";};
+::AdvanceLocalBattle=function(l,r,f){Now+=16;++DuelProbe.frame;local packet=advance(l,r,f),top=loop.GetCurrentScene();
+ local scene=top==vs?"battle":"other";
+ foreach(name,tag in {title="title",character_select="select",pause="pause"})if(name in menu && top==menu[name])scene=tag;
+ local row=null,event={frame=DuelProbe.frame,scene=scene};
+ if(scene=="battle" && "team"in battle && battle.team.len()==2){local a=battle.team[0].master,targets=[];
+  if("alien"in a)foreach(object in a.alien)if(object){local id=NativeActorHost.Snapshot(object).id;
+   if(!(id in DuelProbe.seen)){DuelProbe.seen[id] <- true;
+    DuelProbe.watched.append({id=id,kind=object.motion==2505?"A":object.motion==2506?"B":"C",object=object.weakref()});}}
+  foreach(entry in DuelProbe.watched){local object=entry.object;
+   if(object){local native=NativeActorHost.Snapshot(object);
+    targets.append({id=entry.id,kind=entry.kind,motion=object.motion,life=object.life,x=object.x,y=object.y,
+      take=object.keyTake,hurt=native.hurt_shapes,registered=native.registered_shapes,flags=native.flags,group=native.group});}}
+  local children=[];foreach(v in NativeActorHost.LiveActors())if(v.motion==5996)children.append(v.serial);
+  event.stock <- a.raccoon;event.revive <- a.revive;event.motion <- a.motion;event.handler <- a.event_getAttack==a.DamageLostRaccoon;
+  event.damage <- a.IsDamage();event.children <- children;event.targets <- [];
+  foreach(v in targets)event.targets.append({id=v.id,kind=v.kind,motion=v.motion,life=v.life});
+  if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,state=battle.state,count=battle.count,
+   round=battle.round,stock=a.raccoon,revive=a.revive,handler=event.handler,targets=targets,teams=[]};
+   foreach(t in battle.team){local p=t.current;row.teams.append({master=t.master_name,slave=t.slave_name,
+    role=p==t.master?"master":"slave",life=t.life,sp=t.sp,sp_max=t.sp_max,spell_active=t.spell_active,
+    device=t.input.GetLastDevice(),x=p.x,y=p.y,direction=p.direction,motion=p.motion,free=p.IsFree(),damage=p.IsDamage(),
+    input={x=t.input.x,y=t.input.y,b0=t.input.b0,b1=t.input.b1,b2=t.input.b2,b3=t.input.b3}});}
+  }
+ }
+ else if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,pause=loop.pause_count};
+  if(scene=="pause"){row.cursor <- menu.pause.cursor_item.val;row.items <- menu.pause.item;row.state <- menu.pause.state;}
+  if(scene=="select"){local s=menu.character_select;row.selection <- [];
+   foreach(t in s.t){local method="other";foreach(n in ["SelectMaster","SelectColorMaster","SelectSpell","SelectSlave","SelectColorSlave","SelectEnd"])
+     if(t.state==s[n])method=n;
+    row.selection.append({method=method,master=t.cursor_master.val});}
+  }
+ }
+ if(scene=="title")event.live_count <- NativeActorHost.LiveActors().len();
+ event.frame=0;local signature=json(event);event.frame=DuelProbe.frame;
+ if(signature!=DuelProbe.last){DuelProbe.last=signature;print("DUEL_EVENT "+json(event)+"\n");}
+ if(row!=null)print("DUEL_STATE "+json(row)+"\n");
+ return GPU_MODE?packet:format("DUEL_STEP %d %s",DuelProbe.frame,json(row));
+};
+'''
+
+
+def pad(mask,mapping):
+    axes=[0]*8;buttons=bytearray(32);indices=[0,1,2,0,1,2,3,4,5,3,4,5,7,6,7,6]
+    for bit,name in [(1,'left'),(2,'right'),(4,'up'),(8,'down'),(16,'b0'),(32,'b1'),(64,'b2'),(128,'b3'),(256,'b4')]:
+        if not mask&bit:continue
+        code=mapping[name.encode()]
+        if 0<=code<32:buttons[code]=1
+        elif 768<=code<800:buttons[code-768]=1
+        elif 512<=code<528:
+            n=code-512;axes[indices[n]]=1000 if n<3 or 6<=n<9 or n in[13,14]else-1000
+        else:raise ValueError('Unbound pad action '+name)
+    return struct.pack('<8i',*axes)+buttons
+
+
+class Policy:
+    def __init__(self,opening,case,combat_frames):
+        self.opening=opening;self.case=case;self.combat_frames=combat_frames;self.start=None
+        self.returning=False;self.done=False;self.killed=set();self.previous=None;self.last_pulse=-999
+        self.until=0;self.keys=0;self.phase='start';self.cast=False
+
+    def decide(self,row):
+        if row is None:return None
+        frame=row['frame'];scene=row['scene']
+        if frame<=self.opening:return 0,0
+        if self.start is None and scene=='battle'and row['state']==8:self.start=frame
+        if self.start is not None and frame-self.start>=self.combat_frames:self.returning=True
+        if self.returning:
+            if scene=='title':self.done=True;return 0,0
+            if scene=='battle':return 512,0
+            if scene=='pause':
+                target=row['items'].index('ret_title')
+                return (16 if row['cursor']==target else 8 if row['cursor']<target else 4),0
+            return 16,0
+        if scene=='select':return 16,16
+        if scene!='battle' or row['state']!=8:return 0,0
+        if row['teams'][0]['master']!='mamizou':raise ValueError('Physical selection did not choose Mamizou')
+        p,q=row['teams'];pkeys=pads=0
+        if self.previous is not None and row['stock']<self.previous['stock']:
+            removed={v['id']:v['kind']for v in self.previous['targets']if v['id']not in{t['id']for t in row['targets']}}
+            self.killed.update(removed.values())
+            if self.case=='spellA'and self.previous['handler']:self.cast=True
+        self.previous=row
+        if (self.case=='aliens'and self.killed=={'A','B','C'})or(self.case=='spellA'and self.cast):
+            self.returning=True;return 0,0
+        forward=2 if p['direction']>0 else 1
+        if self.case=='aliens':
+            targets=row['targets'];target=next((v for v in targets if v['kind']not in self.killed),targets[0]if targets else None)
+            if target:
+                side=1 if target['x']>=p['x']else-1;tx=target['x']+side*180;ty=360
+                dx=tx-q['x'];dy=ty-q['y']
+                if target['life']>0:
+                    if abs(dx)>22:pads|=2 if dx>0 else 1
+                    if abs(q['x']-target['x'])<270 and abs(dy)<65:
+                        pads|=64 if frame%120<12 else 32 if 40<=frame%120<70 else 0
+                if p['free']and frame-self.last_pulse>90 and (target['life']<=0 or(abs(dx)<45 and abs(dy)<65 and 2000<=q['motion']<4000)):
+                    self.keys=48|forward;self.until=frame+12;self.last_pulse=frame
+            elif p['free']and frame-self.last_pulse>120:
+                self.keys=48;self.until=frame+12;self.last_pulse=frame
+            if frame<self.until:pkeys=self.keys
+        else:
+            dx=p['x']+p['direction']*85-q['x'];dy=p['y']-q['y']
+            if abs(dx)>18:pads|=2 if dx>0 else 1
+            if abs(dy)>25:pads|=8 if dy>0 else 4
+            ready=p['spell_active']or p['sp']>=p['sp_max']
+            if ready and p['free']and frame-self.last_pulse>120:
+                self.keys=96;self.until=frame+12;self.last_pulse=frame
+            if frame<self.until:pkeys=self.keys
+            if not ready or p['motion']==4000:
+                if abs(dx)<100 and abs(dy)<70:pads|=16 if frame%24<12 else 0
+        return pkeys,pads
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for n in ['assets','driver','fixture','output']:p.add_argument('--'+n,type=Path,required=True)
+    p.add_argument('--case',choices=['aliens','spellA'],default='aliens');p.add_argument('--producer',type=Path)
+    p.add_argument('--gpu',action='store_true');p.add_argument('--frames',type=int,default=14000)
+    p.add_argument('--combat-frames',type=int,default=7200);p.add_argument('--timeout',type=int,default=120)
+    p.add_argument('--workspace',type=Path,default=ROOT/'sandbox/replay-worker');a=p.parse_args()
+    if a.gpu and not a.producer:p.error('GPU requires frozen producer')
+    out=fresh_output(a.output);out.mkdir();lease=Lease(a.workspace,a.assets);atexit.register(lease.close);bank=lease.bank
+    pins={n:sha(a.fixture/n)for n in ['system.dat','score.dat']}
+    for n in pins:shutil.copyfile(a.fixture/n,bank/n)
+    from check_native_table import decode,data_only
+    config=data_only(decode(a.fixture/'system.dat'))[b'input'];keyboard=config[b'key'][0];padmap=config[b'pad'][1]
+    mapping=[(bit,keyboard[name.encode()])for bit,name in [(1,'left'),(2,'right'),(4,'up'),(8,'down'),(16,'b0'),(32,'b1'),(64,'b2'),(128,'b3')]]+[(512,1)]
+    source=OBSERVER;old=None
+    if a.producer:
+        plan0=json.loads((a.producer/'plan.json').read_text());old=json.loads((a.producer/'report.json').read_text())
+        a.case=plan0['case']
+        assert sha(a.producer/'plan.json')==old['plan_sha256']and pins==plan0['fixture_sha256']and sha(a.assets/'manifest.json')==plan0['manifest_sha256']
+        source=(a.producer/'observer.nut').read_text();assert sha(a.producer/'observer.nut')==plan0['observer_sha256']
+        raw=(a.producer/'physical.bin').read_bytes();assert sha(a.producer/'physical.bin')==old['physical_sha256'];frames,pads=struct.unpack_from('<II',raw,8)
+        assert raw[:8]==b'TH155INP'and pads==1 and len(raw)==16+frames*320
+    clock=b'::Now <- 1000;NativeWindowHost.TimeMS <- function(){return Now;};NativeWindowHost.SleepMS <- function(ms){Now+=ms;};\n'
+    entry=clock+(a.assets/'battle_host.nut').read_bytes()+JSON_SERIALIZER.encode()+source.replace('GPU_MODE',str(a.gpu).lower()).encode()
+    (bank/'battle_host.nut').write_bytes(entry);(out/'entry.nut').write_bytes(entry);(out/'observer.nut').write_text(source,encoding='utf8');(out/'generator.py').write_bytes(Path(__file__).read_bytes())
+    plan=dict(scope=__doc__,case=a.case,driver_sha256=sha(a.driver),manifest_sha256=sha(a.assets/'manifest.json'),fixture_sha256=pins,
+        observer_sha256=sha(out/'observer.nut'),entry_sha256=sha(out/'entry.nut'),generator_sha256=sha(out/'generator.py'),
+        original_clock='16ms/update',keyboard_and_physical_pad=True,actor_device_or_outcome_writes=False,full_resource_copy=False,workspace=str(a.workspace),producer=str(a.producer)if a.producer else None)
+    write(out/'plan.json',plan);start=time.monotonic();error=None;timed_out=[];complete=False;policy=None
+    if a.producer:
+        (out/'physical.bin').write_bytes(raw);cmd=[str(a.driver.resolve()),str(bank.resolve())]
+        cmd+=['--offscreen','--physical-inputs',str((out/'physical.bin').resolve()),'--frames',str(frames),'--render-every','120']if a.gpu else[str((out/'physical.bin').resolve())]
+        with(out/'stdout.txt').open('wb')as stdout,(out/'stderr.txt').open('wb')as stderr:run=subprocess.run(cmd,stdout=stdout,stderr=stderr,timeout=a.timeout)
+        code=run.returncode;complete=True
+    else:
+        opening=make_inputs('vs_player',['down','down','down','down','right'],0)+[bytes(256)]*240
+        policy=Policy(len(opening),a.case,a.combat_frames);rows=[];mask=pmask=0
+        with(out/'stdout.txt').open('wb')as stdout,(out/'stderr.txt').open('wb')as stderr:
+            child=subprocess.Popen([str(a.driver.resolve()),str(bank.resolve()),'-'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=stderr,bufsize=0)
+            def deadline():
+                if child.poll()is None:timed_out.append(True);child.kill()
+            timer=threading.Timer(a.timeout,deadline);timer.start()
+            try:
+                child.stdin.write(b'TH155INP'+struct.pack('<II',0,1))
+                for i in range(a.frames):
+                    keys=bytearray(256);physical_pad=0
+                    if i<len(opening):
+                        keys=opening[i];physical_pad=16 if i>640 and keys[44]else 0
+                    else:
+                        for bit,scan in mapping:
+                            if mask&bit:keys[scan]=128
+                        physical_pad=pmask
+                    data=bytes(keys)+pad(physical_pad,padmap);child.stdin.write(data)
+                    line=child.stdout.readline();stdout.write(line);m=re.fullmatch(rb'DUEL_STEP (\d+) (.*)\r?\n',line)
+                    if not m:break
+                    assert int(m[1])==i+1;rows.append(data)
+                    feedback=policy.decide(json.loads(m[2]))
+                    if feedback is not None:mask,pmask=feedback
+                    if policy.done:complete=True;break
+            except Exception as e:error=str(e)
+            finally:
+                try:child.stdin.close()
+                except BrokenPipeError:pass
+                child.wait();timer.cancel()
+        frames=len(rows);code=child.returncode;(out/'physical.bin').write_bytes(b'TH155INP'+struct.pack('<II',frames,1)+b''.join(rows))
+    text=(out/'stderr.txt').read_text('cp932',errors='replace');states=[json.loads(l[11:])for l in text.splitlines()if l.startswith('DUEL_STATE ')];events=[json.loads(l[11:])for l in text.splitlines()if l.startswith('DUEL_EVENT ')]
+    write(out/'states.json',states);write(out/'events.json',events);errors=re.findall(r'AN ERROR HAS OCCUR(?:E|RE)D \[([^\r\n]*)\]',text)
+    window=json.loads((out/'stdout.txt').read_text())if a.gpu and code==0 else None
+    updates=window['updates']if window else len((out/'stdout.txt').read_bytes().splitlines())
+    checks=dict(exit_zero=code==0,no_VM_error=not errors,all_updates=updates==frames,completed_flow=complete and not error and not timed_out,
+        title_teardown=bool(events)and events[-1]['scene']=='title'and events[-1]['live_count']==0,
+        fixture_unchanged=all(sha(a.fixture/n)==h for n,h in pins.items()))
+    if a.producer:
+        checks['frozen_states_exact']=states==json.loads((a.producer/'states.json').read_text());checks['frozen_events_exact']=events==json.loads((a.producer/'events.json').read_text())
+    if a.gpu:checks['gpu_no_missing']=window is not None and window['frames_with_missing_visuals']==0
+    report=dict(passed=all(checks.values()),checks=checks,errors=errors,policy_error=error,frames=frames,elapsed_seconds=time.monotonic()-start,
+        policy_killed=sorted(policy.killed)if policy else None,policy_spell_hit=policy.cast if policy else None,
+        plan_sha256=sha(out/'plan.json'),physical_sha256=sha(out/'physical.bin'),window=window,original_process_or_pixels_compared=False,hit_acceptance_not_implied_by_flow=True)
+    write(out/'report.json',report);lease.close();print(json.dumps({k:v for k,v in report.items()if k!='window'}));return 0 if report['passed']else 1
+
+
+if __name__=='__main__':raise SystemExit(main())

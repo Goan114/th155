@@ -1,0 +1,246 @@
+{
+  "passed": true,
+  "scope": "Qualify individually named Mamizou hit paths from independent-device natural VS runs.",
+  "completed": 2,
+  "total": 2,
+  "checks": {
+    "producer_flow": true,
+    "gpu_flow": true,
+    "all_requested_paths": true,
+    "current_tuple": true,
+    "bound_inputs_and_plans": true,
+    "exact_window_trajectory": true,
+    "independent_devices": true,
+    "selected_characters": true,
+    "no_game_or_device_writes": true,
+    "title_teardown": true
+  },
+  "rows": [
+    {
+      "kind": "B",
+      "passed": true,
+      "checks": {
+        "actual_hits": true,
+        "original_life": true,
+        "KO_next_update_and_one_per_target": true,
+        "fall_created_and_retired": true
+      },
+      "hits": [
+        {
+          "before": {
+            "frame": 3330,
+            "targets": [
+              {
+                "life": -700,
+                "motion": 2506,
+                "id": 196,
+                "kind": "B"
+              }
+            ],
+            "motion": 2501,
+            "children": [],
+            "handler": false,
+            "damage": 0,
+            "scene": "battle",
+            "stock": 4,
+            "revive": 0
+          },
+          "after": {
+            "frame": 3331,
+            "targets": [],
+            "motion": 2501,
+            "children": [
+              247
+            ],
+            "handler": false,
+            "damage": 0,
+            "scene": "battle",
+            "stock": 3,
+            "revive": 0
+          },
+          "lost": [
+            {
+              "life": -700,
+              "motion": 2506,
+              "id": 196,
+              "kind": "B"
+            }
+          ]
+        },
+        {
+          "before": {
+            "frame": 6574,
+            "targets": [
+              {
+                "life": -700,
+                "motion": 2506,
+                "id": 705,
+                "kind": "B"
+              }
+            ],
+            "motion": 2501,
+            "children": [],
+            "handler": false,
+            "damage": 0,
+            "scene": "battle",
+            "stock": 1,
+            "revive": 0
+          },
+          "after": {
+            "frame": 6575,
+            "targets": [],
+            "motion": 2501,
+            "children": [
+              735
+            ],
+            "handler": false,
+            "damage": 0,
+            "scene": "battle",
+            "stock": 0,
+            "revive": 900
+          },
+          "lost": [
+            {
+              "life": -700,
+              "motion": 2506,
+              "id": 705,
+              "kind": "B"
+            }
+          ]
+        }
+      ],
+      "fall_lifetimes": [
+        {
+          "serial": 247,
+          "born": 3331,
+          "retired": 3417
+        },
+        {
+          "serial": 735,
+          "born": 6575,
+          "retired": 6661
+        }
+      ]
+    },
+    {
+      "kind": "C",
+      "passed": true,
+      "checks": {
+        "actual_hits": true,
+        "original_life": true,
+        "KO_next_update_and_one_per_target": true,
+        "fall_created_and_retired": true
+      },
+      "hits": [
+        {
+          "before": {
+            "frame": 3802,
+            "targets": [
+              {
+                "life": -700,
+                "motion": 2507,
+                "id": 277,
+                "kind": "C"
+              }
+            ],
+            "motion": 2501,
+            "children": [],
+            "handler": false,
+            "damage": 0,
+            "scene": "battle",
+            "stock": 3,
+            "revive": 0
+          },
+          "after": {
+            "frame": 3803,
+            "targets": [],
+            "motion": 2501,
+            "children": [
+              308
+            ],
+            "handler": false,
+            "damage": 0,
+            "scene": "battle",
+            "stock": 2,
+            "revive": 0
+          },
+          "lost": [
+            {
+              "life": -700,
+              "motion": 2507,
+              "id": 277,
+              "kind": "C"
+            }
+          ]
+        },
+        {
+          "before": {
+            "frame": 5487,
+            "targets": [
+              {
+                "life": -700,
+                "motion": 2507,
+                "id": 512,
+                "kind": "C"
+              }
+            ],
+            "motion": 2501,
+            "children": [],
+            "handler": false,
+            "damage": 0,
+            "scene": "battle",
+            "stock": 2,
+            "revive": 0
+          },
+          "after": {
+            "frame": 5488,
+            "targets": [],
+            "motion": 2501,
+            "children": [
+              543
+            ],
+            "handler": false,
+            "damage": 0,
+            "scene": "battle",
+            "stock": 1,
+            "revive": 0
+          },
+          "lost": [
+            {
+              "life": -700,
+              "motion": 2507,
+              "id": 512,
+              "kind": "C"
+            }
+          ]
+        }
+      ],
+      "fall_lifetimes": [
+        {
+          "serial": 308,
+          "born": 3803,
+          "retired": 3888
+        },
+        {
+          "serial": 543,
+          "born": 5488,
+          "retired": 5572
+        }
+      ]
+    }
+  ],
+  "frames": 9708,
+  "producer": "artifacts\\mamizou-duel-active-targets",
+  "gpu": "artifacts\\mamizou-duel-active-targets-gpu",
+  "source_sha256": {
+    "actor-definition-169.bin": "32dff944f67175d8976d89670125b99ad2627c0a82a1b62f0a1268443111108e",
+    "actor-definition-170.bin": "2d9458bea2876eef59d6662a0a611ca522e1340fc2a6b196fb205662f077fe85",
+    "actor-definition-171.bin": "5754cbe71fcfdd3ebe64beba0337cbbcc4a7a8e8cb26b6e660f9565a65d484ad",
+    "actor-definition-174.bin": "bcbde2b14e096c10b7803520043710191ae9d8332750f48b589fc742face74b8"
+  },
+  "original_full_process_compared": false,
+  "same_original_Present": false,
+  "pixels": false,
+  "limits": "P0 master Mamizou, P1 Marisa, each named family and observed hit timings only; not a whole-character or original-process acceptance.",
+  "verifier_sha256": "fe6c713b08e9b2a1c2ca15c377c89d3aa3c9cffc20f16ee7848dcac54e7a84a2"
+}
