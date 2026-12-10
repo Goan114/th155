@@ -7,7 +7,11 @@ from native_replay_workspace import Lease
 from native_ui_replay_fixture import fresh_output
 
 OBSERVER=r'''
-::DuelProbe <- {frame=0,last="",chosen=null,watched=[],seen={}};
+::DuelProbe <- {frame=0,last="",chosen=null,watched=[],seen={},portraits=0};
+local resourceFile=dofile;
+::dofile=function(path,environment=null){local value=environment==null?resourceFile.call(this,path):resourceFile.call(this,path,environment);
+ if(path.find("/result-portrait-")==0){++DuelProbe.portraits;print("DUEL_PORTRAIT "+json({frame=DuelProbe.frame,path=path})+"\n");}
+ return value;};
 local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
 ::FontRenderPacket=function(){return GPU_MODE && DuelProbe.frame%120==0?serialize():"[]";};
 ::AdvanceLocalBattle=function(l,r,f){Now+=16;++DuelProbe.frame;local packet=advance(l,r,f),top=loop.GetCurrentScene();
@@ -22,14 +26,17 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
    if(object){local native=NativeActorHost.Snapshot(object);
     targets.append({id=entry.id,kind=entry.kind,motion=object.motion,life=object.life,x=object.x,y=object.y,
       take=object.keyTake,hurt=native.hurt_shapes,registered=native.registered_shapes,flags=native.flags,group=native.group});}}
-  local children=[];foreach(v in NativeActorHost.LiveActors())if(v.motion==5996)children.append(v.serial);
+  local children=[],kasenShots=[];foreach(v in NativeActorHost.LiveActors()){
+   if(v.motion==5996)children.append(v.serial);
+   if(v.motion==2509)kasenShots.append({serial=v.serial,take=v.take});}
   event.stock <- a.raccoon;event.revive <- a.revive;event.motion <- a.motion;event.handler <- a.event_getAttack==a.DamageLostRaccoon;
   event.damage <- a.IsDamage();event.take <- a.keyTake;event.hurt <- NativeActorHost.Snapshot(a).hurt_shapes;event.flagState <- a.flagState;
   event.invinGrab <- a.invinGrab;event.centerStop <- a.centerStop;
   event.children <- children;event.targets <- [];
+  event.kasen_shots <- kasenShots;
   foreach(v in targets)event.targets.append({id=v.id,kind=v.kind,motion=v.motion,life=v.life});
   if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,state=battle.state,count=battle.count,
-   round=battle.round,stock=a.raccoon,revive=a.revive,handler=event.handler,targets=targets,teams=[]};
+   round=battle.round,win=clone battle.win,stock=a.raccoon,revive=a.revive,handler=event.handler,targets=targets,teams=[]};
    foreach(t in battle.team){local p=t.current;row.teams.append({master=t.master_name,slave=t.slave_name,
     role=p==t.master?"master":"slave",life=t.life,sp=t.sp,sp_max=t.sp_max,spell_active=t.spell_active,
     device=t.input.GetLastDevice(),x=p.x,y=p.y,direction=p.direction,motion=p.motion,free=p.IsFree(),damage=p.IsDamage(),
@@ -39,15 +46,16 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
  else if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,pause=loop.pause_count};
   if(scene=="pause"){row.cursor <- menu.pause.cursor_item.val;row.items <- menu.pause.item;row.state <- menu.pause.state;}
   if(scene=="select"){local s=menu.character_select;row.selection <- [];
+   row.character_names <- character_name;row.character_map <- s.character_map_current;
    foreach(t in s.t){local method="other";foreach(n in ["SelectMaster","SelectColorMaster","SelectSpell","SelectSlave","SelectColorSlave","SelectEnd"])
      if(t.state==s[n])method=n;
-    row.selection.append({method=method,master=t.cursor_master.val});}
+    row.selection.append({method=method,master=t.cursor_master.val,x=t.cursor_center.x,y=t.cursor_center.y});}
   }
  }
  if(scene=="title")event.live_count <- NativeActorHost.LiveActors().len();
  event.frame=0;local signature=json(event);event.frame=DuelProbe.frame;
  if(signature!=DuelProbe.last){DuelProbe.last=signature;print("DUEL_EVENT "+json(event)+"\n");}
- if(row!=null)print("DUEL_STATE "+json(row)+"\n");
+ if(row!=null){row.portraits <- DuelProbe.portraits;print("DUEL_STATE "+json(row)+"\n");}
  return GPU_MODE?packet:format("DUEL_STEP %d %s",DuelProbe.frame,json(row));
 };
 '''
@@ -74,19 +82,25 @@ class Policy:
         self.required=required;self.a_target=None;self.a_start=None
         self.success_at=None
         self.spell_align=None;self.spell_charge=None;self.spell_started=False;self.spell_released=False
-        self.spell_attack=spell_attack;self.spell_bound=False
+        self.spell_attack='occult'if case=='kasen-spellA'else spell_attack;self.spell_bound=False;self.kasen_until=0
         self.grab_stop=None
         self.control_grab_seen=False
         self.control_grab_life=None
+        self.result_wait=False
 
     def decide(self,row):
         if row is None:return None
         frame=row['frame'];scene=row['scene']
         if frame<=self.opening:return 0,0
+        if self.case=='kasen-spellA'and scene=='battle'and row['state']==32 and max(row['win'])>=2:self.result_wait=True
+        if self.result_wait:
+            if scene in['select','title']:self.returning=True
+            else:return (16 if row['portraits']and frame%24<12 else 0),0
         if self.start is None and scene=='battle'and row['state']==8:self.start=frame
         if self.start is not None and frame-self.start>=self.combat_frames:self.returning=True
         if self.returning:
             if scene=='title':self.done=True;return 0,0
+            if scene=='select':return 32,0
             if scene=='battle':return 512,0
             if scene=='pause':
                 target=row['items'].index('ret_title')
@@ -96,6 +110,18 @@ class Policy:
         if scene!='battle' or row['state']!=8:return 0,0
         if row['teams'][0]['master']!='mamizou':raise ValueError('Physical selection did not choose Mamizou')
         p,q=row['teams'];pkeys=pads=0
+        if self.case=='kasen-occult':
+            if q['master']!='kasen':raise ValueError('Physical selection did not choose Kasen')
+            if q['motion']==2501 and p['motion']==301 and not self.control_grab_seen:
+                self.control_grab_seen=True;self.control_grab_life=p['life']
+            if self.control_grab_seen:
+                if p['life']<self.control_grab_life:
+                    if self.success_at is None:self.success_at=frame
+                    if frame-self.success_at>=180:self.returning=True
+                return 0,0
+            dx=p['x']+250-q['x']
+            if abs(dx)>22:return 0,2 if dx>0 else 1
+            return 0,48 if q['free']and frame%180<12 else 0
         if self.case=='grab-control':
             if q['motion']==1802 and p['motion']==301 and not self.control_grab_seen:
                 self.control_grab_seen=True;self.control_grab_life=p['life']
@@ -110,11 +136,11 @@ class Policy:
         if self.previous is not None and row['stock']<self.previous['stock']:
             removed={v['id']:v['kind']for v in self.previous['targets']if v['id']not in{t['id']for t in row['targets']}}
             self.killed.update(removed.values())
-            if self.case=='spellA'and self.previous['handler']and self.spell_bound:self.cast=True
+            if self.case in['spellA','kasen-spellA']and self.previous['handler']and self.spell_bound:self.cast=True
         self.previous=row
         if not row['handler']:self.spell_bound=False
         elif row['teams'][0]['motion']==4000:self.spell_bound=True
-        if (self.case=='aliens'and self.killed>=self.required)or(self.case=='spellA'and self.cast):
+        if (self.case=='aliens'and self.killed>=self.required)or(self.case in['spellA','kasen-spellA']and self.cast):
             if self.success_at is None:self.success_at=frame
             if frame-self.success_at>=180:self.returning=True
             return 0,0
@@ -167,6 +193,9 @@ class Policy:
                         self.keys=96;self.until=frame+12;self.last_pulse=frame;self.spell_started=True
                     if row['handler']and p['motion']==4000:
                         if self.spell_attack=='charged':self.spell_released=True;pads=0
+                        elif self.spell_attack=='occult':
+                            if not self.spell_released:self.spell_released=True;self.kasen_until=frame+12
+                            pads=48 if frame<self.kasen_until else 0
                         else:
                             toward=2 if p['x']>q['x']else 1
                             pads=toward|(16 if abs(p['x']-q['x'])<65 else 0)
@@ -177,13 +206,14 @@ class Policy:
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ['assets','driver','fixture','output']:p.add_argument('--'+n,type=Path,required=True)
-    p.add_argument('--case',choices=['aliens','spellA','grab-control'],default='aliens');p.add_argument('--producer',type=Path)
+    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA'],default='aliens');p.add_argument('--producer',type=Path)
     p.add_argument('--targets',default='A,B,C',help='Alien families that stop the physical controller after observed resource loss.')
     p.add_argument('--spell-attack',choices=['charged','grab'],default='charged')
     p.add_argument('--save-frame',type=int,default=0,help='Save the actual live recorder at this physical update; no actor state loaded.')
     p.add_argument('--gpu',action='store_true');p.add_argument('--frames',type=int,default=14000)
     p.add_argument('--combat-frames',type=int,default=7200);p.add_argument('--timeout',type=int,default=120)
     p.add_argument('--workspace',type=Path,default=ROOT/'sandbox/replay-worker');a=p.parse_args()
+    if a.case=='kasen-spellA':a.spell_attack='occult'
     if a.gpu and not a.producer:p.error('GPU requires frozen producer')
     out=fresh_output(a.output);out.mkdir();lease=Lease(a.workspace,a.assets);atexit.register(lease.close);bank=lease.bank
     pins={n:sha(a.fixture/n)for n in ['system.dat','score.dat']}
@@ -219,7 +249,7 @@ def main():
         code=run.returncode;complete=True
     else:
         opening=make_inputs('vs_player',['down','down','down','down','right'],0)+[bytes(256)]*240
-        policy=Policy(len(opening),a.case,a.combat_frames,set(a.targets.split(',')),a.spell_attack);rows=[];mask=pmask=0
+        policy=Policy(len(opening),a.case,a.combat_frames,set(a.targets.split(',')),a.spell_attack);rows=[];mask=pmask=0;pad_down=0
         with(out/'stdout.txt').open('wb')as stdout,(out/'stderr.txt').open('wb')as stderr:
             child=subprocess.Popen([str(a.driver.resolve()),str(bank.resolve()),'-'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=stderr,bufsize=0)
             def deadline():
@@ -231,6 +261,8 @@ def main():
                     keys=bytearray(256);physical_pad=0
                     if i<len(opening):
                         keys=opening[i];physical_pad=16 if i>640 and keys[44]else 0
+                        if a.case in['kasen-occult','kasen-spellA']and i>640 and keys[208]and pad_down<3:
+                            physical_pad=8;pad_down+=1
                     else:
                         for bit,scan in mapping:
                             if mask&bit:keys[scan]=128
@@ -273,7 +305,7 @@ def main():
             metadata,tracks=read_tracks((out/'recorded.rep').read_bytes())
             recording=dict(sha256=sha(out/'recorded.rep'),metadata=metadata,frames=[len(t)for t in tracks],original_save_path=saved_files[0]['path'])
             checks['two_real_tracks_saved']=len(tracks)==2 and len(tracks[0])==len(tracks[1])>0
-            checks['recording_metadata_matches_selected']=metadata['master_name']==['mamizou','marisa']
+            checks['recording_metadata_matches_selected']=metadata['master_name']==['mamizou','kasen'if a.case in['kasen-occult','kasen-spellA']else'marisa']
             first=next(s for s in states if s['scene']=='battle')
             checks['recording_covers_requested_update']=all(len(t)==a.save_frame-first['frame']+first['count']for t in tracks)
         if previous_replay is not None:(bank/'replay/phase1.rep').write_bytes(previous_replay)

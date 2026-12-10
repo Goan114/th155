@@ -13,7 +13,11 @@ RETIRED='replay-battle-entry.nut'
 def digest(path):
  with Path(path).open('rb')as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 
-def get_plan():return json.loads(zlib.decompress(base64.b85decode(PLAN_B85)))
+def get_base_plan():return json.loads(zlib.decompress(base64.b85decode(PLAN_B85)))
+
+def get_plan():
+ from prepare_native_result_portraits import PATCH_HASHES
+ plan=get_base_plan();plan['manifest'].update(PATCH_HASHES);return plan
 
 def main():
  p=argparse.ArgumentParser(description=__doc__)
@@ -38,14 +42,16 @@ def main():
   name,argument=STAGES[a.internal_stage];sys.argv=[name,*argument]
   env={'__name__':'__main__','__file__':str(ROOT/'tools/prepare_resources.py')}
   exec(compile(RECIPES[name],'<resource-recipe-'+a.internal_stage+'>','exec'),env);return
+ base_plan=get_base_plan();base_expected={**base_plan['manifest'],**base_plan['extras']}
  expected={**plan['manifest'],**plan['extras']};out=a.output.resolve()
  if out==ROOT or out==ROOT.parent or out.is_relative_to(ROOT/'src')or out.is_relative_to(ROOT/'toolchains'):p.error('Unsafe output directory')
- started=time.monotonic();bad=[];existing=0
+ started=time.monotonic();bad=[];existing=0;observed={}
  if out.exists():
   for n,h in expected.items():
    if(out/n).is_file():
-    if digest(out/n)==h:existing+=1
-    else:bad.append(n)
+    actual=observed[n]=digest(out/n)
+    if actual==h:existing+=1
+    elif actual!=base_expected.get(n):bad.append(n)
  print(f'Existing verified resources: {existing}/{len(expected)}',flush=True)
  if bad and not a.repair:p.error('Existing resource mismatches: '+', '.join(bad[:10])+'; use --repair to rebuild declared resources')
  if a.check_only:
@@ -60,30 +66,36 @@ def main():
   if digest(game/n)!=plan['version'][n]['sha256']:p.error('Unsupported original version: '+n)
  print('Original EXE/PAK version pins verified; source stays read-only.',flush=True)
  ffmpeg=a.ffmpeg or shutil.which('ffmpeg')
- if existing<len(expected):
+ restore_base=any(observed.get(n)not in{h,expected[n]}for n,h in base_expected.items())
+ if restore_base:
   try:import PIL
   except ImportError:p.error('Install Pillow: python -m pip install -r requirements-resource-tools.txt')
   if not ffmpeg or not Path(ffmpeg).is_file():p.error('FFmpeg is required for missing BGM resources; use --ffmpeg PATH')
  out.mkdir(parents=True,exist_ok=True)
  # Repair only declared files, and detach links by replacement rather than writing through them.
  for n in bad:(out/n).replace(out/(n+'.corrupt-backup'))
- if existing<len(expected):
+ if restore_base:
   with tempfile.TemporaryDirectory(prefix='th155-prepare-',dir=out.parent)as temporary:
    work=Path(temporary);ref=work/'reference';ref.mkdir();recipes=work/'recipe_reference';recipes.mkdir()
    for n,s in plan['metadata'].items():(ref/n).write_bytes(s.encode('utf8'))
    (recipes/'logic3534-simple-background-preparation.json').write_text(plan['simple'],'utf8')
-   for n,d in [('resource-manifest.json',plan['manifest']),('required-extras.json',plan['extras']),('raw-source-map.json',plan['raw'])]:(work/n).write_text(json.dumps(d),'utf8')
+   for n,d in [('resource-manifest.json',base_plan['manifest']),('required-extras.json',plan['extras']),('raw-source-map.json',plan['raw'])]:(work/n).write_text(json.dumps(d),'utf8')
    child_env=dict(os.environ,TH155_PREP_WORK=str(work),TH155_PREP_OUT=str(out),TH155_PREP_GAME=str(game),TH155_FFMPEG=str(ffmpeg))
    for i,stage in enumerate(STAGES,1):
     print(f'[{i}/{len(STAGES)}] {stage}',flush=True)
     command=[sys.executable,'-X','utf8',str(Path(__file__).resolve()),str(game),'--output',str(out),'--internal-stage',stage]
     subprocess.run(command,env=child_env,check=True)
-    if stage=='registries'and all((out/n).is_file()for n in expected):break
+    if stage=='registries'and all((out/n).is_file()for n in base_expected):break
+ from prepare_native_result_portraits import apply
+ from actor_sprites import GameResources
+ portrait_report=apply(GameResources(game),out)
+ (out/'result-portrait-preparation.json').write_bytes((json.dumps(portrait_report,indent=2)+'\n').encode('utf8'))
  missing=[n for n,h in expected.items()if not(out/n).is_file()or digest(out/n)!=h]
  report=dict(passed=not missing,resources=len(plan['manifest']),extras=len(plan['extras']),verified=len(expected)-len(missing),missing=missing,game=str(game),output=str(out),source_read_only=True,retired_legacy_entry=RETIRED,gameplay_or_pixels_tested=False,seconds=round(time.monotonic()-started,3))
  (out/'preparation-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n','utf8')
  if missing:raise RuntimeError('Incomplete bank; see preparation-report.json. Existing verified resources remain reusable.')
- manifest=(json.dumps(plan['manifest'],indent=2)+'\n').encode('utf8');(out/'manifest.json').write_bytes(manifest)
+ manifest=(json.dumps(plan['manifest'],indent=2)+'\n').encode('utf8')
+ temporary=out/'manifest.json.prepare.tmp';temporary.write_bytes(manifest);temporary.replace(out/'manifest.json')
  # Declare this reproducible generation, preserving the old archive manifest separately.
  declared=ROOT/'runtime/resource-manifest.json';declared.parent.mkdir(exist_ok=True)
  if declared.exists()and declared.read_bytes()!=manifest:

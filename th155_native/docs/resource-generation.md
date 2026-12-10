@@ -38,7 +38,7 @@ python -X utf8 th155_native/tools/prepare_resources.py "D:/Games/th155-1.21b" --
 
 默认准备目录为`th155_native/build/prepared-resources/`，有效资源约3.0GiB。原始图像、脚本、音效及其他数据从PAK提取；PAT/EFT/舞台/UI索引按固定配方组织；BGM离线解码。程序运行时不调用FFmpeg，也不依赖原版EXE进程。
 
-生成过程使用临时配方目录，结束时清理临时目录；已经验证的输出文件保留。正式`manifest.json`只在13,454个资源及两个附加文件全部哈希通过后写入。详细结果为输出目录下的`preparation-report.json`。
+生成过程使用临时配方目录，结束时清理临时目录；已经验证的输出文件保留。正式`manifest.json`只在13,468个资源及两个附加文件全部哈希通过后写入。详细结果为输出目录下的`preparation-report.json`。
 
 `--install`会调用资源配置器创建独立的`runtime/assets/`，并使用私有的默认配置与成绩。若该运行目录已存在，配置器拒绝覆盖；资源生成成功与运行目录接入成功需要分别判断。已有存档和录像应保留。
 
@@ -69,7 +69,22 @@ python -X utf8 th155_native/tools/prepare_resources.py --check-only --output "E:
 
 历史交付清单有13,455个条目。其中早期固定战斗诊断入口`replay-battle-entry.nut`没有随交付返回源码，当前游戏入口及三个交付验证均不引用它。可重建清单排除此项，其余13,454个资源和两个附加文件保持历史哈希。
 
-当前清单SHA-256为`039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab`。生成成功时会更新本机Git忽略的声明清单；若存在旧声明，会另存为`runtime/resource-manifest.delivery-20261205.json`。导入器识别这一个明确迁移，不接受其他任意清单差异。
+恢复基线清单SHA-256为`039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab`；补全赛后头像后的当前清单为`acd7ce1d163a083908bea50e7660fa08add89ef9e7d563e611ecf06c73f8faa9`。生成成功时更新本机Git忽略的声明清单。导入器只接受精确的已声明迁移，不接受任意清单差异。
+
+2026-12-11新增14份`face_r.pat`的JSON定义及别名映射，原有图片、图集和角色数值不变。
+直接重跑相同生成命令即可升级旧基线，仅写入约114KiB的定义和映射，不需要FFmpeg或重新生成图片。
+历史配方仍恢复原始基线，`prepare_native_result_portraits.py`最后从只读原版生成补充定义并按固定哈希校验。
+正式清单通过临时文件替换，避免写穿资源硬链接。共享录像工作区升级使用：
+
+```powershell
+cd th155_native
+python tools/native_replay_workspace.py --assets build/prepared-resources --output sandbox/replay-worker --refresh
+# 更新 run.cmd 使用的运行目录，保留玩家配置、存档和录像：
+python tools/configure_delivery_resources.py build/prepared-resources --refresh
+```
+
+这只替换变化的不可变文件，并在工作区的`resource-history`保留旧清单及变化前的文件；
+配置、存档和录像不参与迁移，不创建新的完整资源树。
 
 该入口是固定资源基线，不是自动把任意源码变化重新认定为正确的工具。修改宿主、渲染资源组织或准备算法时，需要同步维护配方、清单和相应证据；不要为了通过导出而直接放宽哈希。源码中的换行差异会在固定宿主导出时归一，实际资源仍以哈希为准。
 

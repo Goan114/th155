@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "scope": "Pair bounded read-only original polling with the exact native recording producer.",
+  "checks": {
+    "original_natural_playback_and_return": true,
+    "unchanged_recording": true,
+    "exact_producer_bound": true,
+    "original_EXE_pinned": true,
+    "same_prepared_tuple": true,
+    "two_actual_tracks": true,
+    "bounded_original_complete": true,
+    "observed_states_match": true,
+    "original_read_only": true,
+    "native_no_actor_or_outcome_writes": true,
+    "actual_grab_lock": true,
+    "actual_throw_damage_after_lock": true,
+    "resource_unchanged_and_handler_not_armed": true,
+    "frozen_gpu_states_and_events": true,
+    "native_shot_lifecycle_before_teardown": true,
+    "native_shot_reaches_capture_take": true
+  },
+  "state_pairs": 171,
+  "event_pairs": 171,
+  "mismatches": [],
+  "armed_samples": 0,
+  "grab_samples": 4,
+  "grab_counts": [
+    866,
+    872,
+    878,
+    884
+  ],
+  "case": "kasen-occult",
+  "producer": "artifacts\\mamizou-duel-kasen-occult-catch",
+  "original": "artifacts\\mamizou-kasen-occult-original-wine",
+  "recording": "artifacts\\mamizou-duel-kasen-occult-recording",
+  "original_report_sha256": "68ae0cf05ac91f55b77b8eed46425045da4916716c91eef541268aec0959f137",
+  "original_samples_sha256": "056e7271a12f067b902265f56636eee56a9fca4fb7e1985857beee27aeb06d8d",
+  "native_report_sha256": "e3a361964192356202d91bd025fdb38b3676483f7c010287638659f5070b398d",
+  "producer_offset": 1678,
+  "verifier_sha256": "822de847f52ad6261eb568dba38aaa98f923ca8a9a9453d7a2655c63e570fa0e",
+  "coordinate_precision": "Equality after six-significant-digit serialization; no float-bit equivalence claim.",
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "callback_branch_closed": false,
+  "limits": [
+    "One natural original replay; polling samples are not every update.",
+    "Kasen occult catch/forced damage positive control; original object internals and the protected SpellA interaction are not covered.",
+    "No actual DamageLostRaccoon callback firing in SpellA is claimed."
+  ]
+}

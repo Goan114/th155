@@ -89,7 +89,10 @@
     "native_mamizou_alien_BC_lifecycle_20261211.json",
     "native_mamizou_alien_A_lifecycle_20261211.json",
     "native_mamizou_spellA_original_replay_20261211.json",
-    "native_mamizou_grab_positive_original_20261211.json"
+    "native_mamizou_grab_positive_original_20261211.json",
+    "native_mamizou_callback_routes_20261211.json",
+    "native_kasen_occult_catch_original_20261211.json",
+    "native_result_portrait_repair_20261211.json"
   ],
   "game_repair_candidates_attempted": 0,
   "verifier_findings": [
@@ -101,8 +104,8 @@
     "AlienA idle take0 has no hurt shape; active take1 has one. Charge-before-activation actual input produced the life1 to -99 hit, followed by180 neutral updates before title teardown."
   ],
   "new_phase_artifact_inventory": {
-    "files": 727,
-    "bytes": 289072407,
+    "files": 847,
+    "bytes": 328199527,
     "full_resource_tree_copies": 0,
     "shared_bank": "sandbox/replay-worker",
     "shared_original_bank": "sandbox/binaries",
@@ -113,5 +116,10 @@
   "completion_definition": "Processed static call sites: native hit witness OR original public entry proven inactive. These evidence kinds are reported separately.",
   "pending_trials": "native_mamizou_spellA_pending_20261211.json",
   "original_selected_replay_compared": true,
-  "original_scope": "Two natural original input replays (3922 and972 updates), read-only polling, no same-Present or pixels; SpellA special scripted grabs pending."
+  "original_scope": "Three natural original input replays (3922,972,1022 updates): SpellA generic grab whiff, generic grab success and Kasen occult capture. Read-only polling; no same-Present or pixels. Protected Kasen/SpellA interaction remains pending.",
+  "resource_migration": {
+    "previous": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab",
+    "current": "acd7ce1d163a083908bea50e7660fa08add89ef9e7d563e611ecf06c73f8faa9",
+    "reason": "14 result portrait definitions plus alias map; old captures retain their original tuple."
+  }
 }

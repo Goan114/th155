@@ -11,7 +11,7 @@ def read(path):return json.loads(path.read_text('utf8'))
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ['original','producer','recording','output']:p.add_argument('--'+name,type=Path,required=True)
-    p.add_argument('--case',choices=['spellA','grab-control'],default='spellA');p.add_argument('--gpu',type=Path)
+    p.add_argument('--case',choices=['spellA','grab-control','kasen-occult'],default='spellA');p.add_argument('--gpu',type=Path)
     a=p.parse_args();r=read(a.original/'report.json');n=read(a.producer/'report.json');plan=read(a.producer/'plan.json');export=read(a.recording/'report.json')
     original=[json.loads(line)for line in(a.original/'samples.jsonl').read_text().splitlines()]
     states=[s for s in read(a.producer/'states.json')if s['scene']=='battle'];by_count={s['count']:s for s in states}
@@ -46,7 +46,7 @@ def main():
         exact_producer_bound=sha(a.producer/'plan.json')==n['plan_sha256']and sha(a.producer/'physical.bin')==n['physical_sha256']==export['physical_sha256'],
         original_EXE_pinned=r['initial_files']['th155.exe']==read(ROOT/'evidence/version.json')['files']['th155.exe']['sha256'],
         same_prepared_tuple=plan['manifest_sha256']==sha(ROOT/'build/prepared-resources/manifest.json'),
-        two_actual_tracks=metadata['master_name']==['mamizou','marisa']and len(tracks)==2 and len(tracks[0])==len(tracks[1])>0,
+        two_actual_tracks=metadata['master_name']==['mamizou','kasen'if a.case=='kasen-occult'else'marisa']and len(tracks)==2 and len(tracks[0])==len(tracks[1])>0,
         bounded_original_complete=r['maxcount']==len(tracks[0])and state_pairs>=len(tracks[0])//6-4 and event_pairs>=state_pairs,
         observed_states_match=not mismatches,
         original_read_only=r['VM_calls']==r['process_writes']==0 and not r['injection'],
@@ -55,12 +55,16 @@ def main():
         checks['armed_window_observed']=bool(armed)and all(s['teams'][0]['take']in[3,4,5]and s['teams'][0]['hurt']==0 and s['teams'][0]['raccoon']==4 for s in armed)
         checks['actual_grab_whiff_during_window']=bool(grab)and all(s['teams'][1]['hitResult']==0 for s in grab)
     else:
-        grab=[s for s in original if s['teams'][0]['motion']==301 and s['teams'][1]['motion']==1802]
+        grab=[s for s in original if s['teams'][0]['motion']==301 and s['teams'][1]['motion']==(2501 if a.case=='kasen-occult'else 1802)]
         checks['actual_grab_lock']=bool(grab)
         checks['actual_throw_damage_after_lock']=bool(grab)and any(s['count']>grab[-1]['count']and s['teams'][0]['life']<grab[0]['teams'][0]['life']for s in original)
         checks['resource_unchanged_and_handler_not_armed']=all(s['teams'][0]['raccoon']==4 and not s['teams'][0]['event_getAttack_nonnull']for s in original)
         assert a.gpu is not None
         gpu=read(a.gpu/'report.json');checks['frozen_gpu_states_and_events']=gpu['passed']and gpu['checks']['frozen_states_exact']and gpu['checks']['frozen_events_exact']and gpu['physical_sha256']==n['physical_sha256']
+        if a.case=='kasen-occult':
+            shot_events=[e for e in events if e['kasen_shots']]
+            checks['native_shot_lifecycle_before_teardown']=bool(shot_events)and any(e['frame']>shot_events[-1]['frame']and not e['kasen_shots']for e in events)
+            checks['native_shot_reaches_capture_take']=any(any(v['take']in[2,3]for v in e['kasen_shots'])for e in shot_events)
     report=dict(passed=all(checks.values()),scope=__doc__,checks=checks,state_pairs=state_pairs,event_pairs=event_pairs,
         mismatches=mismatches,armed_samples=len(armed),grab_samples=len(grab),grab_counts=[s['count']for s in grab],
         case=a.case,producer=str(a.producer),original=str(a.original),recording=str(a.recording),
@@ -72,6 +76,7 @@ def main():
                 'The generic forward+A grab was observed and missed in both versions. Special scripted grabs remain unverified.',
                 'No actual DamageLostRaccoon callback firing in SpellA is claimed.'])
     if a.case=='grab-control':report['limits'][1]='Ordinary stance generic grab/throw positive control only; special scripted grabs remain unverified.'
+    if a.case=='kasen-occult':report['limits'][1]='Kasen occult catch/forced damage positive control; original object internals and the protected SpellA interaction are not covered.'
     write(a.output,report);print(json.dumps({k:report[k]for k in ['passed','state_pairs','event_pairs','armed_samples','grab_samples']}))
     return 0 if report['passed']else 1
 

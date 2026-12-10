@@ -24,7 +24,7 @@ python -X utf8 th155_native/tools/prepare_resources.py "D:/Games/th155-1.21b" --
 .\th155_native\run.cmd
 ```
 
-该入口随仓库提供固定配方和来源元数据，调用仓库中的解析工具，不依赖历史工作目录或旧资源 bank。当前完整清单包含13,454个资源及两个附加绘制文件。只读原版EXE/PAK进行版本验证和资源读取，生成到独立本地目录；正式清单在全部哈希通过后发布。
+该入口随仓库提供固定配方和来源元数据，调用仓库中的解析工具，不依赖历史工作目录或旧资源 bank。当前完整清单包含13,468个资源及两个附加绘制文件。只读原版EXE/PAK进行版本验证和资源读取，生成到独立本地目录；正式清单在全部哈希通过后发布。
 
 2026-12-09恢复记录中，这些文件均与历史交付资源哈希一致。唯一移除的是无源码且当前运行入口不再引用的早期固定战斗诊断脚本`replay-battle-entry.nut`；旧清单的完整哈希为`dcdf4928cb6cab41484200d2acb30fac9815b278013f84e0ea01a3b36af4e72f`，新清单为`039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab`。旧固定战斗探针不因此获得兼容性保证。
 
@@ -352,3 +352,30 @@ python tools/qualify_retail_mamizou_spellA.py --original artifacts/mamizou-spell
 验收器增加 `--case grab-control --gpu artifacts/mamizou-duel-grab-positive-control-final-gpu`。
 原版观察器从实际录像轨道读取预期长度，短录像不再套用3922更新的固定门槛。
 这项正对照补齐普通抓取链条，并不关闭符卡A的特殊脚本抓取待核项。
+
+## 华扇怪奇抓取及赛后头像修复
+
+`--case kasen-occult` 用第二只实际设备从原版选人网格向下三次选择华扇，实际A+B
+发动怪奇，出现2509对象、华扇2501／狸猫301抓取，随后生命9999→8999。
+`native_kasen_occult_catch_original_20261211.json` 的原版自然1022更新录像完成并返回，
+171个采样点配对，窗口版状态／事件匹配。该证据使用补头像前的资源清单；角色脚本
+和图片在新清单中未改变。它不代表狸猫符卡保护窗口下也能抓取。
+
+`--case kasen-spellA` 在回调开启时实际发射华扇怪奇。继续正常数值对战时，赛后消息
+因缺少`data/event/pic/kasen/face_r.pat`映射中断。补齐全部19人左右共38份定义中的
+14份缺项，沿用现有图集；原版不存在的7个`name.png`保持原来的加载失败语义。
+`native_result_portrait_repair_20261211.json` 的4项修复清单均通过：原版定义逐字生成、
+失败前7620次输入及1270个状态样本和434个事件完全保持、7621更新实际加载华扇头像后
+结束消息并返回、窗口重放轨迹一致且无缺失绘制通道。没有原版像素一致声明。
+
+前两份短回程探针未加载结果头像，不能当修复验收；验收器明确要求`DUEL_PORTRAIT`
+加载证据及完整两胜比赛。正常运行数值、EXE和编译器未改变。补充资源源自原版JSON，
+不把图片或PAK加入Git。新的资源组合及升级命令见[资源生成说明](resource-generation.md)。
+
+```powershell
+python tools/qualify_native_result_portraits.py --game D:\Touhou-project\Game\th155-1.21b --assets build/prepared-resources --before artifacts/mamizou-duel-kasen-spellA-window --producer artifacts/mamizou-duel-kasen-spellA-result-message-fixed --gpu artifacts/mamizou-duel-kasen-spellA-result-message-fixed-gpu --output artifacts/NEW-result-portrait-check.json
+```
+
+狸猫回调绑定阶段仍10/11。全PAK字面引用审计覆盖468份生效编译脚本，仅公共伤害／
+防御重置直接读取受击回调，但`KnockBackTarget`存在独立强制伤害路径，不能据无受击框
+直接宣布所有特殊路径不可达。保护窗口下华扇输入的原版配对继续待做。

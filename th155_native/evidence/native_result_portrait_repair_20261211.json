@@ -1,0 +1,523 @@
+{
+  "passed": true,
+  "scope": "Check the natural result-message repair and original-derived portrait metadata.",
+  "checks": {
+    "original_failure_is_missing_Kasen_right_definition": true,
+    "physical_prefix_preserved": true,
+    "previous_state_samples_preserved": true,
+    "previous_events_preserved": true,
+    "original_derived_definitions_exact": true,
+    "only_definitions_and_alias_map_changed": true,
+    "natural_portrait_actually_loaded": true,
+    "complete_match": true,
+    "portrait_then_select_then_title": true,
+    "flow_and_fixture": true,
+    "frozen_GPU": true,
+    "GPU_no_missing_visuals": true,
+    "input_bindings": true,
+    "current_tuple": true
+  },
+  "completed": 4,
+  "total": 4,
+  "percentage": 100.0,
+  "coverage_groups": {
+    "original-derived38-definition metadata": [
+      "original_derived_definitions_exact",
+      "only_definitions_and_alias_map_changed"
+    ],
+    "failing input/state prefix": [
+      "original_failure_is_missing_Kasen_right_definition",
+      "physical_prefix_preserved",
+      "previous_state_samples_preserved",
+      "previous_events_preserved"
+    ],
+    "natural result portrait and return": [
+      "natural_portrait_actually_loaded",
+      "complete_match",
+      "portrait_then_select_then_title",
+      "flow_and_fixture"
+    ],
+    "window replay and tuple": [
+      "frozen_GPU",
+      "GPU_no_missing_visuals",
+      "input_bindings",
+      "current_tuple"
+    ]
+  },
+  "original_definitions": 38,
+  "new_definitions": 14,
+  "new_definition_bytes": 104222,
+  "new_images": 0,
+  "portrait_loads": [
+    {
+      "path": "/result-portrait-kasen-face_r.nut",
+      "frame": 7621
+    }
+  ],
+  "old_prefix_updates": 7620,
+  "old_state_samples": 1270,
+  "old_event_samples": 434,
+  "producer": "artifacts\\mamizou-duel-kasen-spellA-result-message-fixed",
+  "before": "artifacts\\mamizou-duel-kasen-spellA-window",
+  "gpu": "artifacts\\mamizou-duel-kasen-spellA-result-message-fixed-gpu",
+  "manifest_sha256": "acd7ce1d163a083908bea50e7660fa08add89ef9e7d563e611ecf06c73f8faa9",
+  "resources": {
+    "definitions": {
+      "data/event/pic/ichirin/face_r.pat": "/result-portrait-ichirin-face_r.nut",
+      "data/event/pic/hijiri/face_r.pat": "/result-portrait-hijiri-face_r.nut",
+      "data/event/pic/futo/face_r.pat": "/result-portrait-futo-face_r.nut",
+      "data/event/pic/nitori/face_r.pat": "/result-portrait-nitori-face_r.nut",
+      "data/event/pic/koishi/face_r.pat": "/result-portrait-koishi-face_r.nut",
+      "data/event/pic/kokoro/face_r.pat": "/result-portrait-kokoro-face_r.nut",
+      "data/event/pic/kasen/face_r.pat": "/result-portrait-kasen-face_r.nut",
+      "data/event/pic/mokou/face_r.pat": "/result-portrait-mokou-face_r.nut",
+      "data/event/pic/sinmyoumaru/face_r.pat": "/result-portrait-sinmyoumaru-face_r.nut",
+      "data/event/pic/usami/face_r.pat": "/result-portrait-usami-face_r.nut",
+      "data/event/pic/udonge/face_r.pat": "/result-portrait-udonge-face_r.nut",
+      "data/event/pic/doremy/face_r.pat": "/result-portrait-doremy-face_r.nut",
+      "data/event/pic/tenshi/face_r.pat": "/result-portrait-tenshi-face_r.nut",
+      "data/event/pic/yukari/face_r.pat": "/result-portrait-yukari-face_r.nut"
+    },
+    "sources": {
+      "data/event/pic/reimu/face.pat": {
+        "sha256": "99e9eb8ec022a38b0d6ace04b67f638b23c92fa097159a9f2a008f5496afb8ec",
+        "bytes": 3746,
+        "reused": true
+      },
+      "data/event/pic/reimu/face_r.pat": {
+        "sha256": "99e9eb8ec022a38b0d6ace04b67f638b23c92fa097159a9f2a008f5496afb8ec",
+        "bytes": 3746,
+        "reused": true
+      },
+      "data/event/pic/marisa/face.pat": {
+        "sha256": "c7f6c7f0af17806d89c70f4c7b8a97481bd40ad8426bf10555cdb0bed55990e2",
+        "bytes": 3459,
+        "reused": true
+      },
+      "data/event/pic/marisa/face_r.pat": {
+        "sha256": "c7f6c7f0af17806d89c70f4c7b8a97481bd40ad8426bf10555cdb0bed55990e2",
+        "bytes": 3459,
+        "reused": true
+      },
+      "data/event/pic/ichirin/face.pat": {
+        "sha256": "180c757651671bf7566cefbc13f334ca05351435d987a3bfc2980af0150f18d8",
+        "bytes": 2885,
+        "reused": true
+      },
+      "data/event/pic/ichirin/face_r.pat": {
+        "sha256": "180c757651671bf7566cefbc13f334ca05351435d987a3bfc2980af0150f18d8",
+        "bytes": 2885,
+        "reused": false
+      },
+      "data/event/pic/hijiri/face.pat": {
+        "sha256": "1ead8c22b9d668b2b9fdcc9bf25ba5a8c6fdd0c24bfa9001d51d6f1db29fdf94",
+        "bytes": 2885,
+        "reused": true
+      },
+      "data/event/pic/hijiri/face_r.pat": {
+        "sha256": "1ead8c22b9d668b2b9fdcc9bf25ba5a8c6fdd0c24bfa9001d51d6f1db29fdf94",
+        "bytes": 2885,
+        "reused": false
+      },
+      "data/event/pic/futo/face.pat": {
+        "sha256": "6f3ab0e85c19a103ab1236caf76ecb08f2445e7caeac9b3250b372e8eb355fca",
+        "bytes": 3172,
+        "reused": true
+      },
+      "data/event/pic/futo/face_r.pat": {
+        "sha256": "6f3ab0e85c19a103ab1236caf76ecb08f2445e7caeac9b3250b372e8eb355fca",
+        "bytes": 3172,
+        "reused": false
+      },
+      "data/event/pic/miko/face.pat": {
+        "sha256": "6d983244ec5efeef68dc069fa585bdcdddc1d10d0d0694fa535f65d6715d96d8",
+        "bytes": 3172,
+        "reused": true
+      },
+      "data/event/pic/miko/face_r.pat": {
+        "sha256": "11d73f4c8b0283db43277d9511533a30708fca7cdb9c23dfb389e7eda3a93522",
+        "bytes": 3184,
+        "reused": true
+      },
+      "data/event/pic/nitori/face.pat": {
+        "sha256": "09bc707a6f65c1e96d2fc1a0d0f227d3f00e6c8a3c9ccaf9f84b97ccf78a1602",
+        "bytes": 3459,
+        "reused": true
+      },
+      "data/event/pic/nitori/face_r.pat": {
+        "sha256": "09bc707a6f65c1e96d2fc1a0d0f227d3f00e6c8a3c9ccaf9f84b97ccf78a1602",
+        "bytes": 3459,
+        "reused": false
+      },
+      "data/event/pic/koishi/face.pat": {
+        "sha256": "3b0a21c4165b57dfe9a146e242d6d05ef4fb643c00164707e355ccf303b4ac73",
+        "bytes": 3172,
+        "reused": true
+      },
+      "data/event/pic/koishi/face_r.pat": {
+        "sha256": "3b0a21c4165b57dfe9a146e242d6d05ef4fb643c00164707e355ccf303b4ac73",
+        "bytes": 3172,
+        "reused": false
+      },
+      "data/event/pic/mamizou/face.pat": {
+        "sha256": "3086fd1109224df3b861dd083c7131590c42d0fb6968d06536ee64d16d7167d3",
+        "bytes": 3160,
+        "reused": true
+      },
+      "data/event/pic/mamizou/face_r.pat": {
+        "sha256": "a85e916a90c48168b2c2e32d78b0ee299121c2a0f834195e8bf4c781bdc8535b",
+        "bytes": 3180,
+        "reused": true
+      },
+      "data/event/pic/kokoro/face.pat": {
+        "sha256": "5e371f73b79581cb51fbc1b29a0a1e5a6d15867fc95652871fcb496826fd663b",
+        "bytes": 3160,
+        "reused": true
+      },
+      "data/event/pic/kokoro/face_r.pat": {
+        "sha256": "5e371f73b79581cb51fbc1b29a0a1e5a6d15867fc95652871fcb496826fd663b",
+        "bytes": 3160,
+        "reused": false
+      },
+      "data/event/pic/kasen/face.pat": {
+        "sha256": "2c74021fb08ac3187ccebc25150dc93a23d1f96be1bb09462aa5758d0b3a406b",
+        "bytes": 3447,
+        "reused": true
+      },
+      "data/event/pic/kasen/face_r.pat": {
+        "sha256": "2c74021fb08ac3187ccebc25150dc93a23d1f96be1bb09462aa5758d0b3a406b",
+        "bytes": 3447,
+        "reused": false
+      },
+      "data/event/pic/mokou/face.pat": {
+        "sha256": "86c7ee18a7729b2a1b508cef271c312f6f6c970c25e2a30e94de74e66d4c38ae",
+        "bytes": 2885,
+        "reused": true
+      },
+      "data/event/pic/mokou/face_r.pat": {
+        "sha256": "86c7ee18a7729b2a1b508cef271c312f6f6c970c25e2a30e94de74e66d4c38ae",
+        "bytes": 2885,
+        "reused": false
+      },
+      "data/event/pic/sinmyoumaru/face.pat": {
+        "sha256": "4c2e05405e017dc3692971ae22a43bd797b56a75334f20950937ae500cb42ed6",
+        "bytes": 3160,
+        "reused": true
+      },
+      "data/event/pic/sinmyoumaru/face_r.pat": {
+        "sha256": "4c2e05405e017dc3692971ae22a43bd797b56a75334f20950937ae500cb42ed6",
+        "bytes": 3160,
+        "reused": false
+      },
+      "data/event/pic/usami/face.pat": {
+        "sha256": "e8a8e354a3bb523106c22044a306aaa447d8d1a0519a46a52e4b5137da7873f9",
+        "bytes": 3447,
+        "reused": true
+      },
+      "data/event/pic/usami/face_r.pat": {
+        "sha256": "e8a8e354a3bb523106c22044a306aaa447d8d1a0519a46a52e4b5137da7873f9",
+        "bytes": 3447,
+        "reused": false
+      },
+      "data/event/pic/udonge/face.pat": {
+        "sha256": "b3fff4369ed7b718beaf16ff9155c6558a723713451850a9b042a1b12282fb77",
+        "bytes": 3160,
+        "reused": true
+      },
+      "data/event/pic/udonge/face_r.pat": {
+        "sha256": "b3fff4369ed7b718beaf16ff9155c6558a723713451850a9b042a1b12282fb77",
+        "bytes": 3160,
+        "reused": false
+      },
+      "data/event/pic/doremy/face.pat": {
+        "sha256": "4b9e98fa48d6f3a0f45eb193bb013da82c1e3ec5df1071547551ccbc63342937",
+        "bytes": 3447,
+        "reused": true
+      },
+      "data/event/pic/doremy/face_r.pat": {
+        "sha256": "4b9e98fa48d6f3a0f45eb193bb013da82c1e3ec5df1071547551ccbc63342937",
+        "bytes": 3447,
+        "reused": false
+      },
+      "data/event/pic/tenshi/face.pat": {
+        "sha256": "6a4e27293601b3336d710b13c50fd4ec0900f19c38a64bc90050053f6f5a9c5d",
+        "bytes": 3172,
+        "reused": true
+      },
+      "data/event/pic/tenshi/face_r.pat": {
+        "sha256": "6a4e27293601b3336d710b13c50fd4ec0900f19c38a64bc90050053f6f5a9c5d",
+        "bytes": 3172,
+        "reused": false
+      },
+      "data/event/pic/yukari/face.pat": {
+        "sha256": "e2909a9dd57fafe6b0503695e1c13f4e8f730b81d914b56b77ee617dc64ec99a",
+        "bytes": 2885,
+        "reused": true
+      },
+      "data/event/pic/yukari/face_r.pat": {
+        "sha256": "e2909a9dd57fafe6b0503695e1c13f4e8f730b81d914b56b77ee617dc64ec99a",
+        "bytes": 2885,
+        "reused": false
+      },
+      "data/event/pic/jyoon/face.pat": {
+        "sha256": "4c7571f3d1c9e142b851c0802c81c23fdb20abe7a0029a0bd020f4850bbdf140",
+        "bytes": 3459,
+        "reused": true
+      },
+      "data/event/pic/jyoon/face_r.pat": {
+        "sha256": "102f30733e836e6343b78cc761caad949fc0d71e46c8900f60f92b88b502f9a9",
+        "bytes": 3461,
+        "reused": true
+      }
+    },
+    "referenced_existing_images": [
+      "data/event/pic/doremy/01.png",
+      "data/event/pic/doremy/02.png",
+      "data/event/pic/doremy/03.png",
+      "data/event/pic/doremy/04.png",
+      "data/event/pic/doremy/05.png",
+      "data/event/pic/doremy/06.png",
+      "data/event/pic/doremy/07.png",
+      "data/event/pic/doremy/08.png",
+      "data/event/pic/doremy/09.png",
+      "data/event/pic/doremy/10.png",
+      "data/event/pic/futo/01.png",
+      "data/event/pic/futo/02.png",
+      "data/event/pic/futo/03.png",
+      "data/event/pic/futo/04.png",
+      "data/event/pic/futo/05.png",
+      "data/event/pic/futo/06.png",
+      "data/event/pic/futo/07.png",
+      "data/event/pic/futo/08.png",
+      "data/event/pic/futo/09.png",
+      "data/event/pic/futo/10.png",
+      "data/event/pic/futo/11.png",
+      "data/event/pic/hijiri/01.png",
+      "data/event/pic/hijiri/02.png",
+      "data/event/pic/hijiri/03.png",
+      "data/event/pic/hijiri/04.png",
+      "data/event/pic/hijiri/05.png",
+      "data/event/pic/hijiri/06.png",
+      "data/event/pic/hijiri/07.png",
+      "data/event/pic/hijiri/08.png",
+      "data/event/pic/hijiri/09.png",
+      "data/event/pic/hijiri/10.png",
+      "data/event/pic/ichirin/01.png",
+      "data/event/pic/ichirin/02.png",
+      "data/event/pic/ichirin/03.png",
+      "data/event/pic/ichirin/04.png",
+      "data/event/pic/ichirin/05.png",
+      "data/event/pic/ichirin/06.png",
+      "data/event/pic/ichirin/07.png",
+      "data/event/pic/ichirin/08.png",
+      "data/event/pic/ichirin/09.png",
+      "data/event/pic/ichirin/10.png",
+      "data/event/pic/jyoon/01.png",
+      "data/event/pic/jyoon/02.png",
+      "data/event/pic/jyoon/03.png",
+      "data/event/pic/jyoon/04.png",
+      "data/event/pic/jyoon/05.png",
+      "data/event/pic/jyoon/06.png",
+      "data/event/pic/jyoon/07.png",
+      "data/event/pic/jyoon/08.png",
+      "data/event/pic/jyoon/09.png",
+      "data/event/pic/jyoon/10.png",
+      "data/event/pic/jyoon/11.png",
+      "data/event/pic/jyoon/12.png",
+      "data/event/pic/jyoon/12_r.png",
+      "data/event/pic/kasen/01.png",
+      "data/event/pic/kasen/02.png",
+      "data/event/pic/kasen/03.png",
+      "data/event/pic/kasen/04.png",
+      "data/event/pic/kasen/05.png",
+      "data/event/pic/kasen/06.png",
+      "data/event/pic/kasen/07.png",
+      "data/event/pic/kasen/08.png",
+      "data/event/pic/kasen/09.png",
+      "data/event/pic/kasen/10.png",
+      "data/event/pic/kasen/15.png",
+      "data/event/pic/koishi/01.png",
+      "data/event/pic/koishi/02.png",
+      "data/event/pic/koishi/03.png",
+      "data/event/pic/koishi/04.png",
+      "data/event/pic/koishi/05.png",
+      "data/event/pic/koishi/06.png",
+      "data/event/pic/koishi/07.png",
+      "data/event/pic/koishi/08.png",
+      "data/event/pic/koishi/09.png",
+      "data/event/pic/koishi/10.png",
+      "data/event/pic/koishi/11.png",
+      "data/event/pic/kokoro/01.png",
+      "data/event/pic/kokoro/02.png",
+      "data/event/pic/kokoro/03.png",
+      "data/event/pic/kokoro/05.png",
+      "data/event/pic/kokoro/06.png",
+      "data/event/pic/kokoro/07.png",
+      "data/event/pic/kokoro/08.png",
+      "data/event/pic/kokoro/09.png",
+      "data/event/pic/kokoro/10.png",
+      "data/event/pic/mamizou/01.png",
+      "data/event/pic/mamizou/01_r.png",
+      "data/event/pic/mamizou/02.png",
+      "data/event/pic/mamizou/02_r.png",
+      "data/event/pic/mamizou/03.png",
+      "data/event/pic/mamizou/03_r.png",
+      "data/event/pic/mamizou/04.png",
+      "data/event/pic/mamizou/04_r.png",
+      "data/event/pic/mamizou/05.png",
+      "data/event/pic/mamizou/05_r.png",
+      "data/event/pic/mamizou/06.png",
+      "data/event/pic/mamizou/06_r.png",
+      "data/event/pic/mamizou/07.png",
+      "data/event/pic/mamizou/07_r.png",
+      "data/event/pic/mamizou/08.png",
+      "data/event/pic/mamizou/08_r.png",
+      "data/event/pic/mamizou/09.png",
+      "data/event/pic/mamizou/09_r.png",
+      "data/event/pic/mamizou/10.png",
+      "data/event/pic/mamizou/10_r.png",
+      "data/event/pic/marisa/01.png",
+      "data/event/pic/marisa/02.png",
+      "data/event/pic/marisa/03.png",
+      "data/event/pic/marisa/04.png",
+      "data/event/pic/marisa/05.png",
+      "data/event/pic/marisa/06.png",
+      "data/event/pic/marisa/07.png",
+      "data/event/pic/marisa/08.png",
+      "data/event/pic/marisa/09.png",
+      "data/event/pic/marisa/10.png",
+      "data/event/pic/marisa/11.png",
+      "data/event/pic/marisa/13.png",
+      "data/event/pic/miko/01.png",
+      "data/event/pic/miko/02.png",
+      "data/event/pic/miko/02_r.png",
+      "data/event/pic/miko/03.png",
+      "data/event/pic/miko/04.png",
+      "data/event/pic/miko/05.png",
+      "data/event/pic/miko/05_r.png",
+      "data/event/pic/miko/06.png",
+      "data/event/pic/miko/07.png",
+      "data/event/pic/miko/07_r.png",
+      "data/event/pic/miko/08.png",
+      "data/event/pic/miko/08_r.png",
+      "data/event/pic/miko/09.png",
+      "data/event/pic/miko/09_r.png",
+      "data/event/pic/miko/10.png",
+      "data/event/pic/mokou/01.png",
+      "data/event/pic/mokou/02.png",
+      "data/event/pic/mokou/03.png",
+      "data/event/pic/mokou/04.png",
+      "data/event/pic/mokou/05.png",
+      "data/event/pic/mokou/06.png",
+      "data/event/pic/mokou/07.png",
+      "data/event/pic/mokou/08.png",
+      "data/event/pic/mokou/09.png",
+      "data/event/pic/mokou/10.png",
+      "data/event/pic/nitori/01.png",
+      "data/event/pic/nitori/02.png",
+      "data/event/pic/nitori/03.png",
+      "data/event/pic/nitori/04.png",
+      "data/event/pic/nitori/05.png",
+      "data/event/pic/nitori/06.png",
+      "data/event/pic/nitori/07.png",
+      "data/event/pic/nitori/08.png",
+      "data/event/pic/nitori/09.png",
+      "data/event/pic/nitori/10.png",
+      "data/event/pic/nitori/11.png",
+      "data/event/pic/nitori/12.png",
+      "data/event/pic/reimu/01.png",
+      "data/event/pic/reimu/02.png",
+      "data/event/pic/reimu/03.png",
+      "data/event/pic/reimu/04.png",
+      "data/event/pic/reimu/05.png",
+      "data/event/pic/reimu/06.png",
+      "data/event/pic/reimu/07.png",
+      "data/event/pic/reimu/08.png",
+      "data/event/pic/reimu/09.png",
+      "data/event/pic/reimu/10.png",
+      "data/event/pic/reimu/11.png",
+      "data/event/pic/reimu/12.png",
+      "data/event/pic/reimu/17.png",
+      "data/event/pic/sinmyoumaru/01.png",
+      "data/event/pic/sinmyoumaru/02.png",
+      "data/event/pic/sinmyoumaru/03.png",
+      "data/event/pic/sinmyoumaru/04.png",
+      "data/event/pic/sinmyoumaru/05.png",
+      "data/event/pic/sinmyoumaru/06.png",
+      "data/event/pic/sinmyoumaru/07.png",
+      "data/event/pic/sinmyoumaru/08.png",
+      "data/event/pic/sinmyoumaru/09.png",
+      "data/event/pic/sinmyoumaru/10.png",
+      "data/event/pic/tenshi/01.png",
+      "data/event/pic/tenshi/02.png",
+      "data/event/pic/tenshi/03.png",
+      "data/event/pic/tenshi/04.png",
+      "data/event/pic/tenshi/05.png",
+      "data/event/pic/tenshi/06.png",
+      "data/event/pic/tenshi/07.png",
+      "data/event/pic/tenshi/08.png",
+      "data/event/pic/tenshi/09.png",
+      "data/event/pic/tenshi/10.png",
+      "data/event/pic/tenshi/11.png",
+      "data/event/pic/udonge/01.png",
+      "data/event/pic/udonge/02.png",
+      "data/event/pic/udonge/03.png",
+      "data/event/pic/udonge/04.png",
+      "data/event/pic/udonge/05.png",
+      "data/event/pic/udonge/06.png",
+      "data/event/pic/udonge/07.png",
+      "data/event/pic/udonge/08.png",
+      "data/event/pic/udonge/09.png",
+      "data/event/pic/udonge/10.png",
+      "data/event/pic/usami/01.png",
+      "data/event/pic/usami/02.png",
+      "data/event/pic/usami/03.png",
+      "data/event/pic/usami/04.png",
+      "data/event/pic/usami/05.png",
+      "data/event/pic/usami/06.png",
+      "data/event/pic/usami/07.png",
+      "data/event/pic/usami/08.png",
+      "data/event/pic/usami/09.png",
+      "data/event/pic/usami/10.png",
+      "data/event/pic/usami/11.png",
+      "data/event/pic/yukari/01.png",
+      "data/event/pic/yukari/02.png",
+      "data/event/pic/yukari/03.png",
+      "data/event/pic/yukari/04.png",
+      "data/event/pic/yukari/05.png",
+      "data/event/pic/yukari/06.png",
+      "data/event/pic/yukari/07.png",
+      "data/event/pic/yukari/08.png",
+      "data/event/pic/yukari/09.png",
+      "data/event/pic/yukari/10.png"
+    ],
+    "original_absent_images": [
+      "data/event/pic/doremy/name.png",
+      "data/event/pic/kasen/name.png",
+      "data/event/pic/kokoro/name.png",
+      "data/event/pic/mamizou/name.png",
+      "data/event/pic/sinmyoumaru/name.png",
+      "data/event/pic/udonge/name.png",
+      "data/event/pic/usami/name.png"
+    ]
+  },
+  "verifier_sha256": "c9371c316c0abde2bb5161c2f62233ef829ea4d910d1985cd3c735eed991d928",
+  "normal_game_numbers_changed": false,
+  "gameplay_memory_restored": false,
+  "original_process_compared": false,
+  "same_Present": false,
+  "pixels": false,
+  "limits": [
+    "All38 portrait definitions checked from original JSON; the natural result flow here exercises Kasen only.",
+    "Original absent name.png resources remain absent; no replacement images were invented.",
+    "Earlier short runs returned before loading the result portrait and are not accepted as repair verification."
+  ],
+  "resource_upgrade_verified": {
+    "old_bank_fast_upgrade": true,
+    "changed_immutable_files": 15,
+    "new_images": 0,
+    "full_resource_tree_copies": 0,
+    "approved_import_migration_accepts_exact_and_rejects_altered_hash": true,
+    "runtime_refresh_idempotent": true
+  }
+}

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import shutil
+import sys
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
@@ -15,6 +16,12 @@ LOCAL_DIRECTORIES = ("toolchains/v140/", "generated/shaders/", "profiles/default
 VALIDATION_FILES = {"physical.bin", "system.dat", "score.dat", "phase1.rep"}
 RETIRED_ENTRY = "replay-battle-entry.nut"
 RETIRED_ENTRY_SHA256 = "8a9ebb5fa1211d509bd6954435b53eb7ca321ccf923ac3020b440310cda44c14"
+
+
+def approved_resource_migration(declared, current):
+    sys.path.insert(0, str(PROJECT / "tools"))
+    from prepare_resources import get_base_plan, get_plan
+    return declared == get_base_plan()["manifest"] and current == get_plan()["manifest"]
 
 
 def local_path(name):
@@ -60,7 +67,7 @@ def import_inputs(source):
                                 current = json.loads(target.read_text("utf8"))
                                 if declared.get(RETIRED_ENTRY) == RETIRED_ENTRY_SHA256:
                                     declared.pop(RETIRED_ENTRY)
-                                    if current == declared:
+                                    if current == declared or approved_resource_migration(declared, current):
                                         continue
                             raise ValueError(f"Local input differs from the ZIP: {path}")
                     continue

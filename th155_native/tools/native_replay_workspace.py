@@ -3,11 +3,35 @@
 The reusable bank is private test infrastructure, never a captured battle state.
 Only the declared preference/score profile and generated boot script are reset.
 """
-import argparse,json,msvcrt,os,shutil
+import argparse,hashlib,json,msvcrt,os,shutil
 from pathlib import Path
 from check_native_story_flow import ROOT,sha,write
 
 PRIVATE={'battle_host.nut','native-session.nut','system.dat','score.dat','config.ini'}
+
+
+def refresh_bank(assets,bank,history):
+    """Replace changed immutable files and retain the previous changed subset."""
+    before=(bank/'manifest.json').read_bytes();old=json.loads(before);after=(assets/'manifest.json').read_bytes();new=json.loads(after)
+    assert set(old)<=set(new),'Resource removal requires a separate reviewed migration'
+    changed=[n for n,h in new.items()if old.get(n)!=h]
+    assert not set(changed)&PRIVATE,'Mutable session files are not resource migrations'
+    version=hashlib.sha256(before).hexdigest();archive=history/version
+    if changed:archive.mkdir(parents=True,exist_ok=True)
+    for n in changed:
+        assert Path(n).name==n and sha(assets/n)==new[n],n
+        dst=bank/n
+        if n in old:
+            assert sha(dst)==old[n],n
+            saved=archive/n
+            if not saved.exists():os.link(dst,saved)
+            assert sha(saved)==old[n]
+        else:assert not dst.exists(),n
+        temporary=bank/(n+'.refresh.tmp');os.link(assets/n,temporary);temporary.replace(dst)
+    if changed:
+        (archive/'manifest.json').write_bytes(before)
+        temporary=bank/'manifest.json.refresh.tmp';temporary.write_bytes(after);temporary.replace(bank/'manifest.json')
+    return dict(previous_manifest_sha256=version,manifest_sha256=sha(assets/'manifest.json'),changed=changed,archive=str(archive),full_resource_copy=False,private_files_changed=False)
 
 
 def prepare(assets,output):
@@ -59,7 +83,18 @@ class Lease:
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--assets',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
-    a=p.parse_args();prepare(a.assets,a.output);print(json.dumps(dict(prepared=str(a.output),manifest_sha256=sha(a.assets/'manifest.json'))))
+    p.add_argument('--refresh',action='store_true')
+    a=p.parse_args()
+    if a.refresh:
+        root=a.output.resolve();assert root.is_relative_to(ROOT/'sandbox')
+        with(root/'lease.lock').open('r+b')as lock:
+            msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+            plan=json.loads((root/'plan.json').read_text());assert sha(root/'assets/manifest.json')==plan['manifest_sha256']
+            report=refresh_bank(a.assets,root/'assets',root/'resource-history');plan.update(manifest_sha256=report['manifest_sha256'],source_assets=str(a.assets.resolve()))
+            write(root/'plan.json',plan);write(root/'resource-refresh.json',report)
+            msvcrt.locking(lock.fileno(),msvcrt.LK_UNLCK,1)
+        print(json.dumps(report));return
+    prepare(a.assets,a.output);print(json.dumps(dict(prepared=str(a.output),manifest_sha256=sha(a.assets/'manifest.json'))))
 
 
 if __name__=='__main__':main()
