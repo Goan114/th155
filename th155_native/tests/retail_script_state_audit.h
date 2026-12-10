@@ -48,9 +48,38 @@ void audit_array(FILE* out,Word owner,int count,unsigned side,unsigned role){
     }
 }
 #endif
+#if defined(TH155_AUDIT_GROUP_MOTION) && TH155_AUDIT_GROUP_MOTION>0
+void audit_group(FILE* out,Word owner,Word native,int count,unsigned side,unsigned role){
+    if(count<TH155_AUDIT_GROUP_BEGIN || count>TH155_AUDIT_GROUP_END)return;
+    const Word vm=word(0x8dace4),battle=vm?table(word(vm+0x34),"battle"):0;
+    const Word slot=battle?field(battle,"group_player"):0;
+    if(!slot || word(slot)!=instanceType){std::fprintf(out,"AUDIT_ERROR group_missing\n");return;}
+    const Word group=word(word(slot+4)+0x20);if(!group){std::fprintf(out,"AUDIT_ERROR group_native_missing\n");return;}
+    const Word begin=word(group+0x14),end=word(group+0x18),capacity=word(group+0x1c),size=word(group+0x20);
+    if(begin>end || end>capacity || size>(end-begin)/4 || size>4096){std::fprintf(out,"AUDIT_ERROR group_bound\n");return;}
+    unsigned index=0;
+    for(Word j=0;j<size;++j){const Word n=word(begin+4*j),ctrl=word(n+0x3c);
+        if(!ctrl || word(ctrl+0x1c)!=TH155_AUDIT_GROUP_MOTION)continue;
+        if(word(n+0x74)!=instanceType){std::fprintf(out,"AUDIT_ERROR group_binding\n");return;}
+        const Word script=word(n+0x78),slot=member(script,"owner");if(!slot)continue;Object parent=object(slot);
+        if(parent.type==0x08010000)parent=object(parent.value+0x0c);
+        if(parent.type!=instanceType || parent.value!=owner)continue;
+        std::fprintf(out,"AUDIT_GROUP %d %u %u %u %d %d %d %08x %08x %08x %08x",count,side,role,index++,int(word(ctrl+0x1c)),int(word(ctrl+0x20)),int(word(ctrl+0x24)),word(n+0xc),word(n+0x10),word(n+0x2c),word(n+0x30));
+        for(const char* name:{"count","hitCount","cancelCount","flag2"}){
+            const Word at=member(script,name);Word type=at?word(at):0,bits=at?word(at+4):0;
+            if(!ScriptStateAudit::primitive(type)){type=0xffffffff;bits=0;}else if(type==0x01000001)bits=0;
+            std::fprintf(out," %08x:%08x",type,bits);
+        }std::fputc('\n',out);
+    }
+    std::fprintf(out,"AUDIT_GROUP_SIZE %d %u %u %u\n",count,side,role,index);
+}
+#endif
 void audit_actors(FILE* out,int count,Word actors[2][2]){
     for(unsigned side=0;side<2;++side)for(unsigned role=0;role<2;++role){
         const Word instance=word(actors[side][role]+0x78),cls=word(instance+0x1c);auto found=auditSchemas.find(cls);
+#if defined(TH155_AUDIT_GROUP_MOTION) && TH155_AUDIT_GROUP_MOTION>0
+        audit_group(out,instance,actors[side][role],count,side,role);
+#endif
 #if defined(TH155_AUDIT_ARRAY_WATCH) && TH155_AUDIT_ARRAY_WATCH
         audit_array(out,instance,count,side,role);
 #endif

@@ -1,0 +1,33 @@
+{
+  "scope": "Bounded group snapshot inspection and verifier repair; this does not itself accept the runtime fix.",
+  "passed": true,
+  "group_window": [
+    2100,
+    2350
+  ],
+  "group_motion": 2508,
+  "after_exact_records": 2260,
+  "before_mismatches": 747,
+  "corrections": [
+    "The native audit extractor whitelist omitted new AUDIT_GROUP/AUDIT_GROUP_SIZE records; reconstruct group.txt from the unchanged raw stderr and preserve the original audit file.",
+    "Read the explicitly owned battle.group_player cache; do not infer the intended group from a parent actor.",
+    "Support frozen stock binaries and separately built original observers only when all four audit headers,watch fields,group configuration,compiler and actual DLL/executable pins match."
+  ],
+  "first_group_control_original_stopped": true,
+  "first_control_accepted": false,
+  "game_fix_candidates_in_this_inspection": 0,
+  "full_resource_copies": 0,
+  "limits": [
+    "Index is order within a single snapshot, not a persistent actor identity or destruction proof.",
+    "Only motion/take/key, raw x/y/vx/vy and selected script slots; opaque slots normalize to an opaque marker.",
+    "Partial results are diagnosis only; full natural completion and independent actor/team comparisons are required for game acceptance."
+  ],
+  "references": {
+    "artifacts\\doremy-particle-window2-original\\group-baseline.json": "8bb2fea2c09d6870ae140f8559c3504fe6dc4b99e9f1d7472d2ad7f062a755b9",
+    "artifacts\\doremy-particle-window2-original\\full-group.json": "effca84028cc16196028d22e4ae0f0a6ac254ccf005dc1d09d533784c3f84623",
+    "artifacts\\doremy-particle-window2-original\\reference\\report.json": "50634b9f4685a3791f131e8ced5d04a1bc443abed4979321a85b8f6db6b08484",
+    "artifacts\\doremy-particle-window2-instrumentation\\instrumentation-build.json": "bd7daedb973f1d778ea2186f0c435d2a3b8387aa9da7e62ee80cee2a21eda654",
+    "artifacts\\doremy-proc-order-final-instrumentation\\instrumentation-build.json": "39560bef1bbd9763f2691ca44f112b2020e354fcdf5da247930f2427db736b4d",
+    "artifacts\\proc-order-source-audit\\qualifier-legacy.json": "800d5e6152a52a1704f2884206ecf55fde21716a02ce87284bd53228a9f6adbe"
+  }
+}

@@ -13,10 +13,13 @@ def main():
     for name in ['native','gpu','reference','selection','output']:p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--scalar-audit',type=Path,help='Complete scalar comparison report, alongside the public actor/team comparison.')
     p.add_argument('--instrumentation',type=Path,help='Frozen diagnostic build report, headers and binaries for --scalar-audit.')
+    p.add_argument('--retail-instrumentation',type=Path,help='Reuse an earlier original capture with the identical audit headers and watch configuration.')
+    p.add_argument('--stock-driver',type=Path,help='Archived stock GPU executable when its original bin path has since been rebuilt.')
     a=p.parse_args();n,g,r=a.native,a.gpu,a.reference;selection=read(a.selection);selected=selection.get('selected',selection.get('selection'))
     if bool(a.scalar_audit)!=bool(a.instrumentation):p.error('--scalar-audit and --instrumentation must be supplied together')
+    if a.retail_instrumentation and not a.instrumentation:p.error('--retail-instrumentation requires --instrumentation')
     native=read(n/'report.json');gpu=read(g/'report.json');original=read(r/'reference/report.json');comparison=read(r/'comparison.json');actors=read(r/'comparison.actors.json');plan=read(r/'plan.json')
-    current=ROOT/'build/prepared-resources/manifest.json'
+    current=ROOT/'build/prepared-resources/manifest.json';stock_driver=a.stock_driver or Path(gpu['command'][0])
     checks=dict(native_full_playback=native['passed'],GPU_every_update=gpu['passed']and gpu['window']['updates']==gpu['window']['rendered_frames']and gpu['window']['frames_with_missing_visuals']==0,
         native_GPU_identical=all((n/f).read_bytes()==(g/f).read_bytes()for f in ['behavior.txt','teams.txt','physical.bin']),
         original_natural_return=original['passed']and original['last_ui']['replay']==original['last_ui']['fade']==original['last_ui']['pause']==0 and(original['last_ui']['browser']or original['last_ui']['title']),
@@ -26,7 +29,7 @@ def main():
         current_resources=native['base_manifest_sha256']==gpu['base_manifest_sha256']==sha(current),
         original_tuple=all(original['initial_files'][f]==pin['sha256']for f,pin in plan['original_tuple'].items()),
         frozen_source_bound=sha(r/'state-source.cpp')==plan['DLL_source_sha256'],
-        native_drivers_bound=all(sha(Path(report['command'][0]))==report['driver_sha256']for report in [native,gpu]),
+        native_drivers_bound=sha(Path(native['command'][0]))==native['driver_sha256']and sha(stock_driver)==gpu['driver_sha256'],
         comparison_traces_bound=sha(r/'retail-replay-state.tsv')==comparison['original_stream_sha256']==actors['original_stream_sha256']and sha(n/'teams.txt')==comparison['native_team_trace_sha256']and sha(n/'behavior.txt')==actors['native_trace_sha256'],
         comparison_reports_bound=sha(r/'comparison.actors.json')==comparison['actor_comparison_sha256']and sha(n/'report.json')==comparison['native_report_sha256']==actors['native_report_sha256'],
         original_VM_values_unchanged=original['VM_calls']==original['VM_field_writes']==0 and not original['clocks_random_or_actor_state_replaced'],
@@ -40,25 +43,30 @@ def main():
         cols=line.split();motions.setdefault((int(cols[4]),int(cols[5])),set()).add(int(cols[12]))
     metadata=native['metadata'];motion_rows=[dict(side=side,role='slave'if role else'master',character=metadata['slave_name'if role else'master_name'][side],motions=sorted(ids))for(side,role),ids in sorted(motions.items())]
     refs=[n/'report.json',g/'report.json',r/'comparison.json',r/'comparison.actors.json',r/'reference/report.json',r/'plan.json',a.selection]
+    if a.stock_driver:refs.append(a.stock_driver)
     scalar=None
     if a.scalar_audit:
         audit=read(a.scalar_audit);build_path=a.instrumentation/'instrumentation-build.json';build=read(build_path)
+        retail_dir=a.retail_instrumentation or a.instrumentation;retail_path=retail_dir/'instrumentation-build.json';retail_build=read(retail_path)
         expected_inputs={str(n/'audit.txt'):sha(n/'audit.txt'),str(r/'retail-replay-state.tsv'):sha(r/'retail-replay-state.tsv')}
         header_names={'script_state_digest.h','native_script_state_audit.h','retail_script_state_audit.h','watch-fields.h'}
         headers={Path(name.replace('\\','/')).name:digest for name,digest in build['sources'].items()if Path(name.replace('\\','/')).name in header_names}
+        retail_headers={Path(name.replace('\\','/')).name:digest for name,digest in retail_build['sources'].items()if Path(name.replace('\\','/')).name in header_names}
         # The mutable build directory may already contain a later diagnostic.
         # Validate the executable archived with this capture instead.
-        checks['native_drivers_bound']=native['driver_sha256']==sha(a.instrumentation/'diagnostic-driver.exe')and gpu['driver_sha256']==sha(Path(gpu['command'][0]))
+        checks['native_drivers_bound']=native['driver_sha256']==sha(a.instrumentation/'diagnostic-driver.exe')and gpu['driver_sha256']==sha(stock_driver)
         checks.update(scalar_full_comparison=audit['passed']and not audit['partial']and audit['paired_rows']==actors['compared_rows']and audit['mismatch_rows']==audit['missing_rows']==audit['extra_rows']==0 and not audit['instrumentation_errors'],
             scalar_inputs_bound=audit['input_sha256']==expected_inputs,
             diagnostic_native_bound=native['driver_sha256']==build['outputs']['th155-audit-input.exe']==sha(a.instrumentation/'diagnostic-driver.exe'),
-            diagnostic_original_bound=plan['DLL_sha256']==build['outputs']['retail-script-state.dll']==sha(a.instrumentation/'diagnostic-observer.dll'),
-            diagnostic_sources_bound=headers.keys()==header_names and all(sha(a.instrumentation/name)==digest for name,digest in headers.items())and plan['DLL_source_sha256']==next(digest for name,digest in build['sources'].items()if name.replace('\\','/').endswith('/retail_script_state.cpp')),
-            diagnostic_compiler=build['compiler']=='VS2015 Update3 190024210 x86 /fp:strict'and build['diagnostic_only'],
+            diagnostic_original_bound=plan['DLL_sha256']==retail_build['outputs']['retail-script-state.dll']==sha(retail_dir/'diagnostic-observer.dll'),
+            diagnostic_sources_bound=headers.keys()==header_names and headers==retail_headers and all(sha(a.instrumentation/name)==digest and sha(retail_dir/name)==digest for name,digest in headers.items())and build['watch_fields']==retail_build['watch_fields']and build.get('group_watch')==retail_build.get('group_watch')and plan['DLL_source_sha256']==next(digest for name,digest in retail_build['sources'].items()if name.replace('\\','/').endswith('/retail_script_state.cpp')),
+            diagnostic_compiler=all(b['compiler']=='VS2015 Update3 190024210 x86 /fp:strict'and b['diagnostic_only']for b in [build,retail_build]),
             diagnostic_stock_GPU_bound=gpu['driver_sha256']==build['production_binaries']['th155-native.exe'])
         scalar=dict(paired_rows=audit['paired_rows'],paired_field_slots=audit['paired_field_slots'],fields_by_schema=audit['fields_by_schema'],hash_algorithm=audit['hash_algorithm'],limits=audit['limits'])
         refs += [a.scalar_audit,build_path]
+        if a.retail_instrumentation:refs.append(retail_path)
     directories=[n,g,r,a.selection.parent]+([a.instrumentation]if a.instrumentation else[])
+    if a.retail_instrumentation:directories.append(a.retail_instrumentation)
     files={f.resolve()for directory in directories for f in directory.rglob('*')if f.is_file()}
     stages=dict(native_playback=bool(checks['native_full_playback']),GPU_playback=bool(checks['GPU_every_update']and checks['native_GPU_identical']),original_actor_team_pair=all(checks[k]for k in ['original_natural_return','all_actor_words_match','all_typed_team_words_match','immutable_replay','current_resources','original_tuple','frozen_source_bound','native_drivers_bound','comparison_traces_bound','comparison_reports_bound','original_VM_values_unchanged','shared_private_worker']))
     if a.scalar_audit:stages['original_scalar_pair']=all(checks[k]for k in ['scalar_full_comparison','scalar_inputs_bound','diagnostic_native_bound','diagnostic_original_bound','diagnostic_sources_bound','diagnostic_compiler','diagnostic_stock_GPU_bound'])

@@ -985,3 +985,23 @@ emotionChange和spellA_Charge保持默认，也不计动态覆盖。
 python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver artifacts/replay-scout-kokoro-jyoon-instrumentation/diagnostic-driver.exe --fixture profiles/default --output artifacts/NEW-kokoro-emotion --case kokoro-emotion --combat-frames 3200 --frames 6500
 python tools/qualify_native_kokoro_emotion.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/kokoro-emotion-pilot --recording artifacts/kokoro-emotion-recording --gpu artifacts/kokoro-emotion-gpu --native artifacts/kokoro-emotion-native --original artifacts/kokoro-emotion-original --output artifacts/NEW-emotion-check.json
 ```
+
+## 有界过程对象诊断及旧原版捕获复用
+
+诊断构建可加 `--group-motion 2508 --group-begin 2100 --group-end 2350`。
+仅在指定更新范围读取 `battle.group_player` 缓存中属于四个玩家的指定motion对象，
+记录有序快照的motion／take／key、x/y/vx/vy原始字及四个脚本槽。
+快照索引不表示跨更新身份，不证明对象析构；引用槽仅标为opaque。
+`compare_script_state_group.py` 校验完整范围、连续索引、重复Present稳定性及原始值。
+`--partial` 始终不计通过。首例及日志提取器修正见
+`native_group_snapshot_inspection_20261211.json`。
+
+验收器 `qualify_native_replay_scout.py` 增加 `--retail-instrumentation`，
+允许修复原生代码后复用既有原版捕获，避免只为重新生成DLL而重跑相同原版。
+两端四个诊断头、watch字段、group配置必须完全相同，分别校验实际构建记录、
+编译器、DLL、EXE、源代码和捕获哈希。原始状态比较仍须全部通过。
+`--stock-driver` 可指向已归档的正式GPU程序，以便正式bin重建后复核旧证据。
+
+```powershell
+python tools/compare_script_state_group.py --native artifacts/doremy-proc-order-final-native/audit.txt --original artifacts/doremy-particle-window2-original/retail-replay-state.tsv --build-report artifacts/doremy-proc-order-final-instrumentation/instrumentation-build.json --output artifacts/NEW-group-check.json
+```

@@ -77,10 +77,36 @@ inline void child(HSQUIRRELVM v,SQInstance* owner,int count,unsigned side,unsign
     if(instance)for(unsigned i=0;names[i];++i){const auto value=data_slot(instance,names[i]);if(!value || (sq_type(*value)!=OT_INTEGER && sq_type(*value)!=OT_BOOL && sq_type(*value)!=OT_FLOAT && sq_type(*value)!=OT_NULL))std::fprintf(stderr,"AUDIT_ERROR child_field_not_primitive %s\n",names[i]);}
 }
 #endif
+#if defined(TH155_AUDIT_GROUP_MOTION) && TH155_AUDIT_GROUP_MOTION>0
+inline void group(HSQUIRRELVM v,SQInstance* owner,int count,unsigned side,unsigned role){
+    if(count<TH155_AUDIT_GROUP_BEGIN || count>TH155_AUDIT_GROUP_END)return;
+    NativeActorGroupVM::Stack stack(v);sq_pushroottable(v);sq_pushstring(v,"battle",-1);NativeActorGroupVM::check(v,sq_rawget(v,-2));
+    sq_pushstring(v,"group_player",-1);NativeActorGroupVM::check(v,sq_rawget(v,-2));
+    const auto& container=NativeActorGroupVM::get(v,-1).group;unsigned index=0;
+    for(const auto pointer:container.cached()){
+        const auto& actor=static_cast<const NativeActorVM::Instance&>(*pointer);
+        if(!actor.animation || actor.animation->motion!=TH155_AUDIT_GROUP_MOTION)continue;
+        const auto script=_instance(actor.script);const auto slot=data_slot(script,"owner");
+        if(!slot)continue;const auto& parent=_realval(*slot);
+        if(sq_type(parent)!=OT_INSTANCE || _instance(parent)!=owner)continue;
+        unsigned pose[4];const float raw[]={actor.x,actor.y,actor.vx,actor.vy};std::memcpy(pose,raw,sizeof(pose));
+        std::fprintf(stderr,"AUDIT_GROUP %d %u %u %u %d %d %d %08x %08x %08x %08x",count,side,role,index++,actor.animation->motion,actor.animation->take,actor.animation->key,pose[0],pose[1],pose[2],pose[3]);
+        for(const char* name:{"count","hitCount","cancelCount","flag2"}){
+            const auto value=data_slot(script,name);unsigned type=value?unsigned(sq_type(*value)):0,bits=value?unsigned(_rawval(*value)):0;
+            if(!ScriptStateAudit::primitive(type)){type=0xffffffff;bits=0;}else if(type==0x01000001)bits=0;
+            std::fprintf(stderr," %08x:%08x",type,bits);
+        }std::fputc('\n',stderr);
+    }
+    std::fprintf(stderr,"AUDIT_GROUP_SIZE %d %u %u %u\n",count,side,role,index);
+}
+#endif
 inline SQInteger capture(HSQUIRRELVM v){
     HSQOBJECT raw;sq_getstackobj(v,2,&raw);if(sq_type(raw)!=OT_INSTANCE)return sq_throwerror(v,"audit expects an instance");
     SQInteger count,side,role;sq_getinteger(v,3,&count);sq_getinteger(v,4,&side);sq_getinteger(v,5,&role);
     auto instance=_instance(raw);auto cls=instance->_class;auto found=schemas().find(cls);
+#if defined(TH155_AUDIT_GROUP_MOTION) && TH155_AUDIT_GROUP_MOTION>0
+    group(v,instance,int(count),unsigned(side),unsigned(role));
+#endif
 #if defined(TH155_AUDIT_ARRAY_WATCH) && TH155_AUDIT_ARRAY_WATCH
     array(v,instance,int(count),unsigned(side),unsigned(role));
 #endif
