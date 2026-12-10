@@ -1005,3 +1005,42 @@ python tools/qualify_native_kokoro_emotion.py --game D:/Touhou-project/Game/th15
 ```powershell
 python tools/compare_script_state_group.py --native artifacts/doremy-proc-order-final-native/audit.txt --original artifacts/doremy-particle-window2-original/retail-replay-state.tsv --build-report artifacts/doremy-proc-order-final-instrumentation/instrumentation-build.json --output artifacts/NEW-group-check.json
 ```
+
+## 公共 Actor2DProcGroup：修正 Add 的链表插入方向
+
+`native_proc_group_add_order_20261211.json` 的整场四项验收4/4，必要回归2/2通过。
+新的哆来咪／女苑录像原先动作和队伍值完全相同，但59条内部摘要不同。
+直接读取发现44个mukon_charge值、30个mukon_se值不同，首处2338更新为52对47。
+对象快照把原因前移到2228更新：六个新梦魂的位置集合相同，处理顺序相反，
+随后不同对象取得了不同随机相位和拾取时刻。没有用修改资源数值掩盖时序差异。
+
+原版4a2330..4a2369和470050／413f10确认Add在首节点之前插入；
+Foreach沿前驱从尾部遍历，实际组合按加入顺序处理。重建曾尾插，造成相反顺序。
+`native_actor_proc_group.h` 现使用push_front，保留原版遍历及共享参数暂存语义。
+遍历途中Add的新对象可在本轮末尾被访问。
+
+旧oracle只执行原版Foreach，对手工尾插的链表做比较，因此没有检查原版Add。
+现按已审计的头插规则准备边界夹具，6656例／255016个词通过；实际原生VM的
+20项检查也通过。该oracle仍不宣称执行了原版Add，完整录像是另一项独立证据。
+VM探针改为复用共享私有worker，旧构建入口不再依赖已删除目录的archive_path.cpp。
+
+固定VS2015 Update3 24210 x86重新构建正式程序后，双轨9139／9140更新录像
+自然播放并返回，36556条演员记录、347282个队伍值及全部声明标量摘要精确相同。
+18278个梦魂计数／音效计时值和251次更新中的2260条有序对象快照也完全相同。
+正式GPU每更新绘制与诊断程序的动作、队伍、物理输入一致。华扇／哆来咪整场及
+五档梦洞既有用例的动作、队伍、完整标量回归都通过，复用已保存的原版数据。
+本修复仅一轮游戏候选即通过；工具问题另行审计记录，没有触及三轮失败门槛。
+
+本组保留360文件、252609276字节，原版和不可变资源仍共享，无新增整套资源树或
+逐帧图片。正式程序哈希见该证据文件；旧程序保存在
+`artifacts/proc-order-pre-fix-binaries`，本次正式程序及构建记录归档在
+`artifacts/doremy-proc-order-final-instrumentation`。
+此录像的紫苑标志变化发生在搭档切换附近，不计女苑秘术或完整子对象生命周期验收。
+
+```powershell
+tools\build_delivery.cmd --jobs 4
+tools\build_native_actor_proc_oracle.cmd
+build\native\actor-proc-oracle.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+python tests/check_native_actor_proc_group.py --assets build/prepared-resources --driver bin/th155-input.exe --output artifacts/NEW-proc-VM
+python tools/qualify_native_replay_scout.py --native artifacts/doremy-proc-order-final-native --gpu artifacts/doremy-proc-order-final-gpu --reference artifacts/doremy-particle-window2-original --selection artifacts/replay-scout-selection09/plan.json --scalar-audit artifacts/doremy-particle-window2-original/full-audit.json --instrumentation artifacts/doremy-proc-order-final-instrumentation --retail-instrumentation artifacts/doremy-particle-window2-instrumentation --stock-driver artifacts/doremy-proc-order-final-instrumentation/stock-driver.exe --output artifacts/NEW-proc-order-check.json
+```

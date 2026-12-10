@@ -1,0 +1,90 @@
+{
+  "scope": "Fix Actor2DProcGroup Add head insertion; restore Doremy dream creation order and pickup timing in unchanged local replays.",
+  "passed": true,
+  "completed": 4,
+  "total": 4,
+  "percentage": 100.0,
+  "stages": {
+    "native_playback": true,
+    "GPU_playback": true,
+    "original_actor_team_pair": true,
+    "original_scalar_pair": true
+  },
+  "baseline": {
+    "scalar_mismatch_rows": 59,
+    "exact_word_mismatches": 74,
+    "mismatches_by_field": {
+      "mukon_charge": 44,
+      "mukon_se": 30
+    },
+    "first_count": 2338,
+    "last_count": 8619
+  },
+  "fixed": {
+    "scalar_mismatch_rows": 0,
+    "exact_watch_mismatches": 0,
+    "paired_watch_values": 18278,
+    "group_records": 2260,
+    "group_mismatches": 0
+  },
+  "implementation": {
+    "file": "src/native_actor_proc_group.h",
+    "sha256": "9611fef8561336bf710e725f86793ccad2c2cbfc7ac73f25e18aa839ae7deb97",
+    "change": "push_front instead of push_back; preserve original previous-link traversal and shared callback argument semantics.",
+    "source_before_sha256": "dab0c01c497c072eb56a2a2b89d7987188ebcacbb82269a30b554ba17de0684d"
+  },
+  "validation": {
+    "mapped_original_Foreach_cases": 6656,
+    "mapped_original_word_comparisons": 255016,
+    "native_VM_checks": 20,
+    "regressions_completed": 2,
+    "regressions_total": 2,
+    "original_full_capture_reused": true,
+    "normal_game_values_edited": false
+  },
+  "game_fix_candidates": 1,
+  "failed_game_fix_candidates": 0,
+  "three_failed_game_fix_rule_triggered": false,
+  "original_observer_reused_with_identical_headers": true,
+  "replay_bytes_edited": false,
+  "resource_manifest_sha256": "b85e33f2c4e2e9c13064f2700e3ccd3e0e33a8a07260c6eea368af643aec408a",
+  "compiler": "VS2015 Update3 190024210 x86; strict, btGjkEpa2 only fast",
+  "production": {
+    "th155-input.exe": "6b75c545707ac0e95932038c9bda7feea200697c9a8ba65d513c19b497f1a50e",
+    "th155-native.exe": "3c8b2b62226f9afd7e2ff934e0ca81217545fd6d831ea4183a94701861684260"
+  },
+  "references": {
+    "evidence/native_replay_doremy_jyoon_proc_order_20261211.json": "f9051dd222a97a53de7a637704cfeed998fdf909d28f4795284d6e5a495fec56",
+    "evidence/native_group_snapshot_inspection_20261211.json": "646fd4873e0ae89d31028c166c563550e4bb8c686e778ff575dd50c87d3ca8a8",
+    "artifacts/proc-order-regressions/report.json": "cb01e6c8c7174bfa563985f06254a19a96c764928bf6389b36fc0db4001845a5",
+    "artifacts/proc-order-source-audit/report.json": "b1448a0c5f09bd41579278c0a5d5e003401d22af9681659f560a18b48038a2bc",
+    "artifacts/proc-order-source-audit/foreach-oracle.json": "ef6489ce65ea728f0e796d55ce6ce0e68b7f5000f03fdb4b158a1739d371fe7f",
+    "artifacts/proc-add-order-VM/report.json": "9a1c2943f653ded6a766e9615421a66c4d58fb60d9aeea305c0ee6c388cf34f1",
+    "artifacts/doremy-scalar-difference-watch-original/full-watch.json": "1a0653e2a89fad26ceab602790883e2f3eaf3c5d26f6713a9eda5b98722f2eea",
+    "artifacts/doremy-scalar-difference-watch-original/full-audit.json": "1539ad374e57516ae1da917a7f856a8bd6eca416b5c6a23d70109ee882c60297",
+    "artifacts/doremy-particle-window2-original/full-group.json": "effca84028cc16196028d22e4ae0f0a6ac254ccf005dc1d09d533784c3f84623",
+    "artifacts/doremy-particle-window2-original/full-watch.json": "1783d4c9dc9158904917dea735a5b4cf62461f5db475e6f08aa740bb55f3ba6a",
+    "artifacts/doremy-proc-order-final-instrumentation/production-build.json": "81231bbcb088d69fe22275b315ade91b4fb8e2a552dbdedf7dd84fedc01a7789",
+    "artifacts\\proc-order-regressions\\kasen-doremy\\report.json": "9c01acc160f9955b7b070ce83bf2997e9be694ee4d46fa3eab35548cceca6008",
+    "artifacts\\proc-order-regressions\\kasen-doremy\\scalar-comparison.json": "eded3cc532a733bd3e3e9a2dbdbd33522248c6ddcb56b9812bd880faab0a3769",
+    "artifacts\\proc-order-regressions\\kasen-doremy\\comparison.json": "940f42139d630607843107a11cbacaad0bc39d8b0358b7319246d49188c87b0a",
+    "artifacts\\proc-order-regressions\\kasen-doremy\\comparison.actors.json": "90cf009927b9317a182fc2dc150489ee3aa1440810f82c03281cf6a5b15f2a71",
+    "artifacts\\proc-order-regressions\\doremy-levels\\report.json": "6c750f5ad426923327f1776bf94c6109c856bf1b4d873cf40cc893a3ec8a9e13",
+    "artifacts\\proc-order-regressions\\doremy-levels\\scalar-comparison.json": "7794e69b8404c1bcf84a3e12e7c7fa6709efe2abfc1c70db16a8d09d3eb9482f",
+    "artifacts\\proc-order-regressions\\doremy-levels\\comparison.json": "a99e48e8a06d9fc264bc217ee10d540987fc5e1361e5ee70be6d732434394921",
+    "artifacts\\proc-order-regressions\\doremy-levels\\comparison.actors.json": "0ee9925c5f4a72e3efb306bf1d2d69a0ef3c9703bb852088db0594174a7500ad"
+  },
+  "inventory": {
+    "files": 360,
+    "bytes": 252609276,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  },
+  "pixels": false,
+  "whole_character_or_game_complete": false,
+  "limits": [
+    "Mapped oracle executes original Foreach with explicit weak-lock and VM boundaries; Add insertion itself is supported by original disassembly and full replay confirmation.",
+    "The Jyoon Shion flag changes in this replay accompany partner transitions; occult activation and full Shion child lifecycle are not credited.",
+    "Doremy multi-hole interactions, remaining character conditions and local systems remain under the active broader Goal."
+  ]
+}
