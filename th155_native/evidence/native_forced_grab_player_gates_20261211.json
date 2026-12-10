@@ -1,0 +1,422 @@
+{
+  "passed": true,
+  "completed": 4,
+  "total": 4,
+  "scope": "Check selected fresh-child-contact candidates against original player-hit gates.\n\nThis rejects only hitResult=2 as a sufficient fresh trigger. Existing player hits,\ncaptured-target continuations and other routes remain outside this audit.\n",
+  "cases": [
+    {
+      "source": "data/actor/koishi.nut",
+      "function": 476,
+      "enclosing": "SP_D2_Init",
+      "mask": 1,
+      "gate_words": [
+        [
+          0,
+          9,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          9,
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          9,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          22,
+          1,
+          1,
+          0
+        ],
+        [
+          31,
+          30,
+          1,
+          0,
+          0
+        ]
+      ],
+      "fresh_child_bits": 2,
+      "passes_player_gate": false
+    },
+    {
+      "source": "data/actor/miko.nut",
+      "function": 306,
+      "enclosing": "Spell_Climax_Init",
+      "mask": 1,
+      "gate_words": [
+        [
+          1,
+          46,
+          1,
+          0,
+          0
+        ],
+        [
+          4,
+          43,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          9,
+          2,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          3,
+          0,
+          0
+        ],
+        [
+          3,
+          22,
+          2,
+          2,
+          0
+        ],
+        [
+          2,
+          10,
+          1,
+          0,
+          0
+        ],
+        [
+          21,
+          30,
+          1,
+          0,
+          0
+        ]
+      ],
+      "fresh_child_bits": 2,
+      "passes_player_gate": false
+    },
+    {
+      "source": "data/actor/nitori_shot.nut",
+      "function": 202,
+      "enclosing": "SpellShot_B",
+      "mask": 1,
+      "gate_words": [
+        [
+          2138,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          9,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          22,
+          1,
+          1,
+          0
+        ],
+        [
+          14,
+          43,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          9,
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          9,
+          2,
+          2,
+          0
+        ],
+        [
+          3,
+          9,
+          2,
+          2,
+          0
+        ],
+        [
+          4,
+          9,
+          2,
+          2,
+          0
+        ],
+        [
+          0,
+          2,
+          3,
+          0,
+          0
+        ],
+        [
+          3,
+          40,
+          2,
+          2,
+          0
+        ],
+        [
+          6,
+          43,
+          2,
+          2,
+          0
+        ],
+        [
+          0,
+          25,
+          3,
+          0,
+          0
+        ],
+        [
+          5,
+          9,
+          3,
+          3,
+          0
+        ],
+        [
+          6,
+          9,
+          3,
+          3,
+          0
+        ],
+        [
+          8,
+          2,
+          4,
+          0,
+          0
+        ],
+        [
+          4,
+          15,
+          3,
+          3,
+          0
+        ],
+        [
+          3,
+          10,
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          10,
+          1,
+          0,
+          0
+        ],
+        [
+          41,
+          30,
+          1,
+          0,
+          0
+        ]
+      ],
+      "fresh_child_bits": 2,
+      "passes_player_gate": false
+    },
+    {
+      "source": "data/actor/hijiri.nut",
+      "function": 389,
+      "enclosing": "Spell_A_Lock",
+      "mask": 1,
+      "gate_words": [
+        [
+          1,
+          6,
+          255,
+          2,
+          2
+        ],
+        [
+          2719,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          9,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          22,
+          1,
+          1,
+          0
+        ],
+        [
+          6,
+          43,
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          9,
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          9,
+          2,
+          2,
+          0
+        ],
+        [
+          4,
+          9,
+          2,
+          2,
+          0
+        ],
+        [
+          0,
+          2,
+          3,
+          0,
+          0
+        ],
+        [
+          3,
+          40,
+          2,
+          2,
+          0
+        ],
+        [
+          2,
+          10,
+          1,
+          0,
+          0
+        ],
+        [
+          12,
+          30,
+          1,
+          0,
+          0
+        ]
+      ],
+      "fresh_child_bits": 2,
+      "passes_player_gate": false
+    }
+  ],
+  "sources": {
+    "data/actor/koishi.nut": {
+      "sha256": "3721e97af5265c2459b66c30b6c5aa75b41f7d7aef112a96656acacd7e6a1a66",
+      "prepared": [
+        "actor-definition-158.bin"
+      ]
+    },
+    "data/actor/miko.nut": {
+      "sha256": "2563dc00441176120caf679fd1400e8b14816df9b064d656956c6050a366fc7b",
+      "prepared": [
+        "actor-definition-134.bin"
+      ]
+    },
+    "data/actor/nitori_shot.nut": {
+      "sha256": "7638dea640c1a69ae4f31a0be8c4a65df39413b5a387abddc33b78ade605e1e9",
+      "prepared": [
+        "actor-definition-150.bin"
+      ]
+    },
+    "data/actor/hijiri.nut": {
+      "sha256": "afe32f9388fff4fa42e23fee0840cfd4032e298194596f1fafe3f2b7f1e61f63",
+      "prepared": [
+        "actor-definition-110.bin"
+      ]
+    },
+    "data/script/battle/battle_on_hit.nut": {
+      "sha256": "252fe541bde7c67b29821631455744068201570a5376382a48c381140b17bceb"
+    },
+    "data/actor/sinmyoumaru_shot.nut": {
+      "sha256": "d2a0d548011714439e483663290d7349b5ed890d96095b611966aa4eed81ce5a"
+    }
+  },
+  "deferred_candidate": {
+    "source": "data/actor/sinmyoumaru_shot.nut",
+    "root_function": 149,
+    "update_function": 153,
+    "initial_flag2": false,
+    "player_hit_latches_flag2": true,
+    "late_grab_checks_latched_flag2": true,
+    "conclusion": "Prior-player-hit continuation remains a candidate. The live hit bit is not rechecked at the late DamageGrab_Common call. Recovery, timing and target changes require actual physical witnesses.",
+    "closed": false
+  },
+  "original_child_contact_OR": 2,
+  "source_manifest_sha256": "b85e33f2c4e2e9c13064f2700e3ccd3e0e33a8a07260c6eea368af643aec408a",
+  "verifier_sha256": "12f9dffc8da79f8f5898e13cf8e7db465c118bbb09cbe97fa17a1f6147a9c9e7",
+  "game_fix_candidates": 0,
+  "original_modified": false,
+  "SpellA_callback_closed": false,
+  "limits": [
+    "Only these four immediate player-bit gates; no universal unreachability proof.",
+    "No new physical hit witness; do not count this as the pending SpellA callback firing."
+  ]
+}
