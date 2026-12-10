@@ -485,3 +485,33 @@ python tools/qualify_native_hijiri_chant.py --case interrupt --game D:\Touhou-pr
 私有逐更新调度试验还在空反馈时覆盖了返回输入，导致暂停往返；该试验配方
 已移除，仅保留原始输入、生成器和失败报告。没有据此修改游戏实现或宣称原版差异。
 观察器新增主人的原始伤害状态和物理策略可读的对象快照，仍不持有强演员引用。
+
+
+## 华扇怪奇：飞行中主人受击释放
+
+`native_kasen_owner_hit_original_20261211.json`为1/1通过，补齐上面的待验收项。
+改用实际选出的魔理沙，以前+B激光命中华扇；进入战斗后停止菜单确认，避免
+十一确认前缀造成开局误攻击。魔理沙搭档用右方向实际改为灵梦，华扇从右列
+实际下移三格选择；均非修改角色字段。双方满血进入测试，拉开距离并释放方向
+预留后才依次发招。没有修改正常数值、编译产物或游戏实现。
+
+原生2820更新、冻结GPU版及保存版的状态／事件相同，窗口没有缺失绘制通道。
+实际1046更新双轨录像由原版自然从标题进入、播放并返回。173个双方状态样本、
+189个演员／对象样本无差异。count884华扇生命9999降至9812，进入213受击；
+此时2509对象仍为take1、cancelCount3、hitResult0，尚未抓住目标；885对象释放。
+原版和原生在相同计数匹配。保持等级0的弹幕取消规则，没有强行把cancelCount清零。
+原版观察器额外保存对象首次消失的采样边界，避免漏掉释放后的第一更新。
+
+首次save-frame2760落在暂停之后，导致录像长度检查失败；该报告保留且不验收。
+改在仍处于战斗的2724保存，长度1046与物理／战斗计数差吻合；没有改验收器
+来忽略长度差。原版仍为轮询状态，不声称逐帧、同一Present或像素一致。
+历史无效控制配方及捕获保留，见pending报告的follow_up。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-kasen-owner --case kasen-owner-hit --combat-frames 1800
+python tools/qualify_native_kasen_owner_hit.py --game D:\Touhou-project\Game\th155-1.21b --assets build/prepared-resources --producer artifacts/kasen-owner-hit-marisa-laser --gpu artifacts/kasen-owner-hit-marisa-laser-gpu --recording artifacts/kasen-owner-hit-marisa-laser-recording-complete --original artifacts/kasen-owner-hit-original --output artifacts/NEW-kasen-owner-check.json
+```
+
+华扇清单现为三条已通过路径3/3：中立抓中、狸猫符卡保护时未抓中并收回、
+飞行尚未抓中时主人受击释放。不代表华扇全人物完成；已抓目标／收回中主人受击
+仍待验证，狸猫符卡受击回调阶段仍10/11。

@@ -115,7 +115,7 @@ def main():
         phases.append('single-phase1-replay-selected');save()
         press('z',lambda:scene()[0]!='replay_select'or scene()[2]>0)
         wait(lambda:scene()[0]=='vs'and g.integer(fields(b'replay')[b'state'][2])==2,45)
-        phases.append('original-playback');last=None;maximum=0;done=False;started=time.monotonic();lastsave=started
+        phases.append('original-playback');last=None;maximum=0;done=False;started=time.monotonic();lastsave=started;had_objects=False
         with(a.output/'samples.jsonl').open('w')as log:
             while time.monotonic()-started<a.timeout:
                 try:
@@ -126,7 +126,8 @@ def main():
                         count=row['count'];maximum=max(maximum,count)
                         if count!=last:
                             last=count
-                            if count%6==a.sample_phase or row['teams'][0]['motion']==4000 or row['teams'][1]['motion']==1800 or row.get('objects'):
+                            object_end=had_objects and not row.get('objects');had_objects=bool(row.get('objects'))
+                            if count%6==a.sample_phase or row['teams'][0]['motion']==4000 or row['teams'][1]['motion']==1800 or row.get('objects')or object_end:
                                 samples.append(row);log.write(json.dumps(row)+'\n');log.flush()
                     if time.monotonic()-lastsave>5:
                         report.update(maxcount=maximum,samples=len(samples),last=row);save();lastsave=time.monotonic()

@@ -1,0 +1,67 @@
+{
+  "passed": true,
+  "scope": "Pair a natural Marisa laser hit and Kasen live-occult release with retail.",
+  "completed": 1,
+  "total": 1,
+  "percentage": 100,
+  "checks": {
+    "native_flow": true,
+    "frozen_GPU": true,
+    "frozen_export": true,
+    "original_natural_return": true,
+    "two_real_tracks": true,
+    "recording_bound": true,
+    "physical_input_bound": true,
+    "plans_bound": true,
+    "original_exe_pinned": true,
+    "resource_tuple": true,
+    "neutral_start_before_actual_occult": true,
+    "original_owner_hit_while_object_live": true,
+    "original_release_next_update": true,
+    "native_same_hit_and_release": true,
+    "neither_target_captured": true,
+    "substantial_pairs": true,
+    "paired_states_and_objects": true,
+    "no_state_replacement": true
+  },
+  "state_pairs": 173,
+  "object_pairs": 189,
+  "mismatches": [],
+  "owner_hit_count": 884,
+  "release_count": 885,
+  "sources": {
+    "kasen_shot.nut": {
+      "prepared": "actor-definition-198.bin",
+      "sha256": "33e444bf4a6c53af4996effdf1541eb6cb0a55d8e83b3fada492f88c8bd95a30"
+    },
+    "marisa.nut": {
+      "prepared": "actor-definition-86.bin",
+      "sha256": "d1b35ca553b519a0e2cd8b1c8b221eea60b2477935a423ad71cee83184075164"
+    },
+    "marisa_base.nut": {
+      "prepared": "actor-definition-88.bin",
+      "sha256": "d8a8976eb9cd9d43aad0fbe1923d49b6a7b7962e512d3172fcb23a983cccec2e"
+    }
+  },
+  "manifest_sha256": "acd7ce1d163a083908bea50e7660fa08add89ef9e7d563e611ecf06c73f8faa9",
+  "producer": "artifacts\\kasen-owner-hit-marisa-laser",
+  "gpu": "artifacts\\kasen-owner-hit-marisa-laser-gpu",
+  "recording": "artifacts\\kasen-owner-hit-marisa-laser-recording-complete",
+  "original": "artifacts\\kasen-owner-hit-original",
+  "original_report_sha256": "b1094b352982942fb224c9c66dbb6c30dd226ce58f12653ad5abe619b2be665e",
+  "original_samples_sha256": "49871ee41a4cf5674060dd912b075d0ed40d3ab352bfbf00c0fec6b3fd040645",
+  "verifier_sha256": "4afa4dcc301d5b455ff205e721c6cf80e5e731b67868baed0c3a885c6c6ed098",
+  "inventory": {
+    "files": 37,
+    "bytes": 5966612,
+    "full_resource_copies": 0
+  },
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "normal_numbers_changed": false,
+  "limits": [
+    "Only the outbound uncaptured projectile owner-hit release; captured-target release and other return branches remain unverified.",
+    "Original snapshots are polled; coordinates compare at native six-significant-digit precision."
+  ]
+}

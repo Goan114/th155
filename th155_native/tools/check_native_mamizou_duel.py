@@ -29,7 +29,8 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
   local children=[],kasenShots=[];foreach(v in NativeActorHost.LiveActors()){
    if(v.motion==5996)children.append(v.serial);
    if(v.motion==2509)kasenShots.append({serial=v.serial,take=v.take});}
-  event.stock <- a.raccoon;event.revive <- a.revive;event.motion <- a.motion;event.handler <- a.event_getAttack==a.DamageLostRaccoon;
+  event.stock <- "raccoon"in a?a.raccoon:null;event.revive <- "revive"in a?a.revive:null;event.motion <- a.motion;
+  event.handler <- "DamageLostRaccoon"in a && a.event_getAttack==a.DamageLostRaccoon;
   event.damage <- a.IsDamage();event.take <- a.keyTake;event.hurt <- NativeActorHost.Snapshot(a).hurt_shapes;event.flagState <- a.flagState;
   event.invinGrab <- a.invinGrab;event.centerStop <- a.centerStop;
   event.children <- children;event.targets <- [];
@@ -41,7 +42,7 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
   if(battle.team[1].master_name=="kasen")event.kasen_owner <- {motion=q.motion,damage=q.IsDamage(),life=q.team.life};
   foreach(v in targets)event.targets.append({id=v.id,kind=v.kind,motion=v.motion,life=v.life});
   if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,state=battle.state,count=battle.count,
-   round=battle.round,win=clone battle.win,stock=a.raccoon,revive=a.revive,handler=event.handler,targets=targets,teams=[]};
+   round=battle.round,win=clone battle.win,stock=event.stock,revive=event.revive,handler=event.handler,targets=targets,teams=[]};
    row.kasen_object <- event.kasen_object;
    foreach(t in battle.team){local p=t.current;row.teams.append({master=t.master_name,slave=t.slave_name,
     role=p==t.master?"master":"slave",life=t.life,regain_life=t.regain_life,enable_regain=t.enable_regain,sp=t.sp,sp_max=t.sp_max,spell_active=t.spell_active,
@@ -96,10 +97,14 @@ class Policy:
         self.control_grab_life=None
         self.result_wait=False
         self.low_life_seen=False;self.health_recovered=False
+        self.last_scene=None
+        self.slave_page=False;self.slave_moved=False
 
     def decide(self,row):
         if row is None:return None
         frame=row['frame'];scene=row['scene']
+        self.last_scene=scene
+        self.slave_page=scene=='select'and row['selection'][0]['method']=='SelectSlave'
         if frame<=self.opening:return 0,0
         if self.case=='kasen-spellA'and scene=='battle'and row['state']==32 and max(row['win'])>=2:self.result_wait=True
         if self.result_wait:
@@ -115,10 +120,29 @@ class Policy:
                 target=row['items'].index('ret_title')
                 return (16 if row['cursor']==target else 8 if row['cursor']<target else 4),0
             return 16,0
-        if scene=='select':return 16,16
+        if scene=='select':return ((16,16)if frame%24<12 else(0,0))if self.case=='kasen-owner-hit'else(16,16)
         if scene!='battle' or row['state']!=8:return 0,0
-        if row['teams'][0]['master']!='mamizou':raise ValueError('Physical selection did not choose Mamizou')
+        expected='marisa'if self.case=='kasen-owner-hit'else'mamizou'
+        if row['teams'][0]['master']!=expected:raise ValueError('Physical selection did not choose '+expected)
         p,q=row['teams'];pkeys=pads=0
+        if self.case=='kasen-owner-hit':
+            if q['master']!='kasen':raise ValueError('Physical selection did not choose Kasen')
+            if self.phase=='start':
+                if abs(p['x']-q['x'])<600:return 1,0
+                self.phase='settle';self.until=frame+30
+            if self.phase=='settle':
+                if frame<self.until:return 0,0
+                self.phase='fire';self.until=frame+6;return 0,48
+            if self.phase=='fire':
+                if frame<self.until:return 0,48
+                self.phase='wait';self.until=frame+6
+            if self.phase=='wait':
+                if row['kasen_object']is not None:self.control_grab_seen=True
+                if q['damage']:
+                    self.phase='finished';self.success_at=frame;return 0,0
+                return 34 if frame<self.until else 0,48
+            if frame-self.success_at>=180:self.returning=True
+            return 0,0
         if self.case=='hijiri-interrupt':
             if q['master']!='hijiri':raise ValueError('Physical selection did not choose Hijiri')
             if self.phase=='start':
@@ -272,7 +296,7 @@ class Policy:
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ['assets','driver','fixture','output']:p.add_argument('--'+n,type=Path,required=True)
-    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA','mokou-health','hijiri-chant','hijiri-interrupt'],default='aliens');p.add_argument('--producer',type=Path)
+    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA','kasen-owner-hit','mokou-health','hijiri-chant','hijiri-interrupt'],default='aliens');p.add_argument('--producer',type=Path)
     p.add_argument('--targets',default='A,B,C',help='Alien families that stop the physical controller after observed resource loss.')
     p.add_argument('--spell-attack',choices=['charged','grab'],default='charged')
     p.add_argument('--save-frame',type=int,default=0,help='Save the actual live recorder at this physical update; no actor state loaded.')
@@ -314,8 +338,12 @@ def main():
         with(out/'stdout.txt').open('wb')as stdout,(out/'stderr.txt').open('wb')as stderr:run=subprocess.run(cmd,stdout=stdout,stderr=stderr,timeout=a.timeout)
         code=run.returncode;complete=True
     else:
-        opening=make_inputs('vs_player',['down','down','down','down','right'],0)+[bytes(256)]*240
+        arrows=['left','down','up','down','up']if a.case=='kasen-owner-hit'else['down','down','down','down','right']
+        opening=make_inputs('vs_player',arrows,0)+[bytes(256)]*240
         pad_navigation={}
+        if a.case=='kasen-owner-hit':
+            moves=[i for i,k in enumerate(opening)if i>640 and any(k[j]for j in[200,203,205,208])]
+            pad_navigation=dict(zip(moves[:3],[8]*3))
         if a.case=='mokou-health':
             moves=[i for i,k in enumerate(opening)if i>640 and any(k[j]for j in[200,203,205,208])]
             confirm=next(i for i,k in enumerate(opening)if i>moves[-1]and k[44])
@@ -336,9 +364,12 @@ def main():
                     keys=bytearray(256);physical_pad=0
                     if i<len(opening):
                         keys=opening[i];physical_pad=16 if i>640 and keys[44]else 0
-                        if a.case.startswith('kasen-')and i>640 and keys[208]and pad_down<3:
+                        if a.case.startswith('kasen-')and a.case!='kasen-owner-hit'and i>640 and keys[208]and pad_down<3:
                             physical_pad=8;pad_down+=1
                         if i in pad_navigation:physical_pad=pad_navigation[i]
+                        if a.case=='kasen-owner-hit'and policy.slave_page and not policy.slave_moved:
+                            keys=bytearray(256);keys[keyboard[b'right']]=128;policy.slave_moved=True
+                        if a.case=='kasen-owner-hit'and policy.last_scene=='battle':keys=bytes(256);physical_pad=0
                     else:
                         for bit,scan in mapping:
                             if mask&bit:keys[scan]=128
@@ -363,6 +394,10 @@ def main():
     checks=dict(exit_zero=code==0,no_VM_error=not errors,all_updates=updates==frames,completed_flow=complete and not error and not timed_out,
         title_teardown=bool(events)and events[-1]['scene']=='title'and events[-1]['live_count']==0,
         fixture_unchanged=all(sha(a.fixture/n)==h for n,h in pins.items()))
+    if a.case=='kasen-owner-hit':
+        hits=[e for e in events if e.get('kasen_object')and e.get('kasen_owner',{}).get('damage')]
+        checks['actual_owner_hit_with_live_occult']=bool(hits)
+        checks['occult_released_after_owner_hit']=bool(hits)and any(e['scene']=='battle'and e['frame']==hits[0]['frame']+1 and not e['kasen_object']and not e['kasen_shots']for e in events)
     if a.producer:
         checks['frozen_states_exact']=states==json.loads((a.producer/'states.json').read_text());checks['frozen_events_exact']=events==json.loads((a.producer/'events.json').read_text())
     if a.gpu:checks['gpu_no_missing']=window is not None and window['frames_with_missing_visuals']==0
@@ -381,7 +416,7 @@ def main():
             metadata,tracks=read_tracks((out/'recorded.rep').read_bytes())
             recording=dict(sha256=sha(out/'recorded.rep'),metadata=metadata,frames=[len(t)for t in tracks],original_save_path=saved_files[0]['path'])
             checks['two_real_tracks_saved']=len(tracks)==2 and len(tracks[0])==len(tracks[1])>0
-            checks['recording_metadata_matches_selected']=metadata['master_name']==['mamizou','hijiri'if a.case.startswith('hijiri-')else'mokou'if a.case=='mokou-health'else'kasen'if a.case.startswith('kasen-')else'marisa']
+            checks['recording_metadata_matches_selected']=metadata['master_name']==['marisa'if a.case=='kasen-owner-hit'else'mamizou','hijiri'if a.case.startswith('hijiri-')else'mokou'if a.case=='mokou-health'else'kasen'if a.case.startswith('kasen-')else'marisa']
             first=next(s for s in states if s['scene']=='battle')
             checks['recording_covers_requested_update']=all(len(t)==a.save_frame-first['frame']+first['count']for t in tracks)
         if previous_replay is not None:(bank/'replay/phase1.rep').write_bytes(previous_replay)

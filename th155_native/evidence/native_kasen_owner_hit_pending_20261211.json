@@ -126,5 +126,12 @@
     "bytes": 41984172,
     "full_resource_copies": 0
   },
-  "goal_complete": false
+  "goal_complete": false,
+  "follow_up": {
+    "report": "native_kasen_owner_hit_original_20261211.json",
+    "completed": 1,
+    "total": 1,
+    "passed": true,
+    "historical_trials_preserved": true
+  }
 }
