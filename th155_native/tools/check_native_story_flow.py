@@ -11,16 +11,35 @@ def profile_provenance(proof,fixture):
  assert value['passed']and value['test_fixture']and not value['natural_unlock_accepted']
  assert value['fixture_sha256']=={n:sha(fixture/n)for n in ['score.dat','system.dat']}
  return dict(test_fixture=True,proof=str(proof),proof_sha256=sha(proof),changed_leaves=value['changed_leaves']if 'changed_leaves'in value else[value['changed_leaf']],natural_unlock_accepted=False)
+def story_routes(assets):
+ metadata=assets/'story-spell-tables.json'
+ if metadata.exists():report=json.loads(metadata.read_text('utf8'))
+ else:
+  # Non-runtime preparation reports are embedded in the recovery recipe,
+  # rather than copied into every prepared bank. Reuse their pinned data.
+  from prepare_resources import get_plan
+  report=json.loads(get_plan()['metadata']['story-spell-tables.json'])
+ assert sha(assets/'story_scene_host.nut')==report['runtime_host_sha256']
+ return report['routes']
+
 def fixture_route(assets,fixture,route,difficulty=None):
  from check_native_table import decode,data_only
- score=data_only(decode(fixture/'score.dat'));routes=json.loads((assets/'story-spell-tables.json').read_text('utf8'))['routes'];names=[r['name']for r in routes]
+ score=data_only(decode(fixture/'score.dat'));routes=story_routes(assets);names=[r['name']for r in routes]
  if route not in names:raise ValueError('Unknown original STORY route: '+route)
  available=[name for name in names if (score[b'story'][name.encode()][b'overdrive']!=0 if difficulty==4 else score[b'story'][name.encode()][b'available']==('bool',b'\x01'))]
  if route not in available:raise ValueError('Route isnotavailable inprovided original-format fixture: '+route)
  return available,available.index(route),len(next(r for r in routes if r['name']==route)['battle_ordinals'])
 def story_prefix(route_index):
- source=ROOT/'artifacts/logic1708-story-combat/physical.bin';raw=source.read_bytes();assert raw[:8]==b'TH155INP'and struct.unpack_from('<II',raw,8)==(3290,0)
- rows=[raw[16+i*256:16+(i+1)*256]for i in range(3290)]
+ # The delivery boot tape is available after the documented local import.
+ # Reconstruct only neutral menu confirmations; never load its ending script.
+ source=ROOT/'validation/ending/physical.bin';raw=source.read_bytes()
+ declaration=next(c for c in json.loads((ROOT/'validation/cases.json').read_text('utf8'))if c['name']=='ending')
+ assert sha(source)==declaration['files']['physical.bin']
+ assert raw[:8]==b'TH155INP'and struct.unpack_from('<I',raw,12)[0]==0 and len(raw)==16+256*struct.unpack_from('<I',raw,8)[0]
+ rows=[bytes(256)for _ in range(3290)]
+ for frame in [150,450,496,647,693,739,890]:rows[frame]=raw[16+frame*256:16+(frame+1)*256]
+ for frame in range(950,3290,60):
+  row=bytearray(256);row[44]=128;rows[frame]=bytes(row)
  for index in range(route_index):
   row=bytearray(rows[579+6*index]);row[208]=128;rows[579+6*index]=bytes(row)
  return source,rows
@@ -33,7 +52,7 @@ def main():
  p.add_argument('--complete-reimu','--complete-route',dest='complete_route',action='store_true',help='Require every selected route stage clear,original BeginEnding andtitle return inone attempt.')
  p.add_argument('--route',default='reimu');p.add_argument('--fixture',type=Path,default=ROOT/'artifacts/menu262-fixture')
  p.add_argument('--inputs',type=Path,help='Frozen external keyboard trace;frame count must match --frames.')
- p.add_argument('--resource-cache',type=Path,help='Exclusive resource workspace; cold process and fresh declared profile.')
+ p.add_argument('--resource-cache',type=Path,default=ROOT/'sandbox/replay-worker',help='Shared resource workspace; cold process and fresh declared profile.')
  p.add_argument('--expected-difficulty',type=int,choices=range(5),help='Check the difficulty observed in the unchanged story scene.')
  p.add_argument('--fixture-proof',type=Path,help='Declare an edited private unlock fixture; never count this as natural unlock evidence.')
  p.add_argument('--initial-stage',type=int,default=0,help='Declared original UI checkpoint start; nonzero requires frozen physical input and private fixture proof. Only this stage onward can be accepted.')
@@ -54,7 +73,7 @@ def main():
  assert 0<=a.initial_stage<stage_count
  assert a.initial_stage==0 or (a.inputs and a.fixture_proof),'Checkpoint acceptance requires frozen input and declared fixture'
  for n in ['system.dat','score.dat']:shutil.copyfile(fixture/n,bank/n)
- source,rows=story_prefix(route_index)
+ source,rows=(a.inputs,[])if a.inputs else story_prefix(route_index)
  for i in range(0 if a.inputs else a.frames-3290):
   row=bytearray(256);phase=i%240
   if i%120==0:row[44]=128

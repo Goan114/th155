@@ -1,0 +1,28 @@
+{
+  "scope": "Restore portable story tooling without old experiment folders or per-run resource trees",
+  "checks": {
+    "regenerated_prefixes_exact": 2,
+    "embedded_route_metadata_bound_to_runtime": true,
+    "explicit_prefix_skips_missing_legacy_input": true
+  },
+  "original_game_code_changed": false,
+  "damage_multiplier_used": false,
+  "resources_copied": false,
+  "original_prefix_dependency": "artifacts/logic1708-story-combat/physical.bin",
+  "replacement_source": "validation/ending/physical.bin",
+  "replacement_sha256": "c7e4e3e29a42b0ab2d0ee377fb46baa2dc2e9aa5be1a45a6c2247e077c19dd9a",
+  "manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab",
+  "nitori_selection": {
+    "route": "nitori",
+    "difficulty": 4,
+    "stage": 0,
+    "spell": 0
+  },
+  "first_policy": {
+    "passed": false,
+    "frames": 120000,
+    "VM_errors": [],
+    "last_stage": 4,
+    "classification": "input policy did not clear final boss, not an established game implementation error"
+  }
+}
