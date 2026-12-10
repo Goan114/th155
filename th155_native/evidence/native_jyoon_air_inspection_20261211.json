@@ -1,0 +1,44 @@
+{
+  "scope": "Audit air-specific physical inputs and verifier separation before accepting Jyoon air conditions.",
+  "passed": true,
+  "game_fix_candidates": 0,
+  "controller_trials": [
+    {
+      "path": "artifacts/jyoon-air-control",
+      "accepted": false,
+      "reason": "Air entry was real, but a40-update delay let the owner return to center before teleport; coarse passed report is preserved and excluded."
+    },
+    {
+      "path": "artifacts/jyoon-air-active-control",
+      "accepted": false,
+      "reason": "A+B18updates after entry did not cancel the air hold; no5310."
+    },
+    {
+      "path": "artifacts/jyoon-air-rise-control",
+      "accepted": true,
+      "reason": "Natural hold recovery followed by another ascent while Shion is active; exact airborne position exchange paired against retail."
+    }
+  ],
+  "verifier": {
+    "legacy_ground_3_of_3": true,
+    "ground_rejected_as_air_0_of_2": true
+  },
+  "references": {
+    "artifacts\\jyoon-air-control\\report.json": "a5b2feba3f5e2def8ce7302efdb5e39771757e674c0ad9035d2a4aedf29b93a4",
+    "artifacts\\jyoon-air-active-control\\report.json": "f8c22aa7f8ebf9025513ffb1d5bb1e0cb8398bd8a8865aacb9d62e82b8ea2abb",
+    "artifacts\\jyoon-air-rise-control\\report.json": "2db162117becc70ef442215c999b2238f7488b856ab5e8679e412d4fa88134b8",
+    "artifacts\\jyoon-air-recording\\qualifier-legacy-ground.json": "fd5ba7a290c60f381e4185bf721f9d8d9a339cdf849340895a9d1a8db2edf44f",
+    "artifacts\\jyoon-air-recording\\qualifier-negative-ground-is-not-air.json": "503d0f67013db9c94f7a624a670ee8dd83e7bb16d9bad3b09a1bfbba0678eaf0",
+    "evidence\\native_jyoon_air_occult_20261211.json": "125e7339c49f1839e1cecd5a8111fc29c48c97ce32b9035de9f7b86313f41623"
+  },
+  "inventory": {
+    "files": 112,
+    "bytes": 20551234,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  },
+  "limits": [
+    "Controller adjustments are not failed game repairs. The three-round game-repair threshold was not reached.",
+    "No claim that A+B universally cannot cancel the air hold; only the selected timing failed."
+  ]
+}

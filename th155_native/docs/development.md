@@ -1132,3 +1132,26 @@ python tools/check_native_mamizou_duel.py --assets build/prepared-resources --dr
 python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture artifacts/jyoon-occult-fixture/profile --output artifacts/NEW-jyoon-owner --case jyoon-owner-hit --combat-frames 1600 --frames 4400
 python tools/qualify_native_jyoon_exits.py --fixture artifacts/jyoon-occult-fixture --game D:/Touhou-project/Game/th155-1.21b --output artifacts/NEW-jyoon-exits.json
 ```
+
+## 女苑：空中秘术施放与空中主动换位
+
+`native_jyoon_air_occult_20261211.json`两项清单2/2通过，无游戏实现修改。
+物理上升后计数786进入原版 `Okult_Air_Init` 的2501，紫苑进入5300；主人自然回到
+中线后再次上升，在紫苑仍活动时A+B，847进入2502／5310，前后x/y的浮点原始字
+精确互换。女苑换位前y约232.1，确实处于空中；两次操作各消耗200 MP，紫苑
+生命保持100，880回5000后又观察184更新，双方主人均未受击。
+
+真实1064更新双轨录像正常菜单播放，原版4256条演员、40432个队伍值、全声明
+标量、4256个选定字段值和1064条紫苑槽位／姿态均一致。冻结物理输入的保存及
+GPU观察事件一致；正式GPU逐更新状态亦一致，原版浏览器返回渐入结束。
+
+控制器审计见 `native_jyoon_air_inspection_20261211.json`：最初40更新延迟虽出现
+换位，主人已经落回中线，不算空中换位；18更新时A+B未触发换位。检查动作轨迹
+后改为自然恢复、再次上升再换位。早期粗通过和失败捕获均保留。验证器复用旧地面
+捕获仍3/3通过，而将该地面捕获作为空中验收明确0/2拒绝。只验收本例两条空中路径，
+不宣布空中持有动作的所有取消、离屏、角色切换或对象析构已完成。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture artifacts/jyoon-occult-fixture/profile --output artifacts/NEW-jyoon-air --case jyoon-air-swap --combat-frames 1800 --frames 4400
+python tools/qualify_native_jyoon_occult.py --air-swap --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --fixture artifacts/jyoon-occult-fixture --producer artifacts/jyoon-air-rise-control --recording artifacts/jyoon-air-recording --gpu artifacts/jyoon-air-live-gpu --native artifacts/jyoon-air-native --original artifacts/jyoon-air-original --output artifacts/NEW-jyoon-air-check.json
+```

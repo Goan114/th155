@@ -1,0 +1,99 @@
+{
+  "scope": "Qualify air entry and actually airborne active teleport.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100.0,
+  "items": [
+    {
+      "id": "air_occult_entry",
+      "passed": true
+    },
+    {
+      "id": "actually_airborne_active_teleport",
+      "passed": true
+    }
+  ],
+  "checks": {
+    "complete_original_comparisons": true,
+    "selected_characters": true,
+    "exact_watch_inputs": true,
+    "all_motion_child": true,
+    "complete_child_pose": true,
+    "unchanged_ordinary_live_flow": true,
+    "frozen_inputs_and_observations": true,
+    "actual_saved_replay": true,
+    "private_unlock_only": true,
+    "same_private_fixture": true,
+    "source_and_resource_pins": true,
+    "complete_live_bridges": true,
+    "unharmed_air_return": true
+  },
+  "entry_counts": [
+    786
+  ],
+  "teleport_count": 847,
+  "damage_count": null,
+  "first_damage_state_count": null,
+  "return_count": 880,
+  "child_life_after_hit": null,
+  "observed_after_return_updates": 184,
+  "original_child_present_records": 1064,
+  "original_exact_watch_values": 4256,
+  "live_replay_pairs": 2168,
+  "live_mismatches": [],
+  "sources": {
+    "data/actor/jyoon.nut": {
+      "sha256": "7e0ac570e38930bf53ca9b14a4ae14c557a8b74eb9c37e0a5181d2a11c530c4c",
+      "prepared": [
+        "actor-definition-291.bin"
+      ]
+    },
+    "data/actor/jyoon_base.nut": {
+      "sha256": "bd8b56da2e3b3016c28172c4a74275a70f2bdf93061d852096f6eec5a4a04485",
+      "prepared": [
+        "actor-definition-293.bin"
+      ]
+    },
+    "data/actor/shion_option.nut": {
+      "sha256": "0042efc5903274ec34e0ff63919831f45a845e64faa148f847b81d99dbbd2940",
+      "prepared": [
+        "actor-definition-292.bin"
+      ]
+    },
+    "data/script/name.nut": {
+      "sha256": "e334ad40d451d6fa28f843a9f11da8aca41497ca23f1093b7c9401f6383f1740",
+      "prepared": [
+        "3d3cbe56.bin",
+        "select-script-0.bin"
+      ]
+    }
+  },
+  "references": {
+    "artifacts\\jyoon-air-original\\qualification.json": "e1db58438082f33ad51b06bf8724e1933d57cdb4663db8c495de5672e6a65d73",
+    "artifacts\\jyoon-air-original\\full-watch.json": "a79936afa7cd5be9049ee8649069fa19fa474891ab00312cd58ff44dcbd1d03b",
+    "artifacts\\jyoon-air-original\\full-child.json": "334bc8ab0776ea991b7252a292ddebd50cec54d13c5d134983b2daeba9019c55",
+    "artifacts\\jyoon-air-rise-control\\report.json": "2db162117becc70ef442215c999b2238f7488b856ab5e8679e412d4fa88134b8",
+    "artifacts\\jyoon-air-rise-control\\events.json": "b5762daaeab187b017f549eda9ca5146db7e9c28ca1888ad7d1bf36f5217a65d",
+    "artifacts\\jyoon-air-rise-control\\states.json": "3cf29404e2917a2fc76ec969e9c006383139b435cebc27c0791908e113e62fea",
+    "artifacts\\jyoon-air-recording\\report.json": "6246fcc96f504ed52020d4fb0c9c783b7764ae1c247e1efc7e7ba87b81c13c30",
+    "artifacts\\jyoon-air-recording\\plan.json": "4c9d494ae867c76db92a00d5671947a7a85e92485c0b3778ef10f625b8248c07",
+    "artifacts\\jyoon-air-recording\\recorded.rep": "b98afb874f5aee13d97e55565c53cfa7f2b7592399545048ceff6b853f45900d",
+    "artifacts\\jyoon-air-live-gpu\\report.json": "5c0feebce7777b3216dc40f650db7b8da2678608ab5c34596b54484e0ea041ab",
+    "artifacts\\jyoon-occult-fixture\\report.json": "c5876e62c759db3290c1aecea89edfec5b7dc190560585f5a9190c10e2161e1b"
+  },
+  "verifier_sha256": "08e669e42c6ca3c5384db681cd4fa2c965b018e3845515b154736bf9f412ed8a",
+  "game_fix_candidates": 0,
+  "inventory": {
+    "files": 86,
+    "bytes": 13526048,
+    "full_resource_copies": 0
+  },
+  "whole_character_complete": false,
+  "pixels": false,
+  "limits": [
+    "Selected air entry and actually airborne active teleport after a natural return to the center and second ascent; not an early cancel from the air entry hold.",
+    "Ground exits, offscreen paths, role changes, emitted projectile identities and full destruction/reference counts are separate evidence.",
+    "Child presence/pose and life/count are directly paired; this does not establish every emitted projectile, persistent native identity or destructor/refcount behavior."
+  ]
+}
