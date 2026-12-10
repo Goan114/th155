@@ -42,7 +42,7 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
   if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,state=battle.state,count=battle.count,
    round=battle.round,win=clone battle.win,stock=a.raccoon,revive=a.revive,handler=event.handler,targets=targets,teams=[]};
    foreach(t in battle.team){local p=t.current;row.teams.append({master=t.master_name,slave=t.slave_name,
-    role=p==t.master?"master":"slave",life=t.life,sp=t.sp,sp_max=t.sp_max,spell_active=t.spell_active,
+    role=p==t.master?"master":"slave",life=t.life,regain_life=t.regain_life,enable_regain=t.enable_regain,sp=t.sp,sp_max=t.sp_max,spell_active=t.spell_active,
     device=t.input.GetLastDevice(),x=p.x,y=p.y,direction=p.direction,motion=p.motion,free=p.IsFree(),damage=p.IsDamage(),
     input={x=t.input.x,y=t.input.y,b0=t.input.b0,b1=t.input.b1,b2=t.input.b2,b3=t.input.b3}});}
   }
@@ -91,6 +91,7 @@ class Policy:
         self.control_grab_seen=False
         self.control_grab_life=None
         self.result_wait=False
+        self.low_life_seen=False;self.health_recovered=False
 
     def decide(self,row):
         if row is None:return None
@@ -114,6 +115,17 @@ class Policy:
         if scene!='battle' or row['state']!=8:return 0,0
         if row['teams'][0]['master']!='mamizou':raise ValueError('Physical selection did not choose Mamizou')
         p,q=row['teams'];pkeys=pads=0
+        if self.case=='mokou-health':
+            if q['master']!='mokou':raise ValueError('Physical selection did not choose Mokou')
+            if q['life']==1:self.low_life_seen=True
+            if self.low_life_seen and q['life']>1:
+                self.health_recovered=True
+                if self.success_at is None:self.success_at=frame
+                if frame-self.success_at>=180:self.returning=True
+                return 1,0
+            if q['free']and frame-self.last_pulse>120:
+                self.last_pulse=frame;self.until=frame+12;self.keys=64 if self.low_life_seen else 72
+            return 1,self.keys if frame<self.until else 0
         if self.case=='kasen-occult':
             if q['master']!='kasen':raise ValueError('Physical selection did not choose Kasen')
             if q['motion']==2501 and p['motion']==301 and not self.control_grab_seen:
@@ -210,7 +222,7 @@ class Policy:
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ['assets','driver','fixture','output']:p.add_argument('--'+n,type=Path,required=True)
-    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA'],default='aliens');p.add_argument('--producer',type=Path)
+    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA','mokou-health'],default='aliens');p.add_argument('--producer',type=Path)
     p.add_argument('--targets',default='A,B,C',help='Alien families that stop the physical controller after observed resource loss.')
     p.add_argument('--spell-attack',choices=['charged','grab'],default='charged')
     p.add_argument('--save-frame',type=int,default=0,help='Save the actual live recorder at this physical update; no actor state loaded.')
@@ -253,6 +265,12 @@ def main():
         code=run.returncode;complete=True
     else:
         opening=make_inputs('vs_player',['down','down','down','down','right'],0)+[bytes(256)]*240
+        pad_navigation={}
+        if a.case=='mokou-health':
+            moves=[i for i,k in enumerate(opening)if i>640 and any(k[j]for j in[200,203,205,208])]
+            confirm=next(i for i,k in enumerate(opening)if i>moves[-1]and k[44])
+            opening=opening[:confirm]+[bytes(256)]*91+opening[confirm:]
+            pad_navigation=dict(zip(moves+[confirm],[1,1,8,8,8,8]))
         policy=Policy(len(opening),a.case,a.combat_frames,set(a.targets.split(',')),a.spell_attack);rows=[];mask=pmask=0;pad_down=0
         with(out/'stdout.txt').open('wb')as stdout,(out/'stderr.txt').open('wb')as stderr:
             child=subprocess.Popen([str(a.driver.resolve()),str(bank.resolve()),'-'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=stderr,bufsize=0)
@@ -267,6 +285,7 @@ def main():
                         keys=opening[i];physical_pad=16 if i>640 and keys[44]else 0
                         if a.case.startswith('kasen-')and i>640 and keys[208]and pad_down<3:
                             physical_pad=8;pad_down+=1
+                        if i in pad_navigation:physical_pad=pad_navigation[i]
                     else:
                         for bit,scan in mapping:
                             if mask&bit:keys[scan]=128
@@ -309,7 +328,7 @@ def main():
             metadata,tracks=read_tracks((out/'recorded.rep').read_bytes())
             recording=dict(sha256=sha(out/'recorded.rep'),metadata=metadata,frames=[len(t)for t in tracks],original_save_path=saved_files[0]['path'])
             checks['two_real_tracks_saved']=len(tracks)==2 and len(tracks[0])==len(tracks[1])>0
-            checks['recording_metadata_matches_selected']=metadata['master_name']==['mamizou','kasen'if a.case.startswith('kasen-')else'marisa']
+            checks['recording_metadata_matches_selected']=metadata['master_name']==['mamizou','mokou'if a.case=='mokou-health'else'kasen'if a.case.startswith('kasen-')else'marisa']
             first=next(s for s in states if s['scene']=='battle')
             checks['recording_covers_requested_update']=all(len(t)==a.save_frame-first['frame']+first['count']for t in tracks)
         if previous_replay is not None:(bank/'replay/phase1.rep').write_bytes(previous_replay)

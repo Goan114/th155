@@ -1,0 +1,75 @@
+{
+  "passed": true,
+  "scope": "Pair natural Mokou self damage, the1HP floor and SP_E recovery with retail.",
+  "checks": {
+    "native_flow": true,
+    "GPU_flow": true,
+    "native_guard_only": true,
+    "source_contracts_pinned": true,
+    "original_natural_playback_return": true,
+    "actual_two_track_recording": true,
+    "original_recording_bound": true,
+    "inputs_bound": true,
+    "plans_bound": true,
+    "same_current_resources": true,
+    "before_declared_cut": true,
+    "sampling_phase": true,
+    "observed_states_match": true,
+    "substantial_paired_samples": true,
+    "no_game_state_replacement": true
+  },
+  "completed": 3,
+  "total": 3,
+  "percentage": 100.0,
+  "rows": [
+    {
+      "condition": "self_damage_and_recoverable_pool",
+      "native": true,
+      "original": true,
+      "paired": true
+    },
+    {
+      "condition": "low_life_floor",
+      "native": true,
+      "original": true,
+      "paired": true
+    },
+    {
+      "condition": "SP_E_restores_from_pool_same_round",
+      "native": true,
+      "original": true,
+      "paired": true
+    }
+  ],
+  "paired_samples": 922,
+  "mismatches": [],
+  "native_damage_transitions": 147,
+  "original_damage_transitions": 147,
+  "native_floor_count": 5191,
+  "original_floor_count": 5191,
+  "native_recover_count": 5419,
+  "original_recover_count": 5419,
+  "producer": "artifacts\\mokou-health-natural-pilot",
+  "original": "artifacts\\mokou-health-original",
+  "gpu": "artifacts\\mokou-health-natural-gpu",
+  "recording": "artifacts\\mokou-health-complete-recording",
+  "original_report_sha256": "939c586633d6f61669840d8392c57559264ad9209eea86c2a784137986ad55e0",
+  "original_samples_sha256": "6ff029c3d0a2ef06797d269046a66983a6f5619d6b4ac4b3dbd82350474dfdd1",
+  "verifier_sha256": "3eb8da523ba0ad7bb845cd06c10f0c077ea4b78b989da8e272e3adb8d7936e97",
+  "coordinate_precision": "Six significant digits as emitted by native serializer; not float-bit equality.",
+  "normal_game_numbers_changed": false,
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "limits": [
+    "Three selected health conditions only; no claim for all Mokou moves, interruptions or occult combinations.",
+    "Polling original snapshots is not an every-update or same-Present capture."
+  ],
+  "artifact_inventory": {
+    "files": 49,
+    "bytes": 23398663,
+    "full_resource_tree_copies": 0,
+    "shared_bank": "sandbox/replay-worker",
+    "original_shared_bank": "sandbox/binaries"
+  }
+}

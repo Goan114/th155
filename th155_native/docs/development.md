@@ -397,3 +397,30 @@ take变量0；华扇2509全部4个take为0；原版`ShotCounter`遇任一方等�
 不会修改cancelCount。见`native_kasen_shot_counter_audit_20261211.json`。
 此前蓄力弹还会以(6,-6)速度抛射，不能把按键已输入当成正面碰撞。已移除普通弹幕
 取消这一无效实时控制配方，保留其捕获和生成器快照；主人受击中断等路径仍待验证。
+
+## 妹红自损、1HP下限与回血
+
+`native_mokou_health_original_20261211.json`的清单为三项：自损保留可恢复生命、低血量
+自损不会致死、通过普通SP_E恢复到可恢复生命上限。三项均由正常VS PLAYER实际按键
+完成，未调整生命或伤害。第二只设备从原版网格实际选择妹红，持续下+C形成自损，
+观察到1HP后再按中立C；P0只保持后方向，期间没有攻击输入。
+
+原生7446更新完成并回标题，冻结窗口版的状态／事件相同且无缺失绘制通道。
+完整5531更新的原版录像从标题自然播放并返回，922个双方状态样本配对；包括动作、
+生命、可恢复生命、允许恢复标志、符力及序列化精度下的坐标。两边在战斗计数5191
+到达1HP，在5419通过3040动作恢复到9999，恢复发生在同一回合的3040动作中。
+原版`SetSelfDamage`和`LifeRecover`以及妹红SP_E调用来自同一份实际脚本。
+这是3/3选定健康条件，不代表妹红全部招式、怪奇组合和中断分支完成，没有像素声明。
+
+选妹红多出一次网格输入，物理帧与战斗count的差为1769，而早前华扇样例为1678。
+原版观察器的`--sample-phase`按已固定的原生采样相位选择1，避免沿用2后没有可配对
+采样点。该参数只控制只读轮询，不修改计时或输入。录制保存点7300包含实际回血；
+较早7150的录制没有覆盖回血，不作为完整健康条件验收。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --case mokou-health --output artifacts/NEW-mokou-health --combat-frames 7200 --frames 14000
+python tools/qualify_native_mokou_health.py --game D:\Touhou-project\Game\th155-1.21b --assets build/prepared-resources --producer artifacts/mokou-health-natural-pilot --gpu artifacts/mokou-health-natural-gpu --recording artifacts/mokou-health-complete-recording --original artifacts/mokou-health-original --output artifacts/NEW-mokou-health-check.json
+```
+
+此组继续复用同一个原生资源bank和只读原版输入，原版容器结束后移除；文件数量和
+体积见上述健康条件证据。EXE仍为VS2015 Update3 build24210 x86，浮点设置没有改变。

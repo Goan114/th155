@@ -16,7 +16,8 @@ def sha(path):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);p.add_argument('--timeout',type=int,default=150)
-    p.add_argument('--observe-motion',type=int,action='append',default=[]);a=p.parse_args()
+    p.add_argument('--observe-motion',type=int,action='append',default=[])
+    p.add_argument('--sample-phase',type=int,choices=range(6),default=2);a=p.parse_args()
     a.output.mkdir();g=None;samples=[];actions=[];phases=[];errors=[];began=time.monotonic()
     report=dict(passed=False,scope=__doc__,VM_calls=0,process_writes=0,injection=False,same_Present=False,pixels=False,actions=actions,phases=phases)
     def save():
@@ -62,7 +63,10 @@ def main():
             for k in [b'raccoon',b'revive',b'invinGrab',b'centerStop',b'hitResult',b'hitStopTime',b'damageStopTime']:
                 if k in f:actor[k.decode()]=scalar(g,f[k])
             if b'event_getAttack'in f:actor['event_getAttack_nonnull']=g.pair(f[b'event_getAttack'])[0]!=0x01000001
-            actor['life']=scalar(g,t[b'life']);actor['sp']=scalar(g,t[b'sp']);teams.append(actor)
+            actor['life']=scalar(g,t[b'life']);actor['sp']=scalar(g,t[b'sp'])
+            for key in[b'regain_life',b'enable_regain']:
+                actor[key.decode()]=scalar(g,t[key])
+            teams.append(actor)
             if i==1 and a.observe_motion:
                 group=g.pair(native+0x6c)[0];begin,end,capacity,size=struct.unpack('<4I',g.read(group+0x14,16))
                 assert begin<=end<=capacity and size<=(end-begin)//4<=4096
@@ -78,7 +82,7 @@ def main():
                         if key in attrs:data[key.decode()]=scalar(g,attrs[key])
                     objects.append(data)
         if g.integer(b[b'count'][2])!=count:return None
-        row.update(count=count,state=g.integer(b[b'state'][2]),teams=teams)
+        row.update(count=count,state=g.integer(b[b'state'][2]),round=g.integer(b[b'round'][2]),teams=teams)
         if a.observe_motion:row['objects']=objects
         return row
     try:
@@ -86,6 +90,7 @@ def main():
         metadata,tracks=read_tracks(Path('/game/replay/phase1.rep').read_bytes())
         assert len(tracks)==2 and len(tracks[0])==len(tracks[1])>0
         report['expected_replay_updates']=len(tracks[0])
+        report['sample_count_phase']=a.sample_phase
         def attach():
             nonlocal g
             if g is None:g=Battle()
@@ -117,7 +122,7 @@ def main():
                         count=row['count'];maximum=max(maximum,count)
                         if count!=last:
                             last=count
-                            if count%6==2 or row['teams'][0]['motion']==4000 or row['teams'][1]['motion']==1800 or row.get('objects'):
+                            if count%6==a.sample_phase or row['teams'][0]['motion']==4000 or row['teams'][1]['motion']==1800 or row.get('objects'):
                                 samples.append(row);log.write(json.dumps(row)+'\n');log.flush()
                     if time.monotonic()-lastsave>5:
                         report.update(maxcount=maximum,samples=len(samples),last=row);save();lastsave=time.monotonic()
