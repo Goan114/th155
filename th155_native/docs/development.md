@@ -947,3 +947,20 @@ UI与战斗接收者同名，动态名称、别名及未准备脚本仍不在此
 ```powershell
 python tools/audit_native_effect_parameters.py --assets build/prepared-resources --output artifacts/NEW-effect-parameter-audit.json
 ```
+
+## 心／女苑整场原版标量对照
+
+`native_replay_kokoro_jyoon_scalars_20261211.json` 的四项清单4/4通过。
+从现有1000份语料中按哈希选择未改动的1.21b录像，双轨8456／8453更新，
+自然标题→录像菜单→完整播放→返回。原生诊断与正式GPU每更新绘制的动作、队伍、
+物理输入完全一致；原版完整返回后，33812条演员记录、321214个带类型队伍值及
+全部声明标量摘要一致。构建仍为VS2015 Update3 24210 x86，正式EXE没有改动。
+
+`native_replay_kokoro_jyoon_watch_20261211.json` 另绑定59171个直接原始值。
+本例emotion始终-1，emotionChange／spellA_Charge以及紫苑相关四字段保持默认，
+不能计作动态条件通过；华扇仅304／3910、哆来咪仅3910，也不计作实际换人覆盖。
+本组67文件、49953016字节，无新增整套资源或逐帧图像。
+
+```powershell
+python tools/qualify_native_replay_scout.py --native artifacts/replay-scout-kokoro-jyoon-native --gpu artifacts/replay-scout-kokoro-jyoon-gpu --reference artifacts/replay-scout-kokoro-jyoon-original --selection artifacts/replay-scout-selection08/plan.json --scalar-audit artifacts/replay-scout-kokoro-jyoon-original/full-audit.json --instrumentation artifacts/replay-scout-kokoro-jyoon-instrumentation --output artifacts/NEW-kokoro-jyoon-check.json
+```

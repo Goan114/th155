@@ -1,0 +1,304 @@
+{
+  "scope": "Qualify one complete actor/team replay comparison plus an every-update GPU run.",
+  "passed": true,
+  "completed": 1,
+  "total": 1,
+  "percentage": 100,
+  "checks": {
+    "native_full_playback": true,
+    "GPU_every_update": true,
+    "native_GPU_identical": true,
+    "original_natural_return": 1,
+    "all_actor_words_match": true,
+    "all_typed_team_words_match": true,
+    "immutable_replay": true,
+    "current_resources": true,
+    "original_tuple": true,
+    "frozen_source_bound": true,
+    "native_drivers_bound": true,
+    "comparison_traces_bound": true,
+    "comparison_reports_bound": true,
+    "original_VM_values_unchanged": true,
+    "shared_private_worker": true,
+    "scalar_full_comparison": true,
+    "scalar_inputs_bound": true,
+    "diagnostic_native_bound": true,
+    "diagnostic_original_bound": true,
+    "diagnostic_sources_bound": true,
+    "diagnostic_compiler": true,
+    "diagnostic_stock_GPU_bound": true
+  },
+  "masters": [
+    "kokoro",
+    "jyoon"
+  ],
+  "slaves": [
+    "kasen",
+    "doremy"
+  ],
+  "track_frames": [
+    8456,
+    8453
+  ],
+  "replay_sha256": "6b0fe48681fdea0854adccff71331eb5cfd3fab0c6e81fac415834e5eb42c336",
+  "actor_rows": 33812,
+  "actor_fields": [
+    "battle_count",
+    "state",
+    "round",
+    "side",
+    "master_or_slave",
+    "life",
+    "x",
+    "y",
+    "vx",
+    "vy",
+    "direction",
+    "motion",
+    "take",
+    "key"
+  ],
+  "team_rows": 16906,
+  "typed_team_values": 321214,
+  "team_fields": [
+    "life",
+    "regain_life",
+    "mp",
+    "op",
+    "sp",
+    "sp_max",
+    "sp_max2",
+    "op_stop",
+    "op_stop_max",
+    "slave_ban",
+    "sp_stop",
+    "combo_count",
+    "combo_stun",
+    "damage_life",
+    "mp_stop",
+    "sp2_enable",
+    "spell_active",
+    "spell_time",
+    "spell_use_count"
+  ],
+  "team_fields_with_temporal_variation": [
+    "life",
+    "regain_life",
+    "mp",
+    "op",
+    "sp",
+    "op_stop_max",
+    "slave_ban",
+    "sp_stop",
+    "combo_count",
+    "combo_stun",
+    "damage_life",
+    "mp_stop",
+    "spell_active",
+    "spell_time",
+    "spell_use_count"
+  ],
+  "team_constants_by_side": [
+    {
+      "sp_max": "i:1000",
+      "sp_max2": "i:2300",
+      "op_stop": "i:0",
+      "sp_stop": "i:0",
+      "sp2_enable": "b:1",
+      "spell_active": "b:0",
+      "spell_time": "i:0",
+      "spell_use_count": "i:0"
+    },
+    {
+      "sp_max": "i:1000",
+      "sp_max2": "i:2400",
+      "op_stop": "i:0",
+      "slave_ban": "i:0",
+      "sp2_enable": "b:1"
+    }
+  ],
+  "actor_motion_summary": [
+    {
+      "side": 0,
+      "role": "master",
+      "character": "kokoro",
+      "motions": [
+        0,
+        1,
+        2,
+        10,
+        11,
+        19,
+        20,
+        21,
+        30,
+        31,
+        36,
+        37,
+        40,
+        41,
+        42,
+        43,
+        118,
+        121,
+        122,
+        200,
+        201,
+        210,
+        211,
+        212,
+        213,
+        220,
+        301,
+        1000,
+        1100,
+        1110,
+        1210,
+        1211,
+        1220,
+        1221,
+        1230,
+        1740,
+        2000,
+        2001,
+        2010,
+        2011,
+        2025,
+        9000
+      ]
+    },
+    {
+      "side": 0,
+      "role": "slave",
+      "character": "kasen",
+      "motions": [
+        304,
+        3910
+      ]
+    },
+    {
+      "side": 1,
+      "role": "master",
+      "character": "jyoon",
+      "motions": [
+        0,
+        1,
+        2,
+        10,
+        11,
+        18,
+        19,
+        20,
+        21,
+        31,
+        35,
+        40,
+        41,
+        42,
+        43,
+        120,
+        122,
+        200,
+        211,
+        212,
+        1000,
+        1100,
+        1110,
+        1210,
+        1211,
+        1220,
+        1221,
+        1231,
+        1500,
+        1600,
+        1700,
+        1730,
+        1740,
+        2004,
+        2005,
+        2010,
+        2011,
+        2020,
+        2025,
+        3000,
+        3001,
+        3003,
+        3011,
+        3040,
+        3990,
+        4000,
+        4002,
+        9000,
+        9012
+      ]
+    },
+    {
+      "side": 1,
+      "role": "slave",
+      "character": "doremy",
+      "motions": [
+        3910
+      ]
+    }
+  ],
+  "resource_manifest_sha256": "b85e33f2c4e2e9c13064f2700e3ccd3e0e33a8a07260c6eea368af643aec408a",
+  "driver_sha256": {
+    "input": "225b1907af93db03c9f71141c6c5a069908c9ae6c34ebf820504b4b0f5f95c8e",
+    "GPU": "daeb4ac28b33029b3d57a56cbcd38746953a398b003a970fd85610343ceb2a0e"
+  },
+  "original_observer": {
+    "DLL_sha256": "118ef77bb7f151e56d290986796ef2513e41de9269d8778467dd32c2978b4227",
+    "source_sha256": "15e713aca523a85f01da28716c452fca0ed3e95ef4461149cc35e33fc4a88c97",
+    "instrumentation": "Present dispatch interception for read-only sampling in isolated process; no VM calls or actor/input/clock/random replacement."
+  },
+  "references": {
+    "artifacts/replay-scout-kokoro-jyoon-native/report.json": "e63169ba109f84e3e81ea0e769bd9b5e11c6e4e521569b3c6a7a53fad7f5a449",
+    "artifacts/replay-scout-kokoro-jyoon-gpu/report.json": "32e6847618c105e85ddcc227b959c1f2978f45a021ad11b5fabd4650d93debf7",
+    "artifacts/replay-scout-kokoro-jyoon-original/comparison.json": "fb807dd13669f3ab8c16ac4d4534b4d679e5dc1e48572cb903afb602a99cd9e3",
+    "artifacts/replay-scout-kokoro-jyoon-original/comparison.actors.json": "91cd948a04c54b2060735ef601fb8c9034ccfac3db909c708d90bb0e5164365f",
+    "artifacts/replay-scout-kokoro-jyoon-original/reference/report.json": "3a8ca124469baacedd907557dce496b047ab58f17a3b663894548038dd6debb2",
+    "artifacts/replay-scout-kokoro-jyoon-original/plan.json": "6242b6b5f611e34aa448b3498446453e48406760c4652d76079766f0f008a406",
+    "artifacts/replay-scout-selection08/plan.json": "6018752c51f3a0bd184fc7569a8adacbec487ef3dc9faccb260e2fb2f7a0c484",
+    "artifacts/replay-scout-kokoro-jyoon-original/full-audit.json": "4f531cfa03489595ba8e7738f134720d04e63f48c7cc8df03c72e0c9cf7ffcaa",
+    "artifacts/replay-scout-kokoro-jyoon-instrumentation/instrumentation-build.json": "51b54b89ffa9faa11413dd85c5b48e64a68ba904ac612d2e9b76583ae084b509"
+  },
+  "verifier_sha256": "2976e826a017bc31c5bb4317518a34525b672b6c0c4e8e60ef52d0a8bec89e3f",
+  "inventory": {
+    "files": 67,
+    "bytes": 49953016,
+    "full_resource_copies": 0
+  },
+  "stages": {
+    "native_playback": true,
+    "GPU_playback": true,
+    "original_actor_team_pair": true,
+    "original_scalar_pair": true
+  },
+  "stage_progress": {
+    "completed": 4,
+    "total": 4,
+    "percentage": 100.0
+  },
+  "scalar_audit": {
+    "paired_rows": 33812,
+    "paired_field_slots": 6753947,
+    "fields_by_schema": {
+      "349967b513221c72": 205,
+      "8ee634f60372e63c": 196,
+      "1b70f69290de6c0c": 200,
+      "e1245bdbb70c1be6": 198
+    },
+    "hash_algorithm": "FNV-1a64 canonical field name/type/value stream; references normalize to opaque, null and numeric types retained",
+    "limits": [
+      "Digest equality is not a byte-by-byte field dump or proof for opaque object/table contents.",
+      "Exact original actor/team comparisons and native observer transparency are separate required gates."
+    ]
+  },
+  "pixels": false,
+  "whole_character_or_game_complete": false,
+  "limits": [
+    "Only listed actor fields, typed team slots and optional primitive actor-slot digests; opaque object contents, children and other branches are separate requirements.",
+    "Recorded partner metadata or constant state does not prove active partner behavior.",
+    "Present state sampling is not framebuffer or pixel equality."
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "scope": "Additional exact selected-field words for the complete Kokoro/Jyoon replay; constant values are not dynamic branch acceptance.",
+  "passed": true,
+  "references": {
+    "evidence\\native_replay_kokoro_jyoon_scalars_20261211.json": "049b1cda4b687e72746cd469058b3a6965c5f85e4968647acd7fc06b300d3f3e",
+    "artifacts\\replay-scout-kokoro-jyoon-original\\full-watch.json": "5f6e4309e7cf164ca3168458213fc73d5028797654cc27ab23ba25563ed18eaa"
+  },
+  "paired_values": 59171,
+  "summary": [
+    {
+      "side": 0,
+      "role": 0,
+      "field": "emotion",
+      "samples": 8453,
+      "types": [
+        "05000002"
+      ],
+      "distinct_values": 1,
+      "minimum": -1,
+      "maximum": -1,
+      "first": -1,
+      "last": -1,
+      "increases": 0,
+      "decreases": 0,
+      "largest_increase": 0,
+      "largest_decrease": 0,
+      "transition_count": 0,
+      "first_transitions": []
+    },
+    {
+      "side": 0,
+      "role": 0,
+      "field": "emotionChange",
+      "samples": 8453,
+      "types": [
+        "01000008"
+      ],
+      "distinct_values": 1,
+      "minimum": false,
+      "maximum": false,
+      "first": false,
+      "last": false,
+      "increases": 0,
+      "decreases": 0,
+      "largest_increase": 0,
+      "largest_decrease": 0,
+      "transition_count": 0,
+      "first_transitions": []
+    },
+    {
+      "side": 0,
+      "role": 0,
+      "field": "spellA_Charge",
+      "samples": 8453,
+      "types": [
+        "05000002"
+      ],
+      "distinct_values": 1,
+      "minimum": 0,
+      "maximum": 0,
+      "first": 0,
+      "last": 0,
+      "increases": 0,
+      "decreases": 0,
+      "largest_increase": 0,
+      "largest_decrease": 0,
+      "transition_count": 0,
+      "first_transitions": []
+    },
+    {
+      "side": 1,
+      "role": 0,
+      "field": "shion_act",
+      "samples": 8453,
+      "types": [
+        "01000008"
+      ],
+      "distinct_values": 1,
+      "minimum": false,
+      "maximum": false,
+      "first": false,
+      "last": false,
+      "increases": 0,
+      "decreases": 0,
+      "largest_increase": 0,
+      "largest_decrease": 0,
+      "transition_count": 0,
+      "first_transitions": []
+    },
+    {
+      "side": 1,
+      "role": 0,
+      "field": "shion_ban",
+      "samples": 8453,
+      "types": [
+        "01000008"
+      ],
+      "distinct_values": 1,
+      "minimum": false,
+      "maximum": false,
+      "first": false,
+      "last": false,
+      "increases": 0,
+      "decreases": 0,
+      "largest_increase": 0,
+      "largest_decrease": 0,
+      "transition_count": 0,
+      "first_transitions": []
+    },
+    {
+      "side": 1,
+      "role": 0,
+      "field": "stg_mode",
+      "samples": 8453,
+      "types": [
+        "01000008"
+      ],
+      "distinct_values": 1,
+      "minimum": false,
+      "maximum": false,
+      "first": false,
+      "last": false,
+      "increases": 0,
+      "decreases": 0,
+      "largest_increase": 0,
+      "largest_decrease": 0,
+      "transition_count": 0,
+      "first_transitions": []
+    },
+    {
+      "side": 1,
+      "role": 0,
+      "field": "wait_input",
+      "samples": 8453,
+      "types": [
+        "01000008"
+      ],
+      "distinct_values": 1,
+      "minimum": false,
+      "maximum": false,
+      "first": false,
+      "last": false,
+      "increases": 0,
+      "decreases": 0,
+      "largest_increase": 0,
+      "largest_decrease": 0,
+      "transition_count": 0,
+      "first_transitions": []
+    }
+  ],
+  "dynamic_selected_fields": [],
+  "limits": [
+    "Kasen remains in motions304/3910 and Doremy in3910; neither is credited as an active playable partner.",
+    "No emotion transition, Shion activation, child lifetime or pixel coverage is inferred from constant values."
+  ]
+}
