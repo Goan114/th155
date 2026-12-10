@@ -1,0 +1,461 @@
+{
+  "passed": true,
+  "scope": "Original PAK script/PAT audit plus a cold, independent-device protected-window witness.",
+  "checks": {
+    "original_PAK_bytes_equal_prepared": true,
+    "original_common_catch_masks_verified": true,
+    "native_reader_all_metadata_words_exact": true,
+    "original_keyAction_binding": true,
+    "take2_boundary_rejects_normal_object_and_grab": true,
+    "takes3_to5_have_no_hurt_shapes": true,
+    "handler_cleared_before_take6_restores_hurt": true,
+    "two_cold_natural_spell_casts": true,
+    "armed_runtime_window_matches_original": true,
+    "positive_normal_damage_control": true,
+    "real_charged_shot_during_window": true,
+    "cold_flow_and_GPU": true,
+    "inputs_and_plans_bound": true,
+    "current_build": true,
+    "no_actor_or_outcome_writes": true,
+    "title_teardown": true
+  },
+  "original_EXE_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_pattern_sha256": "652438b212bc2d14c3f187b44f7799b9c8417b041cc3769fddf0e0943feb4ee5",
+  "original_script_sha256": "2d9458bea2876eef59d6662a0a611ca522e1340fc2a6b196fb205662f077fe85",
+  "original_catch_source": {
+    "path": "data/actor/script/actor_collision.nut",
+    "sha256": "8a3dc613f49f7ed0fda9fe39048ae6b3cfdbb99eea7b8a537c0c5b13c6b842b5"
+  },
+  "manifest_sha256": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab",
+  "native_reader_sha256": "c31ae4d499d409dc98a52c0929b3251a80933470e067d94187c33eab0cfbd8cb",
+  "parsed_metadata_words": 169163,
+  "word_stream_sha256": "3cfb9461bdc12426502fd53235767b6c8fe54374f73fa5b13be3b6ef60c5dbde",
+  "keyAction_functions": [
+    333,
+    null,
+    334,
+    335,
+    336,
+    339,
+    340,
+    342
+  ],
+  "clear_PC": 52,
+  "set_take6_PC": 64,
+  "takes": [
+    {
+      "take": 0,
+      "loop": false,
+      "keys": [
+        {
+          "duration": 4,
+          "flagState": "0x1000100",
+          "body": 1,
+          "hurt": 5,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x1000100",
+          "body": 1,
+          "hurt": 4,
+          "attack": 0
+        }
+      ]
+    },
+    {
+      "take": 1,
+      "loop": false,
+      "keys": [
+        {
+          "duration": 4,
+          "flagState": "0x101a000",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x101a000",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x101a000",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x101a000",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x101a000",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x101a000",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x101a000",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        }
+      ]
+    },
+    {
+      "take": 2,
+      "loop": false,
+      "keys": [
+        {
+          "duration": 5,
+          "flagState": "0x101a000",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        },
+        {
+          "duration": 22,
+          "flagState": "0x101a000",
+          "body": 1,
+          "hurt": 4,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x101a000",
+          "body": 1,
+          "hurt": 4,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x101a000",
+          "body": 1,
+          "hurt": 4,
+          "attack": 0
+        }
+      ]
+    },
+    {
+      "take": 3,
+      "loop": false,
+      "keys": [
+        {
+          "duration": 4,
+          "flagState": "0x8101a000",
+          "body": 1,
+          "hurt": 0,
+          "attack": 1
+        },
+        {
+          "duration": 4,
+          "flagState": "0x81000100",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x81000100",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        },
+        {
+          "duration": 15,
+          "flagState": "0x81000100",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        }
+      ]
+    },
+    {
+      "take": 4,
+      "loop": false,
+      "keys": [
+        {
+          "duration": 2,
+          "flagState": "0x81000100",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        },
+        {
+          "duration": 2,
+          "flagState": "0x81000100",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        },
+        {
+          "duration": 2,
+          "flagState": "0x81000100",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        }
+      ]
+    },
+    {
+      "take": 5,
+      "loop": true,
+      "keys": [
+        {
+          "duration": 3,
+          "flagState": "0x81000120",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        },
+        {
+          "duration": 3,
+          "flagState": "0x81000120",
+          "body": 1,
+          "hurt": 0,
+          "attack": 0
+        }
+      ]
+    },
+    {
+      "take": 6,
+      "loop": false,
+      "keys": [
+        {
+          "duration": 4,
+          "flagState": "0x1000120",
+          "body": 1,
+          "hurt": 1,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x1000120",
+          "body": 1,
+          "hurt": 1,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x1000120",
+          "body": 1,
+          "hurt": 1,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x1000120",
+          "body": 1,
+          "hurt": 1,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x1000120",
+          "body": 1,
+          "hurt": 1,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x1000120",
+          "body": 1,
+          "hurt": 1,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x1000120",
+          "body": 1,
+          "hurt": 1,
+          "attack": 0
+        },
+        {
+          "duration": 4,
+          "flagState": "0x1000120",
+          "body": 1,
+          "hurt": 1,
+          "attack": 0
+        }
+      ]
+    },
+    {
+      "take": 7,
+      "loop": false,
+      "keys": [
+        {
+          "duration": 6,
+          "flagState": "0x1000020",
+          "body": 1,
+          "hurt": 2,
+          "attack": 0
+        },
+        {
+          "duration": 6,
+          "flagState": "0x1000020",
+          "body": 1,
+          "hurt": 2,
+          "attack": 0
+        },
+        {
+          "duration": 6,
+          "flagState": "0x1000020",
+          "body": 1,
+          "hurt": 3,
+          "attack": 0
+        }
+      ]
+    }
+  ],
+  "spell_episode_starts": [
+    5078,
+    7406
+  ],
+  "armed_runtime_events": [
+    {
+      "take": 3,
+      "targets": [],
+      "motion": 4000,
+      "frame": 5148,
+      "flagState": -2130599936,
+      "hurt": 0,
+      "children": [],
+      "handler": true,
+      "damage": 0,
+      "scene": "battle",
+      "stock": 4,
+      "revive": 0
+    },
+    {
+      "take": 3,
+      "targets": [],
+      "motion": 4000,
+      "frame": 5152,
+      "flagState": -2130706176,
+      "hurt": 0,
+      "children": [],
+      "handler": true,
+      "damage": 0,
+      "scene": "battle",
+      "stock": 4,
+      "revive": 0
+    },
+    {
+      "take": 4,
+      "targets": [],
+      "motion": 4000,
+      "frame": 5175,
+      "flagState": -2130706176,
+      "hurt": 0,
+      "children": [],
+      "handler": true,
+      "damage": 0,
+      "scene": "battle",
+      "stock": 4,
+      "revive": 0
+    },
+    {
+      "take": 5,
+      "targets": [],
+      "motion": 4000,
+      "frame": 5181,
+      "flagState": -2130706144,
+      "hurt": 0,
+      "children": [],
+      "handler": true,
+      "damage": 0,
+      "scene": "battle",
+      "stock": 4,
+      "revive": 0
+    },
+    {
+      "take": 3,
+      "targets": [],
+      "motion": 4000,
+      "frame": 7476,
+      "flagState": -2130599936,
+      "hurt": 0,
+      "children": [],
+      "handler": true,
+      "damage": 0,
+      "scene": "battle",
+      "stock": 4,
+      "revive": 0
+    },
+    {
+      "take": 3,
+      "targets": [],
+      "motion": 4000,
+      "frame": 7480,
+      "flagState": -2130706176,
+      "hurt": 0,
+      "children": [],
+      "handler": true,
+      "damage": 0,
+      "scene": "battle",
+      "stock": 4,
+      "revive": 0
+    },
+    {
+      "take": 4,
+      "targets": [],
+      "motion": 4000,
+      "frame": 7503,
+      "flagState": -2130706176,
+      "hurt": 0,
+      "children": [],
+      "handler": true,
+      "damage": 0,
+      "scene": "battle",
+      "stock": 4,
+      "revive": 0
+    },
+    {
+      "take": 5,
+      "targets": [],
+      "motion": 4000,
+      "frame": 7509,
+      "flagState": -2130706144,
+      "hurt": 0,
+      "children": [],
+      "handler": true,
+      "damage": 0,
+      "scene": "battle",
+      "stock": 4,
+      "revive": 0
+    }
+  ],
+  "frames": 9708,
+  "producer": "artifacts\\mamizou-duel-spellA-protected-window",
+  "gpu": "artifacts\\mamizou-duel-spellA-protected-window-gpu",
+  "catch_state_contract": "actor-definition-22:CalcContactTestHit rejects object/normal/grab hit masks when flagState has0x10000/0x8000/0x2000 respectively; takes3-5 lack hurt descriptors independently.",
+  "conclusion": "For unchanged1.21b normal collision attacks, the binding window has original take2 invincibility flags and takes3-5 lack hurt shapes; it clears before take6. This does NOT close the callback branch: direct scripted grabs bypass hurt geometry and remain a required witness.",
+  "callback_branch_closed": false,
+  "outstanding_grab_witness": true,
+  "native_actual_hit_witness": false,
+  "original_complete_process_compared": false,
+  "same_original_Present": false,
+  "pixels": false,
+  "production_game_code_changed": false,
+  "limits": [
+    "Normal collision geometry audit only; no direct grab acceptance and no all-attack invulnerability claim.",
+    "The original PAK bytes were read directly; the original full game process was not paired."
+  ],
+  "verifier_sha256": "f00c84251c2e60a22d197f154dcb716bff0be335fccdd4d08cf60e45edd377b2"
+}

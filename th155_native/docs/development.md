@@ -254,8 +254,8 @@ python -X utf8 tools/qualify_native_mamizou_lifecycle.py --branch forwardC --pro
 复核命令为 `python tools/audit_native_mamizou_E3_entry.py --assets build/prepared-resources --output evidence/NEW-E3-audit.json`。
 该项在清单中记为静态审计关闭，不计作实际受击通过；动态构造名字或外部修改不在此证明范围。
 
-剩余符卡 A 和外星人 A/B/C 的有界试跑记录见
-`native_mamizou_remaining_hit_trials_20261211.json`，尚未验收：符卡 A 已进入
+早期符卡 A 和外星人 A/B/C 的有界试跑记录见
+`native_mamizou_remaining_hit_trials_20261211.json`，该批试跑本身未验收：符卡 A 已进入
 motion4000 并绑定受击回调，但 CPU 未在该窗口命中；三种外星人均已生成，
 试跑期间 life 未下降，不能据此声明受击扣除正常。它们按 space%3 轮换，
 上下输入影响发射角度，并不直接选择 A/B/C。中立 A+B 继续召唤，前+A+B 才下达攻击指令；
@@ -281,10 +281,36 @@ python -X utf8 tools/qualify_native_mamizou_duel.py --producer artifacts/NEW-due
 ```
 
 运行报告的 passed 只判冷启动、流程、窗口轨迹和退出；受击是否通过必须再看 qualifier。
-当前控制器尚未使 A 受击，不能把所有外星人均生成或设备接入计成三种受击都通过。
+该份 B/C 运行本身未使 A 受击，不能把所有外星人均生成或设备接入计成三种受击都通过。
 
 后续 A 已由 `native_mamizou_alien_A_lifecycle_20261211.json` 补齐：待机 take0
 没有受击框，攻击 take1 才有1个受击框。控制 P1 提前蓄力，随后实际前+A+B 激活
 外星人，命中后 life1→-99，下一次对象更新扣1并释放。成功后额外保留180次中立
 更新，确认掉落对象在战斗中自然退出，再通过暂停菜单回标题，避免把世界销毁当自然释放。
 4998更新与窗口版轨迹一致。复现采用 `--case aliens --targets A`，qualifier 用 `--required A`。
+
+## 符卡 A 的普通受击窗口审计（仍有待验收路径）
+
+`evidence/native_mamizou_spellA_window_audit_20261211.json` 直接读取原版 PAK 的
+狸猫脚本、PAT 和公共碰撞掩码，确认与预处理资源完全相同。用 VS2015 build24210
+编译的 C++ PAT 读取器与 Python 读取器逐字核对169163个元数据字。
+符卡 A 的 take2 边界带普通／对象／投技无敌标志，take3至5没有受击框；恢复
+take6受击框之前，原脚本先清除受击回调。两次自然 VS PLAYER 发动及窗口重放中，
+回调开启时确实处于 take3至5且受击框数为0，普通姿态则实际受到攻击。
+
+这只是普通碰撞窗口的组件契约审计，`callback_branch_closed=false`，不是第11项通过。
+投技输入还要求双方中心状态平方不超过1、水平距离不超过60。远距离冲刺晚于
+符卡浮起；过早按 A 会变成冲刺攻击。近距离步行接近已经实际进入魔理沙投技
+motion1800，但没有成功抓取或扣除资源，记录在
+`native_mamizou_spellA_pending_20261211.json`。下一步须核对公共投技 hitResult／
+接触判定，并在隔离原版中核对同一保护窗口，不能为制造扣资源而直接调用回调。
+
+```powershell
+cmd /c tools\build_native_pattern_reader.cmd
+python -X utf8 tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --case spellA --spell-attack grab --output artifacts/NEW-spellA-grab --combat-frames 7200 --frames 14000
+python -X utf8 tools/audit_native_mamizou_spellA_window.py --game D:\Touhou-project\Game\th155-1.21b --assets build/prepared-resources --producer artifacts/mamizou-duel-spellA-protected-window --gpu artifacts/mamizou-duel-spellA-protected-window-gpu --output artifacts/NEW-spellA-audit
+```
+
+读取器构建入口只编译现有 PAT 读取测试，固定 `_MSC_FULL_VER==190024210`、x86、
+`/fp:strict`，不调用旧交付中缺少 archive_path.cpp 的预检。正常游戏程序未改变。
+本阶段截至此记录共614个捕获文件、约250.4MiB，完整资源目录副本为0。

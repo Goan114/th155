@@ -24,7 +24,9 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
       take=object.keyTake,hurt=native.hurt_shapes,registered=native.registered_shapes,flags=native.flags,group=native.group});}}
   local children=[];foreach(v in NativeActorHost.LiveActors())if(v.motion==5996)children.append(v.serial);
   event.stock <- a.raccoon;event.revive <- a.revive;event.motion <- a.motion;event.handler <- a.event_getAttack==a.DamageLostRaccoon;
-  event.damage <- a.IsDamage();event.children <- children;event.targets <- [];
+  event.damage <- a.IsDamage();event.take <- a.keyTake;event.hurt <- NativeActorHost.Snapshot(a).hurt_shapes;event.flagState <- a.flagState;
+  event.invinGrab <- a.invinGrab;event.centerStop <- a.centerStop;
+  event.children <- children;event.targets <- [];
   foreach(v in targets)event.targets.append({id=v.id,kind=v.kind,motion=v.motion,life=v.life});
   if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,state=battle.state,count=battle.count,
    round=battle.round,stock=a.raccoon,revive=a.revive,handler=event.handler,targets=targets,teams=[]};
@@ -65,12 +67,15 @@ def pad(mask,mapping):
 
 
 class Policy:
-    def __init__(self,opening,case,combat_frames,required):
+    def __init__(self,opening,case,combat_frames,required,spell_attack):
         self.opening=opening;self.case=case;self.combat_frames=combat_frames;self.start=None
         self.returning=False;self.done=False;self.killed=set();self.previous=None;self.last_pulse=-999
         self.until=0;self.keys=0;self.phase='start';self.cast=False
         self.required=required;self.a_target=None;self.a_start=None
         self.success_at=None
+        self.spell_align=None;self.spell_charge=None;self.spell_started=False;self.spell_released=False
+        self.spell_attack=spell_attack;self.spell_bound=False
+        self.grab_stop=None
 
     def decide(self,row):
         if row is None:return None
@@ -92,8 +97,10 @@ class Policy:
         if self.previous is not None and row['stock']<self.previous['stock']:
             removed={v['id']:v['kind']for v in self.previous['targets']if v['id']not in{t['id']for t in row['targets']}}
             self.killed.update(removed.values())
-            if self.case=='spellA'and self.previous['handler']:self.cast=True
+            if self.case=='spellA'and self.previous['handler']and self.spell_bound:self.cast=True
         self.previous=row
+        if not row['handler']:self.spell_bound=False
+        elif row['teams'][0]['motion']==4000:self.spell_bound=True
         if (self.case=='aliens'and self.killed>=self.required)or(self.case=='spellA'and self.cast):
             if self.success_at is None:self.success_at=frame
             if frame-self.success_at>=180:self.returning=True
@@ -122,15 +129,35 @@ class Policy:
                 self.keys=48;self.until=frame+12;self.last_pulse=frame
             if frame<self.until:pkeys=self.keys
         else:
-            dx=p['x']+p['direction']*85-q['x'];dy=p['y']-q['y']
-            if abs(dx)>18:pads|=2 if dx>0 else 1
-            if abs(dy)>25:pads|=8 if dy>0 else 4
             ready=p['spell_active']or p['sp']>=p['sp_max']
-            if ready and p['free']and frame-self.last_pulse>120:
+            if not p['spell_active']and p['motion']!=4000:
+                self.spell_charge=None;self.spell_align=None;self.spell_started=False;self.spell_released=False
+                self.grab_stop=None
+            if not ready:
+                dx=p['x']+p['direction']*85-q['x']
+                if abs(dx)>18:pads|=2 if dx>0 else 1
+                if abs(dx)<100 and abs(p['y']-q['y'])<70:pads|=16 if frame%24<12 else 0
+            elif not p['spell_active']and p['motion']!=4000 and p['free']and frame-self.last_pulse>120:
                 self.keys=96;self.until=frame+12;self.last_pulse=frame
+            elif p['spell_active']or p['motion']==4000:
+                distance=180 if self.spell_attack=='grab'else 400
+                dx=max(60,min(1220,p['x']+p['direction']*distance))-q['x']
+                if self.spell_charge is None:
+                    if abs(dx)>22:pads|=2 if dx>0 else 1;self.spell_align=None
+                    elif q['free']and p['free']:
+                        if self.spell_align is None:self.spell_align=frame
+                        if frame-self.spell_align>=30:self.spell_charge=frame
+                if self.spell_charge is not None:
+                    age=frame-self.spell_charge
+                    if self.spell_attack=='charged'and not self.spell_released:pads=32
+                    if age>=(30 if self.spell_attack=='charged'else 0)and p['free']and not self.spell_started:
+                        self.keys=96;self.until=frame+12;self.last_pulse=frame;self.spell_started=True
+                    if row['handler']and p['motion']==4000:
+                        if self.spell_attack=='charged':self.spell_released=True;pads=0
+                        else:
+                            toward=2 if p['x']>q['x']else 1
+                            pads=toward|(16 if abs(p['x']-q['x'])<65 else 0)
             if frame<self.until:pkeys=self.keys
-            if not ready or p['motion']==4000:
-                if abs(dx)<100 and abs(dy)<70:pads|=16 if frame%24<12 else 0
         return pkeys,pads
 
 
@@ -139,6 +166,7 @@ def main():
     for n in ['assets','driver','fixture','output']:p.add_argument('--'+n,type=Path,required=True)
     p.add_argument('--case',choices=['aliens','spellA'],default='aliens');p.add_argument('--producer',type=Path)
     p.add_argument('--targets',default='A,B,C',help='Alien families that stop the physical controller after observed resource loss.')
+    p.add_argument('--spell-attack',choices=['charged','grab'],default='charged')
     p.add_argument('--gpu',action='store_true');p.add_argument('--frames',type=int,default=14000)
     p.add_argument('--combat-frames',type=int,default=7200);p.add_argument('--timeout',type=int,default=120)
     p.add_argument('--workspace',type=Path,default=ROOT/'sandbox/replay-worker');a=p.parse_args()
@@ -152,7 +180,7 @@ def main():
     source=OBSERVER;old=None
     if a.producer:
         plan0=json.loads((a.producer/'plan.json').read_text());old=json.loads((a.producer/'report.json').read_text())
-        a.case=plan0['case'];a.targets=plan0.get('target_families','A,B,C')
+        a.case=plan0['case'];a.targets=plan0.get('target_families','A,B,C');a.spell_attack=plan0.get('spell_attack','charged')
         assert sha(a.producer/'plan.json')==old['plan_sha256']and pins==plan0['fixture_sha256']and sha(a.assets/'manifest.json')==plan0['manifest_sha256']
         source=(a.producer/'observer.nut').read_text();assert sha(a.producer/'observer.nut')==plan0['observer_sha256']
         raw=(a.producer/'physical.bin').read_bytes();assert sha(a.producer/'physical.bin')==old['physical_sha256'];frames,pads=struct.unpack_from('<II',raw,8)
@@ -162,7 +190,7 @@ def main():
     (bank/'battle_host.nut').write_bytes(entry);(out/'entry.nut').write_bytes(entry);(out/'observer.nut').write_text(source,encoding='utf8');(out/'generator.py').write_bytes(Path(__file__).read_bytes())
     plan=dict(scope=__doc__,case=a.case,driver_sha256=sha(a.driver),manifest_sha256=sha(a.assets/'manifest.json'),fixture_sha256=pins,
         observer_sha256=sha(out/'observer.nut'),entry_sha256=sha(out/'entry.nut'),generator_sha256=sha(out/'generator.py'),
-        target_families=a.targets,original_clock='16ms/update',keyboard_and_physical_pad=True,actor_device_or_outcome_writes=False,full_resource_copy=False,workspace=str(a.workspace),producer=str(a.producer)if a.producer else None)
+        target_families=a.targets,spell_attack=a.spell_attack,original_clock='16ms/update',keyboard_and_physical_pad=True,actor_device_or_outcome_writes=False,full_resource_copy=False,workspace=str(a.workspace),producer=str(a.producer)if a.producer else None)
     write(out/'plan.json',plan);start=time.monotonic();error=None;timed_out=[];complete=False;policy=None
     if a.producer:
         (out/'physical.bin').write_bytes(raw);cmd=[str(a.driver.resolve()),str(bank.resolve())]
@@ -171,7 +199,7 @@ def main():
         code=run.returncode;complete=True
     else:
         opening=make_inputs('vs_player',['down','down','down','down','right'],0)+[bytes(256)]*240
-        policy=Policy(len(opening),a.case,a.combat_frames,set(a.targets.split(',')));rows=[];mask=pmask=0
+        policy=Policy(len(opening),a.case,a.combat_frames,set(a.targets.split(',')),a.spell_attack);rows=[];mask=pmask=0
         with(out/'stdout.txt').open('wb')as stdout,(out/'stderr.txt').open('wb')as stderr:
             child=subprocess.Popen([str(a.driver.resolve()),str(bank.resolve()),'-'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=stderr,bufsize=0)
             def deadline():

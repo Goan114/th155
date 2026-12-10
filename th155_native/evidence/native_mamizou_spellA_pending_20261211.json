@@ -1,0 +1,60 @@
+{
+  "scope": "SpellA hit callback remains pending; original normal-collision protection is not full callback acceptance",
+  "accepted": false,
+  "runs": [
+    {
+      "directory": "artifacts\\mamizou-duel-spellA-protected-window",
+      "report_sha256": "a744c7e94e2be8a2963364a14ffc6b60111458102e2a35719896b5846a74b066",
+      "flow_passed": true,
+      "callback_stock_loss_observed": false,
+      "armed_takes": [
+        3,
+        4,
+        5
+      ],
+      "armed_hurt_shape_counts": [
+        0
+      ],
+      "P1_grab_motion1800_samples": 0
+    },
+    {
+      "directory": "artifacts\\mamizou-duel-spellA-close-grab",
+      "report_sha256": "d7543b18ebca60e2a482ef53c3aba665f0348762b93d0174c1a8a2689e640072",
+      "flow_passed": true,
+      "callback_stock_loss_observed": false,
+      "armed_takes": [
+        3,
+        4,
+        5
+      ],
+      "armed_hurt_shape_counts": [
+        0
+      ],
+      "P1_grab_motion1800_samples": 0
+    },
+    {
+      "directory": "artifacts\\mamizou-duel-spellA-walk-grab",
+      "report_sha256": "b51a3b8d7cf0042f2a40765c6267a06b1da02c50653dd077051b27e1af19f87e",
+      "flow_passed": true,
+      "callback_stock_loss_observed": false,
+      "armed_takes": [
+        3,
+        4,
+        5
+      ],
+      "armed_hurt_shape_counts": [
+        0
+      ],
+      "P1_grab_motion1800_samples": 2
+    }
+  ],
+  "normal_contract_audit": "native_mamizou_spellA_window_audit_20261211.json",
+  "findings": [
+    "Original PAK matches prepared actor PAT and script; native/Python readers agree on169163 metadata words.",
+    "Callback active during takes3,4,5 where original hurt shapes are absent; take2 boundary has normal/object/grab invincibility flags.",
+    "Original Marisa Update_Input also requires both actors centerStop squared<=1 and horizontal distance<=60 for grab. Long dash arrives after the spell starts rising; early A turns into dash attack1500. Walking approach produced real grab motion1800 but no successful throw/stock loss."
+  ],
+  "next": "Trace common grab hitResult/contact check and compare the isolated original at the protected-window transition before changing game implementation.",
+  "game_repair_candidates_attempted": 0,
+  "branch_completed": false
+}

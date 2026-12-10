@@ -99,13 +99,13 @@
     "AlienA idle take0 has no hurt shape; active take1 has one. Charge-before-activation actual input produced the life1 to -99 hit, followed by180 neutral updates before title teardown."
   ],
   "new_phase_artifact_inventory": {
-    "files": 393,
-    "bytes": 137814596,
+    "files": 614,
+    "bytes": 262510920,
     "full_resource_tree_copies": 0,
     "shared_bank": "sandbox/replay-worker"
   },
   "native_witness_completed": 9,
   "inactive_entry_audited": 1,
   "completion_definition": "Processed static call sites: native hit witness OR original public entry proven inactive. These evidence kinds are reported separately.",
-  "pending_trials": "native_mamizou_remaining_hit_trials_20261211.json"
+  "pending_trials": "native_mamizou_spellA_pending_20261211.json"
 }
