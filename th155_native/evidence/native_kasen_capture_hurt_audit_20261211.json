@@ -1,0 +1,171 @@
+{
+  "passed": true,
+  "scope": "Audit the ordinary hurt-box gate during Kasen's captured-target action2501.",
+  "checks": {
+    "prepared_original_PAT_identical": true,
+    "all_capture_keys_without_hurt": true,
+    "outbound_has_hurt": true,
+    "original_actual_capture_without_hurt": true,
+    "original_playback_complete": true,
+    "original_EXE_pinned": true,
+    "failed_trial_not_accepted": true
+  },
+  "keys": [
+    {
+      "take": 0,
+      "key": 0,
+      "duration": 15,
+      "hurt": 0,
+      "flags": [
+        16883712,
+        0
+      ]
+    },
+    {
+      "take": 1,
+      "key": 0,
+      "duration": 3,
+      "hurt": 0,
+      "flags": [
+        16883712,
+        0
+      ]
+    },
+    {
+      "take": 2,
+      "key": 0,
+      "duration": 3,
+      "hurt": 0,
+      "flags": [
+        16883712,
+        0
+      ]
+    },
+    {
+      "take": 3,
+      "key": 0,
+      "duration": 3,
+      "hurt": 0,
+      "flags": [
+        16883712,
+        0
+      ]
+    },
+    {
+      "take": 3,
+      "key": 1,
+      "duration": 3,
+      "hurt": 0,
+      "flags": [
+        16883712,
+        0
+      ]
+    },
+    {
+      "take": 4,
+      "key": 0,
+      "duration": 10,
+      "hurt": 0,
+      "flags": [
+        16883712,
+        6291840
+      ]
+    },
+    {
+      "take": 5,
+      "key": 0,
+      "duration": 3,
+      "hurt": 0,
+      "flags": [
+        16883712,
+        6291840
+      ]
+    },
+    {
+      "take": 5,
+      "key": 1,
+      "duration": 4,
+      "hurt": 0,
+      "flags": [
+        16883744,
+        0
+      ]
+    },
+    {
+      "take": 5,
+      "key": 2,
+      "duration": 4,
+      "hurt": 0,
+      "flags": [
+        16883744,
+        0
+      ]
+    },
+    {
+      "take": 5,
+      "key": 3,
+      "duration": 4,
+      "hurt": 0,
+      "flags": [
+        16883744,
+        0
+      ]
+    },
+    {
+      "take": 5,
+      "key": 4,
+      "duration": 6,
+      "hurt": 0,
+      "flags": [
+        16883744,
+        0
+      ]
+    },
+    {
+      "take": 6,
+      "key": 0,
+      "duration": 6,
+      "hurt": 0,
+      "flags": [
+        106528,
+        6291584
+      ]
+    },
+    {
+      "take": 6,
+      "key": 1,
+      "duration": 6,
+      "hurt": 0,
+      "flags": [
+        106528,
+        6291584
+      ]
+    }
+  ],
+  "original_capture_samples": 13,
+  "pattern": {
+    "original": "data/actor/kasen/kasen.pat",
+    "prepared": "actor-pattern-2.bin",
+    "sha256": "01a089c3da7d968e9864cdccb62f624906530dedc758e4b59cf838be0d110d09"
+  },
+  "original_report_sha256": "68ae0cf05ac91f55b77b8eed46425045da4916716c91eef541268aec0959f137",
+  "original_samples_sha256": "056e7271a12f067b902265f56636eee56a9fca4fb7e1985857beee27aeb06d8d",
+  "trial_report_sha256": "d4266a3ae60ae8d49bbcc6cfd7a0e5fc6a7affc08770c897da0a2c297ccfc61a",
+  "verifier_sha256": "bb1920ecf6281c0ab6ebb2e2612f5c53c6d4772b6c1beb5dea755bbba291d8ae",
+  "ordinary_projectile_owner_hit_case_required": false,
+  "owner_damage_callback_firing_accepted": false,
+  "captured_target_release_complete": false,
+  "game_implementation_changed": false,
+  "same_Present": false,
+  "pixels": false,
+  "conclusion": "Every original2501 key has zero hurt shapes, consistent with actual original capture samples. Do not continue ordinary projectile timing trials as though they can hit this action.",
+  "limits": [
+    "Does not exclude scripted forced-damage, dynamic hurt additions or transitions outside2501.",
+    "The defensive release callback exists and remains unexecuted; this audit is not branch completion."
+  ],
+  "stage_artifact_inventory": {
+    "files": 104,
+    "bytes": 29471104,
+    "full_resource_copies": 0
+  }
+}
