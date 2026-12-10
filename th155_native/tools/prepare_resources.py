@@ -9,7 +9,10 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 RETIRED='replay-battle-entry.nut'
-SOURCE_HOST_HASHES={'actor_definition_host.nut':'b01436349015200b4455422c8df49afa6f20a6b755f81ffff1887ccac329be37'}
+SOURCE_HOST_HASHES={
+ 'actor_definition_host.nut':'b01436349015200b4455422c8df49afa6f20a6b755f81ffff1887ccac329be37',
+ 'native_battle_services.nut':'0e661bb662b04244b9217c9e27a3f5ff5fb0025bf01d6e8f7505151826c1061d',
+}
 
 def digest(path):
  with Path(path).open('rb')as stream:return hashlib.file_digest(stream,'sha256').hexdigest()

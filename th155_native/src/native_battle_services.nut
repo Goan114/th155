@@ -1,6 +1,12 @@
 // Shared native services used by the original VS and STORY initializers.
 return function() {
-    dofile("/actor_definition_host.nut").call(getroottable());
+    // Retail loads actor definitions once per VM. Match entry recreates the
+    // managers, while the common classes and input registrations stay alive.
+    if("NativeActorDefinitionsInstalled"in getroottable())::actor.Initialize();
+    else {
+        dofile("/actor_definition_host.nut").call(getroottable());
+        ::NativeActorDefinitionsInstalled <- true;
+    }
     ::manbow.World2D <- ::NativeWorldHost.World2D;
     ::manbow.Actor2DGroup <- ::NativeActorGroupHost.Actor2DGroup;
     dofile("/camera_host.nut").call(getroottable());

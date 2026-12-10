@@ -83,12 +83,23 @@ WSL 挂载目录的临时 `ENODATA` 读取故障仅跳过本次 UI 采样，保�
 
 该修复跳过原版 actor 模块初始化后重复执行的 `input_command.nut`，保留原始
 0..6 指令编号，减少每次输入更新中的重复模式匹配。`prepare_resources.py` 同步
-固定并生成修复后的宿主脚本；当前资源清单为
+固定并生成修复后的宿主脚本；该次修复的资源清单为
 `7bfe557887896a072bce2c19a373db500ff77566aabbbc589a3291fb2ba70f8d`。
 堇子／神子整场的32,224条摘要和6,452,856个声明槽位全部配对；随后狸猫／妹红
 整场31,500条摘要、6,181,875个槽位也通过，详见
 `evidence/native_replay_mamizou_mokou_scalars_20261211.json`。狸猫库存与恢复计时在
 后者始终为4和0，因此没有新增耗尽恢复或符卡受击回调的动态覆盖。
+
+连续进入对战还发现每场都会重新安装公共定义，导致编号按0..6、7..13、14..20
+累积。原版同一进程三次正常回放的252个带类型指令值始终为0..6。
+`native_battle_services.nut` 现按原版保留 VM 生命周期的定义，仅在每场调用
+原始 `actor.Initialize` 重建管理器。三份连续录像的动作／队伍轨迹仍与冷启动一致，
+演员与录像记录器释放检查通过；另验证同进程从录像返回标题再进入灵梦剧情实战。
+当前资源清单为 `b85e33f2c4e2e9c13064f2700e3ccd3e0e33a8a07260c6eea368af643aec408a`。
+证据见 `evidence/native_input_command_lifetime_20261211.json`。原版循环验证可用
+`prepare_retail_natural_replay.py --observer tools/observe_retail_stream_replay.py
+--playback-repeat 3`，其余私有目录、DLL、容器参数沿用上文；原生连续工具增加
+`--command-registry` 可核对三场四个实例的七个编号。它们不代表全游戏长期运行验收。
 
 ## 同一进程连续录像
 

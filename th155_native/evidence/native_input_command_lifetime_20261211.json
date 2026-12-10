@@ -1,0 +1,285 @@
+{
+  "passed": true,
+  "stage": {
+    "completed": 4,
+    "total": 4,
+    "percentage": 100,
+    "checklist": [
+      "original source lifetime audit",
+      "real continuous native/original observation",
+      "install common actor definitions once per VM",
+      "cold/continuous/cross-mode and resource regeneration regression"
+    ]
+  },
+  "fix": "Keep original common actor definitions and CompileFile adapter for the VM lifetime. Invoke original actor.Initialize to recreate match managers on later entries, rather than reexecuting input_command.nut and appending patterns.",
+  "game_repair_candidates": 1,
+  "compiler": "VS2015 Update3 190024210 x86 /fp:strict",
+  "production_binaries_changed": false,
+  "previous_manifest_sha256": "7bfe557887896a072bce2c19a373db500ff77566aabbbc589a3291fb2ba70f8d",
+  "manifest_sha256": "b85e33f2c4e2e9c13064f2700e3ccd3e0e33a8a07260c6eea368af643aec408a",
+  "original_natural_repeat": {
+    "passed": true,
+    "natural_playbacks": 3,
+    "segments": 3,
+    "unique_typed_command_values": 252,
+    "first_three_updates_each_play": true,
+    "all_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "unchanged_replay": true,
+    "sampling": "Read-only raw original SQInstance slots during Present; episode boundaries derived from actual battle.count reset.",
+    "source_report": "reference/report.json"
+  },
+  "cold_trace_regressions": [
+    {
+      "name": "usami-miko",
+      "same": {
+        "behavior.txt": true,
+        "teams.txt": true,
+        "physical.bin": true
+      },
+      "report_sha256": "b68b4d552e8e0dace8e811b75260404c756af6d8a2964c4502b99afc3cb6d833",
+      "prior_report_sha256": "eeaa71b43201a5909968e7c0c4fcc4767def26d1375980a7a701c47d1965b9da"
+    },
+    {
+      "name": "mamizou-mokou",
+      "same": {
+        "behavior.txt": true,
+        "teams.txt": true,
+        "physical.bin": true
+      },
+      "report_sha256": "7a966439dda5dd7f3e5a90317bcf4b64afba49ad1126540a5b7fd9596870c9b1",
+      "prior_report_sha256": "98ac6041a6687dee274c60d640211cc4cf01f44edcd37a2dd1983aa8bee96f8b"
+    },
+    {
+      "name": "koishi-mokou",
+      "same": {
+        "behavior.txt": true,
+        "teams.txt": true,
+        "physical.bin": true
+      },
+      "report_sha256": "6bfe31dbab6a7d162e82352d4c264d765972f56878ea02c2174ed4542c106e06",
+      "prior_report_sha256": "185ce565587b6d6d1e2294f3eecb17479ce3a9e49f9166501197f46d10e06f87"
+    }
+  ],
+  "continuous_checks": {
+    "one_process_completed": true,
+    "all_updates": true,
+    "three_playbacks": true,
+    "three_complete_terminal_branches": true,
+    "cold_actor_traces_equal": true,
+    "cold_team_traces_equal": true,
+    "settled_browser_and_recorder_reset": true,
+    "no_missing_draw_channels": true,
+    "idle_native_actor_count_stable": true,
+    "old_recorders_released": true,
+    "fixture_unchanged": true,
+    "no_script_errors": true,
+    "command_ids_keep_original_registration": true
+  },
+  "continuous_command_ids": [
+    [
+      "1",
+      "0",
+      "0",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "1",
+      "1",
+      "0",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "1",
+      "1",
+      "1",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "2",
+      "0",
+      "0",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "2",
+      "0",
+      "1",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "2",
+      "1",
+      "0",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "2",
+      "1",
+      "1",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "3",
+      "0",
+      "0",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "3",
+      "0",
+      "1",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "3",
+      "1",
+      "0",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "3",
+      "1",
+      "1",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ]
+  ],
+  "continuous_actor_rows": 94900,
+  "continuous_team_rows": 47450,
+  "strict_key_check_revalidated_on_saved_data": true,
+  "cross_mode": {
+    "scope": "One cold process: natural replay/browser exit, title navigation, Reimu STORY entry and actual fight. No battle-state restore, mode/actor writes or damage wrapper. Entry regression, not full story acceptance.",
+    "checks": {
+      "exit_zero": true,
+      "no_script_error": true,
+      "reimu_story_fight": true,
+      "definitions_reused_with_original_ids": true,
+      "all_updates": true,
+      "no_missing_visuals": true
+    },
+    "marker": [
+      [
+        "true",
+        "reimu",
+        "8",
+        "2517",
+        "true",
+        "0",
+        "6"
+      ]
+    ]
+  },
+  "public_generator_actual_missing_host_test": "Removed only the owned generated native_battle_services.nut into evidence, then public prepare_resources.py regenerated that missing source host. All 13470 declared resources/extras verified; no full recipe bank copied. runtime/assets refreshed preserving player files.",
+  "references": {
+    "artifacts/input-command-sequence-before/report.json": "694ce7f2032b0ffb1e6171161645e6164da7cc91bd032bebde170f0c0fd25116",
+    "artifacts/input-command-lifetime-fix/sequence/report.json": "1b652293797e1a020a9681d48e9aeacb4c85b6a0eee2104ee13ec3b05c18055d",
+    "artifacts/input-command-lifetime-fix/sequence/plan.json": "bede2e599e468ee8d7ecd64f96b50b38fb87337a8e7b2e8a730f29b5f1a83c1d",
+    "artifacts/input-command-lifetime-fix/vs-to-story/report.json": "8afe8f10804bf11146b65a4f24f07776a917459267ee8a6d7a05931c4a13dcef",
+    "artifacts/input-command-lifetime-fix/vs-to-story/entry.nut": "4fe2bd8c69904b9a11cde110e97ed3b5d50014022f4e5b783db472cf3cfcf19b",
+    "artifacts/input-command-lifetime-fix/resource-generation.log": "d10fafbe1f880a41683ee929e0d06c2a066e1a22e37a88394429fb768f2b4a5c",
+    "artifacts/input-command-original-repeat/command-registration.json": "ef6c02637c8aa9778a62b28bbcadf53b8ae190426e731a3637d345adb9ac5236",
+    "artifacts/input-command-original-repeat/reference/report.json": "6008d4333e08b610d2e0070ddabddd4d05164d0fcdeb8897ecabe41af70e8868",
+    "artifacts/input-command-lifetime-fix/cold-usami-miko/report.json": "b68b4d552e8e0dace8e811b75260404c756af6d8a2964c4502b99afc3cb6d833",
+    "artifacts/input-command-lifetime-fix/cold-mamizou-mokou/report.json": "7a966439dda5dd7f3e5a90317bcf4b64afba49ad1126540a5b7fd9596870c9b1",
+    "artifacts/input-command-lifetime-fix/cold-koishi-mokou/report.json": "6bfe31dbab6a7d162e82352d4c264d765972f56878ea02c2174ed4542c106e06"
+  },
+  "source_sha256": {
+    "src/native_battle_services.nut": "0e661bb662b04244b9217c9e27a3f5ff5fb0025bf01d6e8f7505151826c1061d",
+    "tools/prepare_resources.py": "9302cc4f18f6e74d893a61afa211ea262891d731e1d2c5b6b5adf55a93f1ea3e"
+  },
+  "inventory": {
+    "files": 105,
+    "bytes": 83884770,
+    "full_resource_copies": 0
+  },
+  "limits": [
+    "Three continuous replays and one VS-to-STORY entry are bounded lifecycle regression, not an unlimited soak or all mode combinations.",
+    "Continuous comparison here covers actor/typed team fields and declared command IDs; full scalar digest and child tables are separate single-match evidence.",
+    "No pixel or EXE hash equivalence. Mamizou SpellA actual forced-damage callback remains pending."
+  ]
+}
