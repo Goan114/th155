@@ -1,6 +1,7 @@
 {
   "passed": true,
   "scope": "Bounded physical Mamizou hit/resource/child-lifetime acceptance, not a retail match.",
+  "branch": "neutral",
   "checks": {
     "producer_passed": true,
     "gpu_passed": true,
@@ -16,6 +17,7 @@
     "hit_children_created_and_retired": true,
     "title_teardown": true,
     "shared_bank_only": true,
+    "current_build_tuple": true,
     "immutable_script_tuple": true
   },
   "drops": [
@@ -205,7 +207,10 @@
     "171:5": "Update_Normal decrements revive and restores stock=4 at zero, before MainLoopFirst",
     "171:6": "rsv_k2 special branch requires raccoon>0",
     "169:6": "practice fixed stock overrides only nonnegative practice resource; natural setting stays -1",
-    "174:27-28": "FallRaccoon uses motion5996, random take and velocity; ReleaseActor when IsScreen(100)"
+    "174:27-28": "FallRaccoon uses motion5996, random take and velocity; ReleaseActor when IsScreen(100)",
+    "174:131-133": "SPShot_E starts with life=600; subState invokes func when life<=0; func calls ShotRaccoonKO then ReleaseActor",
+    "174:137": "SPShot_E keyAction intentionally assigns life=1; this alone is not a damage witness",
+    "174:188-191": "SPShot_Taiko motion3079 parents to owner; on owner damage calls ShotRaccoonKO then func[0] to smoke and ReleaseActor"
   },
   "production_game_code_changed": false,
   "actor_or_damage_writes": false,
@@ -216,5 +221,5 @@
     "P0 master Mamizou neutral C under public CPU3; other transformations, ShotRaccoonKO, slave/side2 remain separate.",
     "Original compiled-script contract and two native backends; no whole retail execution/state or pixel pairing claimed."
   ],
-  "verifier_sha256": "bd7ae615b77c8689980b29246936ad72dbf8f0b016a5c5d7bd5c044d699d5ba6"
+  "verifier_sha256": "4838a1a447a3f6474c641c5f468091edd619a96846740b85531e5253c4f14e95"
 }

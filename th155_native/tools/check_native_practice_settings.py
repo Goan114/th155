@@ -34,13 +34,18 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
 ::FontRenderPacket=function(){return GPU_MODE && PracticeProbe.frame%DRAW_EVERY==0?serialize():"[]";};
 ::AdvanceLocalBattle=function(l,r,f){Now+=16;++PracticeProbe.frame;local packet=advance(l,r,f),row=null;
  if(TRACE_RACCOON){
-  local live=NativeActorHost.LiveActors(),children=[];
-  foreach(child in live)if(child.motion==5996)children.append(child.serial);
-  local event={frame=PracticeProbe.frame,scene=loop.GetCurrentScene()==vs?"battle":"other",children=children};
+  local live=NativeActorHost.LiveActors(),children=[],proxies=[];
+  foreach(child in live){if(child.motion==5996)children.append(child.serial);
+   if(child.motion==3079 || child.motion==6040 || child.motion==6041 || child.motion==6042)
+    proxies.append({serial=child.serial,motion=child.motion,parent=child.parent_id});}
+  local event={frame=PracticeProbe.frame,scene=loop.GetCurrentScene()==vs?"battle":"other",children=children,proxies=proxies};
   foreach(name,tag in {practice="practice",title="title",character_select="select"})if(name in menu && loop.GetCurrentScene()==menu[name])event.scene=tag;
   if(loop.GetCurrentScene()==vs && "team"in battle && battle.team.len()==2){local a=battle.team[0].master;
    if("raccoon"in a){event.stock <- a.raccoon;event.revive <- a.revive;event.damage <- a.IsDamage();
-    event.motion <- a.motion;event.handler <- a.event_getAttack==a.DamageLostRaccoon;}
+    event.motion <- a.motion;event.handler <- a.event_getAttack==a.DamageLostRaccoon;
+    event.master_id <- NativeActorHost.Snapshot(a).id;
+    event.proxies=proxies.filter(function(i,p){return p.motion!=3079 || p.parent==event.master_id;});
+    event.karasaka <- a.karasaka?{id=NativeActorHost.Snapshot(a.karasaka).id,life=a.karasaka.life,motion=a.karasaka.motion}:null;}
   }
   if(event.scene!="battle")event.live_count <- live.len();
   event.frame=0;local signature=json(event);event.frame=PracticeProbe.frame;
@@ -103,6 +108,7 @@ class PhysicalPolicy:
         self.before=None;self.applied=None;self.wait=0;self.samples=[];self.returned=False
         self.cases=cases;self.hold=0
         self.action_start=None
+        self.back=1
 
     def timed_keys(self,frame):
         if self.stage!='reset_wait' or self.action_start is None:return None
@@ -110,6 +116,12 @@ class PhysicalPolicy:
         if case.get('combat')=='mamizou_defense':
             offset=frame-self.action_start
             return 64 if offset%96<24 else 0
+        if case.get('combat')=='mamizou_taiko':
+            offset=(frame-self.action_start)%180
+            return 4 if offset<12 else self.back if offset<24 else self.back|64 if offset<48 else 0
+        if case.get('combat')=='mamizou_karasaka':
+            offset=(frame-self.action_start)%180
+            return 72 if offset<24 else self.back if offset<90 else 0
         if case.get('combat')!='shoot_tag':return None
         offset=frame-self.action_start
         return (32 if 600<=offset<660 else 0)|(130 if 611<=offset<624 else 128 if 1008<=offset<1020 else 0)
@@ -160,10 +172,11 @@ class PhysicalPolicy:
             return 0,False
         if self.stage=='reset_wait':
             if frame<self.wait:
-                if case.get('combat')in ['shoot','tag','shoot_tag','mamizou_defense']and scene=='battle':
+                if case.get('combat')in ['shoot','tag','shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka']and scene=='battle':
                     if self.action_start is None:self.action_start=frame
+                    self.back=1 if row['teams'][0]['actor']['direction']>0 else 2
                     offset=frame-self.action_start
-                    if case['combat']in ['shoot_tag','mamizou_defense']:
+                    if case['combat']in ['shoot_tag','mamizou_defense','mamizou_taiko','mamizou_karasaka']:
                         self.hold=self.timed_keys(frame)
                     else:self.hold=(32 if offset<120 and offset%48<12 else 0)if case['combat']=='shoot'else(128 if offset in [0,252]else 0)
                     return self.hold,False

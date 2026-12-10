@@ -1,0 +1,111 @@
+{
+  "passed": true,
+  "scope": "Bounded physical Mamizou hit/resource/child-lifetime acceptance, not a retail match.",
+  "branch": "karasaka",
+  "checks": {
+    "producer_passed": true,
+    "gpu_passed": true,
+    "input_and_plan_bindings": true,
+    "frozen_trajectory_exact": true,
+    "master_is_mamizou": true,
+    "CPU_is_public_difficulty3": true,
+    "initial_four": true,
+    "depleted_blocks_transform": true,
+    "fixed_zero_held_under_physical_C": true,
+    "hit_children_created_and_retired": true,
+    "title_teardown": true,
+    "shared_bank_only": true,
+    "current_build_tuple": true,
+    "immutable_script_tuple": true,
+    "actual_summon_damage_consumes_one": true,
+    "summon_created_with_600_life": true
+  },
+  "drops": [
+    {
+      "frame": 6362,
+      "before": {
+        "karasaka": {
+          "motion": 6040,
+          "id": 627,
+          "life": -200
+        },
+        "proxies": [
+          {
+            "motion": 6040,
+            "serial": 626,
+            "parent": 0
+          }
+        ],
+        "stock": 4,
+        "master_id": 1,
+        "frame": 6361,
+        "children": [],
+        "handler": false,
+        "motion": 3040,
+        "scene": "battle",
+        "damage": 0,
+        "revive": 0
+      },
+      "after": {
+        "karasaka": null,
+        "proxies": [],
+        "stock": 3,
+        "master_id": 1,
+        "frame": 6362,
+        "children": [
+          636
+        ],
+        "handler": false,
+        "motion": 3040,
+        "scene": "battle",
+        "damage": 0,
+        "revive": 0
+      }
+    }
+  ],
+  "recoveries": [],
+  "children": [
+    {
+      "serial": 636,
+      "born": 6362,
+      "retired": 6446,
+      "before_trial_exit": true
+    }
+  ],
+  "fixed_zero": {
+    "start": 7296,
+    "end": 8004,
+    "physical_C_pressed_updates": 95
+  },
+  "updates": 8184,
+  "producer": "artifacts\\mamizou-karasaka-screen",
+  "gpu": "artifacts\\mamizou-karasaka-screen-gpu",
+  "source_sha256": {
+    "actor-definition-169.bin": "32dff944f67175d8976d89670125b99ad2627c0a82a1b62f0a1268443111108e",
+    "actor-definition-170.bin": "2d9458bea2876eef59d6662a0a611ca522e1340fc2a6b196fb205662f077fe85",
+    "actor-definition-171.bin": "5754cbe71fcfdd3ebe64beba0337cbbcc4a7a8e8cb26b6e660f9565a65d484ad",
+    "actor-definition-174.bin": "bcbde2b14e096c10b7803520043710191ae9d8332750f48b589fc742face74b8"
+  },
+  "source_contract": {
+    "171:1": "Lost_Raccoon(amount) subtracts and clamps at zero; empty sets revive=900; updates gauge",
+    "171:2": "DamageLostRaccoon consumes 1 and spawns CommonSmoke_Core + FallRaccoon",
+    "170:277": "SP_B_Init binds event_getAttack=DamageLostRaccoon and motion=3010",
+    "171:5": "Update_Normal decrements revive and restores stock=4 at zero, before MainLoopFirst",
+    "171:6": "rsv_k2 special branch requires raccoon>0",
+    "169:6": "practice fixed stock overrides only nonnegative practice resource; natural setting stays -1",
+    "174:27-28": "FallRaccoon uses motion5996, random take and velocity; ReleaseActor when IsScreen(100)",
+    "174:131-133": "SPShot_E starts with life=600; subState invokes func when life<=0; func calls ShotRaccoonKO then ReleaseActor",
+    "174:137": "SPShot_E keyAction intentionally assigns life=1; this alone is not a damage witness",
+    "174:188-191": "SPShot_Taiko motion3079 parents to owner; on owner damage calls ShotRaccoonKO then func[0] to smoke and ReleaseActor"
+  },
+  "production_game_code_changed": false,
+  "actor_or_damage_writes": false,
+  "original_complete_run_compared": false,
+  "same_original_Present": false,
+  "pixels": false,
+  "limits": [
+    "P0 master Mamizou down+C summon under public CPU3; one actual summon-damage witness, no player damage at consumption. Other summon variants, roles and summon-specific depletion remain separate.",
+    "Original compiled-script contract and two native backends; no whole retail execution/state or pixel pairing claimed."
+  ],
+  "verifier_sha256": "4838a1a447a3f6474c641c5f468091edd619a96846740b85531e5253c4f14e95"
+}

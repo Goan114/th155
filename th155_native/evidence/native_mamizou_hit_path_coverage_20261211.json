@@ -1,0 +1,82 @@
+{
+  "scope": "Mamizou original DamageLostRaccoon bindings and ShotRaccoonKO callers, excluding declaration tables and shared helper definitions",
+  "completed": 3,
+  "total": 11,
+  "percentage": 27.272727272727273,
+  "paths": [
+    {
+      "file": 170,
+      "function": 277,
+      "entry": "SP_B_Init",
+      "status": "native_witness"
+    },
+    {
+      "file": 170,
+      "function": 289,
+      "entry": "SP_D_Init / motion3030",
+      "status": "pending"
+    },
+    {
+      "file": 170,
+      "function": 297,
+      "entry": "SP_D_Init / motion3031",
+      "status": "pending"
+    },
+    {
+      "file": 170,
+      "function": 334,
+      "entry": "Spell_A_Init",
+      "status": "pending"
+    },
+    {
+      "file": 174,
+      "function": 62,
+      "entry": "Occult_AlienA",
+      "status": "pending"
+    },
+    {
+      "file": 174,
+      "function": 76,
+      "entry": "Occult_AlienB",
+      "status": "pending"
+    },
+    {
+      "file": 174,
+      "function": 89,
+      "entry": "Occult_AlienC",
+      "status": "pending"
+    },
+    {
+      "file": 174,
+      "function": 132,
+      "entry": "SPShot_E",
+      "status": "native_witness"
+    },
+    {
+      "file": 174,
+      "function": 146,
+      "entry": "SPShot_E2",
+      "status": "pending"
+    },
+    {
+      "file": 174,
+      "function": 149,
+      "entry": "SPShot_E3",
+      "status": "pending"
+    },
+    {
+      "file": 174,
+      "function": 191,
+      "entry": "SPShot_Taiko",
+      "status": "native_witness"
+    }
+  ],
+  "original_full_runs_compared": false,
+  "whole_character_completion": false,
+  "whole_game_percentage": null,
+  "reports": [
+    "native_mamizou_hit_lifecycle_20261211.json",
+    "native_mamizou_taiko_lifecycle_20261211.json",
+    "native_mamizou_karasaka_lifecycle_20261211.json"
+  ]
+}

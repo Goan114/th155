@@ -203,3 +203,17 @@ python -X utf8 tools/qualify_native_mamizou_lifecycle.py --producer artifacts/NE
 没有宣称原版整场状态、同一 Present 或像素一致。其他变身、ShotRaccoonKO、
 副角色及另一侧仍是独立覆盖项。本轮四份精简目录共 62 文件、约 18.6 MiB，
 共享已有资源银行，没有新增完整资源目录。
+
+太鼓和唐伞已补充独立受击证据，分别见
+`native_mamizou_taiko_lifecycle_20261211.json` 和
+`native_mamizou_karasaka_lifecycle_20261211.json`。太鼓通过空中后+C 进入，
+motion 3079 对象实际附着到主角色；主角色受击后下一次对象更新扣 1，释放太鼓。
+唐伞通过下+C 生成后实际后退，使 CPU 的攻击击中唐伞：life 从 600 进入负数，
+下一次对象更新扣 1 并释放，主角色此时没有受伤。原版唐伞动画也会主动把 life
+设为 1，所以不能把 600→1 单独当成受击或故障。这两项各有一次受击见证，
+另验证固定零资源限制、FallRaccoon 退出及标题 LiveActors=0；没有扩大为所有变体通过。
+
+复现时将上一节 case-plan 换成 `validation/practice-mamizou-taiko-lifecycle.json`
+或 `validation/practice-mamizou-karasaka-lifecycle.json`，分别使用独立 NEW 输出目录。
+最终 qualifier 增加 `--branch taiko` 或 `--branch karasaka`。
+三条受击路径均未发现游戏实现差异；所有运行仍共享同一不可变资源银行。
