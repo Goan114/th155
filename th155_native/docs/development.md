@@ -1044,3 +1044,21 @@ build\native\actor-proc-oracle.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 python tests/check_native_actor_proc_group.py --assets build/prepared-resources --driver bin/th155-input.exe --output artifacts/NEW-proc-VM
 python tools/qualify_native_replay_scout.py --native artifacts/doremy-proc-order-final-native --gpu artifacts/doremy-proc-order-final-gpu --reference artifacts/doremy-particle-window2-original --selection artifacts/replay-scout-selection09/plan.json --scalar-audit artifacts/doremy-particle-window2-original/full-audit.json --instrumentation artifacts/doremy-proc-order-final-instrumentation --retail-instrumentation artifacts/doremy-particle-window2-instrumentation --stock-driver artifacts/doremy-proc-order-final-instrumentation/stock-driver.exe --output artifacts/NEW-proc-order-check.json
 ```
+
+## 跨主人动作的引用子对象诊断
+
+`build_script_state_audit.cmd --child-motion -1` 选取所有主人动作，0仍关闭子对象观察，
+正数仍限定单一动作。这样可连续观察主人从2500进入2502时同一成员所指对象的状态。
+除原有 `AUDIT_CHILD` 脚本槽外，另输出 `AUDIT_CHILD_POSE` 的原生存在标志、
+motion／take／key及x/y/vx/vy原始字；不调用对象方法，不跨更新持有子对象。
+缺少成员或原生绑定时记录明确的不存在状态，不据此断言对象析构。
+
+`compare_script_state_child.py` 校验姿态与槽位的完整键集和重复Present稳定性。
+没有姿态记录的旧格式仍可比较已有槽位，报告姿态覆盖为0。
+女苑用例中的单条子对象x改动1 ULP会准确拒绝，原有槽位比较仍为零差异；
+旧针妙丸22144条／51条实际子引用记录也通过兼容回归。
+
+```powershell
+tools\build_script_state_audit.cmd --watch-field shion_act --watch-field shion_ban --watch-field wait_input --watch-field stg_mode --child-motion -1 --child-member shion --child-field life --child-field count
+python tools/compare_script_state_child.py --native artifacts/jyoon-occult-native/audit.txt --original artifacts/jyoon-occult-original/retail-replay-state.tsv --build-report artifacts/jyoon-occult-instrumentation/instrumentation-build.json --output artifacts/NEW-child-pose-check.json
+```

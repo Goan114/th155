@@ -83,8 +83,8 @@ void audit_actors(FILE* out,int count,Word actors[2][2]){
 #if defined(TH155_AUDIT_ARRAY_WATCH) && TH155_AUDIT_ARRAY_WATCH
         audit_array(out,instance,count,side,role);
 #endif
-#if defined(TH155_AUDIT_CHILD_MOTION) && TH155_AUDIT_CHILD_MOTION>0
-        const bool eligible=int(word(word(actors[side][role]+0x3c)+0x1c))==TH155_AUDIT_CHILD_MOTION;
+#if defined(TH155_AUDIT_CHILD_MOTION) && TH155_AUDIT_CHILD_MOTION!=0
+        const bool eligible=TH155_AUDIT_CHILD_MOTION<0 || int(word(word(actors[side][role]+0x3c)+0x1c))==TH155_AUDIT_CHILD_MOTION;
         const Word parent=eligible?member(instance,TH155_AUDIT_CHILD_MEMBER):0;Object child={0x01000001,0};if(parent)child=object(parent);
         if(child.type==0x08010000)child=object(child.value+0x0c);
         const Word ci=child.type==instanceType?child.value:0;
@@ -92,6 +92,11 @@ void audit_actors(FILE* out,int count,Word actors[2][2]){
         const char* childNames[]=TH155_AUDIT_CHILD_FIELDS;
         for(unsigned i=0;childNames[i];++i){const Word at=ci?member(ci,childNames[i]):0;std::fprintf(out," %08x:%08x",at?word(at):0x01000001,at?word(at+4):0);}
         std::fputc('\n',out);
+        Word present=0,motion=0,take=0,key=0,pose[4]={};
+        if(ci){const Word native=word(ci+0x20);
+            if(native && word(native+0x74)==instanceType && word(native+0x78)==ci){const Word ctrl=word(native+0x3c);
+                if(ctrl){present=1;motion=word(ctrl+0x1c);take=word(ctrl+0x20);key=word(ctrl+0x24);pose[0]=word(native+0xc);pose[1]=word(native+0x10);pose[2]=word(native+0x2c);pose[3]=word(native+0x30);}}}
+        std::fprintf(out,"AUDIT_CHILD_POSE %d %u %u %u %u %u %u %08x %08x %08x %08x\n",count,side,role,present,motion,take,key,pose[0],pose[1],pose[2],pose[3]);
         if(ci)for(unsigned i=0;childNames[i];++i){const Word at=member(ci,childNames[i]),type=at?word(at):0;if(type!=integerType && type!=0x01000008 && type!=0x05000004 && type!=0x01000001)std::fprintf(out,"AUDIT_ERROR child_field_not_primitive %s\n",childNames[i]);}
 #endif
         if(found==auditSchemas.end()){

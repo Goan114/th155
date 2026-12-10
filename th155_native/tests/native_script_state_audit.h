@@ -63,9 +63,9 @@ inline void array(HSQUIRRELVM v,SQInstance* owner,int count,unsigned side,unsign
     }
 }
 #endif
-#if defined(TH155_AUDIT_CHILD_MOTION) && TH155_AUDIT_CHILD_MOTION>0
+#if defined(TH155_AUDIT_CHILD_MOTION) && TH155_AUDIT_CHILD_MOTION!=0
 inline void child(HSQUIRRELVM v,SQInstance* owner,int count,unsigned side,unsigned role){
-    auto& native=NativeActorVM::get(v,2);const bool eligible=native.animation && native.animation->motion==TH155_AUDIT_CHILD_MOTION;
+    auto& native=NativeActorVM::get(v,2);const bool eligible=native.animation && (TH155_AUDIT_CHILD_MOTION<0 || native.animation->motion==TH155_AUDIT_CHILD_MOTION);
     const auto parent=eligible?data_slot(owner,TH155_AUDIT_CHILD_MEMBER):nullptr;
     SQObject object;object._type=OT_NULL;if(parent)object=_realval(*parent);
     const auto instance=sq_type(object)==OT_INSTANCE?_instance(object):nullptr;
@@ -74,6 +74,11 @@ inline void child(HSQUIRRELVM v,SQInstance* owner,int count,unsigned side,unsign
     for(unsigned i=0;names[i];++i){const auto value=instance?data_slot(instance,names[i]):nullptr;
         std::fprintf(stderr," %08x:%08x",value?unsigned(sq_type(*value)):0x01000001,value?unsigned(_rawval(*value)):0);
     }std::fputc('\n',stderr);
+    unsigned present=0,motion=0,take=0,key=0,pose[4]={};
+    if(instance){const auto handle=static_cast<NativeActorVM::Handle*>(instance->_userpointer);
+        if(handle && handle->instance && handle->instance->animation){const auto& a=*handle->instance;present=1;motion=a.animation->motion;take=a.animation->take;key=a.animation->key;
+            const float values[]={a.x,a.y,a.vx,a.vy};std::memcpy(pose,values,sizeof(pose));}}
+    std::fprintf(stderr,"AUDIT_CHILD_POSE %d %u %u %u %u %u %u %08x %08x %08x %08x\n",count,side,role,present,motion,take,key,pose[0],pose[1],pose[2],pose[3]);
     if(instance)for(unsigned i=0;names[i];++i){const auto value=data_slot(instance,names[i]);if(!value || (sq_type(*value)!=OT_INTEGER && sq_type(*value)!=OT_BOOL && sq_type(*value)!=OT_FLOAT && sq_type(*value)!=OT_NULL))std::fprintf(stderr,"AUDIT_ERROR child_field_not_primitive %s\n",names[i]);}
 }
 #endif
@@ -110,7 +115,7 @@ inline SQInteger capture(HSQUIRRELVM v){
 #if defined(TH155_AUDIT_ARRAY_WATCH) && TH155_AUDIT_ARRAY_WATCH
     array(v,instance,int(count),unsigned(side),unsigned(role));
 #endif
-#if defined(TH155_AUDIT_CHILD_MOTION) && TH155_AUDIT_CHILD_MOTION>0
+#if defined(TH155_AUDIT_CHILD_MOTION) && TH155_AUDIT_CHILD_MOTION!=0
     child(v,instance,int(count),unsigned(side),unsigned(role));
 #endif
     if(found==schemas().end()){

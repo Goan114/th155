@@ -14,7 +14,7 @@ def main():
 
     assert all(re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*',n)for n in args.watch_field+args.child_field+[args.child_member]+([args.array_member]if args.array_member else[]))
     assert all(re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*(\.[A-Za-z_][A-Za-z_0-9]*)?',n)for n in args.array_field)and(not args.array_field or args.array_member)
-    assert args.child_motion>=0 and bool(args.child_motion)==bool(args.child_field)
+    assert args.child_motion>=-1 and bool(args.child_motion)==bool(args.child_field)
     out=ROOT/'build/script-state-audit';out.mkdir(parents=True,exist_ok=True);start=time.monotonic()
     watch=out/'watch-fields.h';watch.write_bytes(('#define TH155_AUDIT_WATCH_FIELD(name) ('+(' || '.join('(name)=='+json.dumps(n)for n in sorted(set(args.watch_field)))or'false')+')\n'+f'#define TH155_AUDIT_CHILD_MOTION {args.child_motion}\n#define TH155_AUDIT_CHILD_MEMBER '+json.dumps(args.child_member)+'\n#define TH155_AUDIT_CHILD_FIELDS {'+''.join(json.dumps(n)+','for n in args.child_field)+'nullptr}\n'+f'#define TH155_AUDIT_ARRAY_WATCH {int(bool(args.array_member))}\n#define TH155_AUDIT_ARRAY_MEMBER '+json.dumps(args.array_member)+'\n#define TH155_AUDIT_ARRAY_FIELDS {'+''.join(json.dumps(n)+','for n in args.array_field)+'nullptr}\n').encode())
     with watch.open('ab')as stream:stream.write(f'#define TH155_AUDIT_GROUP_MOTION {args.group_motion}\n#define TH155_AUDIT_GROUP_BEGIN {args.group_begin}\n#define TH155_AUDIT_GROUP_END {args.group_end}\n'.encode())
