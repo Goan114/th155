@@ -6,9 +6,10 @@ return function(initialCount,metadata=null) {
         constructor(){handle=NativeReplayHost.Create();devices=[];}
         function SetDevice(slot,device){
             if(slot>=devices.len())devices.resize(slot+1);devices[slot]=device;
-            if("NativePlayerInputHost"in getroottable() && NativePlayerInputHost.IsDevice(device)) {
-                NativeReplayHost.SetDevice(handle,slot,device);automatic=true;
-            }
+            local native="NativePlayerInputHost"in getroottable() && NativePlayerInputHost.IsDevice(device);
+            // Manual mask adapters own the same slot without a native input callback.
+            NativeReplayHost.SetDevice(handle,slot,native?device:null);
+            if(native)automatic=true;
         }
         function BeginRecord(slot){NativeReplayHost.Begin(handle,slot);}
         function ResetDevice(slot){NativeReplayHost.ResetDevice(handle,slot);}

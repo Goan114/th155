@@ -219,8 +219,11 @@ SQInteger create(HSQUIRRELVM vm) {
 SQInteger set_device(HSQUIRRELVM vm) {
     try{auto& r=recorder(vm);SQInteger slot;sq_getinteger(vm,3,&slot);
         if(slot<0)throw std::runtime_error("Invalid replay device slot");
+        auto device=sq_gettype(vm,4)==OT_NULL?std::shared_ptr<th155::NativePlayerInput>():native_player_input_handle(vm,4);
+        // Retail569450 materializes the recorder entry when binding a device.
+        if(size_t(slot)>=r.tracks.size())r.tracks.resize(size_t(slot)+1);
         if(size_t(slot)>=r.devices.size())r.devices.resize(size_t(slot)+1);
-        r.devices[slot]=native_player_input_handle(vm,4);return 0;
+        r.devices[slot]=device;return 0;
     }catch(const std::exception& e){return sq_throwerror(vm,e.what());}
 }
 SQInteger reset_device(HSQUIRRELVM vm) {
@@ -279,8 +282,8 @@ SQInteger finished(HSQUIRRELVM vm) {
 SQInteger begin(HSQUIRRELVM vm) {
     try {
         auto& r=recorder(vm);SQInteger slot;sq_getinteger(vm,3,&slot);
-        if(slot<0)throw std::runtime_error("Invalid replay device slot");
-        if(size_t(slot)>=r.tracks.size())r.tracks.resize(size_t(slot)+1);
+        // Retail569590 ignores slots that SetDevice has not created.
+        if(size_t(slot)>=r.tracks.size())return 0;
         auto& track=r.tracks[slot];track.recording=true;track.playing=false;track.words.clear();track.cursor=track.active=0;
         if(size_t(slot)<r.devices.size() && r.devices[slot]){
             auto device=r.devices[slot];device->clear();device->replay_read=nullptr;
@@ -338,7 +341,7 @@ void method(HSQUIRRELVM vm,const char* name,SQFUNCTION f,SQInteger count,const c
 void register_api(HSQUIRRELVM vm) {
     sq_pushstring(vm,"NativeReplayHost",-1);sq_newtable(vm);
     method(vm,"Create",create,1,".");method(vm,"Begin",begin,3,".ui");method(vm,"Prime",prime,3,".ui");
-    method(vm,"SetDevice",set_device,4,".uix");method(vm,"Snapshot",snapshot,2,".u");
+    method(vm,"SetDevice",set_device,4,".ui.");method(vm,"Snapshot",snapshot,2,".u");
     method(vm,"ResetDevice",reset_device,3,".ui");
     method(vm,"Append",append,4,".uii");method(vm,"Frames",frames,2,".u");method(vm,"Save",save,5,".usit");
     method(vm,"Header",header,3,".si");method(vm,"EnumFile",enum_files,2,".s");method(vm,"Load",load,4,".usi");

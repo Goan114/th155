@@ -2186,3 +2186,15 @@ python tools/qualify_native_koishi_partner_queue.py --incoming-offensive --incom
 换人分支。优先实际缺失的原生绑定和逻辑，只有新API、公共运行时变更或真实差异
 需要必要原版对照。少量流程检查不能冒充完整验收，未覆盖范围照实保留；减少重复
 验证也不表示整体Goal或完整人物已完成。
+
+录像槽位创建修复现2/2（100%），见 `native_replay_slot_binding_20261211.json`。
+原版569450在SetDevice建立槽位，569590对缺失槽位BeginRecord直接返回；旧原生实现
+恰好将创建拖到Begin。旧EXE同一夹具三个检查均false；本轮一个候选修复后均true。
+生产replay_host对原生设备和手动mask适配器统一建立槽位，null仅是内部适配器标记，
+不宣称原版接受null。130更新检查原生录制/回放64、手动回放64、EOF2及手动录制追加，
+保存的两路输入词精确符合独立预期。原版依据复用已执行组件oracle和本轮SetDevice静态
+反汇编，没有新自然原版、同Present或像素结论；稀疏空洞/非法SetDevice不在范围内。
+VS2015 U3 190024210 x86重建通过。源资源pin同步；共享录像bank仅替换replay_host，
+运行目录同时补齐先前player_input/select的已声明版本，旧变更文件存resource-history，
+私有存档不变。无完整资源副本。复验命令见evidence；原始IO辅助脚本同步显式绑定槽位，
+该旧辅助脚本未作为本轮验收证据。整体Goal继续，继续压缩重复零差异测试。

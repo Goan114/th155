@@ -1,0 +1,84 @@
+{
+  "scope": "Recorder slot materialization at SetDevice, not BeginRecord",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Confirm original slot creation and reproduce native mismatch",
+    "Repair binding and verify native/manual recording and playback"
+  ],
+  "original_evidence": {
+    "set_device_entry": "0x569450",
+    "begin_record_entry": "0x569590",
+    "missing_begin_no_op_reused": "native_replay_slot_contract_20261211.json",
+    "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+    "set_device_asm_sha256": "610a7acf947b9ef7b8a3b01206cd3294e123cf33b7b35b0d8636831eebae0105"
+  },
+  "before": {
+    "passed": false,
+    "scope": "Check both production recorder paths without replacing the native device backend.",
+    "coverage": {
+      "script_completed": false,
+      "no_script_errors": false,
+      "actual_saved_words": false,
+      "metadata_mode": false
+    },
+    "exit_code": 3,
+    "driver_sha256": "f46f83e712bd041c78d4638b620eb7417c44ff858552201dbad8e932f52b6d9c",
+    "host_sha256": "d91c903ee28a7d0d6574a1931820d7d708ca87cce12f206de81f6b20852fac62",
+    "test_sha256": "6c7208d5a8cc79e55e245a71cabd3ddf56fb648b5b7ca2d66a94ecb0b3674a27",
+    "physical_sha256": "48131d6cf9de5eb89320f4df6fe5d83b36d8446d392758fee569b17795c39b7a",
+    "saved_sha256": null,
+    "original_whole_state_compared": false,
+    "pixels_compared": false
+  },
+  "before_slot_line": "UI_REPLAY_SLOTS missing=false native=false manual=false",
+  "after": {
+    "passed": true,
+    "scope": "Check both production recorder paths without replacing the native device backend.",
+    "coverage": {
+      "slot_creation": true,
+      "script_completed": true,
+      "no_script_errors": true,
+      "actual_saved_words": true,
+      "metadata_mode": true
+    },
+    "exit_code": 0,
+    "driver_sha256": "7d6c887f457fb32030f7a9a7c48d420ea88d9f491b266996d0424016c2ac8de5",
+    "host_sha256": "b8e8f0c8d2a4116cf50ebacfdf4ed137ee634a23c25222700eaa5fa90ac0c096",
+    "test_sha256": "abe357b5f6bfef1133566444a627fd5be84783003e31c6ea65485b430bf63d15",
+    "physical_sha256": "48131d6cf9de5eb89320f4df6fe5d83b36d8446d392758fee569b17795c39b7a",
+    "saved_sha256": "8c7a044bb75c9053d2fc14ac910b81a17fae468873e7858ab955e318ebd69353",
+    "original_whole_state_compared": false,
+    "pixels_compared": false
+  },
+  "compiler": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 19.9059999999954,
+    "executables": {
+      "th155-input.exe": "7d6c887f457fb32030f7a9a7c48d420ea88d9f491b266996d0424016c2ac8de5",
+      "th155-native.exe": "756519034a7417f628f7545aeebfcacf66f2a1ea45aa0bd1a5cdca8012eee94f"
+    }
+  },
+  "manifest_sha256": "e963d2b3b42f12085f66085d9f16de951591f2d6c5d9bb6db360a8101c3f08a7",
+  "source_sha256": {
+    "src/native_replay_vm.cpp": "aaf382d581154e76bcc15247718619728407aeb614e910c3fc75806a0aab465a",
+    "src/replay_host.nut": "b8e8f0c8d2a4116cf50ebacfdf4ed137ee634a23c25222700eaa5fa90ac0c096",
+    "tools/prepare_resources.py": "48116d22eabfa3548ade4e620b281076b9bd37d17e91e6f45384934893bac18e"
+  },
+  "limits": [
+    "Static original SetDevice assembly and previously executed original component oracle; no new natural original run.",
+    "130-update production-host component checks, not full menu acceptance, same-Present, pixel or full-character proof.",
+    "Null backend device is an internal manual-mask adapter sentinel; not a claim that original SetDevice accepts null.",
+    "Sparse unbound holes, invalid SetDevice indices and invalid IsFinished remain outside this repair."
+  ],
+  "commands": [
+    "cmd /c tools\\build_delivery.cmd --jobs 4",
+    "python tools/check_native_ui_replay_contract.py --assets build/prepared-resources --driver bin/th155-input.exe --output artifacts/NEW-recorder-contract"
+  ],
+  "game_candidates": 1,
+  "three_failed_candidates_reached": false
+}

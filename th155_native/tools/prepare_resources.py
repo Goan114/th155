@@ -12,7 +12,7 @@ RETIRED='replay-battle-entry.nut'
 SOURCE_HOST_HASHES={
  'player_input_host.nut':'117cad6ac53e430938b352a5670e552d705b0978bb7ad22b0f43066b2abcf714',
  'select_host.nut':'d3cd75716126249687b9df7762f05e329eb412a4e1ec36c1160adec9c374fdd4',
- 'replay_host.nut':'d91c903ee28a7d0d6574a1931820d7d708ca87cce12f206de81f6b20852fac62',
+ 'replay_host.nut':'b8e8f0c8d2a4116cf50ebacfdf4ed137ee634a23c25222700eaa5fa90ac0c096',
  'actor_definition_host.nut':'b01436349015200b4455422c8df49afa6f20a6b755f81ffff1887ccac329be37',
  'native_battle_services.nut':'0e661bb662b04244b9217c9e27a3f5ff5fb0025bf01d6e8f7505151826c1061d',
 }
