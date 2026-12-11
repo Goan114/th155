@@ -728,7 +728,7 @@ struct NativeRenderer::Impl {
             const int identity=int(root.items.at(0).value);
             if(identity==-1) {
                 const unsigned handle=unsigned(root.items.at(1).value);
-                for(const auto& draw:actorFrame.common_effects)if(draw.handle==handle){for(const auto& effect:draw.roots)embedded_root(effect);return;}
+                for(const auto& draw:actorFrame.common_effects)if(draw.handle==handle){for(const auto& effect:draw.roots)embedded_root(effect,projection);return;}
                 throw std::runtime_error("common PAT draw handle is missing");
             }
             for(const auto& batch:root.items.at(2).items) {
@@ -1074,7 +1074,7 @@ struct NativeRenderer::Impl {
         check(device->CreateShaderResourceView(resource.p,nullptr,&texture.view.p),"Create runtime actor texture view");
         const unsigned index=unsigned(textures.size());textures.push_back(std::move(texture));actorTextures.emplace(source,index);return index;
     }
-    unsigned auxiliary_points(NativeEmbeddedRoot::Emitter& emitter,unsigned atlas,const NativeEmbeddedMeshMaterial& material){
+    unsigned auxiliary_points(NativeEmbeddedRoot::Emitter& emitter,unsigned atlas,const NativeEmbeddedMeshMaterial& material,const float* projection){
         const auto& pointMaterial=pointMaterials.at({int(atlas),int(emitter.clock.index)});
         const auto& rows=emitter.draw_points();effectStream.clear();
         for(size_t i=0;i<rows.size();++i){NativeEffectVertex quad[4];
@@ -1084,10 +1084,13 @@ struct NativeRenderer::Impl {
         //pixel operations as the existing Cartesian material. Null resources
         //sample the captured zero defaults;the secondary remains bound.
         effect_draw(material.texture,0,material.blend,0,nullptr,nullptr,D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST,
-            effectCameraBound?effectProjection:nullptr,nullptr,emitter.clock.descriptor,&material);
+            projection,nullptr,emitter.clock.descriptor,&material);
         return 1;
     }
-    unsigned embedded_root(const std::shared_ptr<NativeEmbeddedRoot>& root) {
+    unsigned embedded_root(const std::shared_ptr<NativeEmbeddedRoot>& root,const float* projection=nullptr) {
+        // PAT6 uses the camera committed by its render slot, including the
+        // screen camera for ROUND/FIGHT. World EFT callers keep the bound camera.
+        if(!projection && effectCameraBound)projection=effectProjection;
         unsigned draws=0;if(root && !root->terminated){
                 //4cda10 ignores the Actor's tint/shader and dispatches the
                 // root's own materials against the connected effect camera.
@@ -1099,7 +1102,7 @@ struct NativeRenderer::Impl {
                     } observation={emitter->observation,effectStats.draw_calls,effectStats.draw_calls};
                     if(emitter->shine){
                         const auto& material=embeddedMeshMaterials.at({int(root->resource->atlas),int(emitter->clock.index)});
-                        emitter->draw_shine(effectStream);if(!effectStream.empty()){effect_draw(0,2,material.blend,0,nullptr,nullptr,D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST,effectCameraBound?effectProjection:nullptr,material.blend==6?nullptr:uiBlend[material.blend==1?0:1].p);++effectStats.shine_meshes;++draws;}
+                        emitter->draw_shine(effectStream);if(!effectStream.empty()){effect_draw(0,2,material.blend,0,nullptr,nullptr,D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST,projection,material.blend==6?nullptr:uiBlend[material.blend==1?0:1].p);++effectStats.shine_meshes;++draws;}
                     }else if(emitter->spirals && !emitter->spirals->liveSlots.empty()){
                         const auto& material=embeddedMeshMaterials.at({int(root->resource->atlas),int(emitter->clock.index)});
                         const auto descriptor=emitter->clock.descriptor;const bool textured=EffectPoint::dword(descriptor+8)!=0;
@@ -1108,7 +1111,7 @@ struct NativeRenderer::Impl {
                             native_spiral_vertices(emitter->spirals->particles[slot],camera,effectStream,textured?descriptor:nullptr);
                         if(!effectStream.empty()){
                             effect_draw(textured?material.texture:0,textured?0:2,material.blend,0,nullptr,nullptr,D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST,
-                                effectCameraBound?effectProjection:nullptr,textured || material.blend==6?nullptr:uiBlend[material.blend==1?0:1].p);
+                                projection,textured || material.blend==6?nullptr:uiBlend[material.blend==1?0:1].p);
                             effectStats.spark_vertices+=unsigned(effectStream.size());++effectStats.spiral_meshes;++draws;
                         }
                     }else if(!emitter->sparks.empty()){
@@ -1123,13 +1126,13 @@ struct NativeRenderer::Impl {
                             else {for(unsigned i=0;i+8<=words.size();i+=4)for(unsigned n:{0u,4u})effectStream.push_back(vertex(i+n));}
                         }
                         effect_draw(textured?material.texture:0,textured?0:2,material.blend,0,nullptr,nullptr,wide?D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST:D3D11_PRIMITIVE_TOPOLOGY_LINELIST,
-                            effectCameraBound?effectProjection:nullptr,textured || material.blend==6?nullptr:uiBlend[material.blend==1?0:1].p);
+                            projection,textured || material.blend==6?nullptr:uiBlend[material.blend==1?0:1].p);
                         effectStats.spark_vertices+=unsigned(effectStream.size());if(!effectStream.empty())++effectStats.embedded_spark_meshes;++draws;
                     }else if(emitter->orb){
                         const auto& material=embeddedMeshMaterials.at({int(root->resource->atlas),int(emitter->clock.index)});
                         emitter->draw_orb(effectStream);
                         effect_draw(material.texture,0,material.blend,0,nullptr,nullptr,D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST,
-                            effectCameraBound?effectProjection:nullptr);++draws;
+                            projection);++draws;
                     }else if(emitter->ring){
                         if(!emitter->ring->phase)continue;
                         const bool textured=EffectPoint::dword(emitter->clock.descriptor+8)!=0;
@@ -1140,35 +1143,35 @@ struct NativeRenderer::Impl {
                             native_masked_ring_vertices(*emitter->ring,effectStream);float local[16];
                             native_world_ring_matrix(*emitter->ring,emitter->context.matrix,local);
                             effect_draw(material->second.texture,0,material->second.blend,2,local,nullptr,D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST,
-                                effectCameraBound?effectProjection:nullptr,nullptr,emitter->clock.descriptor,&material->second);
+                                projection,nullptr,emitter->clock.descriptor,&material->second);
                             ++effectStats.ring_meshes;++effectStats.world_ring_meshes;++draws;continue;
                         }
                         if(!textured && !emitter->ring->billboard){
                             native_world_ring_vertices(*emitter->ring,effectStream);float local[16];native_world_ring_matrix(*emitter->ring,emitter->context.matrix,local);
                             effect_draw(0,2,material->second.blend,2,local,nullptr,D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST,
-                                effectCameraBound?effectProjection:nullptr,uiBlend[material->second.blend==1?0:1].p);
+                                projection,uiBlend[material->second.blend==1?0:1].p);
                             ++effectStats.ring_meshes;++effectStats.world_ring_meshes;++draws;continue;
                         }
                         if(!textured){
                             native_embedded_ring_vertices(*emitter->ring,effectStream);float local[16];
                             emitter->ring->matrix(emitter->context.matrix[12],emitter->context.matrix[13],emitter->context.matrix[14],local);
                             effect_draw(0,2,material->second.blend,1,local,nullptr,D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST,
-                                effectCameraBound?effectProjection:nullptr);++effectStats.ring_meshes;++draws;continue;
+                                projection);++effectStats.ring_meshes;++draws;continue;
                         }
                         if(EffectPoint::dword(emitter->clock.descriptor+0xdc)&8){
                             native_cartesian_ring_vertices(*emitter->ring,effectStream);float local[16];
                             emitter->ring->matrix(emitter->context.matrix[12],emitter->context.matrix[13],emitter->context.matrix[14],local);
                             effect_draw(material->second.texture,0,material->second.blend,1,local,nullptr,D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST,
-                                effectCameraBound?effectProjection:nullptr,nullptr,emitter->clock.descriptor);
+                                projection,nullptr,emitter->clock.descriptor);
                             ++effectStats.ring_meshes;++effectStats.cartesian_ring_meshes;++draws;continue;
                         }
                         // Retail type3/package810bc8 maps polar X/Z to screen
                         // X/Y;type2/package813608 retains the world X/Z plane.
-                        ring(emitter->draw_ring(),textured,textured,nullptr,material==embeddedMeshMaterials.end()?~0u:material->second.texture,material==embeddedMeshMaterials.end()?2:material->second.blend,emitter->ring->billboard?1:2);++draws;}
+                        ring(emitter->draw_ring(),textured,textured,projection,material==embeddedMeshMaterials.end()?~0u:material->second.texture,material==embeddedMeshMaterials.end()?2:material->second.blend,emitter->ring->billboard?1:2);++draws;}
                     else if(!emitter->points.empty()){
                         auto auxiliary=embeddedMeshMaterials.find({int(root->resource->atlas),int(emitter->clock.index)});
-                        if(auxiliary!=embeddedMeshMaterials.end())draws+=auxiliary_points(*emitter,root->resource->atlas,auxiliary->second);
-                        else{points(int(root->resource->atlas),emitter->draw_points());++draws;}}}
+                        if(auxiliary!=embeddedMeshMaterials.end())draws+=auxiliary_points(*emitter,root->resource->atlas,auxiliary->second,projection);
+                        else{points(int(root->resource->atlas),emitter->draw_points(),0,255,0,size_t(-1),projection);++draws;}}}
         }return draws;
     }
     void composite_rectangle(unsigned texture,const ActorPatternLayer& layer,const ActorPatternLayerKey& frame,const NativeCompositeSource& source,const NativeCompositeSource* paired,const float* wvp,const float* color){
@@ -1208,7 +1211,7 @@ struct NativeRenderer::Impl {
         context->OMSetDepthStencilState(!stencil?depthOff.p:mask->mode==NativeStencilPlan::Write?stencilWrite.p:mask->mode==NativeStencilPlan::Equal?stencilEqual.p:stencilUnequal.p,stencil?mask->reference:0);
         drawingHud=false;unsigned draws=0;
         unsigned layer_index=0;for(const auto& layer:take.layers){const unsigned index=layer_index++;
-            if(layer.kind==6){if(forceBlend<0)draws+=embedded_root((*embedded)[index]);continue;}
+            if(layer.kind==6){if(forceBlend<0)draws+=embedded_root((*embedded)[index],projection);continue;}
             const unsigned materialBlend=forceBlend<0?layer.blend():unsigned(forceBlend);
             select(this->frame,1280,720,stencil);context->RSSetState(unculled.p);
             context->OMSetDepthStencilState(!stencil?depthOff.p:mask->mode==NativeStencilPlan::Write?stencilWrite.p:mask->mode==NativeStencilPlan::Equal?stencilEqual.p:stencilUnequal.p,stencil?mask->reference:0);

@@ -1,0 +1,50 @@
+{
+  "scope": "One cold-flow ROUND 1 whole-frame sample, count300->301; same Wine/Mesa backend and observed FPS input. Timing boundary validation pending.",
+  "passed": true,
+  "repair": "Propagate connected PAT render-slot projection through every embedded EFT draw; previously embedded_root silently used world camera zoom2.",
+  "reference": "artifacts/round1-original01/reference/round1",
+  "native": "artifacts/round1-native02-slot-camera/report.json",
+  "report_sha256": "a61350f0f2d8df225118d2fb61960b231169f63506335d812b087687314ad2ee",
+  "full": {
+    "pixels": 921600,
+    "rgb_different_pixels": 0,
+    "rgba_different_pixels": 0,
+    "max_rgb": 0,
+    "alpha_different_pixels": 0,
+    "max_alpha": 0
+  },
+  "state_fields": 62,
+  "state_differences": [],
+  "executable_sha256": "e9340c01cb2d76d68d63ea24f3d4985d122fd3ab0e77fa3b3558249d8ac0604b",
+  "compiler": "VS2015 Update3 190024210 x86 /fp:strict",
+  "all_pixels_including_FPS_and_alpha_compared": true,
+  "no_battle_restore": true,
+  "original_round_draws": [
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70
+  ],
+  "original_projection": [
+    0.0015625000232830644,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0027777778450399637,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0007812500116415322,
+    0.0,
+    -1.0,
+    1.0,
+    0.5,
+    1.0
+  ]
+}

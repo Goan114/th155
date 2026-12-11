@@ -2480,3 +2480,12 @@ python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts/NE
 python -X utf8 tools/check_retail_idle_battle_pixels.py --replay artifacts/idle-pixels-fixture03/idle.rep --output artifacts/NEW-fps-reference
 python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts/NEW-fps-reference/reference/idle --replay artifacts/idle-pixels-fixture03/idle.rep --output artifacts/NEW-fps-native --wine --pair-fps-source --layers
 ```
+
+## 2026-12-12：ROUND 1 屏幕投影修复
+
+原版 count300→301 的字幕 EFT draw63..70 使用屏幕投影；重建 PAT6 分支丢弃了所属
+render slot 的投影，转用了世界特效相机的两倍缩放。现将连接槽投影传递到嵌入 EFT
+的 point/ring/orb/shine/spark/spiral 及辅助材质，保留世界调用的既有默认相机。
+证据 `evidence/native_round1_slot_projection_20261212.json`：正常冷启动、标题与录像流程，
+62 个状态字段一致，同 Wine/Mesa 后端、实测 FPS 输入28配对，整帧921600像素RGBA零差。
+这仅通过一个字幕样本，尚未完成出现/消失时序验收。字幕阶段2/3；后续继续时序与其他背景。

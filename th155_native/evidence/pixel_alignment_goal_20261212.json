@@ -29,12 +29,18 @@
     },
     "round_1": {
       "total": 3,
-      "passed": 0,
+      "passed": 2,
       "criteria": [
         "timing_and_phase",
         "transforms_and_layers",
         "paired_present_RGBA_pixels"
-      ]
+      ],
+      "passed_criteria": [
+        "transforms_and_layers",
+        "paired_present_RGBA_pixels"
+      ],
+      "timing_status": "pending boundary and phase verification",
+      "evidence": "evidence/native_round1_slot_projection_20261212.json"
     },
     "other_backgrounds": {
       "total": 33,
