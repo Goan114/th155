@@ -64,7 +64,7 @@
     "Official1.21 notes, matching local history.txt, add post-darkening startup invulnerability and fix retained resource-loss state across offensive possession. No current-version natural callback-trigger recipe found online.",
     "Bounded predeclared hammer-buffer input search: one earlier legal cast positive control and six pulses around5060/5062 capture. All six remain unarmed and locked; no natural callback loss. Predeclaration changes earlier damage/movement, so these native derived runs do not substitute for new retail pairing."
   ],
-  "next": "Audit current-version forced-damage reachability rather than repeat ordinary attacks/startup interruption or tested tag retention. Do not count existing diagnostic invocation as a natural hit.",
+  "next": "No further SpellA resource-loss investigation or natural-hit evidence required in this Goal. Preserve historical observations and already implemented compatibility handler.",
   "game_repair_candidates_attempted": 0,
   "branch_completed": false,
   "original_generic_grab_replay": "native_mamizou_spellA_original_replay_20261211.json",
@@ -86,5 +86,7 @@
   "hammer_buffered_native": "native_mamizou_spellA_hammer_buffer_20261211.json",
   "forced_current_confirmation": "native_mamizou_spellA_forced_confirmation_20261211.json",
   "latest_friend_replay": "native_mamizou_friend_replay_20261211.json",
-  "priority_disposition": "Nonblocking pending genuinely new natural trigger evidence, as requested by user; no further ordinary attack/startup attempts."
+  "priority_disposition": "Explicitly removed by user2026-12-11; continue other branches.",
+  "status": "removed_from_current_requirements_by_user",
+  "required_for_current_goal": false
 }

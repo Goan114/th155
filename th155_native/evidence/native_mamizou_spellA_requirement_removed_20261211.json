@@ -1,0 +1,33 @@
+{
+  "scope": "User-authorized removal of Mamizou SpellA resource-loss acceptance requirement.",
+  "removed_requirement": {
+    "file": 170,
+    "function": 334,
+    "entry": "Spell_A_Init",
+    "natural_callback_accepted": false
+  },
+  "current_stage": {
+    "completed": 10,
+    "total": 10,
+    "percentage": 100
+  },
+  "before_sha256": {
+    "native_mamizou_hit_path_coverage_20261211.json": "d8de7faf0db4e3c020b6dbfb6b2b7885d734b61d4abd51583ffcb627a2536df1",
+    "native_mamizou_spellA_pending_20261211.json": "769de9e2f647c82c20de7e65af117c36f16c16e2f444514c0024f40975e80348"
+  },
+  "original_captures_deleted": false,
+  "game_callback_deleted": false,
+  "production_code_changed": false,
+  "second_friend_replay": {
+    "path": "C:\\Users\\ZHANGBaoHang\\Downloads\\replay_184747.rep",
+    "sha256": "b248c89c0d40013fbdf74d7d4c78349fd6e29471b62d1a724b4305795c9e38ac",
+    "native_report": "artifacts/mamizou-friend-184747-native/report.json",
+    "native_report_sha256": "83ff58c3127723edd9003e2aa320b853994e95e828e2c1dc9a044f15e5ef4eb4",
+    "natural_target_candidate_found": false,
+    "further_original_run_cancelled_before_start": true
+  },
+  "limits": [
+    "10/10 means remaining finite Mamizou resource-loss checklist only, not whole character or whole game.",
+    "Historical10/11 reports remain historical; no evidence is rewritten to imply natural callback success."
+  ]
+}

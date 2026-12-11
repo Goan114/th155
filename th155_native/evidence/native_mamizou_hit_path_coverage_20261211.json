@@ -1,8 +1,8 @@
 {
   "scope": "Mamizou original DamageLostRaccoon bindings and ShotRaccoonKO callers, excluding declaration tables and shared helper definitions",
   "completed": 10,
-  "total": 11,
-  "percentage": 90.9090909090909,
+  "total": 10,
+  "percentage": 100.0,
   "paths": [
     {
       "file": 170,
@@ -21,12 +21,6 @@
       "function": 297,
       "entry": "SP_D_Init / motion3031",
       "status": "native_witness"
-    },
-    {
-      "file": 170,
-      "function": 334,
-      "entry": "Spell_A_Init",
-      "status": "pending"
     },
     {
       "file": 174,
@@ -116,7 +110,7 @@
   },
   "native_witness_completed": 9,
   "inactive_entry_audited": 1,
-  "completion_definition": "Processed static call sites: native hit witness OR original public entry proven inactive. These evidence kinds are reported separately.",
+  "completion_definition": "Remaining required call sites after explicit user removal: native hit witness OR audited inactive original entry. Removed callback is not accepted as naturally triggered.",
   "pending_trials": "native_mamizou_spellA_pending_20261211.json",
   "original_selected_replay_compared": true,
   "original_scope": "Four natural original replays (3922,972,1022,2822 updates), read-only polling: generic grab whiff/success, Kasen capture/forced damage, Kasen protected whiff/return. No same-Present or pixel claim. SpellA actual callback firing and other forced-damage paths remain pending.",
@@ -125,5 +119,18 @@
     "current": "acd7ce1d163a083908bea50e7660fa08add89ef9e7d563e611ecf06c73f8faa9",
     "reason": "14 result portrait definitions plus alias map; old captures retain their original tuple."
   },
-  "diagnostic_reset_integration": "native_mamizou_spellA_reset_integration_20261211.json"
+  "diagnostic_reset_integration": "native_mamizou_spellA_reset_integration_20261211.json",
+  "removed_by_user": [
+    {
+      "path": {
+        "file": 170,
+        "function": 334,
+        "entry": "Spell_A_Init",
+        "status": "pending"
+      },
+      "date": "2026-12-11",
+      "reason": "User explicitly removed the first-spell resource-loss check from the acceptance checklist; no further investigation requested."
+    }
+  ],
+  "remaining_required": []
 }

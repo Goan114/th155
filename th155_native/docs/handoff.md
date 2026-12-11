@@ -717,3 +717,11 @@ build\native\music-cursor-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe 
 样本门槛不适合更稀疏稳定读取，改为非空配对+完整原版返回+三次实际施放，
 明确只比较捕获范围；旧门槛failed报告保留。游戏实现候选0，不改计时器消差。
 原版外部只读轮询，无注入/VM调用/时钟替换/像素；原生与原版worker均恢复。
+
+2026-12-11 用户明确要求直接删除“开大掉狸子”检查项。当前猯藏资源/受击路径
+清单已移除actor-definition170/function334，剩余10/10（100%），见
+`evidence/native_mamizou_spellA_requirement_removed_20261211.json`。这是验收
+范围删除，绝不是自然回调成功，也不是完整猯藏验收。已有兼容实现及所有历史
+捕获保留，移除前两个清单快照在artifacts/mamizou-spellA-requirement-removed。
+不再为本Goal寻找触发、要求群友重录或跑普通攻击试验；第二份replay_184747
+已保存原生播放结果，不再为此项追加原版实验。后续人物/本地行为继续推进。
