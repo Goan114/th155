@@ -586,3 +586,28 @@ VS2015 U3 190024210 x86既有浮点选项生产重建通过。新捕获5文件4,
 cmd /c tools\build_native_pad_initialization_test.cmd
 build\native\pad-initialization-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 ```
+
+2026-12-11 输入失焦阶段2/2（100%），见
+`evidence/native_input_background_20261211.json`。原生此前在前台窗口不等于游戏
+窗口时直接清零所有设备并返回，跳过DirectInput重获及XInput查询/发现。现删除
+此额外门槛，失焦键盘/普通手柄由原版同样的FOREGROUND协作设置和SDK读失败处理，
+XInput继续采样。原版输入任务注册43b709..43b712，更新43d390调用键盘与手柄；
+隔离原版进程的IAT观察器转发XInputGetState参数、输出与返回值，不改VM/输入值。
+Xvfb中前台→后台→前台三阶段均实际完成，约1.5秒后台区间仍观察376次SDK查询。
+第一次原版夹具漏建注入就绪标记，第二次只有XSetInputFocus不足以让Wine重新
+激活游戏；两次保持failed。补上标记及仅在私有虚拟显示中的普通点击后，第三次
+完整通过，没有删掉恢复前台这一阶段。不是实际Windows桌面或真实手柄操作。
+完整原版43d390及实际NativeInput的五步受控比较由2/5变5/5：前台、后台、后台
+断开、后台重连、恢复前台；全256键盘字节、64手柄字节及SDK顺序均一致。键盘旧
+测试的“后台必须跳过SDK”断言没有原版依据，已改成原版失败读/Acquire/清零对照。
+必要回归通过：键盘、轴设置、初始化四例、普通手柄72步及XInput路由。复用2778
+更新冷启动接线，再模拟失焦16更新，第二槽位发现、断开重连、标题光标移动通过。
+原版worker的11条私有路径及原生worker全部恢复。VS2015 U3 x86生产构建通过。
+真实Windows驱动/手柄、最小化、挂起及任意焦点竞争不由本有限阶段推及；没有
+原版实际手柄按键驱动菜单、GPU或像素对照。后续继续录像/存档异常和本地系统边界。
+
+```powershell
+cmd /c tools\build_native_input_focus_test.cmd
+build\native\input-focus-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+cmd /c tools\build_retail_input_focus.cmd
+```

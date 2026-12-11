@@ -47,14 +47,17 @@ int main(int argc,char** argv)try{
         advance(raw);
     }
     if(std::fgetc(file)!=EOF)return 4;std::fclose(file);
-    // A second slot arrives after the recorded flow has returned to title.
+    // A second slot arrives in the background after returning to title.
     // No devices/classes/scene state are written into the VM by this test.
-    std::memset(keyboard_bytes,0,256);states[0]=XINPUT_STATE();connected[1]=true;
+    std::memset(keyboard_bytes,0,256);states[0]=XINPUT_STATE();connected[1]=true;focus_active=false;
     for(unsigned step=0;step<16;++step){
         connected[1]=step!=10;states[1]=XINPUT_STATE();states[1].dwPacketNumber=step;
         if(step==4 || step==5)states[1].Gamepad.wButtons=2;
         if(step==11 || step==12)states[1].Gamepad.wButtons=1;
-        advance(hardware.poll());
+        const auto& raw=hardware.poll();unsigned char zero[256]={};
+        if(!raw.active || std::memcmp(raw.keys,zero,256))throw std::runtime_error("background keyboard provider differs");
+        advance(raw);
     }
-    std::printf("{\"passed\":true,\"frozen_updates\":%u,\"extra_attachment_updates\":16,\"updates\":%u,\"all_frozen_320_byte_inputs_equal\":true,\"actual_NativeInput_and_production_VM\":true,\"synthetic_XInput_and_keyboard\":true,\"real_hardware_or_focus_access\":false,\"GPU_rendered\":false}\n",header[2],updates);
+    focus_active=true;
+    std::printf("{\"passed\":true,\"frozen_updates\":%u,\"extra_attachment_updates\":16,\"background_controller_updates\":16,\"updates\":%u,\"all_frozen_320_byte_inputs_equal\":true,\"actual_NativeInput_and_production_VM\":true,\"synthetic_XInput_and_keyboard\":true,\"real_hardware_or_focus_access\":false,\"GPU_rendered\":false}\n",header[2],updates);
 }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());return 6;}

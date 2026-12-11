@@ -49,9 +49,8 @@ struct NativeInput::Impl {
     }
     ~Impl(){for(auto& pad:pads)if(pad.device){pad.device->Unacquire();pad.device->Release();}if(keyboard){keyboard->Unacquire();keyboard->Release();}if(api)api->Release();}
     const NativeRawInput& poll() {
-        if(GetForegroundWindow()!=window){
-            std::memset(state.keys,0,sizeof state.keys);for(auto& pad:state.pads)std::memset(&pad,0,sizeof pad);return state;
-        }
+        // Retail43d390 always samples its SDK providers. Foreground-only
+        // DirectInput devices report read failures; XInput keeps updating.
         // Retail43b850 reads first, reacquires only on failure, and clears any
         // partially written failed state. Alt+Enter never becomes a menu Enter.
         if(FAILED(keyboard->GetDeviceState(sizeof state.keys,state.keys))){

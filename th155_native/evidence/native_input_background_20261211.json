@@ -1,0 +1,363 @@
+{
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "scope": "Native input-provider focus behavior: original process SDK polling, complete original input updater component, and cold native background menu integration.",
+  "root_cause": "NativeInput returned early and zeroed every device whenever its window was not foreground. Original input polling continues; foreground DirectInput failures are handled per device while XInput remains sampled.",
+  "repair": "Remove the extra GetForegroundWindow gate; preserve original keyboard read/reacquire/clear and XInput polling/discovery.",
+  "original_static_chain": {
+    "input_task_registration": "43b709..43b712 ->42f450",
+    "task_vtable": "842c44,Update+8=43d390",
+    "input_update": "43d390 ->43b850 /43b930",
+    "timer_dispatch": "42f2a0..42f342"
+  },
+  "original_natural": {
+    "passed": true,
+    "scope": "Focus only isolated Xvfb windows; observe forwarded original SDK calls.",
+    "phases": [
+      {
+        "name": "foreground",
+        "first": {
+          "tick": 59474544,
+          "window": 65644,
+          "foreground": 65644,
+          "active": 552,
+          "background": 0
+        },
+        "last": {
+          "tick": 59476068,
+          "window": 65644,
+          "foreground": 65644,
+          "active": 924,
+          "background": 0
+        },
+        "active_delta": 372,
+        "background_delta": 0
+      },
+      {
+        "name": "background",
+        "first": {
+          "tick": 59476168,
+          "window": 65644,
+          "foreground": 65568,
+          "active": 928,
+          "background": 20
+        },
+        "last": {
+          "tick": 59477708,
+          "window": 65644,
+          "foreground": 65568,
+          "active": 928,
+          "background": 396
+        },
+        "active_delta": 0,
+        "background_delta": 376
+      },
+      {
+        "name": "foreground_again",
+        "first": {
+          "tick": 59477809,
+          "window": 65644,
+          "foreground": 65644,
+          "active": 948,
+          "background": 400
+        },
+        "last": {
+          "tick": 59479330,
+          "window": 65644,
+          "foreground": 65644,
+          "active": 1316,
+          "background": 400
+        },
+        "active_delta": 368,
+        "background_delta": 0
+      }
+    ],
+    "SDK_results_or_input_values_modified": false,
+    "VM_writes": 0
+  },
+  "original_probe": {
+    "IAT": "788520 XInputGetState wrapper",
+    "SDK_function_arguments_results_and_input_values_forwarded_unchanged": true,
+    "VM_actor_outcome_or_clock_writes": false,
+    "all_phase_endpoints_match_raw_log": true,
+    "isolated_Xvfb_focus_changes": true,
+    "read_only_EXE_PAK_mounts": {
+      "th155.exe": {
+        "path": "F:\\CODE\\th155\\th155_native\\sandbox\\binaries\\th155.exe",
+        "sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+        "mount_read_only": true
+      },
+      "th155.pak": {
+        "path": "F:\\CODE\\th155\\th155_native\\sandbox\\binaries\\th155.pak",
+        "sha256": "4e754599f4e3e704986b50dc27473780541d12a67cc263ddd2c7dc1af1eb10a9",
+        "mount_read_only": true
+      },
+      "th155b.pak": {
+        "path": "F:\\CODE\\th155\\th155_native\\sandbox\\binaries\\th155b.pak",
+        "sha256": "d8fc55e129948fac4b288506e7f77bf55c172934709f226d5727a2f1e69ed705",
+        "mount_read_only": true
+      }
+    }
+  },
+  "component_before": {
+    "cases": [
+      {
+        "step": 0,
+        "foreground": true,
+        "connected": true,
+        "equal_keys": true,
+        "equal_pad": true,
+        "equal_API_sequence": true,
+        "original_XInput_calls": 4,
+        "native_XInput_calls": 4,
+        "original_keyboard_calls": 1,
+        "native_keyboard_calls": 1
+      },
+      {
+        "step": 1,
+        "foreground": false,
+        "connected": true,
+        "equal_keys": true,
+        "equal_pad": false,
+        "equal_API_sequence": false,
+        "original_XInput_calls": 4,
+        "native_XInput_calls": 0,
+        "original_keyboard_calls": 2,
+        "native_keyboard_calls": 0
+      },
+      {
+        "step": 2,
+        "foreground": false,
+        "connected": false,
+        "equal_keys": true,
+        "equal_pad": true,
+        "equal_API_sequence": false,
+        "original_XInput_calls": 4,
+        "native_XInput_calls": 0,
+        "original_keyboard_calls": 2,
+        "native_keyboard_calls": 0
+      },
+      {
+        "step": 3,
+        "foreground": false,
+        "connected": true,
+        "equal_keys": true,
+        "equal_pad": false,
+        "equal_API_sequence": false,
+        "original_XInput_calls": 4,
+        "native_XInput_calls": 0,
+        "original_keyboard_calls": 2,
+        "native_keyboard_calls": 0
+      },
+      {
+        "step": 4,
+        "foreground": true,
+        "connected": true,
+        "equal_keys": true,
+        "equal_pad": true,
+        "equal_API_sequence": true,
+        "original_XInput_calls": 4,
+        "native_XInput_calls": 4,
+        "original_keyboard_calls": 1,
+        "native_keyboard_calls": 1
+      }
+    ],
+    "passed": false,
+    "equal_steps": 2,
+    "total_steps": 5,
+    "original_complete_input_update_executed": true,
+    "original_instruction_patches": false,
+    "SDK_providers_replaced": true,
+    "real_input_or_focus_access": false
+  },
+  "component_after": {
+    "cases": [
+      {
+        "step": 0,
+        "foreground": true,
+        "connected": true,
+        "equal_keys": true,
+        "equal_pad": true,
+        "equal_API_sequence": true,
+        "original_XInput_calls": 4,
+        "native_XInput_calls": 4,
+        "original_keyboard_calls": 1,
+        "native_keyboard_calls": 1
+      },
+      {
+        "step": 1,
+        "foreground": false,
+        "connected": true,
+        "equal_keys": true,
+        "equal_pad": true,
+        "equal_API_sequence": true,
+        "original_XInput_calls": 4,
+        "native_XInput_calls": 4,
+        "original_keyboard_calls": 2,
+        "native_keyboard_calls": 2
+      },
+      {
+        "step": 2,
+        "foreground": false,
+        "connected": false,
+        "equal_keys": true,
+        "equal_pad": true,
+        "equal_API_sequence": true,
+        "original_XInput_calls": 4,
+        "native_XInput_calls": 4,
+        "original_keyboard_calls": 2,
+        "native_keyboard_calls": 2
+      },
+      {
+        "step": 3,
+        "foreground": false,
+        "connected": true,
+        "equal_keys": true,
+        "equal_pad": true,
+        "equal_API_sequence": true,
+        "original_XInput_calls": 4,
+        "native_XInput_calls": 4,
+        "original_keyboard_calls": 2,
+        "native_keyboard_calls": 2
+      },
+      {
+        "step": 4,
+        "foreground": true,
+        "connected": true,
+        "equal_keys": true,
+        "equal_pad": true,
+        "equal_API_sequence": true,
+        "original_XInput_calls": 4,
+        "native_XInput_calls": 4,
+        "original_keyboard_calls": 1,
+        "native_keyboard_calls": 1
+      }
+    ],
+    "passed": true,
+    "equal_steps": 5,
+    "total_steps": 5,
+    "original_complete_input_update_executed": true,
+    "original_instruction_patches": false,
+    "SDK_providers_replaced": true,
+    "real_input_or_focus_access": false
+  },
+  "regression_checks": {
+    "keyboard-poll-test.exe": {
+      "passed": true,
+      "sha256": "b859731822aa47a73bf73ada446e4721c97a361989c20dd34dd328b1cb504bcd"
+    },
+    "pad-axis-test.exe": {
+      "passed": true,
+      "sha256": "7e20d71df75ab0874ec3b699d030d2fa93eeaf2a33d992c950b4618479d46e9e"
+    },
+    "pad-initialization-test.exe": {
+      "passed": true,
+      "sha256": "0c94bb116b66ce4bab3f9c274ca8f89a5da510552c06eb8268dba0637a8eb20d"
+    },
+    "pad-poll-test.exe": {
+      "passed": true,
+      "sha256": "2437ffafb8fed1f2f5e3b3b0ac153c705fe813334b2290e2a1948f336edebe0d"
+    },
+    "xinput-poll-test.exe": {
+      "passed": true,
+      "sha256": "7a5b90a0143114c5800bf484dbd835def73d4eda04df63f209d66a45a5639fdb"
+    }
+  },
+  "native_flow": {
+    "checks": {
+      "process": true,
+      "no_VM_error": true,
+      "driver_input_bytes": true,
+      "completed_frozen_updates": true,
+      "background_controller_updates": true,
+      "separate_devices_joined": true,
+      "battle_entered": true,
+      "returned_to_title": true,
+      "appended_controller_seen": true,
+      "appended_controller_menu_input": true,
+      "appended_controller_moves_cursor": true,
+      "private_files_restored": true,
+      "fixture_unchanged": true
+    },
+    "summary": {
+      "passed": true,
+      "frozen_updates": 2778,
+      "extra_attachment_updates": 16,
+      "background_controller_updates": 16,
+      "updates": 2794,
+      "all_frozen_320_byte_inputs_equal": true,
+      "actual_NativeInput_and_production_VM": true,
+      "synthetic_XInput_and_keyboard": true,
+      "real_hardware_or_focus_access": false,
+      "GPU_rendered": false
+    }
+  },
+  "build": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.85899999999674,
+    "executables": {
+      "th155-input.exe": "b805434541179634c80af4178b8483cbf4604f2c5c4fdbed5194d05eaee01abf",
+      "th155-native.exe": "5bd04856bd7d943f81cf5a39b3dba603a1e4fb28c9a8237a6df9ea10b8aed083"
+    }
+  },
+  "verifier_audit": {
+    "game_candidates": 1,
+    "failed_game_candidates": 0,
+    "three_failure_threshold_reached": false,
+    "issues": [
+      "First original fixture did not create injector readiness markers; no DLL observations, run retained as failed.",
+      "Second original fixture confirmed foreground/background polling but XSetInputFocus alone failed Wine reactivation. Kept failed result, added an ordinary click only on the isolated virtual display.",
+      "Third original run completed all three focus phases; no phase was dropped to obtain a pass.",
+      "The old keyboard test asserted the unpaired native guard. Replaced it with original failed-read/reacquire/zero-buffer comparison."
+    ]
+  },
+  "limits": [
+    "Original natural run observes XInput API calls with actual provider results unchanged, not real controller button use; the IAT wrapper is instrumentation.",
+    "Component supplies synthetic SDK state/read failures and private original globals; exact256-key/64-pad bytes and call order are compared.",
+    "Cold native flow simulates loss of focus after frozen2778 updates and checks16 background updates of new-slot discovery, disconnection/reconnection and menu input; no original positive-control gamepad/menu pairing.",
+    "Windows real hardware/driver combinations, minimization, suspension and arbitrary focus races remain outside this finite stage; no same-Present/GPU/pixel acceptance."
+  ],
+  "commands": [
+    "cmd /c tools\\build_native_input_focus_test.cmd",
+    "build\\native\\input-focus-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_retail_input_focus.cmd",
+    "Original launch arguments are frozen in artifacts/input-focus-original-activation/plan.json; use an exclusive private worker and restore its mutable files.",
+    "cmd /c tools\\build_native_controller_flow_test.cmd",
+    "python tools\\check_native_controller_flow.py --output artifacts\\<new-case>",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ],
+  "proofs": {
+    "artifacts/input-focus-native-before/report.json": "e017a9987ee7baecb2ef0cb74633e162110c8d99147fbcd7be72a85b71be0a89",
+    "artifacts/input-focus-native-after/report.json": "d2b110a2949db484a9589dfcc688522d339a53990dfda732f38058a2282a2743",
+    "artifacts/input-focus-native-regressions/report.json": "589b23c361cc6a79afbbb2dc074485574686d2963cfcd82e4762d5ea2f924e20",
+    "artifacts/input-focus-native-flow/report.json": "da5a38ca59badb3d9bed8014ed8d8c39f15ac763610aea64466061319d5ed07e",
+    "artifacts/input-focus-original-activation/plan.json": "f733d04e7df63bb5dd2233cd9dbbe9f02d909b635d94721bbcc305017a340720",
+    "artifacts/input-focus-original-activation/reference/report.json": "f307689569828d587da6e55912749e42846e8c014216e7fc44b89e83de4670d3",
+    "artifacts/input-focus-original-activation/retail-replay-state.tsv": "d675c6e50eea222439dc1eb64b87653261015894466624fd9f91de02f73ad81d",
+    "artifacts/input-focus-original-activation/worker-restored.json": "9045b6a0be24ad5e2f3cb79466fa05474804d809298dd44ebfab886c3ef68272"
+  },
+  "source_hashes": {
+    "src/native_input.cpp": "61126992ec79841443b52ef97441ccb907d3302b1fe685c168b5c4b8fdd8fc0c",
+    "tests/retail_input_focus.cpp": "4cd6a01a692d76a98d15879c38557add9f49d69bff84c0a76016df0c32c4d7f7",
+    "tests/native_input_focus.cpp": "68268b1022cfe3d6bf7de8965623134fd517401ba9e3c567133432c92e0a4d21",
+    "tests/native_keyboard_poll.cpp": "d77cc6cf3bc753b9a94850a920603024fa5e9f935d2b360f57e8a2725568bc42",
+    "tests/native_xinput_fixture.h": "e60beba5f8fe09d13cc3ec245bf609610c9fd05b72761444b689d81a74905080",
+    "tests/native_pad_axis_init.cpp": "2c4db0f544956d36228446a9f553b2797113e3bfb0a7a120a62c064524ddad6b",
+    "tests/native_pad_initialization.cpp": "b1ac3ba535f7e1974b6e39dcd70df277462524daa6a96b2cc2641935e2b86b64",
+    "tests/native_controller_flow.cpp": "0ca410c197571fc8fc1496e874033a941adcd6c10ab251047aae24097f30389d",
+    "tools/check_native_controller_flow.py": "d1994c15eeb8b9ac4d4769ea4713934137e50ebd932cda9d71b897cb018363ba",
+    "tools/observe_retail_input_focus.py": "1f1da6473f9b881db0f1d7c9e6e907233769cbff6532c5396a01d3e0ad5418ce",
+    "tools/build_native_input_focus_test.cmd": "0d8c104d7e324f76a629f332d288edeb730e16b2e895518a2663f19dbbfbbf38",
+    "tools/build_retail_input_focus.cmd": "53f9bb16747e3a2c6eba90578d0bafe6f01278242c66ba8666a1f0ef95c0d735"
+  },
+  "footprint": {
+    "files": 72,
+    "bytes": 401467,
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

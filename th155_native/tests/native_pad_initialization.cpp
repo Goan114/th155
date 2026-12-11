@@ -12,7 +12,7 @@ int main(int argc,char** argv){
     jump(0x43c0a9,retail+0x3c2f6);
     jump(0x43c8c0,reinterpret_cast<void*>(capability_storage));
     void* table[32]={};table[2]=release;table[3]=caps;table[4]=objects;table[6]=property;
-    table[7]=table[8]=simple;table[11]=data;table[13]=cooperate;key.table=native.table=table;
+    table[7]=table[8]=table[25]=simple;table[9]=read;table[11]=data;table[13]=cooperate;key.table=native.table=table;
     void* api_table[11]={};api_table[2]=release;api_table[3]=create;api_table[4]=enumerate;api.table=api_table;
     *reinterpret_cast<void**>(retail+0x4daeec)=&api;
     *reinterpret_cast<HWND*>(retail+0x4dad30)=reinterpret_cast<HWND>(0x10001);

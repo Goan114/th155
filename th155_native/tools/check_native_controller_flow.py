@@ -1,4 +1,7 @@
-"""Cold native controller integration with synthetic SDK providers, not hardware."""
+"""Cold native controller integration; late discovery/menu input while background.
+
+Synthetic SDK providers, not real hardware or desktop focus.
+"""
 import argparse,hashlib,json,re,subprocess,time
 from pathlib import Path
 from native_replay_workspace import Lease,PRIVATE
@@ -59,6 +62,7 @@ def main():
     summary=json.loads(run.stdout.decode())if run.stdout.strip().startswith(b'{')else None
     checks=dict(process=run.returncode==0,no_VM_error=not errors,driver_input_bytes=bool(summary and summary['passed']and summary['all_frozen_320_byte_inputs_equal']),
         completed_frozen_updates=bool(summary and summary['frozen_updates']==source['frames']),
+        background_controller_updates=bool(summary and summary['background_controller_updates']==16),
         separate_devices_joined=any(s.get('selection_device_ids')==[-1,0]for s in states),
         battle_entered=any(e.get('scene')=='battle'for e in events),
         returned_to_title=bool(events and events[-1].get('scene')=='title'and events[-1].get('live_count')==0),
@@ -78,7 +82,7 @@ def main():
         limits=['Synthetic DirectInput/XInput/focus providers; no real hardware or desktop input is accessed.',
         'Frozen physical inputs are converted losslessly and compared byte-for-byte after actual NativeInput.poll; normal startup/selection/battle/return runs in the production VM from private initial files.',
         'Reuses the historical observer with a fixed16ms clock and suppressed font draw serialization. No actor/device/outcome writes into the VM; no same-Present/GPU or original natural flow comparison.',
-        'Late second slot discovery/disconnect/reconnect is simulated. System-task menu response is checked, not arbitrary drivers or actual Windows hotplug.'])
+        'Late second slot discovery/disconnect/reconnect and menu input occur with simulated background focus. System-task menu response is checked, not arbitrary drivers or actual Windows hotplug.'])
     write(out/'report.json',report)
     (out/'diagnostic-tail.txt').write_bytes(run.stderr[-3000:]if not report['passed']else b'')
     print(json.dumps({k:report[k]for k in ['passed','checks','summary','elapsed_seconds','errors']}))

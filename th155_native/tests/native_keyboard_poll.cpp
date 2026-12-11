@@ -77,13 +77,15 @@ int main(int argc,char** argv){
         if(original.calls!=native.calls)bad_sequences.push_back(step);else++sequences;
         if(!raw.active || !raw.pads.empty())return 3;++paired;
     }
-    // Native foreground guard is separate from the original leaf comparison.
-    // It must keep the physical provider selected while returning zero input.
-    foreground=false;native.calls.clear();const auto& lost=input.poll();unsigned char zero[256]={};
-    const bool foreground_guard=lost.active && native.calls.empty() && !std::memcmp(lost.keys,zero,256);
+    // Loss of focus is enforced by DirectInput's foreground device contract,
+    // not by skipping the provider and the independent XInput service.
+    foreground=false;original.calls.clear();native.calls.clear();
+    original.status=native.status=DIERR_NOTACQUIRED;original.recover=native.recover=false;
+    original_poll();const auto& lost=input.poll();unsigned char zero[256]={};
+    const bool foreground_guard=lost.active && native.calls==original.calls && native.calls=="RA" && !std::memcmp(lost.keys,zero,256) && !std::memcmp(retail+0x4daf00,lost.keys,256);
     const bool init_equal=initialized && original_initial_acquire && native.cooperation==original.cooperation && native.window==original.window && !std::memcmp(native.format,original.format,sizeof native.format);
     const bool passed=init_equal && acquired_during_initialization && masks==paired && sequences==paired && foreground_guard;
-    std::printf("{\"passed\":%s,\"original_initialization_success\":%s,\"initialization_requests_equal\":%s,\"original_cooperative_flags\":%u,\"native_cooperative_flags\":%u,\"paired_steps\":%u,\"equal_keyboard_buffers\":%u,\"equal_read_acquire_sequences\":%u,\"initial_acquire\":%s,\"native_foreground_guard\":%s,\"no_real_input_or_focus_access\":true,\"original_instruction_patches\":false,\"game_startup\":false,\"mask_mismatch_steps\":[",passed?"true":"false",initialized?"true":"false",init_equal?"true":"false",original.cooperation,native.cooperation,paired,masks,sequences,acquired_during_initialization?"true":"false",foreground_guard?"true":"false");
+    std::printf("{\"passed\":%s,\"original_initialization_success\":%s,\"initialization_requests_equal\":%s,\"original_cooperative_flags\":%u,\"native_cooperative_flags\":%u,\"paired_steps\":%u,\"equal_keyboard_buffers\":%u,\"equal_read_acquire_sequences\":%u,\"initial_acquire\":%s,\"unfocused_failed_read_matches_original\":%s,\"no_real_input_or_focus_access\":true,\"original_instruction_patches\":false,\"game_startup\":false,\"mask_mismatch_steps\":[",passed?"true":"false",initialized?"true":"false",init_equal?"true":"false",original.cooperation,native.cooperation,paired,masks,sequences,acquired_during_initialization?"true":"false",foreground_guard?"true":"false");
     for(unsigned i=0;i<bad_masks.size();++i)std::printf("%s%u",i?",":"",bad_masks[i]);
     std::printf("],\"sequence_mismatch_steps\":[");for(unsigned i=0;i<bad_sequences.size();++i)std::printf("%s%u",i?",":"",bad_sequences[i]);std::puts("]}");
     return passed?0:4;
