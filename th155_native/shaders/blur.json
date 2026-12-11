@@ -1,0 +1,15 @@
+{
+  "entry": "BlurPS",
+  "target": "ps_4_0",
+  "options": [
+    "/O3",
+    "/Gis"
+  ],
+  "symbol": "NativeBlurPS",
+  "source": "src/native_render.hlsl",
+  "source_sha256": "918417fc7d99665d10871a79ecb17f27f688b35f49c2323599062b603ad218b5",
+  "header_sha256": "07697c3ec2b23f4819e67e1f32ede65bc8fdec1a461e6c17bc6517ae391cd2e1",
+  "compiler": "Windows Kits 10.0.26100.0 x86 FXC",
+  "reason": "Imported BlurVS emits eight pre-offset UV varyings. Imported stale BlurPS consumed only the first UV and offset it again; pin the matching current-source PS.",
+  "regenerate": "fxc /nologo /O3 /Gis /T ps_4_0 /E BlurPS /Vn NativeBlurPS /Fh shaders/render_blur_ps.h src/native_render.hlsl"
+}
