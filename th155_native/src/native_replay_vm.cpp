@@ -183,18 +183,22 @@ SQInteger load_table(HSQUIRRELVM vm) {
     try {
         std::fseek(file,0,SEEK_END);long size=std::ftell(file);std::rewind(file);
         if(size<4){std::fclose(file);file=nullptr;throw std::runtime_error("Truncated savedata file");}
-        Bytes packed(size);bool ok=std::fread(packed.data(),1,packed.size(),file)==packed.size();std::fclose(file);file=nullptr;
-        TableReader header(packed);if(!ok || header.readWord()!=packed.size()-4)throw std::runtime_error("Savedata length differs");
-        z_stream stream={};stream.next_in=packed.data()+4;stream.avail_in=uInt(packed.size()-4);
+        // Retail54cde0 supplies the declared compressed length to433060;
+        // file, deflate and decoded-table suffixes do not invalidate a table.
+        const auto declared=file_word(file);
+        const auto available=uint32_t(size-4);
+        Bytes packed(declared<available?declared:available);
+        bool ok=std::fread(packed.data(),1,packed.size(),file)==packed.size();std::fclose(file);file=nullptr;
+        if(!ok)throw std::runtime_error("Truncated savedata file");
+        z_stream stream={};stream.next_in=packed.data();stream.avail_in=uInt(packed.size());
         if(inflateInit(&stream)!=Z_OK)throw std::runtime_error("Savedata inflater failed");
         Bytes raw;int result;
         do {unsigned char chunk[4096];stream.next_out=chunk;stream.avail_out=sizeof chunk;result=inflate(&stream,Z_NO_FLUSH);raw.insert(raw.end(),chunk,chunk+sizeof chunk-stream.avail_out);}while(result==Z_OK);
-        bool complete=result==Z_STREAM_END && stream.avail_in==0;inflateEnd(&stream);
+        bool complete=result==Z_STREAM_END;inflateEnd(&stream);
         if(!complete)throw std::runtime_error("Invalid savedata compression");
         // Preserve nested tables, arrays and their live references as retail
         // does; loading an older file must retain fields it never serialized.
         TableReader reader(raw);sq_push(vm,3);reader.entries(vm,false);
-        if(reader.at!=raw.size())throw std::runtime_error("Savedata suffix differs");
         sq_pop(vm,1);sq_pushbool(vm,SQTrue);return 1;
     }catch(const std::exception&) {if(file)std::fclose(file);sq_settop(vm,top);sq_pushbool(vm,SQFalse);return 1;}
 }

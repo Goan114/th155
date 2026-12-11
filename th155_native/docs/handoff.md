@@ -492,3 +492,21 @@ VS2015 U3 190024210 x86构建，本次仅新增接线验证及证据。
 cmd /c tools\build_native_controller_flow_test.cmd
 python tools\check_native_controller_flow.py --output artifacts/NEW-controller-system-flow
 ```
+
+2026-12-11 存档有效流附加字节兼容性阶段2/2（100%），见
+`evidence/native_savedata_suffix_20261211.json`。原版54cde0按头部声明长度交给
+433060解压，54c680读到表终止键后即结束，不要求文件、压缩流或解码表恰好耗尽。
+原生三处额外检查导致三种带后缀的有效存档返回false；解码表后缀还会在已经修改
+目标表后报失败。现按声明长度读取、允许deflate剩余输入及表终止后的字节。
+原版加载器、原版解压器及原版表解析实际执行；文件传输、堆、VM及表对象包装为
+宿主适配。有效文件/三类后缀/文件不存在五例，原版与原生返回和目标值均一致；
+实际生产th155-input.exe亦通过，既有五例递归合并/文件打开失败回归通过。
+这是组件和实际C++文件加载调用证据，没有新增自然菜单、Present或像素验收。
+任意损坏压缩、截断记录、失败回滚及资源管理器选项true仍不能据此宣称完成。
+VS2015 U3 190024210 x86及既有浮点选项重建通过。新增捕获42文件42,642字节，
+没有完整资源库或逐帧图像。整个Goal及猯藏自然回调待验项仍未完成。
+
+```powershell
+cmd /c tools\build_native_savedata_merge_oracle.cmd
+python tools\check_native_savedata_suffix.py --output artifacts/NEW-savedata-suffix --driver bin/th155-input.exe
+```

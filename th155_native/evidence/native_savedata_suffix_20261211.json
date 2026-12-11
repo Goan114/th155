@@ -1,0 +1,92 @@
+{
+  "passed": true,
+  "scope": "Savedata valid-stream suffix compatibility; not arbitrary malformed data or full replay acceptance.",
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    {
+      "item": "Confirm discrepancy through original loader, inflater and typed reader",
+      "status": "passed"
+    },
+    {
+      "item": "Repair native loader and validate actual production binary plus existing merge behavior",
+      "status": "passed"
+    }
+  ],
+  "root_cause": "Native required the compressed file length, complete deflate consumption and typed-table end to match exactly; original accepts valid tables with suffix bytes at all three levels.",
+  "original_contract": {
+    "loader": "54cde0",
+    "read_prefix": "54ceb3..54ced0",
+    "read_payload": "54cef5..54cf08: declared+1024 requested",
+    "inflate": "54cf0d..54cf20: only declared bytes passed to433060",
+    "reader": "54cf2f..54cf39:54c680 stops on null table key; no suffix check"
+  },
+  "repairs": [
+    "Read at most declared compressed bytes instead of the entire trailing file.",
+    "Accept Z_STREAM_END with unconsumed input as original433060 does.",
+    "Stop at the table terminator without rejecting decoded suffix bytes."
+  ],
+  "validation": {
+    "valid_stream_cases": 4,
+    "before_native_successes": 1,
+    "after_native_successes": 4,
+    "missing_file_false_and_preserved": true,
+    "production_binary_all_five": true,
+    "recursive_merge_regression_all_five": true,
+    "compiler": {
+      "compiler": "VS2015 Update3 190024210 x86",
+      "floating_point": "strict; btGjkEpa2 only fast",
+      "translation_units": 165,
+      "seconds": 18.078999999997905,
+      "executables": {
+        "th155-input.exe": "7d54d517779a5155ea7482e9b6d33ac8ee23f0fc992104b7424bb6f5dd8e6aeb",
+        "th155-native.exe": "7ab4b6e5c36672bafae29dff4013016ed1bff3a6929faf0188251d9ea4e87efc"
+      }
+    }
+  },
+  "original_execution": {
+    "loader_and_inflater_and_table_reader_unchanged": true,
+    "adapters": [
+      "423e50/424100 file transport to private fixture files",
+      "42d650/42d6a0 byte-buffer heap",
+      "72ffe0/730000 zlib heap callbacks",
+      "VM APIs and Squirrel table wrapper",
+      "Existing malloc/free/memmove/memset host CRT adapters"
+    ],
+    "original_executable_modified": false
+  },
+  "limits": [
+    "Component pairing and actual stock C++ executable table-load calls; no new natural title/browser flow, same-Present or pixel comparison.",
+    "Valid compressed streams only; corrupted compression, truncated typed records, rollback and resource-manager option=true are not accepted by this proof.",
+    "Original file buffering/decryption and original heap/VM allocation behavior are host adapters."
+  ],
+  "verifier_audit": {
+    "game_candidates": 1,
+    "failed_game_candidates": 0,
+    "three_failure_threshold_reached": false,
+    "original_read_requests_checked": true,
+    "missing_file_control": true
+  },
+  "commands": [
+    "cmd /c tools\\build_native_savedata_merge_oracle.cmd",
+    "python tools\\check_native_savedata_suffix.py --output artifacts\\<new-case> --driver bin\\th155-input.exe",
+    "python tools\\check_native_savedata_merge.py --game D:\\Touhou-project\\Game\\th155-1.21b --output artifacts\\<new-merge-case> --driver bin\\th155-input.exe",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ],
+  "proofs": {
+    "artifacts/savedata-suffix-before/report.json": "136f9a57f97333e8ec6d7484b222658fc9fafddcfafb0bf7e7d82da14679e0b3",
+    "artifacts/savedata-suffix-after/report.json": "ac0926b1149ec3174dba751978c5d659813775e3fa51ed795cdd4b24df00a343",
+    "artifacts/savedata-suffix-production/report.json": "cd1fe475837bfde62492386534986990dc0b3c94341e159490ace38c9e9a8fae",
+    "artifacts/savedata-suffix-merge-regression/report.json": "93cccfe1eb8e239913585420980d2c24af0683a585c29e2e61bc6ea4f1d4162f"
+  },
+  "source_sha256": "a2140774890a5611f8048e5114689b2597d6021da39afca6287d29aedd944b7f",
+  "oracle_source_sha256": "cf0db0ae7c83ef8937d12e9ca8002ae10ec3ec2667910ca2cea9bb136a9b4477",
+  "verifier_sha256": "f093b284571f95171ca44827e33fbdd0f1330f2808cc962e917d434c8b5cd5cf",
+  "footprint": {
+    "files": 42,
+    "bytes": 42642,
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}
