@@ -60,13 +60,21 @@ struct TableReader {
     void entries(HSQUIRRELVM vm,bool array) {
         const SQInteger target=sq_gettop(vm);
         while(readValue(vm)!=OT_NULL) {
-            const uint32_t type=readValue(vm);
-            if(type==OT_CLOSURE || type==OT_NATIVECLOSURE){sq_pop(vm,2);continue;}
-            if(SQ_FAILED(array?sq_set(vm,target):sq_newslot(vm,target,SQFalse)))throw std::runtime_error("Invalid savedata entry");
+            bool reused=false;const uint32_t type=readValue(vm,target,&reused);
+            // Retail54c680 leaves null and method-valued slots in place.
+            if(reused || type==OT_NULL || type==OT_CLOSURE || type==OT_NATIVECLOSURE){sq_pop(vm,2);continue;}
+            if(SQ_FAILED(sq_rawset(vm,target)))throw std::runtime_error("Invalid savedata entry");
         }
         sq_pop(vm,1);
     }
-    uint32_t readValue(HSQUIRRELVM vm) {
+    bool existing(HSQUIRRELVM vm,SQInteger target,SQObjectType type) {
+        if(!target)return false;
+        sq_push(vm,-1);
+        if(SQ_FAILED(sq_get(vm,target)))return false;
+        if(sq_gettype(vm,-1)==type)return true;
+        sq_pop(vm,1);return false;
+    }
+    uint32_t readValue(HSQUIRRELVM vm,SQInteger target=0,bool* reused=nullptr) {
         const uint32_t type=readWord();
         switch(type) {
         case OT_NULL:sq_pushnull(vm);break;
@@ -74,8 +82,13 @@ struct TableReader {
         case OT_FLOAT:{uint32_t bits=readWord();float n;memcpy(&n,&bits,4);sq_pushfloat(vm,n);break;}
         case OT_BOOL:if(at==data.size() || data[at]>1)throw std::runtime_error("Invalid savedata bool");sq_pushbool(vm,data[at++]?SQTrue:SQFalse);break;
         case OT_STRING:{uint32_t n=readWord();if(n>data.size()-at)throw std::runtime_error("Truncated savedata string");sq_pushstring(vm,reinterpret_cast<const char*>(data.data()+at),SQInteger(n));at+=n;break;}
-        case OT_ARRAY:{uint32_t n=readWord();if(n>data.size())throw std::runtime_error("Invalid savedata array");sq_newarray(vm,SQInteger(n));entries(vm,true);break;}
-        case OT_TABLE:sq_newtable(vm);entries(vm,false);break;
+        case OT_ARRAY:{uint32_t n=readWord();if(n>data.size())throw std::runtime_error("Invalid savedata array");
+            bool keep=existing(vm,target,OT_ARRAY);if(reused)*reused=keep;
+            if(!keep)sq_newarray(vm,SQInteger(n));
+            else if(sq_getsize(vm,-1)<SQInteger(n))sq_arrayresize(vm,-1,SQInteger(n));
+            entries(vm,true);break;}
+        case OT_TABLE:{bool keep=existing(vm,target,OT_TABLE);if(reused)*reused=keep;
+            if(!keep)sq_newtable(vm);entries(vm,false);break;}
         // Retail SaveTable emits method tags without a payload; LoadTableEx
         // leaves the destination's live script methods in place.
         case OT_CLOSURE:case OT_NATIVECLOSURE:sq_pushnull(vm);break;
@@ -177,11 +190,11 @@ SQInteger load_table(HSQUIRRELVM vm) {
         do {unsigned char chunk[4096];stream.next_out=chunk;stream.avail_out=sizeof chunk;result=inflate(&stream,Z_NO_FLUSH);raw.insert(raw.end(),chunk,chunk+sizeof chunk-stream.avail_out);}while(result==Z_OK);
         bool complete=result==Z_STREAM_END && stream.avail_in==0;inflateEnd(&stream);
         if(!complete)throw std::runtime_error("Invalid savedata compression");
-        TableReader reader(raw);sq_newtable(vm);reader.entries(vm,false);
+        // Preserve nested tables, arrays and their live references as retail
+        // does; loading an older file must retain fields it never serialized.
+        TableReader reader(raw);sq_push(vm,3);reader.entries(vm,false);
         if(reader.at!=raw.size())throw std::runtime_error("Savedata suffix differs");
-        const SQInteger temporary=sq_gettop(vm);sq_pushnull(vm);
-        while(SQ_SUCCEEDED(sq_next(vm,temporary))){sq_newslot(vm,3,SQFalse);}
-        sq_pop(vm,2);sq_pushbool(vm,SQTrue);return 1;
+        sq_pop(vm,1);sq_pushbool(vm,SQTrue);return 1;
     }catch(const std::exception&) {if(file)std::fclose(file);sq_settop(vm,top);sq_pushbool(vm,SQFalse);return 1;}
 }
 SQInteger save_table(HSQUIRRELVM vm) {

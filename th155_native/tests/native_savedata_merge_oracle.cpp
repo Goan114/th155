@@ -1,0 +1,66 @@
+// Original54c680 table/array reader over bounded raw bytes, host VM/heap.
+#include "retail_image.h"
+#include "../src/native_replay_vm.cpp"
+#include "../src/native_asset_io.cpp"
+#include <sqstdaux.h>
+#include <sqstdio.h>
+#include <cstdarg>
+#include <cstdlib>
+std::shared_ptr<th155::NativePlayerInput> native_player_input_handle(HSQUIRRELVM,SQInteger){throw std::runtime_error("No devices in savedata fixture");}
+static void diagnostic(HSQUIRRELVM,const SQChar* format,...){va_list a;va_start(a,format);std::vfprintf(stderr,format,a);va_end(a);}
+static void jump(unsigned address,void* target){auto p=retail+address-0x400000;p[0]=0xe9;*reinterpret_cast<int*>(p+1)=static_cast<unsigned char*>(target)-(p+5);}
+static void* __cdecl allocate(size_t n){return std::malloc(n?n:1);}
+static void __cdecl release(void* p){std::free(p);}
+static void __fastcall unexpected_resize(void*,void*,unsigned){std::fprintf(stderr,"retail reader exceeded bounded fixture\n");std::abort();}
+static LONG CALLBACK crash(EXCEPTION_POINTERS* e){if(e->ExceptionRecord->ExceptionCode==EXCEPTION_ACCESS_VIOLATION){auto c=e->ContextRecord;std::fprintf(stderr,"oracle fault retailVA=%08x eax=%08x ecx=%08x edx=%08x esp=%08x\n",c->Eip-reinterpret_cast<unsigned>(retail)+0x400000,c->Eax,c->Ecx,c->Edx,c->Esp);}return EXCEPTION_CONTINUE_SEARCH;}
+static SQInteger decode(HSQUIRRELVM vm){
+    const char* path;sq_getstring(vm,2,&path);FILE* file=std::fopen(path,"rb");if(!file)return sq_throwerror(vm,"No raw table fixture");
+    std::fseek(file,0,SEEK_END);const auto size=std::ftell(file);std::rewind(file);std::vector<unsigned char> bytes(size+16,0);std::fread(bytes.data(),1,size,file);std::fclose(file);
+    unsigned buffer[]={reinterpret_cast<unsigned>(bytes.data()),reinterpret_cast<unsigned>(bytes.data()+bytes.size()),reinterpret_cast<unsigned>(bytes.data()+bytes.size()),0};
+    HSQOBJECT target;sq_getstackobj(vm,3,&target);
+    // LTCG uses ECX/EDX plus a caller-cleaned stack argument here (ret C3).
+    auto function=retail+0x14c680;auto data=buffer;auto destination=&target;
+    __asm {
+        push destination
+        mov ecx,data
+        mov edx,vm
+        call function
+        add esp,4
+    }
+    sq_pushinteger(vm,buffer[3]);return 1;
+}
+static bool __fastcall open_file(void*,void*,const char* path,void*){
+    FILE* file=std::fopen(path,"rb");if(file){std::fclose(file);std::fprintf(stderr,"Expected inaccessible file fixture\n");std::abort();}return false;
+}
+static SQInteger load_missing(HSQUIRRELVM vm){
+    const char* path;sq_getstring(vm,2,&path);auto function=retail+0x14cde0;unsigned result;
+    __asm {
+        push 0
+        mov ecx,path
+        xor edx,edx
+        call function
+        add esp,4
+        movzx eax,al
+        mov result,eax
+    }
+    sq_pushbool(vm,result?SQTrue:SQFalse);return 1;
+}
+int main(int argc,char** argv){
+    if(argc!=4){std::fprintf(stderr,"arguments %d\n",argc);return 2;}
+    if(!map_retail(argv[1])){std::fprintf(stderr,"map failed %lu\n",GetLastError());return 2;}
+    if(!SetCurrentDirectoryA(argv[2])){std::fprintf(stderr,"directory failed %lu\n",GetLastError());return 2;}
+    static_assert(_MSC_FULL_VER==190024210,"Original compiler required");
+    AddVectoredExceptionHandler(1,crash);
+    jump(0x6e15ab,reinterpret_cast<void*>(allocate));jump(0x6e1dfe,reinterpret_cast<void*>(allocate));jump(0x6e1930,reinterpret_cast<void*>(release));jump(0x6e1935,reinterpret_cast<void*>(release));
+    jump(0x6fa7a0,reinterpret_cast<void*>(std::memmove));jump(0x6fad20,reinterpret_cast<void*>(std::memset));jump(0x42d650,reinterpret_cast<void*>(unexpected_resize));
+    jump(0x5843f0,reinterpret_cast<void*>(sq_pushobject));jump(0x584370,reinterpret_cast<void*>(sq_pushinteger));jump(0x5842f0,reinterpret_cast<void*>(sq_pushfloat));jump(0x584250,reinterpret_cast<void*>(sq_pushbool));jump(0x5844b0,reinterpret_cast<void*>(sq_pushstring));
+    jump(0x584970,reinterpret_cast<void*>(sq_rawset));jump(0x582390,reinterpret_cast<void*>(sq_get));jump(0x583400,reinterpret_cast<void*>(sq_gettype));jump(0x583310,reinterpret_cast<void*>(sq_getstackobj));
+    jump(0x584200,reinterpret_cast<void*>(sq_poptop));jump(0x5841f0,reinterpret_cast<void*>(sq_pop));jump(0x583c10,reinterpret_cast<void*>(sq_newtable));jump(0x5837a0,reinterpret_cast<void*>(sq_newarray));jump(0x583270,reinterpret_cast<void*>(sq_getsize));jump(0x5819e0,reinterpret_cast<void*>(sq_arrayresize));
+    for(unsigned address:{0x8db1c4u,0x8db1ecu,0x8db23cu})*reinterpret_cast<unsigned*>(retail+address-0x400000)=1;
+    jump(0x423e50,reinterpret_cast<void*>(open_file));
+    auto vm=sq_open(512);sq_setprintfunc(vm,diagnostic,diagnostic);sq_pushroottable(vm);sqstd_register_iolib(vm);sqstd_seterrorhandlers(vm);NativeReplayVM::register_api(vm);
+    sq_pushstring(vm,"RetailDecodeTable",-1);sq_newclosure(vm,decode,0);sq_newslot(vm,-3,SQFalse);
+    sq_pushstring(vm,"RetailLoadMissing",-1);sq_newclosure(vm,load_missing,0);sq_newslot(vm,-3,SQFalse);
+    const bool ok=SQ_SUCCEEDED(sqstd_dofile(vm,argv[3],SQTrue,SQTrue));
+    if(ok){const char* value;if(SQ_FAILED(sq_getstring(vm,-1,&value)))return 3;std::fputs(value,stdout);}sq_close(vm);return ok?0:1;
+}

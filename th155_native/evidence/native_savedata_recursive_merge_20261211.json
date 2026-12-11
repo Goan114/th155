@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "scope": "Original recursive table/array merge and savedata open-failure preservation; not all malformed-file or option=true behavior.",
+  "completed": 1,
+  "total": 1,
+  "percentage": 100,
+  "root_cause": "Native loader decoded to a fresh temporary table and replaced top-level members; existing nested defaults/methods/array tails and live identities were lost. Native null values also erased existing entries.",
+  "original_contract": {
+    "reader": "54c680",
+    "get_existing": "54cbf6 /54ccbe ->sq_get582390",
+    "array_only_grows": "54ccee..54cd06",
+    "open_failure": "54cde0 /54ce6e..54ce72"
+  },
+  "repair": "Read directly into the supplied table, recursively reuse matching containers (including delegated slots), grow arrays only, leave null and method tags unchanged, skip rebinding reused containers.",
+  "cases": [
+    "Short-array/nested merge with method tags and replacement of wrong container types",
+    "Grow existing array preserving identity",
+    "Null array slots and null table value retain live contents",
+    "Missing file returnsfalse without destination change",
+    "Directory target returnsfalse without destination change"
+  ],
+  "checks": {
+    "original_reader_component_5_of_5": true,
+    "exact_primitive_and_container_identity": true,
+    "delegate_not_shadowed": true,
+    "stock_executable_same_results": true,
+    "production_automatic_manual_recorder_regression": true,
+    "natural_title_browser_playback_return": true
+  },
+  "verifier_audit": {
+    "performed_before_game_edit": true,
+    "issues": [
+      "LTCG ECX/EDX routine has caller-cleaned stack argument; treating it as standard __fastcall caused a fixture crash. Replaced entry call with exact assembly bridge.",
+      "Array snapshots must slice values; retained references would reflect later loads. Added independent expected snapshots.",
+      "582390 is sq_get, including delegates; verified original instructions and corrected the bridge."
+    ],
+    "failed_game_candidates": 0,
+    "failed_fixtures_never_accepted": true
+  },
+  "limits": [
+    "Original reader and open-failure control flow execute; VM, memory, raw bytes and failed fopen transport are host adapters.",
+    "No original decompression or natural UI image acceptance.",
+    "Resource-manager option=true has no active original system/score caller found; not implemented or accepted by this repair.",
+    "Malformed compression, truncated records and rollback semantics remain separate.",
+    "Empty-array codec is a newly identified follow-up under investigation."
+  ],
+  "proofs": {
+    "artifacts/savedata-merge-before-corrected-abi/report.json": "5c4daa7467d1db4e67ef25ec3980b9fbb119ff70d7edbd4759fd410880ea4067",
+    "artifacts/savedata-merge-final-production/report.json": "3d12bf217fbc14a8b940bd0095517e5b5d1792de0eee4e0567c8a0adfa936f41",
+    "artifacts/savedata-merge-final-recorder/report.json": "6bec036debdc9ae972b045f34e0763f9e8592fa9deecda4a646e388f0d17bd03",
+    "artifacts/savedata-merge-final-natural/report.json": "9a20c6b05418a242f6ed1de7712108d167852f25f4c468badb760b943c60d8a0",
+    "artifacts/savedata-merge-final-production/build-report.json": "28a0aae011a77889667d818475f3afd7317c0b890c3b558f1fac08016263c2cc"
+  },
+  "source_sha256": "586e7588d2aa30270cf6c7bcfd56c412bfaced4c194e7a213d7ee75b19a30877",
+  "footprint": {
+    "files": 114,
+    "bytes": 3611016,
+    "resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

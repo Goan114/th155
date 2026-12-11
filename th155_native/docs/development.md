@@ -1431,3 +1431,26 @@ th155-input.exe链接服务也执行相同四例。零轨迹成功文件的核�
 cmd /c tools\build_native_replay_save_failure_oracle.cmd
 python tools/check_native_replay_save_failure.py --game D:/Touhou-project/Game/th155-1.21b --driver bin/th155-input.exe --output artifacts/NEW-save-failure
 ```
+
+
+## 存档嵌套容器与默认项合并
+
+`native_savedata_recursive_merge_20261211.json`记录原版54c680及54cde0打开失败路径的
+组件配对。原先先解析新表再替换顶层成员，会丢掉嵌套默认项、方法、数组尾部及对象
+引用。现直接读入目标表，递归复用匹配容器，仅增长数组，null和方法标签不覆盖现值。
+原版通过sq_get查找已有容器；委托表成员可复用且不创建遮蔽成员，也已对齐。
+
+5项序列覆盖短数组合并、数组增长、null保留、缺失文件与目录目标失败。嵌套方法42、
+默认项21、数组／表引用均保留，正式th155-input.exe也执行同样序列并一致。
+现有自动／手动录制回归，以及自然标题→录像菜单→播放→返回均通过。
+只接受所列组件状态和实际流程，不将其称为同Present或像素验收。
+
+验证工具在游戏修改前审计了LTCG调用约定（ECX/EDX加调用方清栈）、数组快照复制和
+sq_get桥接。初次夹具崩溃保留且未当作游戏差异；正式有效基准才用于候选修复。
+压缩坏块、截断记录、option=true资源管理器分支及空数组编码不在本项完成声明内。
+空数组编码已发现新的跟进点，须单独处理。
+
+```powershell
+cmd /c tools\build_native_savedata_merge_oracle.cmd
+python tools/check_native_savedata_merge.py --game D:/Touhou-project/Game/th155-1.21b --driver bin/th155-input.exe --output artifacts/NEW-savedata-merge
+```
