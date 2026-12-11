@@ -1,0 +1,97 @@
+{
+  "scope": "Initialized original window cursor mouse/timer flow and native windowed-state query",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Confirm original initialized cursor rules and the missing native entry",
+    "Integrate production cursor flow; compare original API/state sequence and real timer delivery"
+  ],
+  "base_commit": "d0326aa",
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_entry": "0x423a70",
+  "original_fullscreen_query": "0x40e9f0",
+  "original_assembly": "artifacts/window-message-policy/original-window.asm",
+  "original_assembly_sha256": "d026cb776b3cec1d57414437ad9f84d113eefa50372bf9bc0e8d41f08f06cf72",
+  "original_component": {
+    "passed": true,
+    "original_events": 49,
+    "matched_api_calls": 51,
+    "real_hidden_timer_ticks": 10,
+    "original_entry": "0x423a70",
+    "instruction_patches": false,
+    "cursor_dependencies_recorded": true,
+    "game_startup": false
+  },
+  "real_renderer": {
+    "passed": true,
+    "warp": false,
+    "hidden_window": true,
+    "actual_renderer_swap_chain": true,
+    "rendered_frames": 1,
+    "game_startup": false
+  },
+  "compiler": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.45300000000134,
+    "executables": {
+      "th155-input.exe": "d1ead287629876b134e10d40b98d6bfc408b5b542bec789bf0233cbff6e706f2",
+      "th155-native.exe": "d876bd8c71bf8ee2b261b3c32b0da9bc261d8cb0ea8cfbae257002ff69c3fbee"
+    }
+  },
+  "resource_manifest_sha256": "e963d2b3b42f12085f66085d9f16de951591f2d6c5d9bb6db360a8101c3f08a7",
+  "source_sha256": {
+    "src/native_window_cursor.h": "f49f8b1d18f5ff4defb32c1464dca040240574d7fb8d29e283b4bcbf81872dc0",
+    "src/native_window.cpp": "491d4e6e35caf360eb07c333e4b32145e46ceb200d38dab73976cec7291fd493",
+    "src/native_renderer.h": "0fc7a6363d51d33d2476eb412e359a16500bbe4f9d0247716102ad0af6ba3f5f",
+    "src/native_renderer.cpp": "a0d0b4e2e047e5d0c47b55ea1bd2122f49c77e86ed6d0ed97439b1401754022f"
+  },
+  "test_sources": {
+    "tests/native_window_cursor.cpp": "cc50bd341160d96c0e4e373a4bdbeaea5ff24cdb3aaa8d7a099d3c7caa58e77c",
+    "tests/native_window_device.cpp": "0699a3cec5b5e83526eb6729f6dadf35b2e7dbb14a62782318c1be355304b56f",
+    "tools/build_native_window_cursor_test.cmd": "23243b90ee8f19d5c8d5284937ec89a5011c632a30f61e3dd7486d975a873462"
+  },
+  "proofs": {
+    "artifacts\\window-cursor-policy\\cursor.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts\\window-cursor-policy\\cursor.stdout": "5bcc744d1418c54807d829c16bb240af46ee0ada1f495abca9f18f6d839ee090",
+    "artifacts\\window-cursor-policy\\device.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts\\window-cursor-policy\\device.stdout": "aeaf43b7e9b7d5f40a6d632478c5c098e989c5b4dfde4577c8b1fff185367dfb"
+  },
+  "behavior": {
+    "timer_id": 1,
+    "timer_milliseconds": 100,
+    "reset_ticks": 10,
+    "initial_anchor": [
+      -90,
+      -90
+    ],
+    "reveal_distance": "abs(dx)>=10 or abs(dy)>=10 when countdown has expired and not fullscreen",
+    "hide_counter_loop": "repeat ShowCursor(FALSE) while return>0",
+    "show_counter_loop": "repeat ShowCursor(TRUE) while return<0",
+    "fullscreen": "Query the actual swap chain only after the active countdown has expired; do not use the last requested mode"
+  },
+  "limits": [
+    "Private original PE component replaces cursor, position and timer imports plus the swap-chain COM dependency; initialized private state is controlled. No original instruction patches or running-game state writes.",
+    "Real timer check uses an owned hidden HWND and real SetTimer/KillTimer, retaining recorded cursor/position dependencies so the desktop cursor is untouched.",
+    "Hardware renderer query proved windowed at initialization. No natural original cursor interaction, actual fullscreen transition, same-Present or pixel acceptance.",
+    "Other focus and window behavior is outside this cursor repair; the previous optional-WARP allocation failure remains recorded independently."
+  ],
+  "game_candidates": 1,
+  "three_failed_game_candidates_reached": false,
+  "commands": [
+    "cmd /c tools\\build_delivery.cmd --jobs 4",
+    "cmd /c tools\\build_native_window_cursor_test.cmd",
+    "build\\native\\window-cursor-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_native_window_messages_test.cmd",
+    "build\\native\\window-device-test.exe build\\prepared-resources"
+  ],
+  "artifact_footprint": {
+    "files": 4,
+    "bytes": 329,
+    "resource_banks_created": 0,
+    "frame_images": 0
+  }
+}

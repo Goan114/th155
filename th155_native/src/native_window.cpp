@@ -15,10 +15,17 @@
 #include "native_text_input.h"
 #include "native_screenshot.h"
 #include "native_window_messages.h"
+#include "native_window_cursor.h"
 
 namespace {
 struct BattleSession {~BattleSession(){stop_battle();}};
 struct InputFile {FILE* file=nullptr;~InputFile(){if(file)std::fclose(file);}};
+th155::NativeWindowCursor<> windowCursor;
+th155::NativeRenderer* windowRenderer=nullptr;
+struct WindowRendererBinding {
+    explicit WindowRendererBinding(th155::NativeRenderer& value){windowRenderer=&value;}
+    ~WindowRendererBinding(){windowRenderer=nullptr;}
+};
 #ifdef TH155_INPUT_VIEWER
 bool viewerPaused=false,viewerStep=false;
 #endif
@@ -32,6 +39,7 @@ LRESULT CALLBACK window_proc(HWND window,UINT message,WPARAM wParam,LPARAM lPara
     LRESULT textResult=0;
     if(NativeTextInputVM::handle_message(window,message,wParam,lParam,&textResult))return textResult;
     if(th155::native_window_message_suppressed(message,wParam))return 0;
+    if(windowCursor.handle(window,message,wParam,lParam,[](){return windowRenderer && windowRenderer->is_fullscreen();}))return 0;
     if(message==WM_CLOSE){DestroyWindow(window);return 0;}
     if(message==WM_DESTROY){NativeTextInputVM::terminate();PostQuitMessage(0);return 0;}
     return DefWindowProcW(window,message,wParam,lParam);
@@ -123,6 +131,7 @@ int run(int argc,char** argv) {
         if(!window)throw std::runtime_error("Cannot create native window");
     }
     th155::NativeRenderer renderer(window,warp,".");
+    WindowRendererBinding rendererBinding(renderer);
     auto captureLayers=[&](){
         if(!stageCapture.empty())renderer.capture_layer("stage",stageCapture.c_str());
         if(!backgroundCapture.empty())renderer.capture_layer("background",backgroundCapture.c_str());

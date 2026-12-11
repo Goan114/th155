@@ -1644,6 +1644,10 @@ void NativeRenderer::set_window_mode(bool fullscreen,bool vsync) {
     if(impl->swap.p && fullscreen!=impl->fullscreen)check(impl->swap->SetFullscreenState(fullscreen?TRUE:FALSE,nullptr),"Set native fullscreen mode");
     impl->fullscreen=fullscreen;impl->vsync=vsync;
 }
+bool NativeRenderer::is_fullscreen() const {
+    BOOL state=FALSE;if(impl->swap.p)impl->swap->GetFullscreenState(&state,nullptr);
+    return state==TRUE;
+}
 unsigned NativeRenderer::missing_visuals()const{return impl->missing;}
 NativeEffectStats NativeRenderer::effect_stats()const{return impl->effectStats;}
 unsigned NativeRenderer::point_triangle_count()const{return impl->pointTriangles;}

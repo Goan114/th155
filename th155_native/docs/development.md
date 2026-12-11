@@ -2220,3 +2220,26 @@ cmd /c tools\build_native_window_messages_test.cmd
 build\native\window-messages-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 build\native\window-device-test.exe build\prepared-resources
 ```
+
+窗口光标流程接入现2/2（100%），见 `native_window_cursor_20261211.json`。
+原版423a70在窗口模式鼠标活动后用id1、100ms计时器和10次倒计时隐藏光标；
+倒计时活动中鼠标消息只重置10，不重开计时器，也不查询模式。到期记录屏幕位置并
+转为客户区锚点、停止计时器，隐藏后任一轴相对锚点至少移动10像素才重新显示；
+全屏下到期后的鼠标移动仍隐藏。初始锚点为原版数据(-90,-90)，计数为0。
+保留ShowCursor(FALSE)返回>0才继续的边界、TRUE返回<0才继续的边界，以及
+原版按窗口模块加载32512光标的调用；没有改成额外fallback。WM_SETCURSOR默认
+处理保留。模式查询接到实际swap-chain GetFullscreenState，不使用最后请求的配置值。
+原版私有PE组件49消息、51 API调用及状态变化匹配；仅替换其导入依赖和COM接口
+作记录，未改原版指令或运行中游戏。另一个隐藏HWND实收10次Win32计时消息并到期
+停表，光标/坐标依赖仍被记录，测试不读取或更改用户桌面光标。当前真实硬件renderer
+窗口态查询、空MENU绘制/Present通过；VS2015 U3 190024210 x86重建通过。
+没有自然原版鼠标交互、真实全屏切换、同Present或像素结论；其它焦点行为独立。
+本轮捕获4文件329字节，复用既有窗口反汇编，无资源bank副本或逐帧图像。
+
+```powershell
+cmd /c tools\build_delivery.cmd --jobs 4
+cmd /c tools\build_native_window_cursor_test.cmd
+build\native\window-cursor-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+cmd /c tools\build_native_window_messages_test.cmd
+build\native\window-device-test.exe build\prepared-resources
+```

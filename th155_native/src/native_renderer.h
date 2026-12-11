@@ -31,6 +31,7 @@ public:
     void capture_layer(const char* layer,const char* path);
     void present();
     void set_window_mode(bool fullscreen,bool vsync);
+    bool is_fullscreen() const;
     unsigned missing_visuals() const;
     NativeEffectStats effect_stats() const;
     unsigned point_triangle_count() const;

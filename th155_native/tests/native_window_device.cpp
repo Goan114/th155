@@ -14,6 +14,7 @@ int main(int argc,char** argv) {
     int result=0;
     try{
         th155::NativeRenderer renderer(window,warp,argv[1]);
+        if(renderer.is_fullscreen())return 6;
         renderer.update("MENU|[]");renderer.draw();renderer.present();
         if(IsWindowVisible(window) || renderer.missing_visuals())result=4;
     }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());result=5;}
