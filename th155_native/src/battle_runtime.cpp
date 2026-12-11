@@ -407,6 +407,9 @@ bool read_effect_point(FILE* file,SQInteger index,unsigned char* header,unsigned
     return fread(descriptor,1,472,file)==472 && EffectPoint::supported(descriptor);
 }
 SQInteger release_effect_point(SQUserPointer memory,SQInteger) {
+#ifdef TH155_TEST_EFFECT_TRACE
+    EffectTrace::forget(memory);
+#endif
     static_cast<EffectPoint*>(memory)->~EffectPoint();
     return 0;
 }
@@ -507,13 +510,24 @@ SQInteger create_effect_emission_from(HSQUIRRELVM vm,const char* path,SQInteger 
 #ifdef TH155_TEST_EFFECT_SCHEDULE
     const unsigned late=EffectSchedule::begin_late_point_load(path,unsigned(index));
 #endif
+#ifdef TH155_TEST_EFFECT_TRACE
+    const unsigned traceRoot=EffectTrace::new_root();
+    fprintf(stderr,"RNG_ROOT %u %u %s %d\n",EffectTrace::state().frame.load(),traceRoot,path,int(index));
+#endif
     if(completePool && descriptor[0x26]) {
         for(unsigned slot=0;slot<=EffectPoint::word(descriptor+0xdc);++slot) {
+#ifdef TH155_TEST_EFFECT_TRACE
+            EffectTrace::Scope observed(traceRoot,slot?3:6,0,slot?slot-1:0xffffffff);
+#endif
             unsigned frame=0,next=0;
             EffectPoint::initializeTextureFrames(descriptor,effectRandom,frame,next);
         }
     }
     void* memory=sq_newuserdata(vm,sizeof(EffectEmission));
+#ifdef TH155_TEST_EFFECT_TRACE
+    EffectTrace::Scope observed(traceRoot,4);
+    EffectTrace::owner(memory,traceRoot);
+#endif
     new(memory)EffectEmission(unsigned(index),descriptor,EffectPoint::real(header+20),effectRandom,!defer);
 #ifdef TH155_TEST_EFFECT_SCHEDULE
     if(late){EffectSchedule::register_late_emitter(memory,late);EffectSchedule::end_late_operation();}
@@ -573,6 +587,9 @@ SQInteger prepare_named_emission(HSQUIRRELVM vm) {
 SQInteger start_effect_emission(HSQUIRRELVM vm) {
     SQUserPointer memory,tag;
     if(SQ_FAILED(sq_getuserdata(vm,2,&memory,&tag)) || tag!=&effectEmissionTag)return sq_throwerror(vm,"expected prepared effect emitter");
+#ifdef TH155_TEST_EFFECT_TRACE
+    EffectTrace::Scope observed(EffectTrace::root(memory),4);
+#endif
     static_cast<EffectEmission*>(memory)->initialize();return 0;
 }
 SQInteger effect_emitter_alive(HSQUIRRELVM vm) {
@@ -587,11 +604,17 @@ struct EffectEmissionJob {
     void run() {
         if(!emitting)return;
         for(void* memory:points) {
+#ifdef TH155_TEST_EFFECT_TRACE
+            EffectTrace::Scope observed(EffectTrace::root(emitter),1,unsigned(memory),0xffffffff,0,255);
+#endif
             new(memory)EffectPoint(emitter->index,emitter->descriptor,effectRandom,emitter->scale,
                 values[0],values[1],values[2],values[3],values[4],values[5],emitter->shapePhase);
             if(emitter->descriptor[0xf0]==0x72 || emitter->descriptor[0xf0]==0x22)
                 emitter->shapePhase+=EffectPoint::real(emitter->descriptor+0x108);
         }
+#ifdef TH155_TEST_EFFECT_TRACE
+        EffectTrace::Scope observed(EffectTrace::root(emitter),5);
+#endif
         emitter->finish();
     }
 };
@@ -612,7 +635,13 @@ SQInteger emit_effect_batch(HSQUIRRELVM vm) {
         if(job.emitting) {
             const unsigned capacity=EffectPoint::word(job.emitter->descriptor+0xdc);
             for(unsigned n=0;n<job.emitter->descriptor[0xe2] && unsigned(occupied)+n<capacity;++n) {
+#ifdef TH155_TEST_EFFECT_TRACE
+                void* observedPoint=sq_newuserdata(vm,sizeof(EffectPoint));
+                EffectTrace::owner(observedPoint,EffectTrace::root(job.emitter));
+                job.points.push_back(observedPoint);
+#else
                 job.points.push_back(sq_newuserdata(vm,sizeof(EffectPoint)));
+#endif
                 sq_settypetag(vm,-1,&effectPointTag);sq_setreleasehook(vm,-1,release_effect_point);sq_arrayappend(vm,-2);
             }
         }
@@ -630,7 +659,12 @@ SQInteger advance_effect_batch(HSQUIRRELVM vm) {
         points[i]=static_cast<EffectPoint*>(memory);sq_pop(vm,1);
     }
     struct Batch {std::vector<EffectPoint*>& points;std::vector<unsigned char>& alive;} batch={points,alive};
-    effectJobs.run(unsigned(count),[](void* p,unsigned i){auto& b=*static_cast<Batch*>(p);b.alive[i]=b.points[i]->advance()?1:0;},&batch,parallel!=0);
+    effectJobs.run(unsigned(count),[](void* p,unsigned i){auto& b=*static_cast<Batch*>(p);
+#ifdef TH155_TEST_EFFECT_TRACE
+        float age=float(b.points[i]->age);unsigned ageBits;memcpy(&ageBits,&age,4);
+        EffectTrace::Scope observed(EffectTrace::root(b.points[i]),2,unsigned(b.points[i]),0xffffffff,ageBits,b.points[i]->phase);
+#endif
+        b.alive[i]=b.points[i]->advance()?1:0;},&batch,parallel!=0);
     for(SQInteger i=count;i>0;--i)if(!alive[i-1])sq_arrayremove(vm,2,i-1);
     return 0;
 }

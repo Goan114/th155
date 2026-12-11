@@ -2309,3 +2309,49 @@ build\native\sound-failure-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 cmd /c tools\build_native_audio_test.cmd
 build\native\audio-device-test.exe artifacts\sound-buffer-failure\silence16.tfwa artifacts\sound-buffer-failure\silence16.tfwa
 ```
+
+
+## 2026-12-11：非对战 UI 像素复验与花瓣 RNG
+
+本轮限定清单为启动加载、标题、设置（含按键配置）、选人、过渡五类。
+原版自然输入捕获已覆盖五类，共八个 Present；尚未据此验收整类自然流程。
+先前大面积标题差异来自 OP 回调时序未配对。三次原版冷启动证明 OP 首次更新
+既可能在初始化当帧，也可能在下一帧；光标亦有不同的首轮任务访问情况。
+不能给正式游戏固定增加一帧延迟，或仅按固定帧号比较两个进程。
+
+花瓣专项见 `evidence/native_ui_petal_rng_20261211.json`，四项4/4。
+原版从 Present0 的24个未消耗发生器（索引全624）开始记录，覆盖所有先前调用。
+初始种子2107，1109次真实64位返回及24份最终状态与生产 SFMT 算法一致。
+未配对运行第9次调用开始用途不同：原版为A间隔初始化，原生为B纹理准备。
+继续核对发现该原版样本在初始化帧没有访问 cursor.Update；这不是 RNG 算法错误。
+曾试验 effect.Create 延后一轮，随后配对光标访问次数证明它错误地再晚一帧，
+已撤回候选，正式 host、manifest、生产 EXE 均未改。失败候选和报告保留在 artifacts。
+
+在诊断中重放原版 OP/光标**回调次数**、脚本时钟和初始种子，实际 C++ 随机数
+及其分配没有被替换：1109次调用、263个用途组、273个生成粒子字段全部一致；
+506更新处标题的921600像素 RGBA 完全相同。未带观察宏的正式 th155-input.exe
+生成了字节完全相同的 packet。此结果是同一调度下的生成和渲染验证，不能冒充
+独立自然启动的逐帧验收。原版注入观察器也可能影响线程交错，证据保留此限制。
+
+复现入口（OUTPUT 必须为 artifacts 下新目录，复用既有 worker）：
+
+```powershell
+cmd /c tools\build_draw_capture.cmd
+cmd /c tools\build_retail_ui_pixel_capture.cmd
+cmd /c tools\build_ui_rng_trace.cmd
+python -X utf8 tools/check_retail_ui_pixel_capture.py --output artifacts/NEW-original --observer observe_ui_pixel_sequence.py --ui-trace --rng-trace
+python -X utf8 tools/check_native_ui_pixel_sequence.py --original artifacts/NEW-original --output artifacts/NEW-native --replay-op-visits --replay-cursor-visits --driver build/native/ui-rng-trace/input-trace.exe
+python -X utf8 tools/compare_ui_effect_rng.py --original artifacts/NEW-original --native artifacts/NEW-native --output artifacts/NEW-native/rng-audit.json
+python -X utf8 tools/compare_native_ui_pixel_sequence.py --original artifacts/NEW-original --native artifacts/NEW-native --output artifacts/NEW-pixels
+```
+
+RNG诊断构建只重编观察用 runtime/input 两单元，复用当前 `build/delivery/headless.rsp`
+的 VS2015 U3 24210 x86 对象；先有当前正式构建才能链接。观察宏只在诊断 EXE
+启用，保留并行调度，最多16384次记录。默认正式构建不启用。
+`effect-window-trace.exe` 可用现有 `tests/native_effect_window_trace.cpp` 按相同
+编译器、`/fp:strict` 编译。该独立检查核对原版每次返回和完整发生器终态。
+
+生产者现在严格校对每次 clock read 所属帧、OP current 和光标旋转，不再将超出
+捕获的末尾更新算入样本，也不再耗尽时默默重复最后一个时钟值。像素比较器核对
+producer、packet、manifest 来源。仍须单独配对其余选人动画，不能把其不同姿态
+产生的 RGB 差93误称渲染误差3。下一项先收集选人的同 Present 脚本字段和姿态。

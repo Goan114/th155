@@ -8,6 +8,7 @@
 #include <atomic>
 #include <memory>
 #include <mutex>
+#include <algorithm>
 #ifdef _WIN32
 #include <windows.h>
 #include <system_error>
@@ -55,6 +56,10 @@ public:
     }
 };
 
+#ifdef TH155_TEST_EFFECT_TRACE
+#include "../tests/effect_random_trace.h"
+#endif
+
 #ifdef TH155_TEST_EFFECT_SCHEDULE
 #include "../tests/effect_random_schedule.h"
 #endif
@@ -97,12 +102,22 @@ class EffectRandomPool {
         std::lock_guard<EffectGeneratorMutex> lock(*locks_[index]);
         // Retail releases the mutex after remainder/range conversion
         // (integer 4e98df, float 4e99c8), not immediately after SFMT.next().
+        #ifdef TH155_TEST_EFFECT_TRACE
+        unsigned before;memcpy(&before,reinterpret_cast<const char*>(&generators_[index])+2496,4);
+        const unsigned serial=EffectTrace::reserve();const uint64_t value=generators_[index].next();
+        EffectTrace::record(serial,index,before,cursor_.load(),value,unsigned(_ReturnAddress()));
+        return convert(value);
+#else
         return convert(generators_[index].next());
+#endif
     }
 public:
     EffectRandomPool():cursor_(0) {}
     void clear() {generators_.clear();locks_.clear();cursor_=0;}
     void configure(uint32_t seed,unsigned count) {
+#ifdef TH155_TEST_EFFECT_TRACE
+        EffectTrace::state().seed=seed;EffectTrace::state().generators=count;
+#endif
         generators_.resize(count);
         locks_.clear();for(unsigned i=0;i<count;++i)locks_.emplace_back(new EffectGeneratorMutex);
         for (unsigned i=0;i<count;++i) generators_[i].seed(seed*uint32_t(i+1));

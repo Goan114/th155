@@ -1,0 +1,87 @@
+{
+  "scope": "Four-item cold UI petal RNG diagnosis; explicitly controlled OP/cursor callback counts. No natural full UI or whole-game pixel acceptance.",
+  "stage": {
+    "completed": 4,
+    "total": 4,
+    "percent": 100,
+    "items": [
+      "Capture original from untouched24-generator states before every RNG draw",
+      "Verify1109 raw returns and24 final generator states; find first semantic mismatch",
+      "Pair actual callbacks and verify1109 consumers/263 operations/273 generated particle fields",
+      "Confirm921600 RGBA pixels and byte-identical packet from uninstrumented production C++ input driver"
+    ]
+  },
+  "original_seed": 2107,
+  "original_calls": 1109,
+  "paired_native_calls": 1109,
+  "logical_operations": 263,
+  "generated_particle_fields": 273,
+  "rgba_exact_pixels": 921600,
+  "first_unpaired_divergence": {
+    "call": 9,
+    "original": {
+      "serial": 8,
+      "frame": 45,
+      "root": 1,
+      "stage": 4,
+      "point": 0,
+      "slot": 4294967295,
+      "age": 0,
+      "phase": 0,
+      "generator": 9,
+      "index": 624,
+      "low": 2854373550,
+      "high": 3160081249,
+      "caller": 5289890,
+      "thread": 428
+    },
+    "native": {
+      "serial": 8,
+      "frame": 45,
+      "thread": 45432,
+      "root": 2,
+      "stage": 6,
+      "point": 0,
+      "slot": 4294967295,
+      "age": 0,
+      "phase": 0,
+      "generator": 9,
+      "index": 624,
+      "cursor": 9,
+      "low": 2854373550,
+      "high": 3160081249,
+      "caller": 980633
+    }
+  },
+  "unpaired_native_calls": 1110,
+  "raw_generator_sequence_diff": null,
+  "per_generator_stream_mismatches": [],
+  "cause": "Original capture did not visit cursor.Update in initialization Present45; native unpaired capture visited it once. Cursor B was consequently constructed in45 versus46 and took RNG draws from a different purpose. Original independent cold runs exhibit both initial callback variants.",
+  "rejected_candidate": "One-pass effect.Create deferral was rejected after callback pairing: it moves original first B preparation46 to47. Source restored exactly. No production resource/game timing change accepted.",
+  "original_state_or_clock_override": false,
+  "original_dll_instrumented": true,
+  "native_clock_inputs_replayed": true,
+  "native_op_and_cursor_callback_counts_replayed": true,
+  "native_rng_values_or_generator_choices_replayed": false,
+  "particle_state_substituted": false,
+  "cold_native_state_restoration": false,
+  "production_driver_sha256": "450088b2a539c6bc6f422930a11a8a45ccfdf2e102ac6cd037b000eceace7581",
+  "renderer_sha256": "c0aa63d03e55e0af2977f0511a3250905f3671bb37571d55d6d1cd4d415acc7e",
+  "manifest_sha256": "ad90b433aee51da22990f241e2d30ff68b2f5df7efa28450bedc2bddb0f93402",
+  "production_resources_unchanged": true,
+  "limitations": [
+    "One bounded506-update reference; concurrency can allocate generator outputs differently in other observed schedules.",
+    "Clock/callback pairing is diagnostic; it does not establish natural wall-clock startup or all title frames.",
+    "Five UI categories are separate. The earlier select sample differed by RGB max3; a later OP/cursor-controlled sample differs by max93 because other animation states/callbacks are not yet paired. Do not classify either as a renderer-only failure."
+  ],
+  "evidence_sha256": {
+    "artifacts/ui-petal-rng-original01/reference/capture.json": "eeba32c0fd7e8fdb7ca4e8054ffc12de233ef3ed4bfce13387bfe1efb2142962",
+    "artifacts/ui-petal-rng-original01/worker-restored.json": "e52336d510576b816fa9753ace07c928717a60ac9b89ee79bb482a74ac3bf100",
+    "artifacts/ui-petal-rng-native01/rng-audit.json": "5ef67aeacaf0ec45a5b1c96bf55318259168ff948314f36f3232c77e72bbbb2f",
+    "artifacts/ui-petal-rng-native03-paired/rng-audit.json": "0b0c588ada8ad5c4c186486f0e4ba6a5dc3c563fb987ebcbd80942962bbf74aa",
+    "artifacts/ui-petal-rng-native03-paired/particle-state-audit.json": "29cb110eee18baaf53f1f52630e83d599740a5397c2af95ef5265afde922e466",
+    "artifacts/ui-petal-rng-pixels03/report.json": "5ddc9104c69c990b3cb3d29da4badf6b561885ab91c5cc1d02b9177e67256049",
+    "artifacts/ui-petal-production04/report.json": "c9462a9c03a9c60bdca161b3f672ad39fe027d9d9a0bbe4521d5801b5fde027d",
+    "artifacts/ui-petal-rng-candidate01/candidate-disposition.json": "7c5ac162eb103f67d3afe0922cb8c78b265d8e94f02987911292e079e86242d9"
+  }
+}

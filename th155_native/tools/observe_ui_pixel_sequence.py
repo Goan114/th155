@@ -1,0 +1,101 @@
+"""Natural original UI navigation with bounded coupled draw captures.
+
+Inputs are X11 keys. No VM calls or clock/state assignments. Present telemetry
+records the initial effect seed and effective input for native cold replay.
+"""
+import argparse,hashlib,json,struct,subprocess,time,os
+from pathlib import Path
+from idle_observer import Battle,TABLE,ARRAY
+from reaction_observer import scalar
+
+def main():
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);a=p.parse_args();out=a.output;out.mkdir();g=None;actions=[];cases=[]
+ def wait(test,seconds=90):
+  end=time.monotonic()+seconds;last=None
+  while time.monotonic()<end:
+   try:
+    value=test()
+    if value:return value
+   except(OSError,KeyError,ValueError,AssertionError)as e:
+    last=repr(e)
+    if g:g.refresh_regions()
+   time.sleep(.005)
+  raise TimeoutError(last)
+ def root():
+  nonlocal g
+  if g is None:g=Battle()
+  vm=g.pair(0x8dace4)[0];kind,obj=g.pair(vm+0x30);assert kind==TABLE;return g.fields(obj)
+ def fields(name):return g.fields(root()[name][1])
+ def page(name):return g.fields(fields(b'menu')[name][1])
+ def top():
+  loop=fields(b'loop');ptr,n=g.pair(loop[b'env_stack'][1]+0x18)
+  return g.pair(ptr+8*(n-1))if n else None
+ def at(name):return top()==fields(b'menu')[name][:2]
+ def cursor(name):
+  node=page(name)[b'cursor_item'if name==b'config'else b'cursor'];return scalar(g,g.instance_fields(*node[:2])[b'val'])
+ def clear():
+  graphics=fields(b'graphics');native=g.pair(graphics[b'fade_rect'][1]+0x1c)[1];return g.read(native+0x64,1)==b'\0'
+ def ready_title():
+  t=page(b'title');return at(b'title')and t[b'Update'][:2]==t[b'UpdateMain'][:2]and clear()
+ def publish():
+  menu=fields(b'menu');c=g.fields(menu[b'cursor'][1]);items=[]
+  for key in [b'rot',b'x',b'y',b'scale',b'target_x',b'target_y']:
+   items.append(('cursor_'+key.decode(),c[key][2]+4))
+  t=page(b'title');op=g.fields(t[b'op'][1])
+  for key in [b'current',b'begin']:items.append(('op_'+key.decode(),op[key][2]+4))
+  Path('/game/draw-capture-addresses.txt').write_text(''.join(f'{k} {addr:x}\n'for k,addr in items),'ascii')
+ def capture(name,phase,particles=True):
+  d=out/name;d.mkdir();draw=d/'draw';draw.mkdir();publish()
+  compact=Path('/game/draw-capture.compact');full=name in os.environ.get('TH155_UI_FULL_CASES','').split(',');was_compact=compact.exists()
+  if full and was_compact:compact.unlink()
+  if particles:Path('/game/draw-capture.particles').touch()
+  Path('/game/draw-capture.request').write_text('Z:'+str(draw).replace('/','\\')+'\n','ascii')
+  wait(lambda:(draw/'complete.txt').exists(),40)
+  if full and was_compact:compact.touch()
+  cases.append(dict(name=name,phase=phase,draw=str(draw),frame_sha256=hashlib.sha256((draw/'framebuffer.bin').read_bytes()).hexdigest()));(out/'progress.json').write_text(json.dumps(dict(cases=cases,actions=actions),indent=2)+'\n');return d
+ def press(key,condition=None):
+  subprocess.run(['xdotool','windowfocus','--sync',window],check=True);subprocess.run(['xdotool','keydown',key],check=True)
+  try:
+   if condition:wait(condition,3)
+   else:time.sleep(.09)
+  finally:subprocess.run(['xdotool','keyup',key],check=True)
+  actions.append(key);time.sleep(.15)
+ def move(name,target):
+  for _ in range(15):
+   old=cursor(name)
+   if old==target:return
+   press('Down'if old<target else'Up',lambda:cursor(name)!=old)
+  raise ValueError('Cursor target not reached')
+ # Request an early frame before waiting for the menu VM. The diagnostic
+ # installs only after the real swapchain exists, after original module scan.
+ early=out/'loading-early';early.mkdir();(early/'draw').mkdir();Path('/game/draw-capture.request').write_text('Z:'+str(early/'draw').replace('/','\\')+'\n','ascii')
+ wait(lambda:(early/'draw/complete.txt').exists(),90)
+ cases.append(dict(name='loading-early',phase='early natural Present; visible content must be inspected',frame_sha256=hashlib.sha256((early/'draw/framebuffer.bin').read_bytes()).hexdigest()))
+ wait(root)
+ def op_ready():
+  t=page(b'title');op=g.fields(t[b'op'][1]);return scalar(g,op[b'current'][2])>=1800
+ if os.environ.get('TH155_UI_OP_ONLY')=='1':
+  def op_running():
+   t=page(b'title');op=g.fields(t[b'op'][1]);value=scalar(g,op[b'current'][2]);return b'begin'in op and 500<=value<7000
+  if os.environ.get('TH155_UI_RNG_TITLE')=='1':
+   wait(ready_title);time.sleep(.6);capture('rng-title','cold RNG history through first title cursor movement',True)
+  else:
+   wait(op_running);capture('op-first-updates','natural initial OP callbacks and task layouts',False)
+  seeds=[l.split()for l in Path('/results/ui-present.tsv').read_text().splitlines()if l.startswith('SEED ')]
+  report=dict(capture_complete=True,scope='Bounded cold initial OP timing audit',cases=cases,actions=[],initial_effect_seed=int(seeds[0][1]),initial_pool_count=int(seeds[0][2]),clock_state_or_RNG_overrides=False,VM_calls=0,Present_hook=True)
+  (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report));return
+ wait(op_ready)
+ window=subprocess.check_output(['xdotool','search','--onlyvisible','--name','Antinomy of Common Flowers'],text=True).splitlines()[0]
+ capture('loading-op','OP current >=1800; capture actual clock from Present',False)
+ wait(ready_title);capture('title','settled title, default cursor')
+ move(b'title',7);press('z',lambda:not at(b'title'));wait(lambda:at(b'config')and clear());time.sleep(2);capture('config','settings, first item')
+ move(b'config',6);press('z',lambda:not at(b'config'));wait(lambda:at(b'key_config')and clear());time.sleep(1);capture('key-config','1P key configuration, first cell')
+ press('x',lambda:at(b'config'));wait(lambda:at(b'config')and clear());press('x',lambda:at(b'title'));wait(ready_title)
+ move(b'title',2);press('z',lambda:not at(b'title'));wait(lambda:at(b'character_select')and clear());time.sleep(2);capture('select-master','VS PLAYER character selection')
+ # Snapshot the transition without forcing any fade value.
+ press('x');time.sleep(.1);capture('select-return-transition','natural selection return transition',True)
+ wait(ready_title);capture('title-return','retained title after selection return')
+ trace=Path('/results/ui-present.tsv').read_text();seeds=[l.split()for l in trace.splitlines()if l.startswith('SEED ')]
+ report=dict(capture_complete=True,scope=__doc__,cases=cases,actions=actions,initial_effect_seed=int(seeds[0][1])if len(seeds)==1 else None,initial_pool_count=int(seeds[0][2])if len(seeds)==1 else None,clock_state_or_RNG_overrides=False,VM_calls=0,Present_hook=True)
+ (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(cases=[c['name']for c in cases],initial_effect_seed=report['initial_effect_seed'])))
+if __name__=='__main__':main()

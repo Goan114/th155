@@ -31,6 +31,7 @@ static unsigned fontDraws,particleDraws;
 static bool captureFullscreen,captureParticles;
 static std::map<ID3D11Resource*,unsigned> textures;
 static bool capturing;
+static bool captureCompact;
 static bool captureDefaultTextures;
 static unsigned presentTraceCount;
 struct RandomTrace {unsigned thread,caller,generator,index,cursor,low,high;};
@@ -502,6 +503,11 @@ static bool point_texture(ID3D11ShaderResourceView* view) {
 }
 static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base,bool indexed,void* caller) {
     if(drawNumber==0)save_effect_state();
+    if(captureCompact){
+        fprintf(logFile,"draw=%u indexed=%u count=%u start=%u base=%d caller=%p",drawNumber,indexed,count,start,base,caller);
+        Com<ID3D11Buffer> cb;c->VSGetConstantBuffers(0,1,&cb.p);char name[64];sprintf_s(name,"draw-%03u-vs0.bin",drawNumber);save_buffer(c,cb.p,name,80);
+        return false;
+    }
     fprintf(logFile,"draw=%u indexed=%u count=%u start=%u base=%d caller=%p",drawNumber,indexed,count,start,base,caller);
     Com<ID3D11VertexShader> vs;Com<ID3D11PixelShader> ps;c->VSGetShader(&vs.p,0,0);c->PSGetShader(&ps.p,0,0);
     D3D11_PRIMITIVE_TOPOLOGY topology;c->IAGetPrimitiveTopology(&topology);
@@ -594,7 +600,13 @@ static void STDMETHODCALLTYPE draw_hook(ID3D11DeviceContext* c,UINT count,UINT s
     BloomTrace::after(c,caller);
 #endif
 }
+#ifdef TH155_UI_PRESENT_TRACE
+#include "retail_ui_present_trace.h"
+#endif
 static HRESULT STDMETHODCALLTYPE present_hook(IDXGISwapChain* chain,UINT interval,UINT flags) {
+#ifdef TH155_UI_PRESENT_TRACE
+    UiPresentTrace::sample();
+#endif
 #ifdef TH155_BLOOM_TRACE
     BloomTrace::present();
 #endif
@@ -647,6 +659,7 @@ static HRESULT STDMETHODCALLTYPE present_hook(IDXGISwapChain* chain,UINT interva
             if(!fopen_s(&logFile,log.c_str(),"wb")){textures.clear();drawNumber=resourceNumber=fontDraws=particleDraws=0;
                 captureFullscreen=GetFileAttributesA("draw-capture.fullscreen")!=INVALID_FILE_ATTRIBUTES;
                 captureParticles=GetFileAttributesA("draw-capture.particles")!=INVALID_FILE_ATTRIBUTES;
+                captureCompact=GetFileAttributesA("draw-capture.compact")!=INVALID_FILE_ATTRIBUTES;
                 load_words();save_words("state-before.txt");capturing=true;}}
     }
     return realPresent(chain,interval,flags);

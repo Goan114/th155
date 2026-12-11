@@ -6,6 +6,9 @@
 #include <direct.h>
 #include <fcntl.h>
 #include <io.h>
+#ifdef TH155_TEST_EFFECT_TRACE
+#include "../src/effect_random.h"
+#endif
 int main(int argc,char** argv) {
     if(argc!=3)return 2;
     const bool stream=std::strcmp(argv[2],"-")==0;
@@ -22,11 +25,18 @@ int main(int argc,char** argv) {
         const auto bytes=std::fread(raw.keys,1,256,file);
         if(!bytes && stream && !header[2] && std::feof(file))break;
         if(bytes!=256 || std::fread(raw.pads.data(),sizeof(th155::NativePadState),raw.pads.size(),file)!=raw.pads.size()){result=2;break;}
+#ifdef TH155_TEST_EFFECT_TRACE
+        EffectTrace::state().frame=frame+1;
+#endif
         set_battle_input(&raw);
         const char* packet=advance_battle(read_battle_binding_mask(0,-2),read_battle_binding_mask(1,-2),60);
         if(!packet){std::fprintf(stderr,"Input session stopped at frame%u\n",frame+1);result=3;break;}
         take_battle_audio(&audio);if(*packet)std::puts(packet);if(stream)std::fflush(stdout);
     }
     if(!result && std::fgetc(file)!=EOF)result=2;
-    std::fclose(file);stop_battle();return result;
+    std::fclose(file);stop_battle();
+#ifdef TH155_TEST_EFFECT_TRACE
+    if(!EffectTrace::save(std::getenv("TH155_EFFECT_TRACE_OUTPUT")))return 6;
+#endif
+    return result;
 }
