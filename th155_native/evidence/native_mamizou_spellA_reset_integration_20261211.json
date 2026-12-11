@@ -1,0 +1,249 @@
+{
+  "scope": "Diagnostic integration of real armed SpellA binding through the original public GetDamageReset. No natural landing or retail-process acceptance.",
+  "passed": true,
+  "focused_integration_stage": {
+    "completed": 1,
+    "total": 1
+  },
+  "natural_callback_checklist": {
+    "completed": 10,
+    "total": 11,
+    "accepted": false
+  },
+  "original_sources": {
+    "data/actor/mamizou.nut": {
+      "sha256": "2d9458bea2876eef59d6662a0a611ca522e1340fc2a6b196fb205662f077fe85",
+      "prepared": [
+        "actor-definition-170.bin"
+      ]
+    },
+    "data/actor/mamizou_base.nut": {
+      "sha256": "5754cbe71fcfdd3ebe64beba0337cbbcc4a7a8e8cb26b6e660f9565a65d484ad",
+      "prepared": [
+        "actor-definition-171.bin"
+      ]
+    },
+    "data/actor/script/player_game.nut": {
+      "sha256": "2ce716d29148d4ac10cb34fb39289851f9938475ddfb912300ef2e370b4b69c2",
+      "prepared": [
+        "6f86aabe.bin",
+        "actor-definition-6.bin"
+      ]
+    }
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "reports": {
+    "mamizou-spellA-public-reset-control": {
+      "path": "artifacts\\mamizou-spellA-public-reset-control\\report.json",
+      "sha256": "d147c7741f63f469a9c098b8209c8fd0e53dbe111101f251e8a7674b23309099",
+      "checks": {
+        "process": true,
+        "natural_spell_entered": true,
+        "actual_protected_binding": true,
+        "public_reset_binding": true,
+        "title_cleanup": true,
+        "control_unchanged": true
+      },
+      "rows": [
+        {
+          "twice": {
+            "life": 9999,
+            "take": 3,
+            "stock": 4,
+            "children": [],
+            "handler": true,
+            "motion": 4000,
+            "hurt": 0,
+            "has_handler": true,
+            "revive": 0
+          },
+          "after": {
+            "life": 9999,
+            "take": 3,
+            "stock": 4,
+            "children": [],
+            "handler": true,
+            "motion": 4000,
+            "hurt": 0,
+            "has_handler": true,
+            "revive": 0
+          },
+          "before": {
+            "life": 9999,
+            "take": 3,
+            "stock": 4,
+            "children": [],
+            "handler": true,
+            "motion": 4000,
+            "hurt": 0,
+            "has_handler": true,
+            "revive": 0
+          },
+          "public_reset_binding": true,
+          "frame": 5082
+        }
+      ],
+      "end": [
+        {
+          "children": [],
+          "title": true,
+          "live": 0,
+          "frame": 10512
+        }
+      ]
+    },
+    "mamizou-spellA-public-reset": {
+      "path": "artifacts\\mamizou-spellA-public-reset\\report.json",
+      "sha256": "44ef61206b174d1a947ef36eefa953821637fdd1a8dbfd735db510da397490f4",
+      "checks": {
+        "process": true,
+        "natural_spell_entered": true,
+        "actual_protected_binding": true,
+        "public_reset_binding": true,
+        "title_cleanup": true,
+        "stock_decrement_once": true,
+        "handler_cleared": true,
+        "second_reset_idempotent": true,
+        "child_created": true,
+        "life_unchanged": true
+      },
+      "rows": [
+        {
+          "twice": {
+            "life": 9999,
+            "take": 3,
+            "stock": 3,
+            "children": [
+              536
+            ],
+            "handler": false,
+            "motion": 4000,
+            "hurt": 0,
+            "has_handler": false,
+            "revive": 0
+          },
+          "after": {
+            "life": 9999,
+            "take": 3,
+            "stock": 3,
+            "children": [
+              536
+            ],
+            "handler": false,
+            "motion": 4000,
+            "hurt": 0,
+            "has_handler": false,
+            "revive": 0
+          },
+          "before": {
+            "life": 9999,
+            "take": 3,
+            "stock": 4,
+            "children": [],
+            "handler": true,
+            "motion": 4000,
+            "hurt": 0,
+            "has_handler": true,
+            "revive": 0
+          },
+          "public_reset_binding": true,
+          "frame": 5082
+        }
+      ],
+      "end": [
+        {
+          "children": [],
+          "title": true,
+          "live": 0,
+          "frame": 10512
+        }
+      ]
+    },
+    "mamizou-spellA-public-reset-gpu": {
+      "path": "artifacts\\mamizou-spellA-public-reset-gpu\\report.json",
+      "sha256": "0b5c85bcbffd70e2f5b932ff8e7e8b40bd0895d57d6e88e04ff388d60134134b",
+      "checks": {
+        "process": true,
+        "natural_spell_entered": true,
+        "actual_protected_binding": true,
+        "public_reset_binding": true,
+        "title_cleanup": true,
+        "stock_decrement_once": true,
+        "handler_cleared": true,
+        "second_reset_idempotent": true,
+        "child_created": true,
+        "life_unchanged": true
+      },
+      "rows": [
+        {
+          "twice": {
+            "life": 9999,
+            "take": 3,
+            "stock": 3,
+            "children": [
+              536
+            ],
+            "handler": false,
+            "motion": 4000,
+            "hurt": 0,
+            "has_handler": false,
+            "revive": 0
+          },
+          "after": {
+            "life": 9999,
+            "take": 3,
+            "stock": 3,
+            "children": [
+              536
+            ],
+            "handler": false,
+            "motion": 4000,
+            "hurt": 0,
+            "has_handler": false,
+            "revive": 0
+          },
+          "before": {
+            "life": 9999,
+            "take": 3,
+            "stock": 4,
+            "children": [],
+            "handler": true,
+            "motion": 4000,
+            "hurt": 0,
+            "has_handler": true,
+            "revive": 0
+          },
+          "public_reset_binding": true,
+          "frame": 5082
+        }
+      ],
+      "end": [
+        {
+          "children": [],
+          "title": true,
+          "live": 0,
+          "frame": 10512
+        }
+      ]
+    }
+  },
+  "gpu_and_headless_states_exact": true,
+  "production_game_changes_for_this_callback": false,
+  "natural_attack_witness": false,
+  "original_process_compared": false,
+  "pixels": false,
+  "finding": "At physical update5082, the naturally cast protected SpellA has the original DamageLostRaccoon binding. A diagnostic public reset consumes4->3, creates one5996 child and clears the handler. A second same-frame reset does not consume again. Both drivers retire all actors on natural title return. No callback integration defect observed.",
+  "verifier_audit": [
+    "Old simultaneous keyboard/pad confirm left P2 unjoined under original arbitration; use independent join producer, with actual ID and grab/damage assertions.",
+    "An early diagnostic used an absent LiveCount helper and compared an actor method to an absent root/base slot. Final probe uses LiveActors, actual class method information and active handler identity. These were verifier changes, not game repair candidates.",
+    "Earlier reset probes did not reach a real armed spell; all retained as failed."
+  ],
+  "outstanding": "Natural or delayed forced-damage landing while this binding is active remains unaccepted. This report does not redefine the11-site completion checklist.",
+  "phase_artifact_inventory": {
+    "directories": 33,
+    "files": 255,
+    "logical_bytes": 78187929,
+    "full_resource_tree_copies": 0,
+    "notes": "Includes retained failed device and reset probes; logical bytes count duplicate physical-input files separately."
+  }
+}

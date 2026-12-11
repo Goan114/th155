@@ -124,5 +124,6 @@
     "previous": "039bf4836c6a3c709dfdafb3ac65ff8c796b6291578c4a11b2adc0488c3986ab",
     "current": "acd7ce1d163a083908bea50e7660fa08add89ef9e7d563e611ecf06c73f8faa9",
     "reason": "14 result portrait definitions plus alias map; old captures retain their original tuple."
-  }
+  },
+  "diagnostic_reset_integration": "native_mamizou_spellA_reset_integration_20261211.json"
 }

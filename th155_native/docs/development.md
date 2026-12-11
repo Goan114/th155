@@ -1538,3 +1538,29 @@ GPU共2778更新均通过，轨迹完全一致。精简证据仍在
 `native_menu_system_input_20261211.json`，旧捕获不删除。设备/音频阶段恢复1/2。
 这次核对同时审查了原始物理输入、设备来源、脚本安装顺序及探针名称；此前
 符卡诊断失败没有触发任何游戏逻辑候选修改。
+
+
+## 狸猫符卡 A：受击重置执行链的集成检查
+
+`native_mamizou_spellA_reset_integration_20261211.json` 验证回调已接通：当前独立
+双设备输入在5082更新自然进入符卡4000/take3，实际 event_getAttack 等于
+DamageLostRaccoon。诊断脚本调用演员的公共 GetDamageReset，资源4到3、清除
+回调并生成一个5996狸猫子对象。同帧再调用一次不重复扣除；10512更新返回
+标题时演员和该子对象均已清空。无调用对照保持4，GPU与无窗口的前后状态
+逐项一致。原版PAK中的狸猫、狸猫基础及公共受击脚本与准备资源逐字核对。
+
+此处是主动调用公共入口的集成检查，**没有自然攻击命中或新的原版进程配对**。
+没有为使测试通过改变正常游戏数值、受击框或保护逻辑。它排除了“符卡挂接
+后回调不会执行/没有接入”的怀疑，不能替代第11项的自然强制伤害触发证据；
+原有清单维持10/11。本次定向集成检查1/1，两个分母不能混用。
+
+验证器早期错误也保留：使用了不存在的LiveCount探针、把演员方法误当成
+根/基础类槽，以及旧控制器未单独加入手柄。最终使用真实演员方法信息、
+LiveActors、独立设备输入和实际符卡状态断言；没有游戏实现候选修改。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-spellA-input --case spellA --spell-attack grab --combat-frames 8000 --frames 11000
+python tools/check_native_spellA_reset.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --producer artifacts/NEW-spellA-input --output artifacts/NEW-spellA-control
+python tools/check_native_spellA_reset.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --producer artifacts/NEW-spellA-input --output artifacts/NEW-spellA-reset --reset
+python tools/check_native_spellA_reset.py --assets build/prepared-resources --driver bin/th155-native.exe --gpu --fixture profiles/default --producer artifacts/NEW-spellA-input --output artifacts/NEW-spellA-reset-gpu --reset
+```
