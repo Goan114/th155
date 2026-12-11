@@ -14,6 +14,7 @@
 #include "native_input.h"
 #include "native_text_input.h"
 #include "native_screenshot.h"
+#include "native_window_messages.h"
 
 namespace {
 struct BattleSession {~BattleSession(){stop_battle();}};
@@ -30,6 +31,7 @@ LRESULT CALLBACK window_proc(HWND window,UINT message,WPARAM wParam,LPARAM lPara
 #endif
     LRESULT textResult=0;
     if(NativeTextInputVM::handle_message(window,message,wParam,lParam,&textResult))return textResult;
+    if(th155::native_window_message_suppressed(message,wParam))return 0;
     if(message==WM_CLOSE){DestroyWindow(window);return 0;}
     if(message==WM_DESTROY){NativeTextInputVM::terminate();PostQuitMessage(0);return 0;}
     return DefWindowProcW(window,message,wParam,lParam);

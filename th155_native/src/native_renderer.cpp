@@ -251,6 +251,10 @@ struct NativeRenderer::Impl {
         if(window) {
             check(D3D11CreateDeviceAndSwapChain(nullptr,driver,nullptr,0,nullptr,0,D3D11_SDK_VERSION,&swapDesc,
                 &swap.p,&device.p,nullptr,&context.p),"Create native window device");
+            // Retail consumes Alt+Enter; mode changes belong to config.Apply.
+            Com<IDXGIFactory> factory;
+            check(swap->GetParent(__uuidof(IDXGIFactory),reinterpret_cast<void**>(&factory.p)),"Get native swap factory");
+            check(factory->MakeWindowAssociation(window,DXGI_MWA_NO_ALT_ENTER),"Set native window key ownership");
             check(swap->GetBuffer(0,__uuidof(ID3D11Texture2D),reinterpret_cast<void**>(&backbuffer.p)),"Get swap buffer");
         } else check(D3D11CreateDevice(nullptr,driver,nullptr,0,nullptr,0,D3D11_SDK_VERSION,&device.p,nullptr,&context.p),"Create offscreen device");
         check(device->CreateVertexShader(NativeSpriteVS,sizeof NativeSpriteVS,nullptr,&spriteVS.p),"Create sprite VS");

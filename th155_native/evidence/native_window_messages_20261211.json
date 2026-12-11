@@ -1,0 +1,85 @@
+{
+  "scope": "Initialized native window system-key and power-command routing; not full local-system or character acceptance",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Locate original dispatch and current default-routing gap",
+    "Repair ownership and pass original-component/device checks"
+  ],
+  "base_commit": "6d256cb",
+  "before": {
+    "evidence": "source inspection only, no old EXE OS-message execution",
+    "native_window_source_sha256": "06ad830b8946ef81282c131ed2b67e9e46dc190a7bd58a50e162dc445d0fbe09",
+    "gap": "ordinary keydown/system-key/power commands fell through to DefWindowProcW"
+  },
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_component": {
+    "passed": true,
+    "cases": 18,
+    "suppressed": 10,
+    "forwarded": 8,
+    "original_entry": "0x423a70",
+    "import_recorder": "DefWindowProcA",
+    "instruction_patches": false,
+    "game_startup": false
+  },
+  "real_window_device": {
+    "passed": true,
+    "warp": false,
+    "hidden_window": true,
+    "actual_renderer_swap_chain": true,
+    "rendered_frames": 1,
+    "game_startup": false
+  },
+  "compiler": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 17.156000000002678,
+    "executables": {
+      "th155-input.exe": "27cb827ebe51f8350816c3f020056d0beea368f497ef69481fedd6fd9757bb66",
+      "th155-native.exe": "22407fb37e95f58de40b9062b72f4eb910bcb35b78263794ea882a809e45637f"
+    }
+  },
+  "source_sha256": {
+    "src/native_window.cpp": "db324bc2db43b819a706c33e5d66965d83677873a9ff901d608764f5a404126b",
+    "src/native_window_messages.h": "418b28b807fb5c2614b536c56c8e3404575437d25aedeaac7c74d49cf4f9b5c1",
+    "src/native_renderer.cpp": "8aa4cd260ff156efe78e20a35150f4627ce740a303a2d93241c678ff572266bd"
+  },
+  "test_sources": {
+    "tests/native_window_messages.cpp": "2998bbd4a768cb0c45746c5611be13613604e4612de1ba886af1ad7e1d9c5afc",
+    "tests/native_window_device.cpp": "0381ec1e4fb3927bc0aace4096df1bbab4b264a5b6852d897663234f77fb0e04",
+    "tests/retail_image.h": "1eab29409b2e36f053647eb5748647c9e00a651d2ca7f0aa274ad910b442af9a",
+    "tools/build_native_window_messages_test.cmd": "29560ff4c3662be7721202deb799186fa334726b59c1bac8cfe9bed61907d5c3"
+  },
+  "proofs": {
+    "artifacts\\window-message-policy\\device.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts\\window-message-policy\\device.stdout": "aeaf43b7e9b7d5f40a6d632478c5c098e989c5b4dfde4577c8b1fff185367dfb",
+    "artifacts\\window-message-policy\\oracle.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts\\window-message-policy\\oracle.stdout": "f1bf027a0277cb9b2e2c1ac8f60b4cafd5ecbb319f5e31209253e402d31aaa7c",
+    "artifacts\\window-message-policy\\original-window.asm": "d026cb776b3cec1d57414437ad9f84d113eefa50372bf9bc0e8d41f08f06cf72"
+  },
+  "dxgi_reference": "https://learn.microsoft.com/en-us/windows/win32/api/dxgi/nf-dxgi-idxgifactory-makewindowassociation",
+  "initial_probe_failure": {
+    "scope": "optional WARP component, not a failed game repair candidate",
+    "message": "Create native texture view (HRESULT 0x8007000e)",
+    "recovery": "use the normal hardware renderer path; no reduced resource bank or production fallback added",
+    "warp_full_bank_acceptance": false
+  },
+  "limits": [
+    "Original component patches only private PE initialized state and DefWindowProcA IAT dependency to record forwarding; not a natural game run.",
+    "Actual hidden hardware renderer initializes the swap chain and draws/presents one empty MENU packet; no live Alt+Enter fullscreen-transition or natural key acceptance claim.",
+    "Only the four repaired message types and listed controls are compared; other original focus, cursor and timer behavior is unchanged.",
+    "No battle replay, same-Present or pixel comparison."
+  ],
+  "game_candidates": 1,
+  "three_failed_game_candidates_reached": false,
+  "commands": [
+    "cmd /c tools\\build_delivery.cmd --jobs 4",
+    "cmd /c tools\\build_native_window_messages_test.cmd",
+    "build\\native\\window-messages-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "build\\native\\window-device-test.exe build\\prepared-resources"
+  ]
+}

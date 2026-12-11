@@ -190,3 +190,25 @@ VS2015 U3 190024210 x86重建通过。源资源pin同步；共享录像bank仅�
 运行目录同时补齐先前player_input/select的已声明版本，旧变更文件存resource-history，
 私有存档不变。无完整资源副本。复验命令见evidence；原始IO辅助脚本同步显式绑定槽位，
 该旧辅助脚本未作为本轮验收证据。整体Goal继续，继续压缩重复零差异测试。
+
+窗口消息接入修复现2/2（100%），见 `native_window_messages_20261211.json`。
+当前窗口过程此前将普通WM_KEYDOWN、系统按键和屏保/显示器休眠命令全部交给
+DefWindowProcW；原版423a70已初始化分支会拦截普通keydown和syskeyup，syskeydown
+只放行F4，并精确拦截SC_SCREENSAVE/SC_MONITORPOWER，不掩掉低位。现在按原版
+接入，仍先保留IME及专用viewer按键处理。DXGI交换链使用所属factory关闭自动Alt+Enter，
+模式切换继续由config.Apply控制，依据Microsoft MakeWindowAssociation文档。
+原版私有PE组件18例通过（拦截10/转发8）；只替换其DefWindowProcA导入依赖作
+参数记录并设置私有初始化标志，未修改指令或运行中的原版。实际硬件renderer隐藏窗口
+初始化、空MENU绘制和一次Present通过。没有自然原版按键、真实Alt+Enter转换、
+同Present或像素结论；其它焦点/光标/计时行为仍未在这次修改中接入或验收。
+首次可选WARP探针加载完整资源时Create native texture view报0x8007000e；硬件
+路径通过，未为过测缩减资源或添加生产回退。构建仍为VS2015 U3 190024210 x86。
+本轮精简捕获5文件15039字节，无图片/完整资源副本；命令和哈希见evidence。
+
+复验（先更新生产对象，再构建两个有界组件）：
+```powershell
+cmd /c tools\build_delivery.cmd --jobs 4
+cmd /c tools\build_native_window_messages_test.cmd
+build\native\window-messages-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+build\native\window-device-test.exe build\prepared-resources
+```
