@@ -16,9 +16,11 @@ def main():
  p.add_argument('--air',action='store_true',help='Require air registration/tag-out and ground callback after returning, rather than the ground expiry witness.')
  p.add_argument('--air-auto',action='store_true',help='With --air, require the post-return callback to execute while airborne instead of on the ground.')
  p.add_argument('--offensive',action='store_true',help='Require actual ground hit-confirmed offensive tag-out, complete team resource pairing and retained queue.')
+ p.add_argument('--offensive-air',action='store_true',help='With --offensive, require actual air hit-confirmed tag and incoming air offensive motion.')
  a=p.parse_args();n=read(a.native/'report.json');g=read(a.gpu/'report.json');u=read(a.control/'report.json');o=read(a.original/'reference/report.json')
  assert not a.air_auto or a.air,'--air-auto requires --air'
  assert not(a.offensive and a.air),'Ground offensive witness is separate from ordinary air tag'
+ assert not a.offensive_air or a.offensive,'--offensive-air requires --offensive'
  root=Path(__file__).resolve().parents[1];version=read(root/'evidence/version.json')['files']
  assert all(r['passed']for r in [n,g,u,o])and o['returned_browser_or_title']
  assert all(o['initial_files'][name]==version[name]['sha256']for name in ['th155.exe','th155.pak','th155b.pak'])
@@ -138,6 +140,11 @@ def main():
    ground_callback_after_return=queues[expired]['motion']=='1230'and int(queues[expired-1]['autoCount0'])>0)
   checks['later_ground_auto_executes']=checks.pop('later_expiry_executes')
   branch='air front queue retained through hit-confirmed ground offensive tag, bench, ordinary return and ground auto callback'
+  if a.offensive_air:
+   del checks['hit_confirmed_ground_attack']
+   checks['hit_confirmed_air_attack']=actors[(start-1,1,0)]['motion']==1234 and int(before['hitResult'])&1!=0 and int(before['centerStop'])**2>1 and actors[(start-1,1,0)]['y']<360
+   checks['actual_offensive_tag']=actors[(start,1,0)]['motion']==3918 and actors[(start,1,1)]['motion']==3914 and actors[(start,1,1)]['y']<360
+   branch='air front queue retained through actual air hit-confirmed offensive tag, bench, ordinary return and ground auto callback'
  result=dict(scope=__doc__,passed=all(checks.values()),checks=checks,completed=2*int(all(checks.values())),total=2,
   branch=branch,
   actor_pairs=actor_pairs,queue_pairs=queue_pairs,array_values_paired=word_pairs,bench_interval=[start,end],bench_updates=len(bench),
@@ -153,7 +160,7 @@ def main():
   original_report_sha256=sha(a.original/'reference/report.json'),original_samples_sha256=sha(a.original/'reference/samples.jsonl'),
   replay_sha256=sha(a.replay),sources=sources,verifier_sha256=sha(Path(__file__)),production_game_code_changed=False,
   same_Present=False,pixels=False,whole_character_complete=False,
-  limits=[('Selected slot0 air front queue and hit-confirmed ground offensive tag-out; offensive incoming Koishi and air offensive tag remain separate.'if a.offensive else'Selected slot0 air front-type6, ordinary air B3 tag and air callback after return; offensive possession and other queues remain separate.'if a.air_auto else'Selected slot0 air front-type6, ordinary air B3 tag and ground callback after return; offensive possession and auto-attack while still airborne remain separate.'if a.air else'Selected slot0 ground front-type6 and ordinary B3 tag only; other queues, offensive possession and air cases remain separate.'),
+  limits=[('Selected slot0 air front queue and hit-confirmed air offensive tag-out; offensive incoming Koishi and other queues remain separate.'if a.offensive_air else'Selected slot0 air front queue and hit-confirmed ground offensive tag-out; offensive incoming Koishi and air offensive tag remain separate.'if a.offensive else'Selected slot0 air front-type6, ordinary air B3 tag and air callback after return; offensive possession and other queues remain separate.'if a.air_auto else'Selected slot0 air front-type6, ordinary air B3 tag and ground callback after return; offensive possession and auto-attack while still airborne remain separate.'if a.air else'Selected slot0 ground front-type6 and ordinary B3 tag only; other queues, offensive possession and air cases remain separate.'),
    'autoAttack entries are compared by presence, not opaque closure identity. No full projectile or destructor claim.'])
  with a.output.open('x',encoding='utf8')as f:f.write(json.dumps(result,indent=2)+'\n')
  print(json.dumps({k:v for k,v in result.items()if k not in ['differences','sources']}));return 0 if result['passed']else 1

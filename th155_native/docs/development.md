@@ -2104,3 +2104,26 @@ python tools/check_native_production_replay.py --assets build/prepared-resources
 # GPU改生产窗口EXE并加--gpu；原版冻结入口见artifacts/koishi-offensive-typed-original。
 python tools/qualify_native_koishi_partner_queue.py --offensive --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-offensive-close-native --gpu artifacts/koishi-offensive-close-gpu --control artifacts/koishi-offensive-close-control --original artifacts/koishi-offensive-typed-original --replay artifacts/koishi-offensive-close-input/derived.rep --output artifacts/NEW-koishi-offensive-pair.json
 ```
+
+## 恋恋空中命中后的进攻换出
+
+`native_koishi_air_offensive_partner_queue_20261211.json` 2/2。保留空中正向1234登记，
+让P0在743..748上升，匹配原版PAT1234/take2实际攻击盒；P1去掉旧地面A和前D，
+改778..793前D129，不写坐标/演员/资源值。一次较晚跳跃加额外A的探路落地前未
+命中，不计空中进攻通过。原版PAT攻击盒窗口摘要和输入链均保留。
+
+当前/原版均775空中命中，786主人3918退场、灵梦空中3914入场，786..1182共397
+更新冻结300/105；1183普通换回，1287自动1230。原版1652更新及返回，3300当前
+角色、29700队列值、62700带SQ类型队伍值、3759个当前恋恋centerStop/hitResult/
+flagState零差异。81/242开场漏采和count0两人物未配对均披露，六次初始化读取
+竞争保留；全部397待机更新、登记/命中/换人/返回/回调关键边界齐全。
+
+无窗口/GPU/去队列观察器对照一致；--offensive-air额外要求空中位置、centerStop
+和3914动作，旧地面进攻记录明确被拒绝，旧地面模式复算仍通过。零游戏修复候选，
+未重编译或复制整套资源，无图像捕获及同Present/像素结论。恋恋进攻入场、其它
+队列与完整投射物/引用回收仍是独立范围。
+
+```powershell
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/koishi-offensive-airhit-input/derived.rep --koishi-trace --behavior-trace --team-detail-trace --original-terminal --output artifacts/NEW-koishi-air-offensive
+python tools/qualify_native_koishi_partner_queue.py --offensive --offensive-air --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-offensive-airhit-native --gpu artifacts/koishi-offensive-airhit-gpu --control artifacts/koishi-offensive-airhit-control --original artifacts/koishi-offensive-airhit-original --replay artifacts/koishi-offensive-airhit-input/derived.rep --output artifacts/NEW-koishi-air-offensive-pair.json
+```
