@@ -467,3 +467,28 @@ build\native\xinput-classification-test.exe D:\Touhou-project\Game\th155-1.21b\t
 cmd /c tools\build_native_pad_axis_test.cmd
 build\native\pad-axis-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 ```
+2026-12-11 本地手柄有限阶段现3/3（100%），汇总索引
+`evidence/native_controller_stage_20261211.json`逐项保留原版/原生组件和版本边界。
+最终接线验证复用已有2778帧冷启动输入，通过真实NativeInput转换及生产VM，
+每帧键盘256字节+手柄64字节均与冻结输入完全相同，共888,960字节。流程完成
+键盘与手柄以[-1,0]分别选人、进入对战、退出并返回标题（演员清理为0）。
+随后追加16更新，在标题接入第二个XInput槽位，模拟断开/重连；原版input.nut
+系统任务实际纳入新设备，GetLastDevice=1、上下输入和标题光标移动均见证。
+没有往VM写设备/演员/胜负状态；只提供受控SDK输入。观察器复用已有固定16ms
+时钟、关闭字体绘制序列化的脚本，因此是无窗口正常启动/菜单/对战逻辑，不是
+GPU画面或原版自然过程新对照。原版系统模块已有动态添加设备任务，无需改写。
+共享worker私有文件、原始fixture全部恢复；未复制整套资源或2778帧输入文件，
+只引用其哈希。XInput夹具抽出共用头后组件回归通过。生产C++复用9773159的
+VS2015 U3 190024210 x86构建，本次仅新增接线验证及证据。
+真实WMI/物理驱动、实际拔插及所有设备组合仍未验收；上述3/3只覆盖列出的有限
+阶段，不是完整人物、本地系统或整个Goal完成。后续恢复实际行为缺口，不展开
+更多相近零差异手柄矩阵。
+
+复现需要保留的历史输入/观察器
+`artifacts/system-menu-input-independent-join/{entry.nut,physical.bin,plan.json,report.json}`。
+工具默认使用这些不可变输入、profiles/default及共享worker，不创建整套资源目录。
+
+```powershell
+cmd /c tools\build_native_controller_flow_test.cmd
+python tools\check_native_controller_flow.py --output artifacts/NEW-controller-system-flow
+```

@@ -1,0 +1,319 @@
+{
+  "scope": "Finite local controller integration stage; does not imply full game or real hardware acceptance",
+  "passed": true,
+  "completed": 3,
+  "total": 3,
+  "percentage": 100,
+  "checklist": [
+    {
+      "item": "Normal DirectInput state conversion",
+      "status": "passed",
+      "report": "native_directinput_pad_poll_20261211.json"
+    },
+    {
+      "item": "XInput classification/routing/conversion",
+      "status": "passed-controlled-components",
+      "report": "native_xinput_routing_20261211.json"
+    },
+    {
+      "item": "Axis setup, system-task/menu/VS integration and necessary regressions",
+      "status": "passed-controlled-SDK-cold-native-VM",
+      "axis_report": "native_pad_axis_initialization_20261211.json",
+      "flow_report": "artifacts/controller-system-flow/report.json"
+    }
+  ],
+  "base_commit": "9773159",
+  "proofs_sha256": {
+    "native_directinput_pad_poll_20261211.json": "ce4ef516651b51ad544995302ce690e37ab2be3937eeb48d1edf99f5668b689d",
+    "native_xinput_routing_20261211.json": "104acc2782da141d3156e011861f312131117d47391ac39b6c8aecd05c5cf4ef",
+    "native_pad_axis_initialization_20261211.json": "e073cd71437ba5b82669e90f5b3b324f38c3568ab769d2bc7289e8c450eced2a"
+  },
+  "flow_report_sha256": "b8134ec44ffcfdf64b52cf203ab7e69363ec8409956615b687f996e89217d0ad",
+  "flow": {
+    "passed": true,
+    "scope": "Cold native controller integration with synthetic SDK providers, not hardware.",
+    "checks": {
+      "process": true,
+      "no_VM_error": true,
+      "driver_input_bytes": true,
+      "completed_frozen_updates": true,
+      "separate_devices_joined": true,
+      "battle_entered": true,
+      "returned_to_title": true,
+      "appended_controller_seen": true,
+      "appended_controller_menu_input": true,
+      "appended_controller_moves_cursor": true,
+      "private_files_restored": true,
+      "fixture_unchanged": true
+    },
+    "command": [
+      "F:\\CODE\\th155\\th155_native\\build\\native\\controller-flow-test.exe",
+      "F:\\CODE\\th155\\th155_native\\sandbox\\replay-worker\\assets",
+      "F:\\CODE\\th155\\th155_native\\artifacts\\system-menu-input-independent-join\\physical.bin"
+    ],
+    "summary": {
+      "passed": true,
+      "frozen_updates": 2778,
+      "extra_attachment_updates": 16,
+      "updates": 2794,
+      "all_frozen_320_byte_inputs_equal": true,
+      "actual_NativeInput_and_production_VM": true,
+      "synthetic_XInput_and_keyboard": true,
+      "real_hardware_or_focus_access": false,
+      "GPU_rendered": false
+    },
+    "elapsed_seconds": 2.202999999994063,
+    "exitcode": 0,
+    "errors": [],
+    "source_producer": "F:\\CODE\\th155\\th155_native\\artifacts\\system-menu-input-independent-join",
+    "source_plan_sha256": "f8d59a3b523c71498f1a1163b6afff2ee3960dd747366aa4e2b74c44460f393b",
+    "source_report_sha256": "0e837c06fb12fbcf3d623c4273993c1281cc56902ea8a402fb5b23b1b160fcc0",
+    "physical_sha256": "e525abe8aaf60f317085dfde2959121903ff093b406b20de9d000aca20df7121",
+    "source_entry_sha256": "20012704325ef3e65b2d2fabc2458b191152699f0660f1d5ecf6807e98075601",
+    "entry_sha256": "c0fa38696c6170e59bafaccb58edec71d8c12cdda6bbbd175c2f556fd0afc83c",
+    "driver_sha256": "91502bd1da7a426648407df37f168c4bc6b56214d5ecf685612535cc44a3192f",
+    "verifier_sha256": "f4100c744feb6b1392ce0e4f828b2e66483fe8a1a5d3c4acadb71885cb3a591c",
+    "fixture_sha256": {
+      "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+      "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+    },
+    "manifest_sha256": "ad90b433aee51da22990f241e2d30ff68b2f5df7efa28450bedc2bddb0f93402",
+    "provider_source_sha256": "67f86090e4923995b3fb85570b1c7675ece76360cc20efa96071ea84e89d0599",
+    "XInput_source_sha256": "c15df6068e3fe98e52a01693dd6d217781b0ba957c2cdc9aecaaae6b9a50b551",
+    "fixture_header_sha256": "c1f7088199cc489cb71cb98acbc1b554ecaeb26ce72a79ab7bd883cb0ab2827e",
+    "driver_source_sha256": "d74a84c5d5241fbf458b442dbe77e472de4e4d35c603f2fcd727c0b12c25536d",
+    "event_count": 34,
+    "state_count": 465,
+    "scene_events": [
+      {
+        "scene": "title",
+        "live_count": 0,
+        "frame": 45
+      },
+      {
+        "scene": "select",
+        "frame": 523
+      },
+      {
+        "scene": "pause",
+        "frame": 2707
+      },
+      {
+        "scene": "title",
+        "live_count": 0,
+        "frame": 2773
+      }
+    ],
+    "attachment": [
+      {
+        "y": 0,
+        "title": true,
+        "last_device": -1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2779
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": -1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2780
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": -1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2781
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": -1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2782
+      },
+      {
+        "y": 1,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2783
+      },
+      {
+        "y": 2,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2784
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2785
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2786
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2787
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2788
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2789
+      },
+      {
+        "y": -1,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2790
+      },
+      {
+        "y": -2,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2791
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2792
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2793
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2794
+      }
+    ],
+    "full_resource_copy": false,
+    "battle_state_restored": false,
+    "original_process_or_pixels_compared": false,
+    "limits": [
+      "Synthetic DirectInput/XInput/focus providers; no real hardware or desktop input is accessed.",
+      "Frozen physical inputs are converted losslessly and compared byte-for-byte after actual NativeInput.poll; normal startup/selection/battle/return runs in the production VM from private initial files.",
+      "Reuses the historical observer with a fixed16ms clock and suppressed font draw serialization. No actor/device/outcome writes into the VM; no same-Present/GPU or original natural flow comparison.",
+      "Late second slot discovery/disconnect/reconnect is simulated. System-task menu response is checked, not arbitrary drivers or actual Windows hotplug."
+    ]
+  },
+  "XInput_fixture_refactor_regression": {
+    "passed": true,
+    "mapped_single_slot_steps": 8,
+    "mapped_two_slot_steps": 1,
+    "full_64_byte_states_equal": true,
+    "XInput_query_order_equal": true,
+    "disconnect_and_reconnect": true,
+    "native_new_slot_zero_then_sampled": true,
+    "normal_DI_reads_for_XInput": 0,
+    "normal_DI_polls_for_XInput": 0,
+    "PnP_identifier_cases": 3,
+    "WMI_provider_replaced": true,
+    "original_instruction_patches": false,
+    "XInput_IAT_provider_replaced": true,
+    "no_real_input_or_focus_access": true,
+    "game_startup": false
+  },
+  "production": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.375,
+    "executables": {
+      "th155-input.exe": "d4aed04cfe6e451daa592e1bb20fb9ca439e501f6ca0da81f622f4e10b48320f",
+      "th155-native.exe": "1c337ce9b252b28f9d722ce778a2db0a14149cd9dfafe45581044a45b384bac5"
+    }
+  },
+  "production_Cpp_changed_in_this_commit": false,
+  "test_sources_sha256": {
+    "tests/native_xinput_fixture.h": "c1f7088199cc489cb71cb98acbc1b554ecaeb26ce72a79ab7bd883cb0ab2827e",
+    "tests/native_xinput_poll.cpp": "b448a31b722baf64e350bac60800fb1a322eb3ad5d3b1910101361251073c7e7",
+    "tests/native_controller_flow.cpp": "d74a84c5d5241fbf458b442dbe77e472de4e4d35c603f2fcd727c0b12c25536d",
+    "tools/check_native_controller_flow.py": "f4100c744feb6b1392ce0e4f828b2e66483fe8a1a5d3c4acadb71885cb3a591c",
+    "tools/build_native_controller_flow_test.cmd": "cb845c2437e7af7f0471d4f27bba02526bf0126a7e60f87e4b8db8fbbacb92f6"
+  },
+  "artifacts": {
+    "diagnostic-tail.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "entry.nut": {
+      "bytes": 9782,
+      "sha256": "c0fa38696c6170e59bafaccb58edec71d8c12cdda6bbbd175c2f556fd0afc83c"
+    },
+    "report.json": {
+      "bytes": 5816,
+      "sha256": "b8134ec44ffcfdf64b52cf203ab7e69363ec8409956615b687f996e89217d0ad"
+    },
+    "xinput-regression.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "xinput-regression.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "xinput-regression.stdout": {
+      "bytes": 457,
+      "sha256": "c2b7f29304e0ca8950a910367b165f2f8fe1258e3239c57f6952435d879363ff"
+    }
+  },
+  "retained_artifact_files": 6,
+  "retained_artifact_bytes": 16058,
+  "frozen_input_reused_without_copy": true,
+  "frozen_input_exact_compared_bytes": 888960,
+  "not_accepted": [
+    "Actual Windows WMI service / physical device driver and real unplug/replug.",
+    "All controller models, object capabilities and hardware configurations.",
+    "Native GPU/same-Present or pixel comparison for this controller flow.",
+    "Full remaining Goal, complete characters or all local systems."
+  ],
+  "next_goal_work": "Resume actual remaining character/local-system gaps; do not expand more similar zero-difference controller matrices without new evidence."
+}
