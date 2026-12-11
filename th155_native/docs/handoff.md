@@ -555,3 +555,13 @@ controller-candidate.diff，冻结输入和观察器也保留；错误目标未�
 ```powershell
 python tools\qualify_native_kokoro_spell_contract.py --output evidence/native_kokoro_spell_contract_20261211.json
 ```
+
+2026-12-11 键盘协作标志修复2/2（100%），见
+`evidence/native_keyboard_cooperative_flags_20261211.json`。原版43b7f0初始化中
+43b830..43b83b传0x16（FOREGROUND|NONEXCLUSIVE|NOWINKEY），原生漏掉NOWINKEY，
+传0x06。现补齐键盘标志；手柄配置不变。原先测试的cooperation模拟器只接受
+原生已有0x06，无法发现这处差异；改为记录原版完整初始化和实际NativeInput的
+SDK请求后，修复前22对6、修复后22对22。窗口、数据格式、初始化Acquire亦一致，
+原有6次完整256字节键盘状态及读取/重获顺序回归通过。VS2015 U3 x86生产构建、
+复用2778更新的冷启动菜单/对战/返回接线回归通过。这里使用受控SDK，不宣称
+已实测Windows键或系统开始菜单；失焦时整个输入服务的行为继续单独核对。

@@ -1,0 +1,302 @@
+{
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "scope": "Keyboard cooperative initialization and bounded regression; not complete focus behavior or physical Windows-key interaction.",
+  "root_cause": "Native omitted DISCL_NOWINKEY; original43b830 passes0x16, native passed0x06.",
+  "repair": "Add DISCL_NOWINKEY to keyboard flags only.",
+  "original_initializer": "43b7f0",
+  "original_cooperative_call": "43b830..43b83b",
+  "before": {
+    "passed": false,
+    "original_initialization_success": true,
+    "initialization_requests_equal": false,
+    "original_cooperative_flags": 22,
+    "native_cooperative_flags": 6,
+    "paired_steps": 6,
+    "equal_keyboard_buffers": 6,
+    "equal_read_acquire_sequences": 6,
+    "initial_acquire": true,
+    "native_foreground_guard": true,
+    "no_real_input_or_focus_access": true,
+    "original_instruction_patches": false,
+    "game_startup": false,
+    "mask_mismatch_steps": [],
+    "sequence_mismatch_steps": []
+  },
+  "after": {
+    "passed": true,
+    "original_initialization_success": true,
+    "initialization_requests_equal": true,
+    "original_cooperative_flags": 22,
+    "native_cooperative_flags": 22,
+    "paired_steps": 6,
+    "equal_keyboard_buffers": 6,
+    "equal_read_acquire_sequences": 6,
+    "initial_acquire": true,
+    "native_foreground_guard": true,
+    "no_real_input_or_focus_access": true,
+    "original_instruction_patches": false,
+    "game_startup": false,
+    "mask_mismatch_steps": [],
+    "sequence_mismatch_steps": []
+  },
+  "flow": {
+    "passed": true,
+    "scope": "Cold native controller integration with synthetic SDK providers, not hardware.",
+    "checks": {
+      "process": true,
+      "no_VM_error": true,
+      "driver_input_bytes": true,
+      "completed_frozen_updates": true,
+      "separate_devices_joined": true,
+      "battle_entered": true,
+      "returned_to_title": true,
+      "appended_controller_seen": true,
+      "appended_controller_menu_input": true,
+      "appended_controller_moves_cursor": true,
+      "private_files_restored": true,
+      "fixture_unchanged": true
+    },
+    "command": [
+      "F:\\CODE\\th155\\th155_native\\build\\native\\controller-flow-test.exe",
+      "F:\\CODE\\th155\\th155_native\\sandbox\\replay-worker\\assets",
+      "F:\\CODE\\th155\\th155_native\\artifacts\\system-menu-input-independent-join\\physical.bin"
+    ],
+    "summary": {
+      "passed": true,
+      "frozen_updates": 2778,
+      "extra_attachment_updates": 16,
+      "updates": 2794,
+      "all_frozen_320_byte_inputs_equal": true,
+      "actual_NativeInput_and_production_VM": true,
+      "synthetic_XInput_and_keyboard": true,
+      "real_hardware_or_focus_access": false,
+      "GPU_rendered": false
+    },
+    "elapsed_seconds": 1.6089999999967404,
+    "exitcode": 0,
+    "errors": [],
+    "source_producer": "F:\\CODE\\th155\\th155_native\\artifacts\\system-menu-input-independent-join",
+    "source_plan_sha256": "f8d59a3b523c71498f1a1163b6afff2ee3960dd747366aa4e2b74c44460f393b",
+    "source_report_sha256": "0e837c06fb12fbcf3d623c4273993c1281cc56902ea8a402fb5b23b1b160fcc0",
+    "physical_sha256": "e525abe8aaf60f317085dfde2959121903ff093b406b20de9d000aca20df7121",
+    "source_entry_sha256": "20012704325ef3e65b2d2fabc2458b191152699f0660f1d5ecf6807e98075601",
+    "entry_sha256": "c0fa38696c6170e59bafaccb58edec71d8c12cdda6bbbd175c2f556fd0afc83c",
+    "driver_sha256": "ee1a139951b7b9d71f3edd24c645ab109da4b3b456f6089e9836dc654cf24745",
+    "verifier_sha256": "f4100c744feb6b1392ce0e4f828b2e66483fe8a1a5d3c4acadb71885cb3a591c",
+    "fixture_sha256": {
+      "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+      "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+    },
+    "manifest_sha256": "ad90b433aee51da22990f241e2d30ff68b2f5df7efa28450bedc2bddb0f93402",
+    "provider_source_sha256": "40dcd0777c487265d20c578d57965f87343ee54b60de99c8db6833cbca7de372",
+    "XInput_source_sha256": "c15df6068e3fe98e52a01693dd6d217781b0ba957c2cdc9aecaaae6b9a50b551",
+    "fixture_header_sha256": "c1f7088199cc489cb71cb98acbc1b554ecaeb26ce72a79ab7bd883cb0ab2827e",
+    "driver_source_sha256": "d74a84c5d5241fbf458b442dbe77e472de4e4d35c603f2fcd727c0b12c25536d",
+    "event_count": 34,
+    "state_count": 465,
+    "scene_events": [
+      {
+        "scene": "title",
+        "live_count": 0,
+        "frame": 45
+      },
+      {
+        "scene": "select",
+        "frame": 523
+      },
+      {
+        "scene": "pause",
+        "frame": 2707
+      },
+      {
+        "scene": "title",
+        "live_count": 0,
+        "frame": 2773
+      }
+    ],
+    "attachment": [
+      {
+        "y": 0,
+        "title": true,
+        "last_device": -1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2779
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": -1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2780
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": -1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2781
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": -1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2782
+      },
+      {
+        "y": 1,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2783
+      },
+      {
+        "y": 2,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2784
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2785
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2786
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2787
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2788
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 3,
+        "frame": 2789
+      },
+      {
+        "y": -1,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2790
+      },
+      {
+        "y": -2,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2791
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2792
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2793
+      },
+      {
+        "y": 0,
+        "title": true,
+        "last_device": 1,
+        "pads": 2,
+        "cursor": 2,
+        "frame": 2794
+      }
+    ],
+    "full_resource_copy": false,
+    "battle_state_restored": false,
+    "original_process_or_pixels_compared": false,
+    "limits": [
+      "Synthetic DirectInput/XInput/focus providers; no real hardware or desktop input is accessed.",
+      "Frozen physical inputs are converted losslessly and compared byte-for-byte after actual NativeInput.poll; normal startup/selection/battle/return runs in the production VM from private initial files.",
+      "Reuses the historical observer with a fixed16ms clock and suppressed font draw serialization. No actor/device/outcome writes into the VM; no same-Present/GPU or original natural flow comparison.",
+      "Late second slot discovery/disconnect/reconnect is simulated. System-task menu response is checked, not arbitrary drivers or actual Windows hotplug."
+    ]
+  },
+  "build": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.656000000002678,
+    "executables": {
+      "th155-input.exe": "f961fae399463cfc80b6acf188f5f78d26584457635f0738ef0714b7892bc40e",
+      "th155-native.exe": "024581dd5d16c8b26864f68331f4dee0d57df9386ca266c821b62403c749dfd3"
+    }
+  },
+  "limits": [
+    "Original initializer and polling instructions execute with host COM providers/private globals; no real keyboard/focus/Start-menu access.",
+    "Cold native menu/battle flow uses synthetic SDK providers; no new original-process or GPU/pixel comparison.",
+    "Foreground guard remains a separate audit."
+  ],
+  "verifier_audit": {
+    "previous_mock": "Accepted native0x06 only; now executes original initialization and records both requests.",
+    "game_candidates": 1,
+    "failed_game_candidates": 0,
+    "three_failure_threshold_reached": false
+  },
+  "commands": [
+    "cmd /c tools\\build_native_keyboard_poll_test.cmd",
+    "build\\native\\keyboard-poll-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_delivery.cmd --jobs 4",
+    "cmd /c tools\\build_native_controller_flow_test.cmd",
+    "python tools\\check_native_controller_flow.py --output artifacts\\<new-case>"
+  ],
+  "proofs": {
+    "artifacts/keyboard-cooperation-before/report.json": "db2231d489c35c25ef5c7f271380bb03ee1bc6e8d0ea4009aed4c674ce7527b2",
+    "artifacts/keyboard-cooperation-after/report.json": "8b59582b474984e6422934b5c7e32af94fc66fb979e0515904f0e4ecde29b77e",
+    "artifacts/keyboard-cooperation-flow/report.json": "86e9dc4056c6d41e9aac1c01e173614678a288b82b968152ec9d8783d384d014"
+  },
+  "source_sha256": "40dcd0777c487265d20c578d57965f87343ee54b60de99c8db6833cbca7de372",
+  "test_source_sha256": "60eb59308f8f2f76fdf8b18ba78fedeaf08e3df44a60e651c7dfe811a7e7e0d8",
+  "test_binary_sha256": "c7621027589424bb5ab9f903b5664ba55bd58576e232049faa5f6c5c02b186f8",
+  "footprint": {
+    "files": 6,
+    "bytes": 16470,
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

@@ -41,7 +41,7 @@ struct NativeInput::Impl {
         if(FAILED(DirectInput8Create(GetModuleHandleW(nullptr),DIRECTINPUT_VERSION,IID_IDirectInput8W,reinterpret_cast<void**>(&api),nullptr)))
             throw std::runtime_error("Cannot create native input service");
         if(FAILED(api->CreateDevice(GUID_SysKeyboard,&keyboard,nullptr)) || FAILED(keyboard->SetDataFormat(&c_dfDIKeyboard)) ||
-           FAILED(keyboard->SetCooperativeLevel(window,DISCL_FOREGROUND|DISCL_NONEXCLUSIVE)))throw std::runtime_error("Cannot initialize native keyboard");
+           FAILED(keyboard->SetCooperativeLevel(window,DISCL_FOREGROUND|DISCL_NONEXCLUSIVE|DISCL_NOWINKEY)))throw std::runtime_error("Cannot initialize native keyboard");
         keyboard->Acquire(); // Retail43b84a acquires once during initialization.
         api->EnumDevices(DI8DEVCLASS_GAMECTRL,enumerate,this,DIEDFL_ATTACHEDONLY);state.pads.resize(pads.size());state.active=true;
     }
