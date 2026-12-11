@@ -21,6 +21,7 @@ def main():
     p.add_argument('--observe-jyoon',action='store_true',help='Read actual master owner and Shion child, including after partner changes.')
     p.add_argument('--observe-koishi',action='store_true',help='Read actual master queue triplets, including while benched.')
     p.add_argument('--observe-team-resources',action='store_true',help='Read the nineteen typed team resource/stop/combo/spell fields.')
+    p.add_argument('--stable-snapshots',action='store_true',help='Require identical independent snapshots2ms apart at the same count; reject observed mid-update changes.')
     p.add_argument('--allow-single-track',action='store_true',help='Owned one-track browser boundary case; not a valid two-player replay claim.')
     p.add_argument('--sample-phase',type=int,choices=range(6),default=2);a=p.parse_args()
     a.output.mkdir();g=None;samples=[];actions=[];phases=[];errors=[];began=time.monotonic()
@@ -166,11 +167,16 @@ def main():
         press('z',lambda:scene()[0]!='replay_select'or scene()[2]>0)
         wait(lambda:scene()[0]=='vs'and g.integer(fields(b'replay')[b'state'][2])==2,45)
         phases.append('original-playback');last=None;maximum=0;done=False;started=time.monotonic();lastsave=started;had_objects=False
+        unstable=0
         with(a.output/'samples.jsonl').open('w')as log:
             while time.monotonic()-started<a.timeout:
                 try:
                     row=snapshot()
                     if row is None:continue
+                    if a.stable_snapshots and 'count'in row:
+                        time.sleep(.002)
+                        verified=snapshot()
+                        if row!=verified:unstable+=1;continue
                     if row['replay_state']==0 and row['scene']in['replay_select','title']:done=True;break
                     if 'count'in row and row['replay_state']==2:
                         count=row['count'];maximum=max(maximum,count)
@@ -185,6 +191,7 @@ def main():
                     if len(errors)<12:errors.append(repr(e))
                 time.sleep(.001)
         report.update(passed=done and maximum==report['expected_replay_updates'],returned_browser_or_title=done,maxcount=maximum,samples=len(samples),
+            stable_snapshots=a.stable_snapshots,unstable_samples_rejected=unstable,
             spellA_seen=any(v['teams'][0]['motion']==4000 for v in samples),polling_errors=errors,
             original_spellA_armed_samples=[v for v in samples if v['teams'][0]['motion']==4000 and v['teams'][0].get('event_getAttack_nonnull')])
         report['replay_file_unchanged']=sha(Path('/game/replay/phase1.rep'))==report['initial_files']['replay/phase1.rep'];report['passed']&=report['replay_file_unchanged']

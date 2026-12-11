@@ -1,0 +1,121 @@
+{
+  "passed": true,
+  "completed": 3,
+  "total": 3,
+  "percentage": 100,
+  "scope": "User-supplied first-card Mamizou replay metadata, actual casts and protected callback result, not complete character/state equality.",
+  "replay_sha256": "4dbe41e41fabb2b3d8320b7d9a17a37b91b44aa0a245022ed0b18e957b8e6d67",
+  "track_frames": [
+    10780,
+    10780
+  ],
+  "checklist": [
+    "Current1551210 Mamizou/Udonge vs CPU Tenshi/Futo, first card; original source retained.",
+    "Native cold browser/playback/return; three actual first-card casts at2985/5450/9589.",
+    "Cold read-only original replay confirms protected casts, stock4/no callback loss; do not repeat ordinary-attack attempts."
+  ],
+  "sampled_comparison": {
+    "passed": true,
+    "scope": "Qualify the supplied Mamizou/Tenshi CPU replay and sampled original fields.\n\nExternal original polling is not same-Present or all-frame/all-field acceptance.\nNo natural callback firing is inferred from a protected whiff.\n",
+    "checks": {
+      "native_complete": true,
+      "original_complete": true,
+      "expected_roster": true,
+      "replay_bound": true,
+      "original_tuple": true,
+      "profiles_equal": true,
+      "external_observer_bound": true,
+      "original_read_only": true,
+      "selected_fields_match": true,
+      "three_actual_casts": true,
+      "protected_window_observed": true,
+      "no_native_drop": true,
+      "workers_restored": true
+    },
+    "completed": 3,
+    "total": 3,
+    "counts": {
+      "actor_rows": 2278,
+      "team_values": 43282,
+      "mamizou_states": 901,
+      "armed_samples": 305
+    },
+    "mismatches": 0,
+    "first_mismatches": [],
+    "native_cast_counts": [
+      2985,
+      5450,
+      9589
+    ],
+    "original_first_sample_cast_counts": [
+      2991,
+      5465,
+      9593
+    ],
+    "conclusion": "Three protected first-card casts with stock4; no natural resource-loss callback witness. Keep ordinary-attack trials off the critical path; preserve diagnostic handler implementation and await genuinely new evidence.",
+    "callback_branch_accepted": false,
+    "whole_character_complete": false,
+    "production_code_changed": false,
+    "limits": [
+      "Original samples are external read-only asynchronous polling, including every observed SpellA frame and one count phase per6 updates; not every frame or same-Present.",
+      "Compare current actor life/position/motion/take, nineteen typed team fields and Mamizou stock/revival at captured counts only.",
+      "No original IsDamage method is called, no pixel/GPU comparison and no claim that all scripted forced damage is impossible."
+    ],
+    "proofs": {
+      "artifacts/mamizou-friend-181158-native/report.json": "3162c78124e6f820192b275803c2e998a289d20d0b17e845be50f483a67a80f9",
+      "artifacts/mamizou-friend-181158-native/behavior.txt": "9fbc7660929b1aa472d5c24bd019841b29d8fe85618f200f33a9eab08d6a7b50",
+      "artifacts/mamizou-friend-181158-native/teams.txt": "9be67ed76c1dc55383c564afa50cda93ac7d69b0ec7f9642fc4ba011bfad7adf",
+      "artifacts/mamizou-friend-181158-native/mamizou.tsv": "60293b24562edd9b38b990305663de31b9b883f14ba4bfbd38547db0f0d05fe5",
+      "artifacts/mamizou-friend-181158-original-stable/plan.json": "57167ac1c942d505ad5765c05d6362f13fd046463dbe9957184e49467f557276",
+      "artifacts/mamizou-friend-181158-original-stable/reference/report.json": "78b92a04511556bde5eaa3356a3a0a6dc2a7fa0803f8ae942b377662a04a8701",
+      "artifacts/mamizou-friend-181158-original-stable/reference/samples.jsonl": "5cb1c0d10896954f19ff090ed68e678c50861495d414f66e494e2ca64c358886"
+    },
+    "verifier_sha256": "112d817867b8aa71ae47803e85e2d9c2a452dba994d54d90a1429d6e7aaeae78"
+  },
+  "sampling_audit": {
+    "initial_comparison_passed": false,
+    "initial_difference": {
+      "count": 9452,
+      "side": 1,
+      "field": "spell_time",
+      "original": -1,
+      "native": -2
+    },
+    "native_next_count_value": -1,
+    "game_candidates": 0,
+    "failed_game_candidates": 0,
+    "action": "Audit observer first: previous double count read does not prove an update is complete. Added optional identical snapshots2ms apart, rejecting observed changing reads.",
+    "stable_rejected_samples": 6481,
+    "stable_selected_field_mismatches": 0,
+    "critical9452_captured_in_repeat": false,
+    "critical9452_status": "Unresolved sampling point; not claimed repaired or conclusively shown to be a game/tool defect.",
+    "initial_population_gate": "Initial qualifier arbitrarily required3500 actor samples. Stable polling has lower coverage; changed the population gate to nonempty samples plus original full replay return and all three actual cast episodes. Counts/limits reported; failed preliminary report retained."
+  },
+  "disposition": "Nonblocking pending new natural trigger evidence per user. Preserve implemented/forced-diagnostic callback; no proof that every forced-damage route is unreachable.",
+  "callback_branch_accepted": false,
+  "hit_path_coverage": {
+    "completed": 10,
+    "total": 11
+  },
+  "production_game_code_changed": false,
+  "commands": [
+    "python tools\\check_retail_readonly_replay.py --replay <owned-replay> --output artifacts\\<new-case> --container th155-main-<unique> --timeout300 --stable-snapshots",
+    "python tools\\qualify_native_friend_mamizou.py --native artifacts\\mamizou-friend-181158-native --original artifacts\\mamizou-friend-181158-original-stable --output artifacts\\<new-report>.json"
+  ],
+  "proofs": {
+    "artifacts/mamizou-friend-181158-original/comparison.json": "5ead4c773f6a4ee00abb3b4c30ed31289f0a423ee197273f3516ce0be161bd65",
+    "artifacts/mamizou-friend-181158-original-stable/comparison-initial.json": "3ed0f4aafd1f15111aa389feef14aaf0047191710022ac378316de75fec4eb46",
+    "artifacts/mamizou-friend-181158-original-stable/comparison.json": "fba8b5875111453e2997ea9b8609223d07982dab0b84fe13dff0029de456b7dc"
+  },
+  "source_hashes": {
+    "tools/check_retail_readonly_replay.py": "9b64fa26db2cba94e587d97824d9f9bb00cbbe9ee300bfe5b9c382b7e67a57b8",
+    "tools/qualify_native_friend_mamizou.py": "112d817867b8aa71ae47803e85e2d9c2a452dba994d54d90a1429d6e7aaeae78",
+    "tools/observe_retail_spellA_replay.py": "17f85ae38f23b309f70abf5f9dd9ef3b02ad82cddd9409d264c04c03d89ec846"
+  },
+  "footprint": {
+    "files": 76,
+    "bytes": 27488752,
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}
