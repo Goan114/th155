@@ -1220,3 +1220,31 @@ slot1／2保持初始值。第二条预延时到1168归零，也有一次双减�
 python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-koishi-auto --case koishi-auto --combat-frames 2400 --frames 5200
 python tools/qualify_native_koishi_queue.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/koishi-auto-complete-control --recording artifacts/koishi-auto-recording --live-gpu artifacts/koishi-auto-live-gpu --native artifacts/koishi-auto-native --original artifacts/koishi-auto-original --output artifacts/NEW-koishi-front-queue.json
 ```
+
+## 恋：同类型队列取消及异类型替换
+
+`native_koishi_queue_reinput_20261211.json`两项清单2/2通过，无游戏实现修改。
+计数761首次设定slot0前方向type6；再次实际方向+A，821在预延时尚未结束时
+将计数、预延时、类型、取消等级清零、回调引用变null，autoAttackTimes仍0。
+875重新设定type6，改为实际下+A后，929直接替换成type2，仍占slot0，计数／
+预延时恢复300／120、取消等级30；持续观察183更新，slot1／2不变。
+
+原版 `CommonAutoAttackSet`先判断非零类型与当前槽位类型是否相等：相等调用
+CommonAutoAttackReset并返回，不同则写入新参数。原版Atk_HighUnder_SetB还将
+autoAttackTimes[0]直接设为180，原版实际数组与原生一致。因此该字段并非通用的
+单调触发次数；上一组0→1→2结论仅限前方向用例。
+
+真实双轨1112更新录像正常菜单播放，正式GPU逐更新与诊断原生状态一致，冻结
+物理输入的保存／GPU事件也一致。原版自然返回并完成渐入，4448条演员、42256个
+队伍值、全声明标量及20016个数组值均匹配。重新输入的原始录像字分别0x11、
+0x18，主人全程9999生命，排除受击清除。第一次控制即完成两项，无失败游戏候选。
+复用前组冻结诊断包，新增91文件、18569106字节，无整套资源或逐帧图像。
+
+`qualify_native_koishi_queue.py --reinput`复用相同完整流绑定与数组检查，旧前方向
+三项报告也使用新验证器复核3/3通过；未重复运行旧原版捕获。只验收所列地面slot0
+分支，其他方向、空中、其他槽位、受击和换人仍需独立证据。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-koishi-reinput --case koishi-reinput --combat-frames 1600 --frames 4400
+python tools/qualify_native_koishi_queue.py --reinput --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/koishi-reinput-control --recording artifacts/koishi-reinput-recording --live-gpu artifacts/koishi-reinput-live-gpu --native artifacts/koishi-reinput-native --original artifacts/koishi-reinput-original --output artifacts/NEW-koishi-reinput-check.json
+```

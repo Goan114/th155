@@ -14,6 +14,7 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ['game','assets','producer','recording','live-gpu','native','original','output']:p.add_argument('--'+n,type=Path,required=True)
+    p.add_argument('--reinput',action='store_true',help='Qualify same-type cancellation and front-to-down queue replacement instead of trigger/expiry.')
     a=p.parse_args();q=read(a.original/'qualification.json');arrays=read(a.original/'full-values.json')
     for report in[q,arrays]:
         for f,h in report.get('references',report.get('input_sha256',{})).items():assert sha(Path(f))==h,f
@@ -23,6 +24,10 @@ def main():
     present=lambda k:[kind!=0x01000001 for kind,bits in v[(k,1,0,'autoAttack')][1]]
     entries=[k for k in counts if k>1 and present(k)[0]and not present(k-1)[0]]
     consumed=[k for k in counts if k>1 and scalar(k,'autoAttackTimes')>scalar(k-1,'autoAttackTimes')]
+    if a.reinput:
+        cancelled=next(k for k in counts if k>1 and scalar(k-1,'attackType')==6 and not present(k)[0])
+        replaced=next(k for k in counts if k>1 and scalar(k-1,'attackType')==6 and scalar(k,'attackType')==2)
+        consumed=[cancelled,replaced]
     assert len(entries)==len(consumed)==2
     first,second=entries;trigger,expired=consumed;last=counts[-1]
     actors={}
@@ -31,7 +36,7 @@ def main():
         if r[5]=='0':actors[(int(r[1]),int(r[4]))]=r
     owner=lambda k:actors[(k,1)]
     distance=lambda k:(float(actors[(k,0)][7])-float(owner(k)[7]))*int(owner(k)[11])
-    pre_zero=[next(k for k in range(start,end)if scalar(k,'preAutoCount')==0)for start,end in zip(entries,consumed)]
+    pre_zero=[]if a.reinput else[next(k for k in range(start,end)if scalar(k,'preAutoCount')==0)for start,end in zip(entries,consumed)]
     pre_deltas=[dict(collections.Counter(scalar(k,'preAutoCount')-scalar(k-1,'preAutoCount')for k in range(start+1,zero+1)))for start,zero in zip(entries,pre_zero)]
     live,record,gpu=[read(d/'report.json')for d in[a.producer,a.recording,a.live_gpu]];plan=read(a.recording/'plan.json')
     states=read(a.producer/'states.json');first_state=next(s for s in states if s['scene']=='battle');offset=first_state['frame']-first_state['count']
@@ -64,24 +69,38 @@ def main():
         frozen_observations=all((a.producer/f).read_bytes()==(d/f).read_bytes()for d in[a.recording,a.live_gpu]for f in['physical.bin','states.json','events.json']),
         no_game_state_writes=not plan['actor_device_or_outcome_writes'],same_resources=plan['manifest_sha256']==q['resource_manifest_sha256']==sha(a.assets/'manifest.json'),
         live_critical_pairs=not ambiguous and not mismatches and all(k in bridge for k in entries+consumed+pre_zero),
-        neutral_automatic_inputs=pad_neutral(first+10,trigger)and pad_neutral(second+10,expired),
         unaffected_queue_slots=all(all(x==0 for x in values(k,n)[1:])for k in counts for n in arrays['names']if n!='autoAttack')and all(present(k)[1:]==[False,False]for k in counts))
     cleared=lambda k:all(values(k,n)==[0,0,0]for n in['autoCount','preAutoCount','attackType','autoCancelLevel'])and present(k)==[False,False,False]
-    conditions=dict(front_queue_profile_and_predelay=all(scalar(k,'autoCount')==300 and scalar(k,'preAutoCount')==120 and scalar(k,'attackType')==6 and scalar(k,'autoCancelLevel')==30 and present(k)==[True,False,False]for k in entries)and
-        all(scalar(k,'autoCount')==300 for start,zero in zip(entries,pre_zero)for k in range(start,zero+1))and all(sum(delta*times for delta,times in changes.items())==-120 for changes in pre_deltas),
-        range_trigger_before_expiry=pre_zero[0]<trigger and scalar(trigger-1,'autoCount')>1 and 0<distance(trigger-1)<300 and abs(float(actors[(trigger-1,0)][8])-float(owner(trigger-1)[8]))<=20 and int(owner(trigger)[12])==1230 and cleared(trigger)and scalar(trigger,'autoAttackTimes')==1,
-        distant_queue_expiry_and_reset=all(distance(k)>300 for k in range(second,expired+1))and scalar(expired-1,'preAutoCount')==0 and scalar(expired-1,'autoCount')==1 and int(owner(expired)[12])==0 and cleared(expired)and scalar(expired,'autoAttackTimes')==2 and last-expired>=180 and all(cleared(k)and scalar(k,'autoAttackTimes')==2 for k in range(expired,last+1)))
+    if a.reinput:
+        from replay_info import read_tracks
+        _,tracks=read_tracks((a.recording/'recorded.rep').read_bytes())
+        assert script.functions[131][0]==b'Atk_HighUnder_SetB'and script.functions[131][2][46:50]==[(10,9,2,0,0),(0,2,3,0,0),(180,2,4,0,0),(2,13,255,3,4)]
+        assert base.functions[10][1][0:2]==[b'attackType',b'CommonAutoAttackReset']and base.functions[10][2][3][1]==16 and base.functions[10][2][8][1]==15
+        checks['actual_reinput_words']=tracks[1][cancelled-1]&31==16|(2 if int(owner(cancelled)[11])>0 else 1)and tracks[1][replaced-1]&31==24
+        checks['no_owner_damage']=all(int(owner(k)[6])==9999 for k in counts)
+        conditions=dict(same_type_cancel=scalar(cancelled-1,'preAutoCount')>0 and scalar(cancelled-1,'autoCount')==300 and present(cancelled-1)[0]and cleared(cancelled)and scalar(cancelled,'autoAttackTimes')==scalar(cancelled-1,'autoAttackTimes')==0 and all(cleared(k)for k in range(cancelled,second)),
+            different_type_replace=present(replaced-1)[0]and scalar(replaced-1,'preAutoCount')>0 and scalar(replaced,'attackType')==2 and scalar(replaced,'autoCount')==300 and scalar(replaced,'preAutoCount')==120 and scalar(replaced,'autoCancelLevel')==30 and scalar(replaced,'autoAttackTimes')==180 and present(replaced)==[True,False,False]and last-replaced>=180 and all(scalar(k,'attackType')==2 and scalar(k,'autoAttackTimes')==180 and present(k)[0]for k in range(replaced,last+1)))
+        details=dict(entries=entries,cancel_count=cancelled,replacement_count=replaced,replacement_seed=180,observed_after_replacement=last-replaced)
+        limits=['Selected ground slot0 front6 reinput and front6-to-down2 replacement only; other directions, slots, air, damage and partner resets remain separate.',
+            'autoAttackTimes[0] is set to180 by Atk_HighUnder_SetB; it is not a universal monotonic trigger counter.']
+    else:
+        checks['neutral_automatic_inputs']=pad_neutral(first+10,trigger)and pad_neutral(second+10,expired)
+        conditions=dict(front_queue_profile_and_predelay=all(scalar(k,'autoCount')==300 and scalar(k,'preAutoCount')==120 and scalar(k,'attackType')==6 and scalar(k,'autoCancelLevel')==30 and present(k)==[True,False,False]for k in entries)and
+            all(scalar(k,'autoCount')==300 for start,zero in zip(entries,pre_zero)for k in range(start,zero+1))and all(sum(delta*times for delta,times in changes.items())==-120 for changes in pre_deltas),
+            range_trigger_before_expiry=pre_zero[0]<trigger and scalar(trigger-1,'autoCount')>1 and 0<distance(trigger-1)<300 and abs(float(actors[(trigger-1,0)][8])-float(owner(trigger-1)[8]))<=20 and int(owner(trigger)[12])==1230 and cleared(trigger)and scalar(trigger,'autoAttackTimes')==1,
+            distant_queue_expiry_and_reset=all(distance(k)>300 for k in range(second,expired+1))and scalar(expired-1,'preAutoCount')==0 and scalar(expired-1,'autoCount')==1 and int(owner(expired)[12])==0 and cleared(expired)and scalar(expired,'autoAttackTimes')==2 and last-expired>=180 and all(cleared(k)and scalar(k,'autoAttackTimes')==2 for k in range(expired,last+1)))
+        details=dict(entries=entries,pre_zero=pre_zero,pre_step_distributions=pre_deltas,trigger_count=trigger,remaining_before_trigger=scalar(trigger-1,'autoCount'),expiry_count=expired,observed_after_expiry=last-expired)
+        limits=['Selected ground front-type6 queue only; other directions, slots, shot/skill queues, damage and partner resets require separate evidence.',
+            'Observed timer holds/double steps are preserved; this evidence does not assign every hold or double step to a particular internal callback.']
+    limits.append('Opaque closure array entries prove only presence. Function identity, nested table contents and complete object lifecycle are not compared.')
     valid=all(checks.values());items=[dict(id=n,passed=valid and value)for n,value in conditions.items()]
     refs=[a.original/'qualification.json',a.original/'full-values.json',a.producer/'report.json',a.producer/'policy-steps.json',a.producer/'events.json',a.recording/'report.json',a.recording/'recorded.rep',a.live_gpu/'report.json']
-    files={f for directory in a.producer.parent.glob('koishi-auto*')if directory.is_dir()for f in directory.rglob('*')if f.is_file()}
-    result=dict(scope=__doc__,passed=valid and all(conditions.values()),completed=sum(x['passed']for x in items),total=3,percentage=100*sum(x['passed']for x in items)/3,checks=checks,items=items,
-        entries=entries,pre_zero=pre_zero,pre_step_distributions=pre_deltas,trigger_count=trigger,remaining_before_trigger=scalar(trigger-1,'autoCount'),expiry_count=expired,observed_after_expiry=last-expired,
+    files={f for directory in a.producer.parent.glob('koishi-reinput*'if a.reinput else'koishi-auto*')if directory.is_dir()for f in directory.rglob('*')if f.is_file()}
+    result=dict(scope='Qualify same-type queue cancellation and different-type replacement against retail.'if a.reinput else __doc__,passed=valid and all(conditions.values()),completed=sum(x['passed']for x in items),total=len(items),percentage=100*sum(x['passed']for x in items)/len(items),checks=checks,items=items,**details,
         paired_array_words=arrays['paired_words'],live_pairs=pairs,mismatches=mismatches[:8],sources=sources,references={str(f):sha(f)for f in refs},verifier_sha256=sha(Path(__file__)),game_fix_candidates=0,
         inventory=dict(files=len(files),bytes=sum(f.stat().st_size for f in files),full_resource_copies=0,frame_images=0),pixels=False,whole_character_complete=False,
-        limits=['Selected ground front-type6 queue only; other directions, slots, shot/skill queues, damage and partner resets require separate evidence.',
-                'Opaque closure array entries prove only presence. Actual range and expiry witnesses are separately required; function identity and nested table contents are not compared.',
-                'Observed timer holds/double steps are preserved; this evidence does not assign every hold or double step to a particular internal callback.'])
-    a.output.write_text(json.dumps(result,indent=2)+'\n','utf8');print(json.dumps({k:result[k]for k in['passed','completed','total','entries','trigger_count','expiry_count','inventory']}));return 0 if result['passed']else 1
+        limits=limits)
+    a.output.write_text(json.dumps(result,indent=2)+'\n','utf8');print(json.dumps({k:result[k]for k in['passed','completed','total','entries','inventory']}));return 0 if result['passed']else 1
 
 
 if __name__=='__main__':raise SystemExit(main())

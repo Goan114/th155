@@ -1,0 +1,81 @@
+{
+  "scope": "Qualify same-type queue cancellation and different-type replacement against retail.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100.0,
+  "checks": {
+    "complete_original_pair": true,
+    "correct_characters": true,
+    "exact_array_input": true,
+    "six_complete_triplets": true,
+    "actual_live_and_recording": true,
+    "frozen_observations": true,
+    "no_game_state_writes": true,
+    "same_resources": true,
+    "live_critical_pairs": true,
+    "unaffected_queue_slots": true,
+    "actual_reinput_words": true,
+    "no_owner_damage": true
+  },
+  "items": [
+    {
+      "id": "same_type_cancel",
+      "passed": true
+    },
+    {
+      "id": "different_type_replace",
+      "passed": true
+    }
+  ],
+  "entries": [
+    761,
+    875
+  ],
+  "cancel_count": 821,
+  "replacement_count": 929,
+  "replacement_seed": 180,
+  "observed_after_replacement": 183,
+  "paired_array_words": 20016,
+  "live_pairs": 2107,
+  "mismatches": [],
+  "sources": {
+    "data/actor/koishi.nut": {
+      "sha256": "3721e97af5265c2459b66c30b6c5aa75b41f7d7aef112a96656acacd7e6a1a66",
+      "prepared": [
+        "actor-definition-158.bin"
+      ]
+    },
+    "data/actor/koishi_base.nut": {
+      "sha256": "525398e4ff29b9aaefcbf50569ba0229d4ef05e6917ef6e01dddc547b1bde7c4",
+      "prepared": [
+        "actor-definition-159.bin"
+      ]
+    }
+  },
+  "references": {
+    "artifacts\\koishi-reinput-original\\qualification.json": "6d89a15f05a3125cf4aed1e2c3fda97b85845e300806babb292ebf163e9accd7",
+    "artifacts\\koishi-reinput-original\\full-values.json": "1326c3adde0cd4930db6294d17394a44c8dc1b1c70eaf042cc86c20c8879a882",
+    "artifacts\\koishi-reinput-control\\report.json": "ead6ced80cab521452c040094d3f4e2a82a8bf032116aa0be063dac0823a0a79",
+    "artifacts\\koishi-reinput-control\\policy-steps.json": "1eebb68cf16f3039f7ec5243e2cb9ed2c448ffd0e6a5dd82db383883c1a00b84",
+    "artifacts\\koishi-reinput-control\\events.json": "e10b236b73bd4db2e8ec5530686df57bbf201cfbf445db46c0e802222b15660e",
+    "artifacts\\koishi-reinput-recording\\report.json": "81a8a2cf373aad6845508226bf8f6a319f24c83d1ff55de9aaab31a35e1def6e",
+    "artifacts\\koishi-reinput-recording\\recorded.rep": "e9e526a7c0606044dde8c481b7810d1cf97493b918d8843ece8d1fd40b618293",
+    "artifacts\\koishi-reinput-live-gpu\\report.json": "fc20a493f043ea1a1238c594bf97ae901e3f63877f62dcf1d62fc71a2a424790"
+  },
+  "verifier_sha256": "0d49453409dac5014c629237c39e984b0909793054ba109a82ac1b9c3bd7a49c",
+  "game_fix_candidates": 0,
+  "inventory": {
+    "files": 91,
+    "bytes": 18569106,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  },
+  "pixels": false,
+  "whole_character_complete": false,
+  "limits": [
+    "Selected ground slot0 front6 reinput and front6-to-down2 replacement only; other directions, slots, air, damage and partner resets remain separate.",
+    "autoAttackTimes[0] is set to180 by Atk_HighUnder_SetB; it is not a universal monotonic trigger counter.",
+    "Opaque closure array entries prove only presence. Function identity, nested table contents and complete object lifecycle are not compared."
+  ]
+}
