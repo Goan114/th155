@@ -534,3 +534,24 @@ cmd /c tools\build_native_savedata_merge_oracle.cmd
 python tools\check_native_replay_header_suffix.py --output artifacts/NEW-replay-header --driver bin/th155-input.exe
 python tools\check_native_replay_header_natural.py --output artifacts/NEW-replay-header-flow
 ```
+
+2026-12-11 秦心第一张符卡旧蓄力目标核对2/2（100%），见
+`evidence/native_kokoro_spell_contract_20261211.json`。旧情绪证据把
+spellA_Charge非零列为未验条件，但当前原版data/spell/kokoro.csv第一行实际是
+id1000、Spell_A_Init、func空字符串、SP1200；没有配置旧Spell_A_Func。原包全部
+468个有效编译资源中保留该函数定义，但没有对该名称的PREPCALLK/GETK读取。
+因此不得为了制造非零计数而额外接上该函数。此结论只约束当前可选符卡配置，
+不排除任意动态拼名、外部脚本或改表调用，也不是整个秦心已完成的声明。
+本轮新增5736更新正常VS输入：自然攒SP、宣言、情绪2→0→1，再实际进入4000
+释放第一张符卡并返回标题。charge始终0、aura始终null。最初控制器错要求charge
+达到3，其报告保持failed；没有据此修改游戏。原先输入策略差异保存在该捕获的
+controller-candidate.diff，冻结输入和观察器也保留；错误目标未添加到常驻控制器。
+专用核对工具独立读取原包符卡表/编译脚本、绑定捕获及当前版本，复用旧原版与
+原生各1328个零值观察；这些旧原版观察仅覆盖普通情绪流程，并不是新符卡流程
+的原版配对。新增捕获13文件5,143,791字节，没有整套资源库或逐帧图像。
+此证据修正此前“必须做出非零旧蓄力”的待办解释，不添加原版未配置的行为。
+其他情绪消耗、命中/防御/取消、搭档和符卡组合仍按实际触发条件保留未验边界。
+
+```powershell
+python tools\qualify_native_kokoro_spell_contract.py --output evidence/native_kokoro_spell_contract_20261211.json
+```

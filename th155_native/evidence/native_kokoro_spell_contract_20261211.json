@@ -1,0 +1,202 @@
+{
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "scope": "Audit the current selectable Kokoro spell contract, not a charge implementation.\n\nThe live pilot's nonzero-charge requirement is intentionally retained as failed.\nThis audit checks the original table/call sites and existing observations instead.\n",
+  "checks": {
+    "current_first_card_has_no_charge_callback": true,
+    "old_charge_function_retained": true,
+    "no_direct_call_or_property_read": true,
+    "original_actor_scripts_byte_exact": true,
+    "live_pilot_bound": true,
+    "current_build_and_resources": true,
+    "source_only_physical_inputs": true,
+    "original_failed_target_retained": true,
+    "live_flow_other_checks_pass": true,
+    "three_changes_during_declaration": true,
+    "first_spell_cast": true,
+    "first_card_cost_and_character": true,
+    "zero_charge_and_absent_aura": true,
+    "historical_original_and_native_zero": true
+  },
+  "cards": [
+    {
+      "index": 0,
+      "id": 1000,
+      "init": "Spell_A_Init",
+      "func": "",
+      "sp": 1200
+    },
+    {
+      "index": 1,
+      "id": 1001,
+      "init": "Spell_B_Init",
+      "func": "",
+      "sp": 700
+    },
+    {
+      "index": 2,
+      "id": 1002,
+      "init": "Spell_C_Init",
+      "func": "",
+      "sp": 1000
+    }
+  ],
+  "conclusion": "Do not implement nonzero Spell_A_Func charging for the current first-card declaration: original func is empty, no direct closure reads were found, and the natural native pilot retains zero charge/no aura. This does not prove arbitrary computed calls impossible.",
+  "compiled_resources": 468,
+  "compiled_inventory_sha256": "ce4f0b3eb0b8a3750862ad0ddb7da704500e336be55b8ad0e08e39b43561325e",
+  "charge_function_definitions": [
+    {
+      "id": "1abb42e6",
+      "function": 323,
+      "sha256": "4830a1270de868206aa1ff8742afd91774c68460bc32454a3f4a0ae939335bc0"
+    }
+  ],
+  "direct_reads": [],
+  "transitions": [
+    {
+      "frame": 5040,
+      "count": 3362,
+      "before": -1,
+      "after": 2
+    },
+    {
+      "frame": 5166,
+      "count": 3488,
+      "before": 2,
+      "after": 0
+    },
+    {
+      "frame": 5292,
+      "count": 3614,
+      "before": 0,
+      "after": 1
+    }
+  ],
+  "spell_frames": [
+    5418,
+    5424,
+    5430,
+    5436,
+    5442,
+    5448,
+    5454,
+    5460,
+    5466,
+    5472,
+    5478,
+    5484,
+    5490,
+    5496,
+    5502,
+    5508,
+    5514,
+    5520,
+    5526,
+    5532,
+    5538,
+    5544,
+    5550,
+    5556,
+    5562,
+    5568,
+    5574,
+    5580,
+    5586,
+    5592,
+    5598,
+    5604,
+    5610,
+    5616,
+    5622
+  ],
+  "historical_zero_observations": {
+    "artifacts/kokoro-emotion-native/audit.txt": {
+      "samples": 1328,
+      "values": [
+        0
+      ],
+      "ambiguous": 0
+    },
+    "artifacts/kokoro-emotion-original/retail-replay-state.tsv": {
+      "samples": 1328,
+      "values": [
+        0
+      ],
+      "ambiguous": 0
+    }
+  },
+  "source_pins": {
+    "kokoro_init": {
+      "original_sha256": "7231692fc8d6099a31b0c33c77fdd2dda6c6220e6261270f7f84ce0a70b13114",
+      "prepared_sha256": "7231692fc8d6099a31b0c33c77fdd2dda6c6220e6261270f7f84ce0a70b13114",
+      "file": "actor-definition-181.bin"
+    },
+    "kokoro": {
+      "original_sha256": "4830a1270de868206aa1ff8742afd91774c68460bc32454a3f4a0ae939335bc0",
+      "prepared_sha256": "4830a1270de868206aa1ff8742afd91774c68460bc32454a3f4a0ae939335bc0",
+      "file": "actor-definition-182.bin"
+    },
+    "kokoro_base": {
+      "original_sha256": "083addf9c510ab6445cae157ea514910f95b396e45586f5f13205c793290f0b2",
+      "prepared_sha256": "083addf9c510ab6445cae157ea514910f95b396e45586f5f13205c793290f0b2",
+      "file": "actor-definition-183.bin"
+    },
+    "kokoro_shot": {
+      "original_sha256": "5c2fdb481b7f0e0eddc75960ed2aeddb1adc1a33f550cdf3d7eee040f4710431",
+      "prepared_sha256": "5c2fdb481b7f0e0eddc75960ed2aeddb1adc1a33f550cdf3d7eee040f4710431",
+      "file": "actor-definition-186.bin"
+    }
+  },
+  "spell_table_sha256": "2b375f0188dad3669276631639d742b9c4b99bea05d87ac05147e9759d65691e",
+  "producer_plan": {
+    "scope": "Cold VS PLAYER: actual keyboard + pad inputs; observers only copy primitive state.",
+    "case": "kokoro-spell-charge",
+    "driver_sha256": "dfe956aeeebc6837417c4d27cb2945d570f98300e231159d002c1e7ce40b24a7",
+    "manifest_sha256": "ad90b433aee51da22990f241e2d30ff68b2f5df7efa28450bedc2bddb0f93402",
+    "fixture_sha256": {
+      "system.dat": "d44b3307e84f03d69341542be05954adea35bf7c2e3ecf434fdfd9625bd69052",
+      "score.dat": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5"
+    },
+    "observer_sha256": "0c374764d07e1d4fa57ee0daa5ea51a3fe1e9743c876d446936324220094fe22",
+    "entry_sha256": "8a19d8072ccb4ec5542a004784467710684bac63a7fdd01b6e1dfaf8fb433fde",
+    "generator_sha256": "b4e7373a172c0ab93c59caf03292c1e71002c8e89d56cf9b70a45eb80abd680f",
+    "target_families": "A,B,C",
+    "spell_attack": "charged",
+    "recording_save_frame": 0,
+    "exporter_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "original_clock": "16ms/update",
+    "keyboard_and_physical_pad": true,
+    "actor_device_or_outcome_writes": false,
+    "full_resource_copy": false,
+    "workspace": "F:\\CODE\\th155\\th155_native\\sandbox\\replay-worker",
+    "producer": null
+  },
+  "verifier_sha256": "b3981f38703de49d7418e5e9a066f11015a09759910a020e6811b97008ecf824",
+  "references": {
+    "artifacts/kokoro-spell-charge-pilot/plan.json": "2166f0711089b3bf07f369c411a3966acd2f3becb3f311a7eaa935a057d54c31",
+    "artifacts/kokoro-spell-charge-pilot/report.json": "4be2dc18b9118323d31563b4c42ec22d0416fbdce4694857168c180e6b741a54",
+    "artifacts/kokoro-spell-charge-pilot/states.json": "77a8cb831850a3788a929f4954659482baabf24539a98383fed9cf11f46b2654",
+    "artifacts/kokoro-spell-charge-pilot/events.json": "b2dfe81df1fd53458a3ebfbfa45a6b82c209d55d57410b94d7d0037a7ae4adf8",
+    "artifacts/kokoro-spell-charge-pilot/observer.nut": "0c374764d07e1d4fa57ee0daa5ea51a3fe1e9743c876d446936324220094fe22",
+    "artifacts/kokoro-spell-charge-pilot/physical.bin": "63bc1bc6d8ff1e71a3b9c490a83cb051801eb809c83e1ec485f2649e1adc585e",
+    "artifacts/kokoro-spell-charge-pilot/controller-candidate.diff": "984d8af62d6862e9198b9c9ac9137a2d91237ab2511540048d74ed8cbb0b26a1",
+    "artifacts/kokoro-emotion-native/audit.txt": "1ffa04e4f4fe2eac4d3d1dbdb2b0df68169ef2f16c8adc897723d88f2933c28d",
+    "artifacts/kokoro-emotion-original/retail-replay-state.tsv": "3c73e279f4239b4933eefad569952eb4db8166fdceb3bca65557c8fe1e01ab97"
+  },
+  "limits": [
+    "A version/source audit plus one native natural declaration/skill/cast flow and reused original observations; not a new original full replay or full Kokoro acceptance.",
+    "Literal call/read search does not exclude arbitrary computed names, external scripts or modified spell tables.",
+    "Historical original observations cover ordinary emotions, not this new spell flow; no pixel/GPU comparison is claimed."
+  ],
+  "game_implementation_modified": false,
+  "game_fix_candidates": 0,
+  "verifier_correction": "Rejected an invented nonzero-charge target after checking the effective original spell table; no candidate game edit was made.",
+  "footprint": {
+    "files": 13,
+    "bytes": 5143791,
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}
