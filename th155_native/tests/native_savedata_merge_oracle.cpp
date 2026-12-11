@@ -129,6 +129,36 @@ static SQInteger replay_header_file(HSQUIRRELVM vm){
     }
     std::free(reinterpret_cast<void*>(buffer[0]));std::free(header);return 1;
 }
+// Original568c10's file/track loader. Only ownership/vector allocation helpers
+// are adapted; parsing branches, inflater call and length/counter writes run.
+static void __fastcall replay_entries(unsigned* v,void*,unsigned count){
+    auto p=static_cast<unsigned*>(std::calloc(count?count*2:1,sizeof(unsigned)));
+    v[0]=reinterpret_cast<unsigned>(p);v[1]=v[2]=v[0]+count*8;
+}
+static unsigned* __fastcall replay_track(unsigned* out,void*){
+    out[0]=reinterpret_cast<unsigned>(std::calloc(8,sizeof(unsigned)));out[1]=0;return out;
+}
+static void __fastcall replay_assign(unsigned* dst,void*,unsigned* src){dst[0]=src[0];dst[1]=0;}
+static void __fastcall replay_words(unsigned* v,void*,unsigned count){
+    auto p=std::calloc(count?count:1,2);v[0]=reinterpret_cast<unsigned>(p);v[1]=v[2]=v[0]+count*2;
+}
+static SQInteger replay_load_file(HSQUIRRELVM vm){
+    const char* path;sq_getstring(vm,2,&path);SQInteger version;sq_getinteger(vm,3,&version);
+    unsigned object[9]={};
+    bool ok=reinterpret_cast<bool(__thiscall*)(void*,const char*,unsigned)>(retail+0x168c10)(object,path,unsigned(version));
+    if(loader_file){std::fclose(loader_file);loader_file=nullptr;}
+    sq_newtable(vm);NativeReplayVM::field(vm,"source","original568c10");
+    sq_pushstring(vm,"loaded",-1);sq_pushbool(vm,ok?SQTrue:SQFalse);sq_newslot(vm,-3,SQFalse);
+    sq_pushstring(vm,"tracks",-1);sq_newarray(vm,0);
+    auto entries=reinterpret_cast<unsigned*>(object[4]);
+    for(unsigned i=0;i<(object[5]-object[4])/8;++i){
+        auto track=reinterpret_cast<unsigned*>(entries[i*2]);
+        auto words=reinterpret_cast<unsigned short*>(track[4]);sq_newarray(vm,0);
+        for(unsigned j=0;j<track[0];++j){sq_pushinteger(vm,words[j]);sq_arrayappend(vm,-2);}
+        sq_arrayappend(vm,-2);std::free(words);std::free(track);
+    }
+    sq_newslot(vm,-3,SQFalse);std::free(entries);std::free(reinterpret_cast<void*>(object[1]));return 1;
+}
 static SQInteger load_missing(HSQUIRRELVM vm){
     const char* path;sq_getstring(vm,2,&path);auto function=retail+0x14cde0;unsigned result;
     __asm {
@@ -161,6 +191,8 @@ int main(int argc,char** argv){
         jump(0x42d650,reinterpret_cast<void*>(loader_resize));jump(0x42d6a0,reinterpret_cast<void*>(loader_destroy));
         jump(0x72ffe0,reinterpret_cast<void*>(loader_zalloc));jump(0x730000,reinterpret_cast<void*>(loader_zfree));
         jump(0x42de10,reinterpret_cast<void*>(replay_open));jump(0x42df30,reinterpret_cast<void*>(loader_read));
+        jump(0x439ad0,reinterpret_cast<void*>(replay_entries));jump(0x569e60,reinterpret_cast<void*>(replay_track));
+        jump(0x40f060,reinterpret_cast<void*>(replay_assign));jump(0x439860,reinterpret_cast<void*>(replay_words));
     }
     auto vm=sq_open(512);sq_setprintfunc(vm,diagnostic,diagnostic);sq_pushroottable(vm);sqstd_register_iolib(vm);sqstd_seterrorhandlers(vm);NativeReplayVM::register_api(vm);
     sq_pushstring(vm,"RetailDecodeTable",-1);sq_newclosure(vm,decode,0);sq_newslot(vm,-3,SQFalse);
@@ -170,6 +202,7 @@ int main(int argc,char** argv){
     sq_pushstring(vm,"RetailLoadFile",-1);sq_newclosure(vm,load_file,0);sq_newslot(vm,-3,SQFalse);
     sq_pushstring(vm,"RetailReadRequests",-1);sq_newclosure(vm,read_requests,0);sq_newslot(vm,-3,SQFalse);
     sq_pushstring(vm,"RetailReplayHeader",-1);sq_newclosure(vm,replay_header_file,0);sq_newslot(vm,-3,SQFalse);
+    sq_pushstring(vm,"RetailReplayLoad",-1);sq_newclosure(vm,replay_load_file,0);sq_newslot(vm,-3,SQFalse);
     const bool ok=SQ_SUCCEEDED(sqstd_dofile(vm,argv[3],SQTrue,SQTrue));
     if(ok){const char* value;if(SQ_FAILED(sq_getstring(vm,-1,&value)))return 3;std::fputs(value,stdout);}sq_close(vm);return ok?0:1;
 }

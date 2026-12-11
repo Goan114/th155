@@ -1,0 +1,86 @@
+{
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "scope": "Replay complete decoded metadata/tracks with damaged or missing checksum bytes; not arbitrary file corruption.",
+  "checklist": [
+    "Execute original metadata chain and original568c10 full track parsing core; establish exact mismatch.",
+    "Repair runtime inflater semantics; compare production executable, valid/suffix/negative controls and cold playback/return."
+  ],
+  "root_cause": "Native file_block required uncompress to return Z_OK. Original4715eb and568eaa ignore433060 return and consume already decoded initialized output.",
+  "production_change": "Use one Z_NO_FLUSH inflate call, as original433060, then release inflater and preserve declared output buffer.",
+  "original_execution": {
+    "metadata_header": "5692a0",
+    "metadata_inflate": "433060",
+    "metadata_reader": "54c680",
+    "track_loader": "568c10",
+    "track_inflate_call": "568eaa",
+    "parsing_branches_and_decompressor_unchanged": true,
+    "adapters": [
+      "File transport42de10/42df30 and read virtual call",
+      "Heap42d650/42d6a0 and CRT/zlib allocators",
+      "VM API functions",
+      "Track ownership/vector helpers439ad0/569e60/40f060/439860; zero-initialized PODs, no original shared_ptr or device lifetime acceptance"
+    ]
+  },
+  "validation": {
+    "complete_payload_cases": 6,
+    "before_native_header_full_load_successes": 1,
+    "after_native_header_full_load_successes": 6,
+    "missing_file_rejected": true,
+    "valid_suffix_negative_regression_cases": 7,
+    "stock_executable_exact": true,
+    "cold_native_frames": 2653,
+    "natural_flow_events_equal": 96,
+    "private_files_restored": true
+  },
+  "compiler": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 18.906999999991967,
+    "executables": {
+      "th155-input.exe": "14353edb54f057936f791e7e7596e7614519da323a525d7166dc7b41a0c356f3",
+      "th155-native.exe": "beee50366b43066fee68fae82fb5d4e336de4c43c921213d506616b94db34cae"
+    }
+  },
+  "verifier_audit": {
+    "game_candidates": 1,
+    "failed_game_candidates": 0,
+    "three_failure_threshold_reached": false
+  },
+  "limits": [
+    "Original track loader executes with zeroed new recorder and allocation/ownership adapters; existing recorder mutation and arbitrary failure rollback not proven.",
+    "Cold native browser/playback/return uses frozen physical input, fixed16ms clock and read-only observer; no actor/outcome writes or restored battle state.",
+    "No new full original-process playback, GPU, same-Present or pixel comparison.",
+    "Python replay_info remains a strict integrity diagnostic for corrupted streams; it is not the runtime compatibility implementation. Valid-stream suffix regression remains paired.",
+    "No arbitrary malformed typed metadata, truncated compressed body, odd byte lengths or file IO race acceptance."
+  ],
+  "commands": [
+    "cmd /c tools\\build_native_savedata_merge_oracle.cmd",
+    "python tools\\check_native_replay_integrity.py --output artifacts\\<new-case> --driver bin\\th155-input.exe",
+    "python tools\\check_native_replay_header_suffix.py --output artifacts\\<new-case>",
+    "python tools\\check_native_replay_header_natural.py --output artifacts\\<new-case> --checksum-errors",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ],
+  "proofs": {
+    "artifacts/replay-integrity-before/report.json": "9b23a782f1888727b1de2adc73b79ba9e49ac12dce77fca4291d5ff6a3cdb697",
+    "artifacts/replay-integrity-after/report.json": "f56e3f3a45cf66bff62cbc9f94319cf813e2b838ee947bb2a815e71529ef6832",
+    "artifacts/replay-integrity-production/report.json": "096d047f16d80411b101c37c00f7faf2c1799c52c26985cb4de02423b8f6db60",
+    "artifacts/replay-integrity-valid-regression/report.json": "d1f5429a4accd4b43584e2ab35f1a40fc7c89ed2fbd1b0f83f7bc821c55116cd",
+    "artifacts/replay-integrity-natural/report.json": "1cf3ccb2430d10fefa25d44accdf1b46f81b80c6d9c13f30e1d46795b691d590"
+  },
+  "source_hashes": {
+    "src/native_replay_vm.cpp": "0b45b2ea5e9717ba4db86bf497b064c54b2d77dad283930dd3dda029dc9d5c92",
+    "tests/native_savedata_merge_oracle.cpp": "cb3a3d65982c47f1520c5dfff8a3a3b1c67ea6252349d19254294d9ab2e284a9",
+    "tools/check_native_replay_integrity.py": "0660b61813e21c917b81f81a7d7c3d41061dc89840bcf30678498a57765f3c04",
+    "tools/check_native_replay_header_natural.py": "4e4da40df2ee33ed6b7fdac5594cb4fe11dbf20782886a5fff3a6ed716401ec0"
+  },
+  "footprint": {
+    "files": 46,
+    "bytes": 46550,
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

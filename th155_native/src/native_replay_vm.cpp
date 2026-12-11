@@ -105,9 +105,12 @@ uint32_t file_word(FILE* file) {
 Bytes file_block(FILE* file) {
     const uint32_t packed=file_word(file),size=file_word(file);Bytes input(packed),output(size);
     if(std::fread(input.data(),1,packed,file)!=packed)throw std::runtime_error("Truncated replay block");
-    uLongf length=size;
-    // Retail433060 does not require a valid stream to fill its output buffer.
-    if(uncompress(output.data(),&length,input.data(),packed)!=Z_OK)throw std::runtime_error("Invalid replay compression");
+    z_stream stream={};stream.next_in=input.data();stream.avail_in=packed;
+    stream.next_out=output.data();stream.avail_out=size;
+    if(inflateInit(&stream)!=Z_OK)throw std::runtime_error("Replay inflater failed");
+    // Retail4715eb/568eaa ignore433060's return: complete payloads survive
+    // bad/missing checksum bytes. Preserve the declared zero-filled buffer.
+    inflate(&stream,Z_NO_FLUSH);inflateEnd(&stream);
     return output;
 }
 void replay_header(HSQUIRRELVM vm,FILE* file,unsigned version) {

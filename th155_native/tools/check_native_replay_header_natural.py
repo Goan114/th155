@@ -18,6 +18,7 @@ def main():
     p.add_argument('--workspace',type=Path,default=ROOT/'sandbox/replay-worker')
     p.add_argument('--source',type=Path,default=ROOT/'artifacts/savedata-merge-final-natural')
     p.add_argument('--driver',type=Path,default=ROOT/'bin/th155-input.exe')
+    p.add_argument('--checksum-errors',action='store_true',help='Damage only each header/track checksum; preserve every decoded payload')
     a=p.parse_args();out=a.output.resolve();assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
     reference=json.loads((a.source/'report.json').read_text('utf8'));assert reference['passed']
     physical=a.source/'physical.bin';entry=a.source/'entry.nut';replay=a.source/'assets/replay/phase1.rep'
@@ -27,7 +28,22 @@ def main():
     raw=zlib.decompress(old[21:21+packed])+b'ignored-table-tail'
     compressed=zlib.compress(raw);header=struct.pack('<II',len(compressed),len(raw)+16)+compressed+b'ignored-section-tail'
     modified=old[:9]+struct.pack('<I',len(header))+header+old[13+section:]
-    assert read_tracks(old)==read_tracks(modified),'Metadata/physical tracks changed'
+    if a.checksum_errors:
+        modified=bytearray(old);offsets=[13];at=13+section
+        count=struct.unpack_from('<I',old,at)[0];at+=4
+        for _ in range(count):
+            offsets.append(at);at+=8+struct.unpack_from('<I',old,at)[0]
+        assert at==len(old)
+        for offset in offsets:
+            n=struct.unpack_from('<I',old,offset)[0];end=offset+8+n
+            packed=old[offset+8:end];raw=zlib.decompress(packed)
+            assert raw==zlib.decompress(packed[2:-4],-15)
+            modified[end-1]^=0xff
+        modified=bytes(modified)
+        assert [i for i,(x,y)in enumerate(zip(old,modified))if x!=y]==[offset+7+struct.unpack_from('<I',old,offset)[0]for offset in offsets]
+        payloads_preserved=True
+    else:payloads_preserved=read_tracks(old)==read_tracks(modified)
+    assert payloads_preserved,'Metadata/physical tracks changed'
     (out/'combined-header.rep').write_bytes(modified)
     bank=a.workspace.resolve()/'assets';mutable=[bank/n for n in PRIVATE]+[bank/'replay/phase1.rep']
     before={str(path.relative_to(bank)):path.read_bytes()if path.exists()else None for path in mutable}
@@ -56,7 +72,7 @@ def main():
     frames=reference['physical_frames'];packets=run.stdout.splitlines()
     checks=dict(process=run.returncode==0,no_VM_error=not re.search(r'AN ERROR HAS OCCURRED|CALLSTACK',text),
                 all_inputs_completed=packets==[f'REPLAY_STEP {i}'.encode()for i in range(1,frames+1)],
-                metadata_and_two_tracks_unchanged=read_tracks(old)==read_tracks(modified),
+                metadata_and_two_tracks_unchanged=payloads_preserved,
                 browser_entered=samples.get('BROWSER')==[['true','1']],
                 normal_playback_events_identical=all(samples[key]==reference['samples'][key]for key in compared),
                 returned_to_browser_or_title=any(row[1]=='true'or row[2]=='true'for row in samples.get('RETURN',[])),
@@ -69,6 +85,7 @@ def main():
                 driver_sha256=sha(a.driver),manifest_sha256=sha(a.assets/'manifest.json'),observer_sha256=sha(entry),
                 physical_sha256=sha(physical),source_replay_sha256=sha(replay),modified_replay_sha256=sha(out/'combined-header.rep'),
                 source_report_sha256=sha(a.source/'report.json'),verifier_sha256=sha(Path(__file__)),
+                checksum_errors=a.checksum_errors,
                 full_resource_banks_copied=0,frame_images=0)
     (out/'report.json').write_bytes((json.dumps(report,indent=2)+'\n').encode('utf8'))
     print(json.dumps(dict(passed=report['passed'],checks=checks,frames=frames,event_rows_compared=report['event_rows_compared'])))

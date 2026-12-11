@@ -628,3 +628,22 @@ cmd /c tools\build_retail_input_focus.cmd
 python tools\check_native_savedata_integrity.py --output artifacts\<new-case> --driver bin\th155-input.exe
 python tools\check_native_savedata_boot.py --output artifacts\<new-case>
 ```
+
+2026-12-11 录像校验尾部兼容阶段2/2（100%），见
+`evidence/native_replay_integrity_20261211.json`。原版4715eb元数据链以及
+568c10轨迹读取在568eaa忽略433060返回值；完整数据已解出时，损坏或缺少
+校验字节不影响其加载。原生file_block此前因uncompress非Z_OK而拒绝，现按
+原版单次Z_NO_FLUSH解压，保留声明长度的初始化输出。六例正常/头校验坏或短/
+轨迹校验坏或短/两者皆坏，由1/6变6/6；缺失文件仍拒绝，已有七例合法尾部及
+签名/版本负例回归通过。原版完整轨迹解析函数本体执行，文件/堆/VM及轨迹
+所有权、vector分配使用适配器，没有宣称原版shared_ptr生命周期等价。
+生产EXE同例通过，修改既有小录像的三个校验尾字节后，正常冷启动进入录像菜单、
+播放及返回2653更新通过，96流程事件与未损坏基准完全相同，worker恢复。
+Python replay_info保留严格校验作为诊断工具；损坏流兼容以C++运行时配对为准。
+没有原版新进程/GPU/像素对照，任意损坏主体、奇数轨迹长度、旧录制器失败后
+状态等仍需独立证据，不能由本项推及。没有资源库或逐帧图像复制。
+
+```powershell
+python tools\check_native_replay_integrity.py --output artifacts\<new-case> --driver bin\th155-input.exe
+python tools\check_native_replay_header_natural.py --output artifacts\<new-case> --checksum-errors
+```
