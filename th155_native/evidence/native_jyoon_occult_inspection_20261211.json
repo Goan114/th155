@@ -37,7 +37,7 @@
   "limits": [
     "Controller attempts are not game repair candidates.",
     "The private fixture changes only character.jyoon; this is not natural-unlock acceptance.",
-    "The B3 attempt records the native outcome; its original path has not yet been paired, so it is not evidence that the original cannot teleport via that button under other conditions."
+    "At the time of this inspection the B3 attempt lacked an original pair. Later native_jyoon_b3_priority_20261211.json accepted that selected context; it does not establish universal B3 behavior."
   ],
   "inventory": {
     "files": 137,
@@ -45,5 +45,10 @@
     "full_resource_copies": 0,
     "frame_images": 0
   },
-  "pending_B3_original_comparison": true
+  "pending_B3_original_comparison": false,
+  "follow_up": {
+    "evidence": "evidence\\native_jyoon_b3_priority_20261211.json",
+    "sha256": "1b037e9015bdd107a6a77656a072f983fec009819cb4ba2ed0facfdd7ab9d390",
+    "status": "Selected B3 ground context paired; preserve historical failed active-teleport objective."
+  }
 }

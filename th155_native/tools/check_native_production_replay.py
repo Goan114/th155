@@ -66,6 +66,7 @@ def main():
     parser.add_argument('--original-completion',type=Path,help='Pinned original replay/trace/terminal evidence;default requires actual EOF.')
     parser.add_argument('--mamizou-trace',action='store_true',help='Read-only callback candidate scouting; not branch acceptance.')
     parser.add_argument('--futo-trace',action='store_true',help='Read-only occult-ball hit and camera observations.')
+    parser.add_argument('--jyoon-trace',action='store_true',help='Read-only owner and Shion child observations.')
     parser.add_argument('--behavior-trace',action='store_true',help='Emit read-only semantic state keyed by actual device cursor.')
     parser.add_argument('--team-trace',action='store_true',help='Also observe typed life/regain/MP/OP/SP/maxima; requires --behavior-trace.')
     parser.add_argument('--team-detail-trace',action='store_true',help='Include team stop counters, combo, slave ban and spell state; implies --team-trace.')
@@ -251,6 +252,10 @@ if(REPLAY_SCRIPT_STATE_AUDIT && !("NativeScriptStateAudit"in getroottable()))thr
         observation+=FUTO_SCRIPT
         (args.output/'futo-helper.py').write_bytes((ROOT/'tools/native_futo_replay_trace.py').read_bytes())
     observation=b'::REPLAY_SCRIPT_STATE_AUDIT <- '+str(args.script_state_audit).lower().encode()+b';\n'+observation
+    if args.jyoon_trace:
+        from native_jyoon_replay_trace import SCRIPT as JYOON_SCRIPT
+        observation+=JYOON_SCRIPT
+        (args.output/'jyoon-helper.py').write_bytes((ROOT/'tools/native_jyoon_replay_trace.py').read_bytes())
     entry = clock+(args.assets/'battle_host.nut').read_bytes()+observation
     (bank/'battle_host.nut').write_bytes(entry)
     (args.output/'entry.nut').write_bytes(entry)
@@ -313,6 +318,11 @@ if(REPLAY_SCRIPT_STATE_AUDIT && !("NativeScriptStateAudit"in getroottable()))thr
         report['mamizou_trace']=collect_mamizou(args.output,text)
         report['mamizou_helper_sha256']=sha(args.output/'mamizou-helper.py')
         report['passed']=report['passed']and report['mamizou_trace']['rows']>0
+    if args.jyoon_trace:
+        from native_jyoon_replay_trace import collect as collect_jyoon
+        report['jyoon_trace']=collect_jyoon(args.output,text)
+        report['jyoon_helper_sha256']=sha(args.output/'jyoon-helper.py')
+        report['passed']=report['passed']and report['jyoon_trace']['rows']>0
     if args.futo_trace:
         from native_futo_replay_trace import collect as collect_futo
         report['futo_trace']=collect_futo(args.output,text)

@@ -18,6 +18,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);p.add_argument('--timeout',type=int,default=150)
     p.add_argument('--observe-motion',type=int,action='append',default=[])
     p.add_argument('--observe-camera',action='store_true',help='Read camera shake with the sampled battle state.')
+    p.add_argument('--observe-jyoon',action='store_true',help='Read actual master owner and Shion child, including after partner changes.')
     p.add_argument('--allow-single-track',action='store_true',help='Owned one-track browser boundary case; not a valid two-player replay claim.')
     p.add_argument('--sample-phase',type=int,choices=range(6),default=2);a=p.parse_args()
     a.output.mkdir();g=None;samples=[];actions=[];phases=[];errors=[];began=time.monotonic()
@@ -64,6 +65,18 @@ def main():
             actor=dict(motion=motion,take=take,x=x,y=y,hurt=(hi-lo)//8,flagState=flag)
             master_kind,master_obj=g.pair(t[b'master']);master=g.instance_fields(master_kind,master_obj)
             actor['role']='master'if obj==master_obj else'slave'
+            if a.observe_jyoon and b'shion_act'in master:
+                owner=g.pair(master_obj+0x1c)[1];owner_ctrl=g.pair(owner+0x3c)[0]
+                owner_motion,owner_take=g.pair(owner_ctrl+0x1c)
+                detail=dict(active=scalar(g,master[b'shion_act']),banned=scalar(g,master[b'shion_ban']),
+                    owner_motion=owner_motion,owner_take=owner_take,current_role=actor['role'],child=None)
+                ck,co=g.pair(master[b'shion'])
+                if ck==0x08010000:ck,co=g.pair(co+0xc)
+                if ck!=0x01000001:
+                    cf=g.instance_fields(ck,co);cn=g.pair(co+0x1c)[1];cc=g.pair(cn+0x3c)[0]
+                    cm,ct=g.pair(cc+0x1c);cx,cy=struct.unpack('<2f',g.read(cn+0xc,8))
+                    detail['child']=dict(motion=cm,take=ct,x=cx,y=cy,life=scalar(g,cf[b'life']),count=scalar(g,cf[b'count']))
+                actor['jyoon']=detail
             if b'chant'in master:
                 for key in [b'chant',b'sub_chant']:actor['master_'+key.decode()]=scalar(g,master[key])
             for k in [b'chant',b'raccoon',b'revive',b'invin',b'invinObject',b'invinGrab',b'centerStop',b'hitResult',b'hitStopTime',b'damageStopTime']:

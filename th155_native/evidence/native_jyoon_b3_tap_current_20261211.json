@@ -1,0 +1,63 @@
+{
+  "scope": "Current production replay with a one-update B3 tap during Jyoon occult; extended observation after partner change.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Cold native/GPU/unobserved-control playback and referenced owner/child trace",
+    "Same input original natural playback, sampled actor/owner/child pairing and return"
+  ],
+  "original_updates": 1454,
+  "actor_pairs": 486,
+  "owner_pairs": 243,
+  "child_pairs": 243,
+  "differences": [],
+  "input_recipe": "Replace side1 word818 by128 (B3); retain subsequent original A+B words819..823 and every other input. This is a labeled derived replay.",
+  "original_polling_errors": [
+    "ValueError('unexpected reaction field type 0x1000001')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')"
+  ],
+  "missing_periodic_counts": [],
+  "historical_B3_context": "Existing native_jyoon_b3_priority_20261211.json already accepted the sustained B3 case. Corrected the older stale pending flag instead of treating it as unfinished.",
+  "proofs": {
+    "artifacts\\jyoon-b3-current\\report.json": "03a6e1409cc9a356025d0ac5f9b35fa89d994a9c8e96cdacb8c36c52237fae7e",
+    "artifacts\\jyoon-b3-current-gpu\\report.json": "a0049475de181efcd83272465845ca0226f46af43d5fbf94a15ee069cd843af1",
+    "artifacts\\jyoon-b3-unobserved\\report.json": "047aeb1c80acefd61a382790abf37818a73c79465459d24039a94f07c3c8e677",
+    "artifacts\\jyoon-b3-current\\qualification-control.json": "e3840d29b4dc3738fd02a007f36b206a5dd6a70a8fe34d2919d565421393d66a",
+    "artifacts\\jyoon-b3-tap-original\\plan.json": "f23b621f094cc174e0f9dc16b8cb04ec0ca524e4b9f271557406a908c8842615",
+    "artifacts\\jyoon-b3-tap-original\\reference\\report.json": "5c6ada2f7c22c5f18ccd61fb493ab1a5fdfea6bc7160ffd05d07d3ee5dd8fea8",
+    "artifacts\\jyoon-b3-tap-original\\reference\\samples.jsonl": "0de457bf3d839607f5c765de28b729fc38034052169b5720eed379d1634aed18",
+    "artifacts\\jyoon-b3-input\\plan.json": "678baf4eccab598fc6a0b4c185a38dbe406208fda68a8a0171d99a0cc454de55"
+  },
+  "sources": {
+    "tools/native_jyoon_replay_trace.py": "7425669afdfd65eeb9775cbcd3334a43140066deee8b8542adb17ed999161ecc",
+    "tools/qualify_native_jyoon_tap.py": "d0c211bc5b6e3d86b30de813fbb0eb276ea4b07195d3c338107bbb9b9c1735a5",
+    "tools/check_native_production_replay.py": "1e6d8c7f6b362cff2aaaad2f86291bd7825ef3ca741ff128ebceb2ee5a80c459",
+    "tools/observe_retail_spellA_replay.py": "927ddf0d2718bf8aa42bd25b4ff62bad38ccdfafef82d20eac1ce11c552ab32c"
+  },
+  "executables": {
+    "th155-input.exe": "e194bd04bb3de7ecf26dc65772bace8abdbe2ba90bd93f6bdd2d90d9fbda1675",
+    "th155-native.exe": "f49bc4ac3e19bcf2c27d107cb5ae3244001b5432fa445e4fd63302fb4efc595f"
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "production_game_code_changed": false,
+  "game_repair_candidates": 0,
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "limits": [
+    "Original states are polled; current capture pairs sampled transitions, not every original update.",
+    "One B3 tap replaces the first word of an existing A+B hold; subsequent source inputs remain unchanged.",
+    "Only selected actor fields and the referenced Shion child are compared; other emitted objects and full character equivalence are unproven."
+  ],
+  "artifact_inventory": {
+    "files": 81,
+    "logical_bytes": 6283284,
+    "whole_resource_copies": 0,
+    "frame_images": 0
+  }
+}

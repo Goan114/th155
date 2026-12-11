@@ -1804,3 +1804,31 @@ python tools/qualify_native_replay_boundary.py --native artifacts/replay-boundar
 cmd /c tools\build_native_replay_slot_oracle.cmd
 build/native/replay-slot-oracle.exe D:/Touhou-project/Game/th155-1.21b/th155.exe
 ```
+
+
+## 当前版女苑：单更新换人输入后的延长观察
+
+`native_jyoon_b3_tap_current_20261211.json` 两步验收2/2：当前生产版、GPU以及
+不装女苑观察器的对照均自然播放1454更新并返回；原版同输入也完整播放并返回。
+486个人物采样、243个女苑主人状态和243个紫苑引用对象状态零差异，坐标恢复为
+binary32后相同。原版243个预定周期采样无缺口；读取期间的五次临时类型/实例
+错误保留在报告中，没有把这些失败当成游戏差异或省略不报。
+
+输入明确标记为派生：仅把原有录像P1第818个输入字改为B3(128)，后续819..823
+仍保留A+B，其他所有输入及压缩元数据不变。原生计数821换为搭档，女苑3910、
+紫苑5009；当前原版配对的是采样时刻，精确821首次转移仍引用历史完整配对。
+不同于原来848更新持续B3用例，这次延长观察至1454并包含单更新按键；不应
+由此声称全部按键组合、全部紫苑发射物或整个人物完成。
+
+旧检查记录仍标B3待配对，但同日后续已有 `native_jyoon_b3_priority_20261211.json`
+及完整证据。已验证其引用哈希并纠正旧pending标记；历史失败控制报告保留。
+新增 --jyoon-trace 和原版 --observe-jyoon 都只读实际主人/子对象，无状态替换，
+不装观察器的完整四演员和队伍轨迹与装观察器时逐字相同。游戏源码、EXE与资源
+未改，因此无需重复全源编译。构建组合仍是5252850对应的原编译器x86生产版。
+
+```powershell
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture artifacts/jyoon-occult-fixture/profile --replay artifacts/jyoon-b3-input/derived.rep --jyoon-trace --behavior-trace --team-trace --original-terminal --output artifacts/NEW-jyoon-b3-tap
+# GPU用bin/th155-native.exe并加--gpu；对照去掉--jyoon-trace。
+# 原版只读挂载与冻结工具：artifacts/jyoon-b3-tap-original/plan.json、run.sh。
+python tools/qualify_native_jyoon_tap.py --native artifacts/jyoon-b3-current --gpu artifacts/jyoon-b3-current-gpu --control artifacts/jyoon-b3-unobserved --original artifacts/jyoon-b3-tap-original/reference --replay artifacts/jyoon-b3-input/derived.rep --output artifacts/NEW-jyoon-b3-pair.json
+```
