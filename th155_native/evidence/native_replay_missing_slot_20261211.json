@@ -1,0 +1,76 @@
+{
+  "passed": true,
+  "scope": "Restore original no-op BeginPlay for missing tracks, demonstrated through one-track natural browser playback.",
+  "stage": {
+    "completed": 2,
+    "total": 2,
+    "percentage": 100
+  },
+  "problem": "A valid-header one-track file loaded successfully, then the browser requested slots0 and1. Native vector.at(1) raised invalid vector<T> subscript and terminated the scene; retail ignored missing slot1 and played slot0.",
+  "original_contract": {
+    "entry": "0x569560",
+    "count_vector_offsets": [
+      "0x10",
+      "0x14"
+    ],
+    "slot_compare": "unsigned slot >= (end-begin)/8 returns without dereference",
+    "mapped_component_cases": 9,
+    "function_hooks": false
+  },
+  "fix": {
+    "source": "src/native_replay_vm.cpp",
+    "method": "begin_play",
+    "behavior": "Return without work when size_t(slot)>=loaded tracks.size(); use existing valid-slot logic otherwise.",
+    "normal_frame_loop_changed": false
+  },
+  "original_natural_updates": 972,
+  "original_actor_pairs": 324,
+  "original_actor_differences": [],
+  "native_GPU_cases": [
+    "valid two-track",
+    "one-track",
+    "truncated body",
+    "header only"
+  ],
+  "native_GPU_cases_passed": 4,
+  "native_GPU_states_equal": true,
+  "proofs": {
+    "artifacts\\replay-boundary-current\\report.json": "1aa5b0be4ba6c90d8be0dba759276106aa328cb4e27c62489e618c5d218ee0e7",
+    "artifacts\\replay-boundary-fixed\\report.json": "46021ee05334c1d89f2d4ecf72b6bcec38f382ba7f47b9aeb840751764ed02e2",
+    "artifacts\\replay-boundary-fixed-gpu\\report.json": "7eabd2f4e3ae17a23f3b90fd7644d0d25e6ba6e2d3077f5bf96d9dd012cce63b",
+    "artifacts\\replay-boundary-fixed\\qualification-final.json": "786132d50f2a14af0ab15150f8dda6a1f8b1521a5a9990b56b5308c7ec82eef3",
+    "artifacts\\replay-boundary-fixed\\build-report.json": "21ff2a846127bb5064371d6630ea915a1c31a5002b91579ffeda0583acec5f3e",
+    "artifacts\\replay-boundary-fixed\\oracle.stdout": "4da1ea25fcd606c3b542a4981b1c1220f8fedfa4dfd61d8a4481432a16b4ee88",
+    "artifacts\\replay-one-track-original\\plan.json": "f07296f03f90549b677e50b7dd4249d1d9602eaf9c65a0aaf828d1c019037c43",
+    "artifacts\\replay-one-track-original\\reference\\report.json": "87510d15fe7528b69f854eeb876bba150fd8af6fe02df8b7f866ecd967217802",
+    "artifacts\\replay-one-track-original\\reference\\samples.jsonl": "aaa4c9072f8cae268ab6da72cb2a2fe485f88865822eb95eebe0587d734c0087"
+  },
+  "source_hashes": {
+    "src/native_replay_vm.cpp": "26611b26a0f51857804a873b34a3dd52c7f854c27392160de31bba396e55c3b2",
+    "tools/check_native_replay_boundary.py": "8465cac90e63ce391c5e4bad37a7b0d2c8b6264a26deb210fb200c66dc7bf166",
+    "tools/qualify_native_replay_boundary.py": "22541ef432ed7a91044d2658b5855df17fdf0a6d7e099b1ad1ea55418f5dd6fb",
+    "tools/observe_retail_spellA_replay.py": "939ee9e7574bc6f785d17164627ea4b51940f2e554c00a8646848eab2c97f738",
+    "tests/native_replay_slot_oracle.cpp": "86454639757ba26f0ab85a2448efab7b79a568b41e32ede3797e86d3f0728147"
+  },
+  "executables": {
+    "th155-input.exe": "e194bd04bb3de7ecf26dc65772bace8abdbe2ba90bd93f6bdd2d90d9fbda1675",
+    "th155-native.exe": "f49bc4ac3e19bcf2c27d107cb5ae3244001b5432fa445e4fd63302fb4efc595f"
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "toolchain": "VS2015 Update3 190024210 x86; /fp:strict, existing EPA fast exception unchanged",
+  "failed_game_fix_candidates": 0,
+  "successful_game_fix_candidates": 1,
+  "same_Present": false,
+  "pixels": false,
+  "limits": [
+    "Only the one-track file has a new original natural comparison; header-only/truncation rejection are native/GPU regressions.",
+    "Missing-slot SDK component is isolated and does not replace natural browser acceptance.",
+    "No exhaustive malformed parser, hardware or rendering equivalence is claimed."
+  ],
+  "artifact_inventory": {
+    "files": 80,
+    "logical_bytes": 3244923,
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

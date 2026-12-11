@@ -246,7 +246,11 @@ SQInteger load(HSQUIRRELVM vm) {
     }catch(const std::exception&){if(file)std::fclose(file);sq_settop(vm,top);sq_pushnull(vm);return 1;}
 }
 SQInteger begin_play(HSQUIRRELVM vm) {
-    try {auto& r=recorder(vm);SQInteger slot;sq_getinteger(vm,3,&slot);auto& track=r.tracks.at(size_t(slot));
+    try {auto& r=recorder(vm);SQInteger slot;sq_getinteger(vm,3,&slot);
+        // Retail569560 ignores slots absent from the loaded track vector.
+        // The browser still requests both player slots for a one-track file.
+        if(size_t(slot)>=r.tracks.size())return 0;
+        auto& track=r.tracks[size_t(slot)];
         track.playing=true;track.recording=false;track.cursor=track.active=0;
         if(size_t(slot)<r.devices.size() && r.devices[slot]){
             auto device=r.devices[slot];device->clear();device->replay_record=nullptr;

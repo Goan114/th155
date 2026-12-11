@@ -1759,3 +1759,30 @@ python tools/check_native_production_replay.py --assets build/prepared-resources
 # 原版隔离启动、只读挂载和冻结观察器保存在 artifacts/futo-occult-hit-original-null-fixed/。
 python tools/qualify_native_futo_occult_hit.py --native artifacts/futo-occult-hit-nine-stable-native --gpu artifacts/futo-occult-hit-nine-stable-gpu --control artifacts/futo-occult-hit-nine-unobserved --original artifacts/futo-occult-hit-original-null-fixed/reference --replay artifacts/futo-occult-hit-nine-stable-input/derived.rep --output artifacts/NEW-futo-hit-pair.json
 ```
+
+## 单轨道录像：缺失槽位不应中断播放
+
+`native_replay_missing_slot_20261211.json` 记录本项2/2通过。拥有合法头部和一条
+输入轨道的文件被原版接受，完整播放972更新并返回菜单；它不应被笼统归为
+必须拒绝的损坏录像。重建版此前同一文件在进入对战时请求BeginPlay(1)，因
+vector.at越界而中断。原版569560以无符号槽位与轨道数比较，缺失槽位直接返回。
+现在begin_play采用同一处理；有效槽位的计数、输入更新及文件解码不变。
+
+修复使用VS2015U3 190024210/x86重编译，保留/fp:strict及既有EPA例外。普通双轨、
+单轨、截断主体、仅含头部四例在无窗口和GPU均完成预期流程，逐状态一致。
+单轨有324个人物采样与原版配对，生命/SP/动作/take相同，坐标恢复为binary32后
+相同。另有独立映射原版569560的9例缺槽位检查，未挂钩、未调用文件解析或输入
+回调；该组件不能替代自然播放验收。完整源构建报告冻结于本轮证据目录。
+
+本次只新增一条启动时的槽位检查，不改正常每帧路径。没有扩大为所有损坏格式、
+原版混音、同一Present或像素一致验收。原版观察器--allow-single-track仅放宽
+试验的输入清单前置条件；没有改变游戏的加载或执行结果。
+
+```powershell
+cmd /c tools\build_delivery.cmd --jobs 4
+cmd /c tools\build_native_replay_slot_oracle.cmd
+build/native/replay-slot-oracle.exe D:/Touhou-project/Game/th155-1.21b/th155.exe
+python tools/check_native_replay_boundary.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/local-sequence-cold-mamizou/assets/replay/phase1.rep --physical artifacts/audio-lifecycle-current/cold-mamizou/physical.bin --output artifacts/NEW-replay-boundary
+# GPU用 bin/th155-native.exe --gpu；原版启动方案在 artifacts/replay-one-track-original/。
+python tools/qualify_native_replay_boundary.py --native artifacts/replay-boundary-fixed --gpu artifacts/replay-boundary-fixed-gpu --original artifacts/replay-one-track-original/reference --oracle artifacts/replay-boundary-fixed/oracle.stdout --before artifacts/replay-boundary-current --output artifacts/NEW-replay-boundary-result.json
+```

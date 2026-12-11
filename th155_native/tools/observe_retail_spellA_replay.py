@@ -18,6 +18,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);p.add_argument('--timeout',type=int,default=150)
     p.add_argument('--observe-motion',type=int,action='append',default=[])
     p.add_argument('--observe-camera',action='store_true',help='Read camera shake with the sampled battle state.')
+    p.add_argument('--allow-single-track',action='store_true',help='Owned one-track browser boundary case; not a valid two-player replay claim.')
     p.add_argument('--sample-phase',type=int,choices=range(6),default=2);a=p.parse_args()
     a.output.mkdir();g=None;samples=[];actions=[];phases=[];errors=[];began=time.monotonic()
     report=dict(passed=False,scope=__doc__,VM_calls=0,process_writes=0,injection=False,same_Present=False,pixels=False,actions=actions,phases=phases)
@@ -109,7 +110,7 @@ def main():
     try:
         report['initial_files']={n:sha(Path('/game',n))for n in ['th155.exe','th155.pak','th155b.pak','system.dat','score.dat','config.ini','replay/phase1.rep']};save()
         metadata,tracks=read_tracks(Path('/game/replay/phase1.rep').read_bytes())
-        assert len(tracks)==2 and len(tracks[0])==len(tracks[1])>0
+        assert (len(tracks)==2 and len(tracks[0])==len(tracks[1])>0)or(a.allow_single_track and len(tracks)==1 and len(tracks[0])>0)
         report['expected_replay_updates']=len(tracks[0])
         report['sample_count_phase']=a.sample_phase
         def attach():
