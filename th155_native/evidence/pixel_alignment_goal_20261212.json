@@ -9,12 +9,12 @@
   "stages": {
     "shrine_scene": {
       "total": 4,
-      "passed": 0,
+      "passed": 3,
       "criteria": [
         "background",
-        "HUD",
+        "combat_HUD",
         "both_idle_fighters",
-        "unmasked_full_RGBA_frame"
+        "unmasked_full_RGBA_frame_including_FPS"
       ],
       "completed_repairs": [
         "timer_draw_route",
@@ -22,7 +22,9 @@
         "matching_bloom_shader_pair"
       ],
       "latest_report": "artifacts/idle-hud-pipeline-fix01/report.json",
-      "pixel_acceptance": false
+      "pixel_acceptance": false,
+      "scope": "This one neutral same-count sample on the matched Wine/Mesa backend.",
+      "software_report": "artifacts/idle-lazy-textures02-mesa/report.json"
     },
     "round_1": {
       "total": 3,

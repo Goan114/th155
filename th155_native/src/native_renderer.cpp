@@ -101,7 +101,10 @@ struct Layer {unsigned texture;float values[10];unsigned color,blend;float skew[
 struct Batch {unsigned first,count,texture;};
 struct Mesh {float matrix[16],local[16];Com<ID3D11Buffer> vertices,indices;std::vector<Batch> batches;};
 struct StageInstance {unsigned asset;bool additive;float world[16];std::map<unsigned,unsigned> materials;std::vector<unsigned> meshOrder;std::map<unsigned,std::array<float,16>> animated;};
-struct Texture {unsigned width,height;DXGI_FORMAT format;bool opaqueClient;Com<ID3D11ShaderResourceView> view;};
+struct Texture {
+    unsigned width,height;DXGI_FORMAT format;bool opaqueClient;Com<ID3D11ShaderResourceView> view;
+    std::string package;long packageOffset=0;unsigned packageBytes=0;
+};
 struct Target {Com<ID3D11Texture2D> texture;Com<ID3D11ShaderResourceView> view;Com<ID3D11RenderTargetView> output;};
 struct DrawConstants {float matrix[16],color[4],options[4],uiGradient[4],uiOrigin[4];};
 struct PostConstants {float parameters[4],weights[8],stride[4];};
@@ -452,20 +455,15 @@ struct NativeRenderer::Impl {
             texture.width=input.number();texture.height=input.number();
             const auto format=DXGI_FORMAT(input.number());
             texture.format=format;
-            std::vector<unsigned char> pixels(input.number());input.read(pixels.data(),pixels.size());
+            texture.package=path;texture.packageBytes=input.number();texture.packageOffset=std::ftell(input.file);
+            std::vector<unsigned char> pixels(texture.packageBytes);input.read(pixels.data(),pixels.size());
             texture.opaqueClient=texture.width==1280 && texture.height==720 &&
                 (format==DXGI_FORMAT_R8G8B8A8_UNORM || format==DXGI_FORMAT_B8G8R8A8_UNORM);
             if(texture.opaqueClient) {
                 for(size_t i=3;i<pixels.size();i+=4)if(pixels[i]!=255){texture.opaqueClient=false;break;}
             }
-            D3D11_TEXTURE2D_DESC desc={};desc.Width=texture.width;desc.Height=texture.height;
-            desc.MipLevels=desc.ArraySize=desc.SampleDesc.Count=1;desc.Format=format;
-            desc.Usage=D3D11_USAGE_IMMUTABLE;desc.BindFlags=D3D11_BIND_SHADER_RESOURCE;
-            const bool compressed=format==DXGI_FORMAT_BC1_UNORM || format==DXGI_FORMAT_BC3_UNORM;
-            const unsigned pitch=compressed?((texture.width+3)/4)*(format==DXGI_FORMAT_BC1_UNORM?8:16):texture.width*(format==DXGI_FORMAT_B5G5R5A1_UNORM?2:4);
-            D3D11_SUBRESOURCE_DATA data={pixels.data(),pitch,0};Com<ID3D11Texture2D> resource;
-            check(device->CreateTexture2D(&desc,&data,&resource.p),"Upload native texture");
-            check(device->CreateShaderResourceView(resource.p,nullptr,&texture.view.p),"Create native texture view");
+            // Keep immutable package offsets. Upload only textures actually bound
+            // by a draw; eager upload of every stage exhausts x86 software GPUs.
         }
         unsigned count=input.number();
         for(unsigned i=0;i<count;++i) {
@@ -493,6 +491,21 @@ struct NativeRenderer::Impl {
             for(auto& batch:mesh.batches)if(batch.texture!=~0u)batch.texture+=firstTexture;
         }
         if(std::fgetc(input.file)!=EOF)throw std::runtime_error("Trailing native graphics data");
+    }
+    ID3D11ShaderResourceView* texture_view(unsigned index) {
+        auto& texture=textures.at(index);if(texture.view.p)return texture.view.p;
+        Reader input(texture.package);
+        if(std::fseek(input.file,texture.packageOffset,SEEK_SET))throw std::runtime_error("Cannot seek prepared texture");
+        std::vector<unsigned char> pixels(texture.packageBytes);input.read(pixels.data(),pixels.size());
+        D3D11_TEXTURE2D_DESC desc={};desc.Width=texture.width;desc.Height=texture.height;
+        desc.MipLevels=desc.ArraySize=desc.SampleDesc.Count=1;desc.Format=texture.format;
+        desc.Usage=D3D11_USAGE_IMMUTABLE;desc.BindFlags=D3D11_BIND_SHADER_RESOURCE;
+        const bool compressed=texture.format==DXGI_FORMAT_BC1_UNORM || texture.format==DXGI_FORMAT_BC3_UNORM;
+        const unsigned pitch=compressed?((texture.width+3)/4)*(texture.format==DXGI_FORMAT_BC1_UNORM?8:16):texture.width*(texture.format==DXGI_FORMAT_B5G5R5A1_UNORM?2:4);
+        D3D11_SUBRESOURCE_DATA data={pixels.data(),pitch,0};Com<ID3D11Texture2D> resource;
+        check(device->CreateTexture2D(&desc,&data,&resource.p),"Upload native texture");
+        check(device->CreateShaderResourceView(resource.p,nullptr,&texture.view.p),"Create native texture view");
+        return texture.view.p;
     }
     void load_effects(const std::string& path) {
         Reader input(path);char magic[8];input.read(magic,8);
@@ -581,10 +594,10 @@ struct NativeRenderer::Impl {
         context->VSSetShader(untexturedPoint?untexturedPointVS.p:circle?circleVS.p:point?(animated?animatedPointVS.p:pointVS.p):polar==2?worldRingVS.p:effectVS.p,nullptr,0);
         context->PSSetShader(untexturedPoint?(blending==6?untexturedScreenPointPS.p:untexturedPointPS.p):cartesian?cartesianRingPS.p:circle?spritePS.p:point?(animated?animatedPointPS.p:pointPS.p):polar?polarRingPS.p:effectPS.p,nullptr,0);
         context->PSSetSamplers(0,1,&sampler[0].p);
-        ID3D11ShaderResourceView* view=mode==2 || texture==~0u?nullptr:textures.at(texture).view.p;context->PSSetShaderResources(0,1,&view);
+        ID3D11ShaderResourceView* view=mode==2 || texture==~0u?nullptr:texture_view(texture);context->PSSetShaderResources(0,1,&view);
         if(cartesian){ID3D11ShaderResourceView* auxiliary[2]={nullptr,nullptr};
-            if(maskedMaterial){if(maskedMaterial->secondary!=~0u)auxiliary[0]=textures.at(maskedMaterial->secondary).view.p;
-                if(maskedMaterial->tertiary!=~0u)auxiliary[1]=textures.at(maskedMaterial->tertiary).view.p;}
+            if(maskedMaterial){if(maskedMaterial->secondary!=~0u)auxiliary[0]=texture_view(maskedMaterial->secondary);
+                if(maskedMaterial->tertiary!=~0u)auxiliary[1]=texture_view(maskedMaterial->tertiary);}
             context->PSSetShaderResources(1,2,auxiliary);
             ID3D11SamplerState* samples[2]={sampler[0].p,sampler[0].p};context->PSSetSamplers(1,2,samples);}
         context->OMSetBlendState(explicitBlend?explicitBlend:blending==6?screenBlend.p:blend[blending==1?0:blending==3?2:1].p,nullptr,0xffffffff);
@@ -608,7 +621,7 @@ struct NativeRenderer::Impl {
         context->OMSetRenderTargets(0,nullptr,nullptr);
         context->CopySubresourceRegion(previous.texture.p,0,box.left,box.top,0,frame.texture.p,0,&box);
         select(frame,1280,720,true);context->PSSetShaderResources(1,1,&previous.view.p);
-        context->PSSetShaderResources(0,1,&textures.at(texture).view.p);
+        ID3D11ShaderResourceView* view=texture_view(texture);context->PSSetShaderResources(0,1,&view);
         context->IASetInputLayout(layout.p);context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
         unsigned stride=sizeof(Vertex),offset=0;context->IASetVertexBuffers(0,1,&quad.p,&stride,&offset);
         context->VSSetShader(spriteVS.p,nullptr,0);context->PSSetShader(menuParticlePS.p,nullptr,0);context->OMSetBlendState(nullptr,nullptr,0xffffffff);
@@ -745,7 +758,7 @@ struct NativeRenderer::Impl {
         context->IASetIndexBuffer(mesh.indices.p,DXGI_FORMAT_R16_UINT,0);
         for(const auto& batch:mesh.batches) {
             const auto texture=material==~0u?batch.texture:material;
-            ID3D11ShaderResourceView* view=texture==~0u?nullptr:textures.at(texture).view.p;
+            ID3D11ShaderResourceView* view=texture==~0u?nullptr:texture_view(texture);
             context->PSSetShaderResources(0,1,&view);context->DrawIndexed(batch.count,batch.first,0);
             ++stageStats.mesh_draw_calls;
             if(material!=~0u)++stageStats.dynamic_material_draw_calls;
@@ -972,7 +985,7 @@ struct NativeRenderer::Impl {
             context->PSSetConstantBuffers(0,1,&drawBuffer.p);
             const unsigned strideBytes=sizeof(Vertex),offset=0;context->IASetVertexBuffers(0,1,&quad.p,&strideBytes,&offset);
             context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-            context->PSSetShaderResources(0,1,&image.view.p);context->PSSetShader(explicitPS,nullptr,0);
+            ID3D11ShaderResourceView* view=texture_view(texture);context->PSSetShaderResources(0,1,&view);context->PSSetShader(explicitPS,nullptr,0);
             context->OMSetBlendState(alpha?nullptr:explicitBlend,nullptr,0xffffffff);
             for(unsigned i=0;i<count;++i) {
                 const auto& t=triangles[i];
@@ -990,7 +1003,7 @@ struct NativeRenderer::Impl {
         std::memcpy(mapped.pData,vertices,vertexCount*sizeof(Vertex));context->Unmap(quad.p,0);
         context->UpdateSubresource(drawBuffer.p,0,nullptr,&constants,0,0);
         const unsigned strideBytes=sizeof(Vertex),offset=0;context->IASetVertexBuffers(0,1,&quad.p,&strideBytes,&offset);
-        context->PSSetShaderResources(0,1,&image.view.p);
+        ID3D11ShaderResourceView* view=texture_view(texture);context->PSSetShaderResources(0,1,&view);
         if(drawingHud) {
             float left=1280,top=720,right=0,bottom=0;
             for(const auto& v:vertices){left=(std::min)(left,v.x);top=(std::min)(top,v.y);right=(std::max)(right,v.x);bottom=(std::max)(bottom,v.y);}
@@ -1180,7 +1193,7 @@ struct NativeRenderer::Impl {
         const unsigned stride=sizeof(Vertex),offset=0;context->IASetInputLayout(layout.p);context->IASetVertexBuffers(0,1,&quad.p,&stride,&offset);
         context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);context->VSSetShader(compositeVS.p,nullptr,0);
         context->VSSetConstantBuffers(0,1,&drawBuffer.p);context->PSSetShader(compositePS[layer.header[6]-2].p,nullptr,0);
-        ID3D11ShaderResourceView* views[]={image.view.p,textures.at(secondary).view.p,textures.at(third).view.p};context->PSSetShaderResources(0,3,views);
+        ID3D11ShaderResourceView* views[]={texture_view(texture),texture_view(secondary),texture_view(third)};context->PSSetShaderResources(0,3,views);
         ID3D11SamplerState* samplers[]={sampler[0].p,sampler[0].p,sampler[0].p};context->PSSetSamplers(0,3,samplers);
         const unsigned blend=layer.header[5];if(blend>3)throw std::runtime_error("composite actor blend is not implemented");
         context->OMSetBlendState(blend?this->blend[blend-1].p:nullptr,nullptr,0xffffffff);context->Draw(4,0);
@@ -1526,7 +1539,7 @@ struct NativeRenderer::Impl {
                     const bool alphaImage=!texture.opaqueClient && p[13].value==1 && p[14].value==1 &&
                         p[15].value==1 && p[16].value==1;
                     if(menuMode && !stencilFlag && material==1 && (blackFade || alphaImage)) {
-                        menu_overlay(0,0,0,float(p[16].value),true,alphaImage?texture.view.p:nullptr);
+                        menu_overlay(0,0,0,float(p[16].value),true,alphaImage?texture_view(image->second):nullptr);
                         select(frame,1280,720,true);
                         ++fontStats.sprite_draw_calls;
                         continue;
