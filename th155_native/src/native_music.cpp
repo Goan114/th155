@@ -35,8 +35,8 @@ struct NativeMusic::Impl {
     IDirectSound8* device;std::mutex mutex;std::condition_variable wake;bool ending=false;std::thread worker;
     struct Stream {
         IDirectSoundBuffer* sound=nullptr;std::shared_ptr<AudioClip> clip;std::shared_ptr<MusicPlayback> playback;
-        uint64_t consumed=0,written=0;unsigned previous=0,fade_ms=0;ULONGLONG fade_start=0;
-        float gain=1,parent=1,fade_gain=1;bool playing=false,detached=false;int last_attenuation=1;
+        uint64_t written=0;unsigned fade_ms=0;ULONGLONG fade_start=0;
+        float gain=1,parent=1,fade_gain=1;bool detached=false;int last_attenuation=1;
         ~Stream(){if(playback)playback->playing=0;if(sound){sound->Stop();sound->Release();}}
     };
     std::map<unsigned,std::unique_ptr<Stream>> streams;std::string failure;
@@ -51,6 +51,10 @@ struct NativeMusic::Impl {
         check(s.sound->Unlock(first,a,second,b));s.written+=bytes;
         const unsigned frame=music_frame(*s.clip,s.written/block);
         s.playback->position=float(frame)/s.clip->rate;++s.playback->refills;
+        // Diagnostic loops, like position, follows decoded PCM rather than
+        // inferring audible revolutions from possibly backward device cursors.
+        const uint64_t frames=s.written/block;
+        s.playback->loops=!s.clip->loop_end || frames<s.clip->loop_end?0:unsigned(1+(frames-s.clip->loop_end)/(s.clip->loop_end-s.clip->loop_start));
     }
     void volume(Stream& s,float value) {
         const int db=attenuation(value*s.parent);
@@ -59,20 +63,25 @@ struct NativeMusic::Impl {
         if(db!=s.last_attenuation){if(s.sound)s.sound->SetVolume(db);s.last_attenuation=db;}
     }
     void update(Stream& s,ULONGLONG now) {
-        if(s.playing && s.sound) {
-            DWORD cursor;check(s.sound->GetCurrentPosition(&cursor,nullptr));
-            s.consumed+=(cursor+ring_bytes-s.previous)%ring_bytes;s.previous=cursor;
-            // Retail56d580 fills1/8-buffer blocks while its write position is
-            // at or behind play+one block:one to two blocks of read-ahead.
-            const uint64_t target=(s.consumed/chunk_bytes+2)*chunk_bytes;
-            while(s.written<target)upload(s,unsigned(s.written%ring_bytes),chunk_bytes);
-            const uint64_t frames=s.consumed/(s.clip->channels*s.clip->bits/8);
-            s.playback->loops=!s.clip->loop_end || frames<s.clip->loop_end?0:unsigned(1+(frames-s.clip->loop_end)/(s.clip->loop_end-s.clip->loop_start));
+        if(s.sound) {
+            // Retail56d59c requests only the write cursor and continues polling
+            // after Stop, including a rejected Stop. The actual cursor owns
+            // refill progress; a request-side playing flag cannot gate it.
+            DWORD cursor;check(s.sound->GetCurrentPosition(nullptr,&cursor));
+            // Retail56d59f..56d5c9 tests ring offsets directly. A cursor can
+            // move backward after Stop; treating that as a whole revolution
+            // would overwrite a complete ring with newly decoded PCM.
+            const unsigned ahead=(cursor+chunk_bytes)%ring_bytes;
+            for(;;){
+                const unsigned at=unsigned(s.written%ring_bytes);
+                if(ahead+chunk_bytes<ring_bytes?at>ahead:at<=chunk_bytes)break;
+                upload(s,at,chunk_bytes);
+            }
         }
         if(s.fade_ms) {
             const float fraction=std::min(1.0f,float(now-s.fade_start)/s.fade_ms);
             volume(s,s.fade_gain*(1.0f-fraction));
-            if(fraction>=1){s.gain=0;s.fade_ms=0;s.playing=false;s.playback->playing=0;if(s.sound)s.sound->Stop();}
+            if(fraction>=1){s.gain=0;s.fade_ms=0;s.playback->playing=0;if(s.sound)s.sound->Stop();}
         }
     }
     void run() {
@@ -113,8 +122,8 @@ struct NativeMusic::Impl {
         }
         // Streaming player56a8a0/56a8c0 likewise leaves these HRESULTs to the
         // device. Creation, uploads and cursor queries retain their own checks.
-        if(e.kind==AudioEvent::MusicPlay){s.playing=true;s.playback->playing=1;if(s.sound)s.sound->Play(0,0,DSBPLAY_LOOPING);}
-        if(e.kind==AudioEvent::MusicStop){s.playing=false;s.playback->playing=0;if(s.sound)s.sound->Stop();}
+        if(e.kind==AudioEvent::MusicPlay){s.playback->playing=1;if(s.sound)s.sound->Play(0,0,DSBPLAY_LOOPING);}
+        if(e.kind==AudioEvent::MusicStop){s.playback->playing=0;if(s.sound)s.sound->Stop();}
         if(e.kind==AudioEvent::MusicFade){s.fade_ms=e.duration;s.fade_start=GetTickCount64();s.fade_gain=s.gain;}
     }
 };

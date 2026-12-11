@@ -1,0 +1,219 @@
+{
+  "scope": "BGM ring refill uses original write cursor and modulo offset window, independent of last Play/Stop request",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Confirm actual GetCurrentPosition argument and original ring refill interval",
+    "Repair, compare original routine against actual native consumer, check rejected Stop/backward/wrap and necessary regressions"
+  ],
+  "base_commit": "aca90bd",
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_entries": {
+    "refill": "0x56d580",
+    "write_cursor_request": "0x56d59c",
+    "ring_offset_window": "0x56d59f..0x56d5c9",
+    "background_refill_call": "0x56ac07",
+    "stop": "0x56a8c0"
+  },
+  "negative_controls": {
+    "before": {
+      "exitcode": 4,
+      "stderr": "cursor argument differs step0 write0 native_play_queries1 native_write_queries0",
+      "pins": {
+        "commit": "aca90bd",
+        "source_sha256": "0ffa11faa593e70476d13f36ccaed9b4047c09f2feb2efa0082e531e96f65fb7",
+        "binary_sha256": "5d48a00002f2316f43e2923f725e74a31bf23da1ba47bf9aa5e46d0fa20530f0"
+      }
+    },
+    "write_pointer_fixed_but_monotonic_fill": {
+      "exitcode": 5,
+      "stderr": "refill differs step13 write8192 original9 native17",
+      "extra_chunks": 8
+    }
+  },
+  "component": {
+    "passed": true,
+    "steps": 15,
+    "original_refills": 9,
+    "native_incremental_refills": 9,
+    "post_rejected_stop_refills": 7,
+    "ring_pcm_equal": true,
+    "write_cursor_only": true,
+    "play_cursor_stationary": true,
+    "audio_device_used": false,
+    "instruction_patches": false,
+    "game_startup": false
+  },
+  "failure_regression": {
+    "passed": true,
+    "steps": 8,
+    "failed_mutations": 6,
+    "releases": 1,
+    "real_native_music_consumer": true,
+    "buffer_cursor_stationary": true,
+    "audio_device_used": false,
+    "instruction_patches": false,
+    "game_startup": false
+  },
+  "device_regression": {
+    "passed": true,
+    "device_muted": true,
+    "loop_pcm_frames_checked": 4000,
+    "one_shot_eof_zero_padded": true,
+    "offscreen_released_fade_clip": true,
+    "refills_before_pause": 3,
+    "refills_while_paused": 3,
+    "refills_after_resume": 4,
+    "observed_loops": 36,
+    "released_background_fade_completed": true,
+    "retail_mix_pcm_equal": false
+  },
+  "diagnostics": "MusicPlayback loops now counts decoded PCM loop crossings, like GetPos; it is not audible loop count. Removed cumulative hardware-cursor travel and request-side playing gate.",
+  "production": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.25,
+    "executables": {
+      "th155-input.exe": "1f44edf5297430243145611d764197bbe1a271660a6e01fca94d4e8c530561be",
+      "th155-native.exe": "b05256958a5eba3a83a1c732c98ad0335c2388ffbfff8e8be90c20d733fe469c"
+    }
+  },
+  "production_source_sha256": "11120e2581fc8459b142332ffbaa082508e1014bd6886b40fdfd127f21a3c4c9",
+  "test_source_sha256": "2c9542d7e3d91cf9f888ee607202d2f332bf0f2bfa350d8ff0db0e46cd74bdd7",
+  "component_binary_sha256": "816cb448e2a3e39b3b5592b0d7d553b64c2ca7d5600f0d49b305936d2923819d",
+  "failure_regression_binary_sha256": "f0098b0330cdaf4c4a1e8c44d8e0278babdac46fa24485ed2b8fb329aee332a1",
+  "device_binary_sha256": "e6c4095eaefe4639645c2fbdcad6d15c2a10e6e183bdfce1dade6c040cb5c741",
+  "verifier_audit": {
+    "first_compile": "VS2015 does not support the partially initialized aggregate with default members; initialized Decoder pointer explicitly. No game change.",
+    "initial_after_failure": "Fixture assumed two preload upload calls; production preloads 32768 bytes in one upload. Corrected initial counter and last-offset baselines, without game changes.",
+    "actual_game_candidates": 2,
+    "same_difference_three_failed_game_candidates": false
+  },
+  "artifacts": {
+    "after-final.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "after-final.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after-final.stdout": {
+      "bytes": 263,
+      "sha256": "e7901a7d990ee7a387262eb3677eb0b691aebb8690362cd1d3937404dca2c9e1"
+    },
+    "after-v2.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "after-v2.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after-v2.stdout": {
+      "bytes": 263,
+      "sha256": "3694aa7d07211716599929766d124317727adc1c7fc40729effdf1ee79d8ff4e"
+    },
+    "after.exitcode": {
+      "bytes": 3,
+      "sha256": "7fb2aaeaf3eef66b52db104118c30f62899f5f0df520350a94a8fcb843c0dfdf"
+    },
+    "after.stderr": {
+      "bytes": 47,
+      "sha256": "3523e406b9c797cd302f14169683a62edfff177116a17e5d42f024324c5b8aef"
+    },
+    "after.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "backward-before.exitcode": {
+      "bytes": 3,
+      "sha256": "7fb2aaeaf3eef66b52db104118c30f62899f5f0df520350a94a8fcb843c0dfdf"
+    },
+    "backward-before.stderr": {
+      "bytes": 52,
+      "sha256": "3d09f653de38e871f41068c3276318841297a98f47befd32ccfb1be11d68ac98"
+    },
+    "backward-before.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "before-pins.json": {
+      "bytes": 200,
+      "sha256": "b5f0e1f871cd25833cc2420404fd8a3b90a23ec081ba7e76912fb27067a20d84"
+    },
+    "before.exitcode": {
+      "bytes": 3,
+      "sha256": "7c468f5e59f2871b946e051445493bbcace531d597edbbcc9935e7d02d025114"
+    },
+    "before.stderr": {
+      "bytes": 81,
+      "sha256": "a573bd16fe0ada5c65d23e0e269f79fdb9822b2a98c9e11d4a7b528c95fc133a"
+    },
+    "before.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "current.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "current.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "current.stdout": {
+      "bytes": 263,
+      "sha256": "e7901a7d990ee7a387262eb3677eb0b691aebb8690362cd1d3937404dca2c9e1"
+    },
+    "device.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "device.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "device.stdout": {
+      "bytes": 302,
+      "sha256": "a929c0c85afaaa050f793911a4811f6ba36d2e6ab1918b9a94505f09b662d0d8"
+    },
+    "failure-regression.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "failure-regression.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "failure-regression.stdout": {
+      "bytes": 202,
+      "sha256": "87b88b0742480cbe3038e54f35639d9c71a63652a4d85cb10d855af7a266eac5"
+    },
+    "original-refill.txt": {
+      "bytes": 8163,
+      "sha256": "7ec5a87d977d38f2f2df7ebb3901ce7042e218ac168b17e99c1cd391513eea0d"
+    }
+  },
+  "retained_artifact_files": 26,
+  "retained_artifact_bytes": 9860,
+  "limits": [
+    "Component invokes original56d580 in a private mapped image with controlled COM buffer and synthetic full-read decoder; no original instruction patches or disk writes. It does not execute original Vorbis decoder or natural game startup.",
+    "15 deliberate cursor checkpoints include boundaries, wrap, backward movement and rejected Stop. Play cursor remains zero; nine refills match, seven after rejected Stop, with entire ring PCM compared at each checkpoint.",
+    "Original routine is called until it has no refill; native uses its actual consumer/worker. This compares quiescent buffer results, not worker cadence, refill timestamp equality or audible mixing.",
+    "Muted real device regression is native only; general hardware combinations, driver failures and original PCM rounding remain outside this finite acceptance.",
+    "Prior failure-handling evidence remains historical; its failed-stop ring-progress limitation is supplemented here. Query/Lock/Unlock HRESULT failure behavior remains unchanged."
+  ],
+  "commands": [
+    "cmd /c tools\\build_native_music_cursor_test.cmd",
+    "build\\native\\music-cursor-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_native_music_failure_test.cmd",
+    "build\\native\\music-failure-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_native_music_test.cmd",
+    "build\\native\\music-device-test.exe",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ]
+}

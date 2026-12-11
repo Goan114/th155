@@ -340,3 +340,21 @@ cmd /c tools\build_native_music_test.cmd
 build\native\music-device-test.exe
 cmd /c tools\build_delivery.cmd --jobs 4
 ```
+2026-12-11 BGM写入游标与环形补充现2/2（100%），见
+`evidence/native_music_write_cursor_20261211.json`。原版56d59c请求
+GetCurrentPosition(NULL,&write)，原生此前取的是play游标。现改为write，并按
+56d59f..56d5c9的环形偏移区间补充16KiB块；删除按播放/停止请求禁止补充的门控。
+仅换游标仍会在游标回退时误判整圈，负控制在write=8192时多补8块；现一并修复。
+原版短函数和实际原生消费者在15个边界/绕回/回退检查点的整环PCM一致，9次补充
+一致，其中7次发生于Stop返回E_FAIL之后。受控解码器提供合成PCM，不声称原版
+Vorbis解码、线程时序或可听混音一致。loops诊断现统计已解码PCM的循环跨越，
+与GetPos同属预读侧，不再用可能回退的硬件游标累计推断可听循环。
+上一项8步/6次失败回归及真实静音设备暂停/恢复/后台渐隐回归均通过，VS2015 U3
+190024210 x86生产重建通过。夹具预加载计数误用“两次上传”的失败及修正保留；
+仅两轮游戏候选修改，未达到同一差异三轮失败阈值。旧证据哈希保留为历史构建。
+原版只读，没有新资源bank、录像或截图。
+
+```powershell
+cmd /c tools\build_native_music_cursor_test.cmd
+build\native\music-cursor-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+```
