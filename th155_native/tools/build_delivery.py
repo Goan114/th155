@@ -14,7 +14,7 @@ def main():
  project=['battle_runtime','native_asset_io','native_audio_vm','native_fade_vm','native_text_input','native_replay_vm','native_actor_images','native_music','native_renderer','native_font_renderer','native_audio','native_input']
  sources += [Path('src',s+'.cpp')for s in project]
  sources += [Path('reference/zlib-1.2.8',s+'.c')for s in ['adler32','compress','uncompr','crc32','deflate','trees','zutil','inflate','inftrees','inffast']]
- common=['/nologo','/c','/O2','/EHsc','/MT','/DNDEBUG','/fp:strict','/FImath.h','/Ireference/SQUIRREL3/include','/Ireference/bullet-2.83.7/src','/Ireference/bullet-dynamics-2.83.7/src','/Ireference/zlib-1.2.8','/Isrc','/Igenerated/shaders']
+ common=['/nologo','/c','/O2','/EHsc','/MT','/DNDEBUG','/fp:strict','/FImath.h','/Ireference/SQUIRREL3/include','/Ireference/bullet-2.83.7/src','/Ireference/bullet-dynamics-2.83.7/src','/Ireference/zlib-1.2.8','/Isrc','/Ishaders','/Igenerated/shaders']
  def compile_unit(row):
   index,source=row;obj=out/(str(index)+'-'+source.stem+'.obj');flags=list(common)
   if source.stem=='btGjkEpa2':flags[flags.index('/fp:strict')]='/fp:fast'

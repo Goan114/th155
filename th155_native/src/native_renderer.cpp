@@ -51,6 +51,9 @@
 #include "render_circle_vs.h"
 #include "native_bloom_kernel.h"
 #include "native_font_renderer.h"
+#ifdef TH155_TEST_UI_GPU_INPUT_TRACE
+#include "../tests/ui_gpu_input_trace.h"
+#endif
 #include "native_font_transform.h"
 #include "render_post_vs.h"
 #include "render_extract_ps.h"
@@ -931,20 +934,26 @@ struct NativeRenderer::Impl {
         constants.color[0]=float(((argb>>16)&255)/255.*red);constants.color[1]=float(((argb>>8)&255)/255.*green);
         constants.color[2]=float((argb&255)/255.*blue);constants.color[3]=float(opacity);
         constants.options[0]=float(mode);
+#ifdef TH155_TEST_UI_GPU_INPUT_TRACE
+        if(clipMatrix)UiGpuInputTrace::record(texture,image.width,image.height,unsigned(explicitPS!=nullptr),&constants,vertices);
+#endif
         if(drawingHud)constants.options[1]=float(hudFilter);
         if(explicitPS==uiTintPS.p) {
             const float span=(image.width-.5f)*du;
             constants.options[1]=1.f-span;
             context->PSSetConstantBuffers(0,1,&drawBuffer.p);
         }
-        if(explicitPS==uiInterpolatedPS.p || explicitPS==backgroundPS.p) {
+        if(explicitPS==uiInterpolatedPS.p || explicitPS==menuParticlePS.p || explicitPS==backgroundPS.p) {
             NativeUiVertex projected[4];NativeUiTriangle triangles[14];
             for(unsigned i=0;i<4;++i)projected[i]={
                 vertices[i].x*clipMatrix[0]+vertices[i].y*clipMatrix[4]+clipMatrix[12],
                 vertices[i].x*clipMatrix[1]+vertices[i].y*clipMatrix[5]+clipMatrix[13],vertices[i].u,vertices[i].v};
             const unsigned count=native_ui_triangles(projected,triangles);
-            const bool alpha=explicitPS==uiInterpolatedPS.p && explicitBlend!=uiAddBlend.p;
-            constants.options[0]=alpha?1.f:2.f;
+#ifdef TH155_TEST_UI_GPU_INPUT_TRACE
+            UiGpuInputTrace::triangles(triangles,count);
+#endif
+            const bool alpha=(explicitPS==uiInterpolatedPS.p || explicitPS==menuParticlePS.p) && explicitBlend!=uiAddBlend.p;
+            constants.options[0]=explicitPS==menuParticlePS.p?float(mode):alpha?1.f:2.f;
             if(alpha) {
                 float left=1280,top=720,right=0,bottom=0;
                 for(unsigned i=0;i<4;++i) {
@@ -1009,10 +1018,12 @@ struct NativeRenderer::Impl {
     }
     void layers(int atlas,int bank,int motion,int take,int key,const Transform& transform,double opacity=1,
                 double clip=-1,double red=1,double green=1,double blue=1,bool rawSampling=false,const NativeSpriteTransform* world=nullptr,const float* projection=nullptr,
-                const float* uiMatrix=nullptr,ID3D11BlendState* explicitBlend=nullptr,ID3D11PixelShader* explicitPS=nullptr,bool uiMaterialBlend=false) {
+                const float* uiMatrix=nullptr,ID3D11BlendState* explicitBlend=nullptr,ID3D11PixelShader* explicitPS=nullptr,bool uiMaterialBlend=false,const float* uiProjection=nullptr) {
         auto found=frames.find({{atlas,motion,take,key,bank}});
         if(found==frames.end()){++missing;return;}
         for(const auto& layer:found->second) {
+            // The PAT key alpha controls submission; parent alpha may be zero or negative.
+            if(uiMaterialBlend && !(layer.color>>24))continue;
             // Retail PAT sprites use Sample*color before fixed-function blend,
             // including BGRA8 projectile layers. Keep the legacy path aligned
             // with draw_actor instead of quantizing/premultiplying twice.
@@ -1025,10 +1036,14 @@ struct NativeRenderer::Impl {
             float wvp[16];
             if(world){const NativeSpriteTransform frame={v[4],v[5],v[6],v[7],v[8],v[9],1};
                 native_sprite_matrix(*world,frame,projection?projection:cameraProjection,wvp);matrix=Transform();}
-            if(uiMatrix){const float local[]={v[4],v[5],0,0,v[6],v[7],0,0,0,0,1,0,v[8],v[9],0,1};native_font_multiply(local,uiMatrix,wvp);matrix=Transform();}
+            if(uiMatrix){const float local[]={v[4],v[5],0,0,v[6],v[7],0,0,0,0,1,0,v[8],v[9],0,1};
+                // PAT local*UI world is rounded before the screen projection.
+                native_font_multiply(local,uiMatrix,wvp);if(uiProjection)native_font_multiply(wvp,uiProjection,wvp);matrix=Transform();}
             auto* layerBlend=explicitBlend;
             if(uiMaterialBlend && !layerBlend)layerBlend=uiBlend[layer.blend==2?1:layer.blend==3?2:0].p;
-            rectangle(layer.texture,v[0],v[1],width,v[3],matrix,layer.color,opacity*((layer.color>>24)/255.),layer.blend,red,green,blue,layer.skew[0],layer.skew[1],byteSampling,(world || uiMatrix)?wvp:nullptr,layerBlend,explicitPS);
+            auto* layerPS=explicitPS;
+            if(uiMaterialBlend && layer.blend>=1 && layer.blend<=3 && !layerPS)layerPS=menuParticlePS.p;
+            rectangle(layer.texture,v[0],v[1],width,v[3],matrix,layer.color,opacity*((layer.color>>24)/255.),layer.blend,red,green,blue,layer.skew[0],layer.skew[1],byteSampling,(world || uiMatrix)?wvp:nullptr,layerBlend,layerPS);
         }
     }
     void actor(int atlas,int bank,int motion,int take,int key,double x,double y,double direction,double sx=1,double sy=1,
@@ -1440,8 +1455,10 @@ struct NativeRenderer::Impl {
             ID3D11PixelShader* uiPS=stencilFlag==1?stencilPS.p:nullptr;
             if(extra && (*extra)[1].value!=0 && (*extra)[1].value!=1)++missing;
             if(p[0].value==-3 || p[0].value==-4) {
+                const bool patternUI=p[0].value==-3 && !(extra && !(*extra)[4].items.empty());
+                const float* uiProjection=backgroundOnly?cameraProjection:native_ui_projection;
                 float matrix[16];native_font_matrix(float(p[3].value),float(p[4].value),float(p[5].value),float(p[6].value),
-                    float(p[7].value),float(p[8].value),false,float(p[9].value),float(p[10].value),float(p[11].value),float(p[12].value),matrix,worldXY,worldYX,extra?fullWorld:nullptr,backgroundOnly?cameraProjection:native_ui_projection);
+                    float(p[7].value),float(p[8].value),false,float(p[9].value),float(p[10].value),float(p[11].value),float(p[12].value),matrix,worldXY,worldYX,extra?fullWorld:nullptr,patternUI?nullptr:uiProjection);
                 if(p[0].value==-4) {
                     const float tint[]={float(p[13].value),float(p[14].value),float(p[15].value),float(p[16].value)};
                     const float left=float(p[19].value),top=float(p[20].value),right=left+float(p[21].value),bottom=top+float(p[22].value);
@@ -1456,9 +1473,10 @@ struct NativeRenderer::Impl {
                     const bool dynamic=d.size()==10 && d[9].value==1;
                     std::array<NativeDynamicVertex,4> quad;
                     if(dynamic){const auto& texture=textures[image->second];quad=native_dynamic_rectangle(texture.width,texture.height,float(d[7].value),float(d[8].value),float(d[4].value),float(d[5].value));}
+                    if(!backgroundOnly && !uiPS)uiPS=menuParticlePS.p;
                     rectangle(image->second,d.size()>=9?d[7].value:0,d.size()>=9?d[8].value:0,d[4].value,d[5].value,Transform(),0xffffffff,p[16].value,1,p[13].value,p[14].value,p[15].value,0,0,false,wvp,uiState,backgroundOnly?backgroundPS.p:uiPS,dynamic?&quad:nullptr);
                     if(dynamic)++fontStats.dynamic_sprite_draw_calls;
-                } else layers(int(p[17].value),int(p[18].value),int(p[19].value),int(p[20].value),int(p[21].value),Transform(),p[16].value,-1,p[13].value,p[14].value,p[15].value,true,nullptr,nullptr,matrix,stencilFlag==1?noColourBlend.p:nullptr,uiPS,true);
+                } else layers(int(p[17].value),int(p[18].value),int(p[19].value),int(p[20].value),int(p[21].value),Transform(),p[16].value,-1,p[13].value,p[14].value,p[15].value,true,nullptr,nullptr,matrix,stencilFlag==1?noColourBlend.p:nullptr,uiPS,true,uiProjection);
                 ++fontStats.sprite_draw_calls;continue;
             }
             if(p[0].value==-1) {

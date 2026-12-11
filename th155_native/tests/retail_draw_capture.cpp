@@ -29,6 +29,7 @@ static std::string output;
 static unsigned drawNumber,resourceNumber;
 static unsigned fontDraws,particleDraws;
 static bool captureFullscreen,captureParticles;
+static bool uiPrefixReadback[256];
 static std::map<ID3D11Resource*,unsigned> textures;
 static bool capturing;
 static bool captureCompact;
@@ -491,6 +492,13 @@ static void save_texture(ID3D11DeviceContext* c,ID3D11Resource* r,const char* na
             save(name,&bytes[0],bytes.size());c->Unmap(staging.p,0);}}
     fprintf(logFile," %s_hr=%08x",name,unsigned(hr));
 }
+#ifdef TH155_UI_PRESENT_TRACE
+#include "retail_ui_uv_probe.h"
+#endif
+static void mesa_setup_flag(unsigned value) {
+    if(GetFileAttributesA("draw-capture.mesa-setup")==INVALID_FILE_ATTRIBUTES)return;
+    FILE* file=nullptr;if(!fopen_s(&file,"Z:\\results\\setup-trace.shared","r+b")){fwrite(&value,4,1,file);fflush(file);fclose(file);}
+}
 static bool point_texture(ID3D11ShaderResourceView* view) {
     // Same list-backed cache traversed by the read-only observer.
     unsigned sentinel=*(unsigned*)0x8dbb84,node=*(unsigned*)sentinel;
@@ -503,6 +511,9 @@ static bool point_texture(ID3D11ShaderResourceView* view) {
 }
 static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base,bool indexed,void* caller) {
     if(drawNumber==0)save_effect_state();
+#ifdef TH155_UI_PRESENT_TRACE
+    if(captureCompact && drawNumber==uiUVDraw && !indexed)record_ui_uv_probe(c,count,start);
+#endif
     if(captureCompact){
         fprintf(logFile,"draw=%u indexed=%u count=%u start=%u base=%d caller=%p",drawNumber,indexed,count,start,base,caller);
         Com<ID3D11Buffer> cb;c->VSGetConstantBuffers(0,1,&cb.p);char name[64];sprintf_s(name,"draw-%03u-vs0.bin",drawNumber);save_buffer(c,cb.p,name,80);
@@ -525,6 +536,10 @@ static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base
         dd.BackFace.StencilFunc,dd.BackFace.StencilPassOp,dd.BackFace.StencilFailOp,dd.BackFace.StencilDepthFailOp,stencil);
     D3D11_VIEWPORT viewport={};UINT num=1;c->RSGetViewports(&num,&viewport);
     fprintf(logFile," viewport=%g,%g,%g,%g",viewport.TopLeftX,viewport.TopLeftY,viewport.Width,viewport.Height);
+    Com<ID3D11RasterizerState> raster;c->RSGetState(&raster.p);D3D11_RASTERIZER_DESC rasterDesc={};if(raster.p)raster->GetDesc(&rasterDesc);
+    fprintf(logFile," raster=%u,%u,%u,%u,%u,%u,%u",unsigned(rasterDesc.FillMode),unsigned(rasterDesc.CullMode),unsigned(rasterDesc.FrontCounterClockwise),unsigned(rasterDesc.DepthClipEnable),unsigned(rasterDesc.ScissorEnable),unsigned(rasterDesc.MultisampleEnable),unsigned(rasterDesc.AntialiasedLineEnable));
+    Com<ID3D11SamplerState> spriteSampler;c->PSGetSamplers(0,1,&spriteSampler.p);D3D11_SAMPLER_DESC spriteDesc={};if(spriteSampler.p)spriteSampler->GetDesc(&spriteDesc);
+    fprintf(logFile," sampler0=%u,%u,%u,%u,%u,%g,%g,%g",unsigned(spriteDesc.Filter),unsigned(spriteDesc.AddressU),unsigned(spriteDesc.AddressV),unsigned(spriteDesc.AddressW),unsigned(spriteDesc.ComparisonFunc),spriteDesc.MipLODBias,spriteDesc.MinLOD,spriteDesc.MaxLOD);
     Com<ID3D11ShaderResourceView> srv;c->PSGetShaderResources(0,1,&srv.p);
     fprintf(logFile," srv=%p",srv.p);
     bool point=srv.p && point_texture(srv.p);
@@ -578,7 +593,11 @@ static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base
     // Keep one text draw's exact input/output target, rather than duplicating
     // two full-size targets for every menu label in the captured frame.
     if(font && fontDraws++==0)point=true;
+    if(drawNumber<256 && uiPrefixReadback[drawNumber])point=true;
     if(point && rtv.p){Com<ID3D11Resource> r;rtv->GetResource(&r.p);char name[64];sprintf_s(name,"draw-%03u-before.bin",drawNumber);save_texture(c,r.p,name);}
+#ifdef TH155_UI_PRESENT_TRACE
+    if(drawNumber==uiUVDraw && !indexed)record_ui_uv_probe(c,count,start);
+#endif
     return point;
 }
 static void after(ID3D11DeviceContext* c,bool point) {
@@ -647,6 +666,7 @@ static HRESULT STDMETHODCALLTYPE present_hook(IDXGISwapChain* chain,UINT interva
             save_texture(context.p,backbuffer.p,"framebuffer.bin");fputc('\n',logFile);
         }
         fprintf(logFile,"end draws=%u textures=%u\n",drawNumber,resourceNumber);fclose(logFile);logFile=0;
+        mesa_setup_flag(0);
         save_present_trace();save("complete.txt","complete\n",9);}
     else {FILE* request=0;
         const bool controlCapture=controlReady && presentTraceCount &&
@@ -654,12 +674,24 @@ static HRESULT STDMETHODCALLTYPE present_hook(IDXGISwapChain* chain,UINT interva
             presentTrace[presentTraceCount-1].emitterClock==-float(controlStep-1);
         if(controlCapture || !fopen_s(&request,"draw-capture.request","rb")){char path[MAX_PATH]={};
             if(controlCapture)strcpy_s(path,controlOutput);
-            else {fgets(path,sizeof(path),request);fclose(request);DeleteFileA("draw-capture.request");}
+            else {fgets(path,sizeof(path),request);unsigned gate=0,wanted=0;const bool gated=fscanf_s(request,"%x %u",&gate,&wanted)==2;fclose(request);
+                if(gated && *(unsigned*)gate<wanted)return realPresent(chain,interval,flags);
+                DeleteFileA("draw-capture.request");}
             path[strcspn(path,"\r\n")]=0;output=path;CreateDirectoryA(path,0);std::string log=output+"/draws.txt";
             if(!fopen_s(&logFile,log.c_str(),"wb")){textures.clear();drawNumber=resourceNumber=fontDraws=particleDraws=0;
                 captureFullscreen=GetFileAttributesA("draw-capture.fullscreen")!=INVALID_FILE_ATTRIBUTES;
                 captureParticles=GetFileAttributesA("draw-capture.particles")!=INVALID_FILE_ATTRIBUTES;
                 captureCompact=GetFileAttributesA("draw-capture.compact")!=INVALID_FILE_ATTRIBUTES;
+#ifdef TH155_UI_PRESENT_TRACE
+                uiUVDraw=~0u;FILE* probe=nullptr;
+                if((!captureCompact || GetFileAttributesA("draw-capture.ui-uv-active")!=INVALID_FILE_ATTRIBUTES) && !fopen_s(&probe,"draw-capture.ui-uv-probe","rb")){if(fscanf_s(probe,"%u %u %u",&uiUVDraw,&uiUVX,&uiUVY)!=3)uiUVDraw=~0u;fclose(probe);}
+#endif
+                memset(uiPrefixReadback,0,sizeof uiPrefixReadback);FILE* prefixes=nullptr;
+                if(!captureCompact && !fopen_s(&prefixes,"draw-capture.ui-prefixes","rb")){
+                    unsigned index=0;for(unsigned n=0;n<8 && fscanf_s(prefixes,"%u",&index)==1;++n)if(index<256)uiPrefixReadback[index]=true;
+                    fclose(prefixes);
+                }
+                mesa_setup_flag(1);
                 load_words();save_words("state-before.txt");capturing=true;}}
     }
     return realPresent(chain,interval,flags);

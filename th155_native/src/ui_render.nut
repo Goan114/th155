@@ -28,7 +28,7 @@ return function() {
             foreach(p in connected) {
                 local nativeAnimation=p.kind==5 && "nativeController"in p && p.nativeController!=null;
                 if(nativeAnimation && !p.nativeActive)continue;
-                if(!p.visible || p.alpha<=0 || ("nativeDynamic"in p && p.nativeDynamic?p.width==0:p.width<=0))continue;
+                if(!p.visible || (p.alpha<=0 && p.kind!=5) || ("nativeDynamic"in p && p.nativeDynamic?p.width==0:p.width<=0))continue;
                 if(p.renderSlotObject!=null && "visible"in p.renderSlotObject && !p.renderSlotObject.visible)continue;
                 local prefix=format("[%d,%d,%d,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,",
                     nativeAnimation?-5:p.kind==3?p.font.index:p.kind==4?-2:p.kind==5?-3:p.kind==6?-4:p.kind==7?-6:p.kind==8?-7:-1,p.priority,p.renderSequence,p.x,p.y,p.sx,p.sy,p.ox,p.oy,

@@ -3,10 +3,11 @@
 Inputs are X11 keys. No VM calls or clock/state assignments. Present telemetry
 records the initial effect seed and effective input for native cold replay.
 """
-import argparse,hashlib,json,struct,subprocess,time,os
+import argparse,hashlib,json,struct,subprocess,time,os,sys,signal
 from pathlib import Path
 from idle_observer import Battle,TABLE,ARRAY
 from reaction_observer import scalar
+import prepare_select_capture
 
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);a=p.parse_args();out=a.output;out.mkdir();g=None;actions=[];cases=[]
@@ -45,12 +46,29 @@ def main():
   for key in [b'current',b'begin']:items.append(('op_'+key.decode(),op[key][2]+4))
   Path('/game/draw-capture-addresses.txt').write_text(''.join(f'{k} {addr:x}\n'for k,addr in items),'ascii')
  def capture(name,phase,particles=True):
-  d=out/name;d.mkdir();draw=d/'draw';draw.mkdir();publish()
-  compact=Path('/game/draw-capture.compact');full=name in os.environ.get('TH155_UI_FULL_CASES','').split(',');was_compact=compact.exists()
-  if full and was_compact:compact.unlink()
-  if particles:Path('/game/draw-capture.particles').touch()
-  Path('/game/draw-capture.request').write_text('Z:'+str(draw).replace('/','\\')+'\n','ascii')
+  target=int(os.environ.get('TH155_UI_SELECT_COUNT','0'))if name=='select-master'else 0
+  rot_word=int(os.environ.get('TH155_UI_SELECT_ROT_WORD','0'))if name=='select-master'else 0
+  paused=int(g.maps_file.parent.name)if target or rot_word else None
+  if paused:os.kill(paused,signal.SIGSTOP)
+  try:
+   d=out/name;d.mkdir();draw=d/'draw';draw.mkdir();publish()
+   if name=='select-master'and os.environ.get('TH155_UI_SELECT_STATE')=='1':
+    subprocess.run([sys.executable,str(Path(__file__).with_name('prepare_select_capture.py')),str(d/'metadata.json')],check=True)
+   compact=Path('/game/draw-capture.compact');full=name in os.environ.get('TH155_UI_FULL_CASES','').split(',');was_compact=compact.exists()
+   if full and was_compact:compact.unlink()
+   if particles:Path('/game/draw-capture.particles').touch()
+   gate=''
+   if target or rot_word:
+    label='script/data/6/rot'if rot_word else'selection/count';wanted=rot_word or target-1
+    meta=json.loads((d/'metadata.json').read_text());address=next(r['address']for r in meta['fields']if r['label']==label);current=int.from_bytes(g.read(address,4),'little');assert current<=wanted,(label,current,wanted);gate=f'{address:x} {wanted}\n';meta.update(process_paused_for_address_discovery=True,target_after_count=target,target_gate=dict(label=label,word=wanted));(d/'metadata.json').write_text(json.dumps(meta,indent=2)+'\n')
+   if name=='select-master'and os.environ.get('TH155_UI_UV_COMPACT')=='1':Path('/game/draw-capture.ui-uv-active').touch()
+   if name=='select-master'and os.environ.get('TH155_UI_MESA_SETUP')=='1':Path('/game/draw-capture.mesa-setup').touch()
+   Path('/game/draw-capture.request').write_text('Z:'+str(draw).replace('/','\\')+'\n'+gate,'ascii')
+  finally:
+   if paused:os.kill(paused,signal.SIGCONT)
   wait(lambda:(draw/'complete.txt').exists(),40)
+  if name=='select-master'and os.environ.get('TH155_UI_UV_COMPACT')=='1':Path('/game/draw-capture.ui-uv-active').unlink()
+  if name=='select-master'and os.environ.get('TH155_UI_MESA_SETUP')=='1':Path('/game/draw-capture.mesa-setup').unlink()
   if full and was_compact:compact.touch()
   cases.append(dict(name=name,phase=phase,draw=str(draw),frame_sha256=hashlib.sha256((draw/'framebuffer.bin').read_bytes()).hexdigest()));(out/'progress.json').write_text(json.dumps(dict(cases=cases,actions=actions),indent=2)+'\n');return d
  def press(key,condition=None):
@@ -82,10 +100,15 @@ def main():
   else:
    wait(op_running);capture('op-first-updates','natural initial OP callbacks and task layouts',False)
   seeds=[l.split()for l in Path('/results/ui-present.tsv').read_text().splitlines()if l.startswith('SEED ')]
-  report=dict(capture_complete=True,scope='Bounded cold initial OP timing audit',cases=cases,actions=[],initial_effect_seed=int(seeds[0][1]),initial_pool_count=int(seeds[0][2]),clock_state_or_RNG_overrides=False,VM_calls=0,Present_hook=True)
+  report=dict(capture_complete=True,scope='Bounded cold initial OP timing audit',cases=cases,actions=[],initial_effect_seed=int(seeds[0][1]),initial_pool_count=int(seeds[0][2]),process_paused_for_address_discovery=int(os.environ.get('TH155_UI_SELECT_COUNT','0'))>0 or int(os.environ.get('TH155_UI_SELECT_ROT_WORD','0'))>0,clock_state_or_RNG_overrides=False,VM_calls=0,Present_hook=True)
   (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report));return
  wait(op_ready)
  window=subprocess.check_output(['xdotool','search','--onlyvisible','--name','Antinomy of Common Flowers'],text=True).splitlines()[0]
+ if os.environ.get('TH155_UI_SELECT_ONLY')=='1':
+  wait(ready_title);move(b'title',2);press('z',lambda:not at(b'title'));wait(lambda:at(b'character_select')and clear());time.sleep(0 if (os.environ.get('TH155_UI_SELECT_COUNT','0')!='0' or os.environ.get('TH155_UI_SELECT_ROT_WORD','0')!='0')else 2);capture('select-master','VS PLAYER character selection with bounded draw prefixes')
+  seeds=[l.split()for l in Path('/results/ui-present.tsv').read_text().splitlines()if l.startswith('SEED ')]
+  report=dict(capture_complete=True,scope=__doc__,cases=cases,actions=actions,initial_effect_seed=int(seeds[0][1]),initial_pool_count=int(seeds[0][2]),process_paused_for_address_discovery=int(os.environ.get('TH155_UI_SELECT_COUNT','0'))>0 or int(os.environ.get('TH155_UI_SELECT_ROT_WORD','0'))>0,clock_state_or_RNG_overrides=False,VM_calls=0,Present_hook=True)
+  (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report));return
  capture('loading-op','OP current >=1800; capture actual clock from Present',False)
  wait(ready_title);capture('title','settled title, default cursor')
  move(b'title',7);press('z',lambda:not at(b'title'));wait(lambda:at(b'config')and clear());time.sleep(2);capture('config','settings, first item')

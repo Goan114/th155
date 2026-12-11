@@ -9,9 +9,9 @@ from check_retail_readonly_replay import RUN_TEMPLATE
 ROOT=Path(__file__).resolve().parents[1]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=lambda v:Path(v).resolve(),required=True);p.add_argument('--observer',default='observe_config_draw.py');p.add_argument('--ui-trace',action='store_true');p.add_argument('--full-case',action='append',default=[]);p.add_argument('--op-only',action='store_true');p.add_argument('--rng-trace',action='store_true');a=p.parse_args();out=a.output;assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=lambda v:Path(v).resolve(),required=True);p.add_argument('--observer',default='observe_config_draw.py');p.add_argument('--ui-trace',action='store_true');p.add_argument('--full-case',action='append',default=[]);p.add_argument('--op-only',action='store_true');p.add_argument('--rng-trace',action='store_true');p.add_argument('--select-state',action='store_true');p.add_argument('--select-only',action='store_true');p.add_argument('--prefix-draw',type=int,action='append',default=[]);p.add_argument('--probe-uv',type=int,nargs=3);p.add_argument('--select-count',type=int,default=0);p.add_argument('--gate-rot-word',type=lambda v:int(v,0),default=0);p.add_argument('--uv-compact',action='store_true');p.add_argument('--disable-linear-raster',action='store_true');p.add_argument('--mesa-setup-trace',action='store_true');a=p.parse_args();assert not a.mesa_setup_trace or (a.ui_trace and a.select_only and not a.probe_uv);assert not a.uv_compact or a.probe_uv;assert a.gate_rot_word==0 or (a.select_only and a.select_state and 0x3f000000<a.gate_rot_word<0x40000000);assert a.select_count==0 or (a.select_only and a.select_state and a.select_count>=100);assert a.probe_uv is None or (a.ui_trace and a.select_only and ('select-master'in a.full_case or a.uv_compact) and a.probe_uv[0]==4 and 0<=a.probe_uv[1]<1280 and 0<=a.probe_uv[2]<720);assert len(a.prefix_draw)<=8 and all(0<=n<256 for n in a.prefix_draw);out=a.output;assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
  worker=ROOT/'sandbox/retail-worker';bank=worker/'game';lock=(worker/'lease.lock').open('r+b');msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
- names=['system.dat','score.dat','config.ini','th155.exe.log','draw-capture.inject','draw-capture.timeline','draw-capture.fullscreen','draw-capture.request','draw-capture.attached','draw-capture.particles','draw-capture-addresses.txt','ui-present.trace','draw-capture.compact','draw-capture.script-clock','draw-capture.tasks','draw-capture.effects-rng','draw-capture.random-consumers','draw-capture.random-window','draw-capture.random-arm']
+ names=['draw-capture.mesa-setup','draw-capture.ui-uv-active','draw-capture.ui-uv-probe','draw-capture.ui-prefixes','system.dat','score.dat','config.ini','th155.exe.log','draw-capture.inject','draw-capture.timeline','draw-capture.fullscreen','draw-capture.request','draw-capture.attached','draw-capture.particles','draw-capture-addresses.txt','ui-present.trace','draw-capture.compact','draw-capture.script-clock','draw-capture.tasks','draw-capture.effects-rng','draw-capture.random-consumers','draw-capture.random-window','draw-capture.random-arm']
  before={n:(bank/n).read_bytes()if(bank/n).exists()else None for n in names}
  assert not any(before[n]is not None for n in names if n.startswith('draw-capture.')and n!='draw-capture.timeline')
  frozen=out/'frozen-tools';frozen.mkdir();pending=[a.observer];copied=set()
@@ -29,7 +29,13 @@ def main():
  old='python3 /results/frozen-tools/observe_retail_spellA_replay.py /results/reference --timeout 240 --observe-motion 4019'
  assert old in source;source=source.replace(old,'python3 /results/frozen-tools/'+a.observer+' /results/reference')
  assert all(n in ['select-master','config','key-config','title','title-return']for n in a.full_case)
- source=source.replace('set -eu','set -eu\nexport TH155_UI_RNG_TITLE='+str(int(a.rng_trace))+'\nexport TH155_UI_OP_ONLY='+str(int(a.op_only or a.rng_trace))+'\nexport TH155_UI_FULL_CASES='+','.join(a.full_case))
+ source=source.replace('set -eu','set -eu\nexport TH155_UI_SELECT_ROT_WORD='+str(a.gate_rot_word)+'\nexport TH155_UI_UV_COMPACT='+str(int(a.uv_compact))+'\nexport TH155_UI_SELECT_COUNT='+str(a.select_count)+'\nexport TH155_UI_SELECT_ONLY='+str(int(a.select_only))+'\nexport TH155_UI_SELECT_STATE='+str(int(a.select_state))+'\nexport TH155_UI_RNG_TITLE='+str(int(a.rng_trace))+'\nexport TH155_UI_OP_ONLY='+str(int(a.op_only or a.rng_trace))+'\nexport TH155_UI_FULL_CASES='+','.join(a.full_case))
+ if a.disable_linear_raster:source=source.replace('set -eu','set -eu\nexport LP_PERF=no_rast_linear')
+ if a.mesa_setup_trace:
+  shutil.copyfile(ROOT/'build/native/ui-mesa-trace/setup-trace.so',out/'setup-trace.so')
+  (out/'setup-trace.shared').write_bytes(bytes(4))
+  source=source.replace('set -eu','set -eu\nexport TH155_UI_MESA_SETUP=1')
+  original='wine /results/draw-capture.exe spawn';assert original in source;source=source.replace(original,'LD_PRELOAD=/results/setup-trace.so TH155_SETUP_TRACE_ARM=/results/setup-trace.shared TH155_SETUP_TRACE_OUTPUT=/results/setup-trace.bin TH155_SETUP_VARIANTS=/results/setup-variants.txt '+original)
  (out/'run.sh').write_bytes(source.encode())
  podman=r'C:\Users\ZHANGBaoHang\AppData\Local\Programs\Podman\podman.exe';container='th155-main-ui-pixel-config';cmd=[podman,'run','--rm','--detach','--name',container,'--network=none','--workdir','/game','-v',str(bank)+':/game:rw','-v',str(out)+':/results:rw']
  pins=json.loads((ROOT/'evidence/version.json').read_text('utf8'))['files']
@@ -42,12 +48,14 @@ def main():
   if a.ui_trace:
    (bank/'ui-present.trace').write_bytes(b'Z:\\results\\ui-present.tsv\n')
    for n in ['draw-capture.compact','draw-capture.script-clock']+(['draw-capture.tasks']if a.op_only else []):(bank/n).write_bytes(b'')
+  if a.probe_uv:(bank/'draw-capture.ui-uv-probe').write_text(' '.join(map(str,a.probe_uv)),'ascii')
+  if a.prefix_draw:(bank/'draw-capture.ui-prefixes').write_text(' '.join(map(str,a.prefix_draw)),'ascii')
   if a.rng_trace:
    assert a.ui_trace
    (out/'rng').mkdir()
    for n in ['draw-capture.effects-rng','draw-capture.random-consumers','draw-capture.random-window']:(bank/n).write_bytes(b'')
    (bank/'draw-capture.random-arm').write_bytes(b'Z:\\results\\rng\n')
-  plan=dict(scope=__doc__,command=cmd,observer=a.observer,frozen_tools={n:sha(frozen/n)for n in sorted(copied)},binaries={n:sha(out/n)for n in ['draw-capture.exe','draw-capture.dll']},original_files={n:pins[n]['sha256']for n in ['th155.exe','th155.pak','th155b.pak']},source_sha256=sha(Path(__file__)),rng_trace=a.rng_trace,op_only=a.op_only,full_cases=a.full_case,full_resource_copy=False,clock_or_state_overrides=False)
+  plan=dict(scope=__doc__,command=cmd,observer=a.observer,frozen_tools={n:sha(frozen/n)for n in sorted(copied)},binaries={n:sha(out/n)for n in ['draw-capture.exe','draw-capture.dll']},original_files={n:pins[n]['sha256']for n in ['th155.exe','th155.pak','th155b.pak']},source_sha256=sha(Path(__file__)),rng_trace=a.rng_trace,select_only=a.select_only,target_select_count=a.select_count,gate_rot_word=a.gate_rot_word,uv_compact=a.uv_compact,backend_controls={'LP_PERF':'no_rast_linear'}if a.disable_linear_raster else{},prefix_draws=a.prefix_draw,probe_uv=a.probe_uv,temporary_pipeline_probe=bool(a.probe_uv),mesa_setup_trace=a.mesa_setup_trace,mesa_observer_sha256=sha(out/'setup-trace.so')if a.mesa_setup_trace else None,select_state=a.select_state,op_only=a.op_only,full_cases=a.full_case,full_resource_copy=False,clock_or_state_overrides=False)
   (out/'plan.json').write_bytes((json.dumps(plan,indent=2)+'\n').encode());r=subprocess.run(cmd,capture_output=True,timeout=30);(out/'start.txt').write_bytes(r.stdout+r.stderr);assert r.returncode==0,r.stderr;started=True
   r=subprocess.run([podman,'wait',container],capture_output=True,timeout=240);(out/'wait.txt').write_bytes(r.stdout+r.stderr)
  finally:

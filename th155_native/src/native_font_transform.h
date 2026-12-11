@@ -26,7 +26,8 @@ inline void native_font_matrix(float x,float y,float sx,float sy,float ox,float 
     shift[12]=ox+x;shift[13]=oy+y;native_font_multiply(local,shift,local);
     const float world[]={worldSX,worldXY,0,0,worldYX,worldSY,0,0,0,0,1,0,worldX,worldY,0,1};
     native_font_multiply(local,fullWorld?fullWorld:world,local);
-    native_font_multiply(local,projection,output);
+    if(projection)native_font_multiply(local,projection,output);
+    else for(unsigned i=0;i<16;++i)output[i]=local[i];
 }
 }
 #endif

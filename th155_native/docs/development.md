@@ -2355,3 +2355,54 @@ RNG诊断构建只重编观察用 runtime/input 两单元，复用当前 `build/
 捕获的末尾更新算入样本，也不再耗尽时默默重复最后一个时钟值。像素比较器核对
 producer、packet、manifest 来源。仍须单独配对其余选人动画，不能把其不同姿态
 产生的 RGB 差93误称渲染误差3。下一项先收集选人的同 Present 脚本字段和姿态。
+
+
+## 2026-12-11：第二个选人帧像素差归零
+
+本次清单为两个状态配对的选人Present，完成2/2（100%）；标题花瓣回归1/1。
+VS2015 Update3 24210 x86、/fp:strict正式重建后，两个选人帧各706个数值字段
+全部相同，RGBA像素均零差、缺失绘制通道0；标题花瓣亦RGBA零差。证据见
+`evidence/native_ui_select_pixel_alignment_20261211.json`。
+
+先修正PAT矩阵运算分组、alpha提交条件及UI字节采样/混合，首帧归零。
+第二帧剩8个RGB、5个Alpha差异像素，最大差1。连续候选失败后先审计验证工具；
+最终只读观察原版Mesa实际JIT三角形setup，原函数照常执行，不替换其像素着色器。
+105个三角形中两处双重裁剪角点的U相差1 ULP。端点差值保持double直到插值
+结束才转float后，105/105顶点输入及系数逐位一致，第二帧归零。未采用失败的
+取消XY裁剪方案，也未向游戏注入捕获的顶点/系数。观察宏不进入正式构建。
+
+选人检查恢复捕获前的脚本/PAT状态，再执行真实脚本一轮；原版定相位观察含
+临时暂停和只读旋转值门控。标题检查重放OP/光标回调次数。这是组件/调度配对
+证据，不能代替自然启动或完整菜单交互验收。比较器现在要求RGBA全通道相同且
+无缺失绘制；loading-early仍有34个仅Alpha差异像素，未修复，不计入本次通过项。
+私有文件已恢复，没有新增完整资源库；artifacts数量/逻辑体积见证据中的盘点。
+
+正式构建与复核（从th155_native运行；NEW输出须尚不存在）：
+
+```powershell
+cmd /c tools\build_delivery.cmd
+python -X utf8 tools/check_native_select_same_present.py --original artifacts/ui-select-state-original06 --output artifacts/NEW-first
+python -X utf8 tools/check_native_select_same_present.py --original artifacts/ui-select-prefix-original07 --output artifacts/NEW-second
+python -X utf8 tools/check_native_ui_pixel_sequence.py --original artifacts/ui-petal-rng-original01 --output artifacts/NEW-title --replay-op-visits --replay-cursor-visits
+python -X utf8 tools/check_ui_renderer_packet.py --packet artifacts/NEW-title/rng-title.packet --reference artifacts/ui-petal-rng-original01/reference/rng-title/draw/framebuffer.bin --window bin/th155-native.exe --output artifacts/NEW-title-pixels
+```
+
+原始artifacts仅在本机保留，不随Git分发；缺少它们须重采，不能凭汇总报告假称
+重新运行。setup观察器使用已有离线Podman参考镜像Mesa22.3.6/i386/LLVM15，
+不是原生游戏依赖，不改变游戏编译器。重新捕获示例：
+
+```powershell
+python -X utf8 tools/build_mesa_ui_setup_trace.py
+cmd /c tools\build_retail_ui_pixel_capture.cmd
+python -X utf8 tools/check_retail_ui_pixel_capture.py --output artifacts/NEW-original --observer observe_ui_pixel_sequence.py --ui-trace --select-state --select-only --gate-rot-word 0x3f05637a --mesa-setup-trace
+```
+
+`tools/build_ui_renderer_candidate.py --gpu-input-trace`仅生成独立诊断候选，须在
+固定v140 x86环境调用。以TH155_UI_TRIANGLE_TRACE记录后，可运行
+`tools/compare_ui_setup_coefficients.py --native TRACE --original ORIGINAL --output REPORT`
+逐位对照，配对仅按输入。正式运行入口仍为`run.cmd`。公共UI渲染路径已有修改；
+集成时保持host、资源manifest及新shader配套，不能只复制EXE或沿用旧host。
+
+本次变更的MenuParticlePS固定头随源码保存于`shaders/`，正式构建优先包含该目录，
+避免导入旧Release后又使用旧shader。生成命令与哈希见`shaders/menu-particle.json`；
+日常构建不额外要求FXC，修改HLSL时才按该命令更新固定头（/O3 /Gis）。

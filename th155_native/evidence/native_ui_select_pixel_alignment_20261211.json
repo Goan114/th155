@@ -1,0 +1,434 @@
+{
+  "date": "2026-12-11",
+  "scope": "Two controlled same-Present select frames plus one paired title-petal rendering regression; not natural full-flow acceptance.",
+  "progress": {
+    "select_frames": {
+      "passed": 2,
+      "total": 2,
+      "percent": 100
+    },
+    "title_regression": {
+      "passed": 1,
+      "total": 1,
+      "percent": 100
+    }
+  },
+  "build": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.796999999991385,
+    "executables": {
+      "th155-input.exe": "a896c1e36819911fa7f376002177c7188b9ddd6c6fb5a8994d073582d9a59868",
+      "th155-native.exe": "1466d3ff95fd854176aa78c177bc27dbdea79850c5d5baf9d024217fc97dcb8c"
+    }
+  },
+  "manifest_sha256": "62a9de6f575d249f26fa3196851ded45d192e96dec6f2f6f4e12b650e7948a08",
+  "source_sha256": {
+    "src/native_font_transform.h": "0c306b779474e58bf0be7613cb3b88297f1531e6426b6481f6bd684b3679a5ac",
+    "src/native_render.hlsl": "918417fc7d99665d10871a79ecb17f27f688b35f49c2323599062b603ad218b5",
+    "src/native_renderer.cpp": "9211e29340b49e106ef215a0f7df88a39041fd88d9cbc730736dc2079f72a6b6",
+    "src/native_ui_geometry.h": "ff07df6864fc1eb507c2ddc5d0c984031075a49d2b2f0b97156b7237cc25a05a",
+    "src/ui_render.nut": "abeadfa9679ab82d273e8f4a20992757df3b63f5233bd7fdd1ab9d46dd675cca",
+    "tools/build_delivery.py": "f592bd15edd3cef0631e35f900e8288529271cd1b6fa34fdad43d97064100aca"
+  },
+  "original_versions": {
+    "th155.exe": {
+      "bytes": 5287640,
+      "sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+      "in_update": true
+    },
+    "th155_log.exe": {
+      "bytes": 5288152,
+      "sha256": "415bf6360947a108b28c435ca50ae8a5ffc51922404824ef1012a97ed1b09d53",
+      "in_update": true
+    },
+    "th155.pak": {
+      "bytes": 1049739926,
+      "sha256": "4e754599f4e3e704986b50dc27473780541d12a67cc263ddd2c7dc1af1eb10a9",
+      "in_update": false
+    },
+    "th155b.pak": {
+      "bytes": 96291705,
+      "sha256": "d8fc55e129948fac4b288506e7f77bf55c172934709f226d5727a2f1e69ed705",
+      "in_update": true
+    },
+    "history.txt": {
+      "bytes": 31678,
+      "sha256": "ffea247d2ee9e0f56ac1ed4e75382e3bbcdaca4446245aa7cb329c9bf03163d5",
+      "in_update": true
+    }
+  },
+  "production_reports": {
+    "ui-select-production22-pinned-first": {
+      "host_overrides": {},
+      "scope": "Isolate one selected original menu update and its rendering.\n\nExplicit component restoration: never count as cold natural UI acceptance.\nReuse the leased bank; create only two small temporary VM data files.\n",
+      "passed": true,
+      "RGB_exact": true,
+      "RGBA_exact": true,
+      "state_fields_compared": 706,
+      "script_fields_compared": 706,
+      "state_mismatches": 0,
+      "first_state_mismatches": [],
+      "different_rgb_pixels": 0,
+      "max_rgb": 0,
+      "different_alpha_pixels": 0,
+      "max_alpha": 0,
+      "graphics": {
+        "render_packet": true,
+        "updates": 0,
+        "history_frames": 0,
+        "rendered_frames": 1,
+        "logic_tick": 0,
+        "last_missing_visual_channels": 0,
+        "frames_with_missing_visuals": 0,
+        "last_effect_draw_calls": 0,
+        "last_effect_vertices": 0,
+        "last_circle_meshes": 0,
+        "last_font_draw_calls": 57,
+        "last_font_vertices": 3460,
+        "last_ui_sprite_draw_calls": 86,
+        "stage_mesh_draw_calls": 0,
+        "animated_stage_mesh_draw_calls": 0
+      },
+      "private_files_restored": true,
+      "controlled_state_restoration": true,
+      "natural_full_flow": false,
+      "metadata_sha256": "88ea35fd742e1b97b1dbf77d6ab00f88493b05c454d2369b00f5fb8e041f5673",
+      "packet_sha256": "70afe30b4db0e9575dd2039ea485d07a3e3187fa6c865ac9d58dfdbc25af8956",
+      "native_rgba_sha256": "8ec1e3749be94060ef5e330322c4ca49d96394da1353d85269f8c0209d12b01b",
+      "manifest_sha256": "62a9de6f575d249f26fa3196851ded45d192e96dec6f2f6f4e12b650e7948a08",
+      "driver_sha256": "a896c1e36819911fa7f376002177c7188b9ddd6c6fb5a8994d073582d9a59868",
+      "renderer_sha256": "1466d3ff95fd854176aa78c177bc27dbdea79850c5d5baf9d024217fc97dcb8c",
+      "verifier_sha256": "279bfc091e9d44cb636261557a4990899dc0635c151deb77c490bf118f7c181a"
+    },
+    "ui-select-production24-pinned-second": {
+      "host_overrides": {},
+      "scope": "Isolate one selected original menu update and its rendering.\n\nExplicit component restoration: never count as cold natural UI acceptance.\nReuse the leased bank; create only two small temporary VM data files.\n",
+      "passed": true,
+      "RGB_exact": true,
+      "RGBA_exact": true,
+      "state_fields_compared": 706,
+      "script_fields_compared": 706,
+      "state_mismatches": 0,
+      "first_state_mismatches": [],
+      "different_rgb_pixels": 0,
+      "max_rgb": 0,
+      "different_alpha_pixels": 0,
+      "max_alpha": 0,
+      "graphics": {
+        "render_packet": true,
+        "updates": 0,
+        "history_frames": 0,
+        "rendered_frames": 1,
+        "logic_tick": 0,
+        "last_missing_visual_channels": 0,
+        "frames_with_missing_visuals": 0,
+        "last_effect_draw_calls": 0,
+        "last_effect_vertices": 0,
+        "last_circle_meshes": 0,
+        "last_font_draw_calls": 57,
+        "last_font_vertices": 3460,
+        "last_ui_sprite_draw_calls": 86,
+        "stage_mesh_draw_calls": 0,
+        "animated_stage_mesh_draw_calls": 0
+      },
+      "private_files_restored": true,
+      "controlled_state_restoration": true,
+      "natural_full_flow": false,
+      "metadata_sha256": "8a62dda369c10556cb4924f9fcca327ee1706aeda33870de41b3e833326d748e",
+      "packet_sha256": "cf05f553d00ee59525181ac95b8dd664180932b408c86aeb212e09ae91ec95a1",
+      "native_rgba_sha256": "0c3c678171e3fa216b4a008ed7f7b5318f801b7a95061580be4a9c43240f6d76",
+      "manifest_sha256": "62a9de6f575d249f26fa3196851ded45d192e96dec6f2f6f4e12b650e7948a08",
+      "driver_sha256": "a896c1e36819911fa7f376002177c7188b9ddd6c6fb5a8994d073582d9a59868",
+      "renderer_sha256": "1466d3ff95fd854176aa78c177bc27dbdea79850c5d5baf9d024217fc97dcb8c",
+      "verifier_sha256": "279bfc091e9d44cb636261557a4990899dc0635c151deb77c490bf118f7c181a"
+    },
+    "ui-petal-production08-pinned-pixels": {
+      "scope": "Render one unchanged packet against a bounded original backbuffer.\n\nThis compares rendering inputs, not natural startup or input-flow behavior.\n",
+      "RGB_exact": true,
+      "RGBA_exact": true,
+      "different_rgb_pixels": 0,
+      "max_rgb": 0,
+      "different_alpha_pixels": 0,
+      "max_alpha": 0,
+      "bounds": null,
+      "graphics": {
+        "render_packet": true,
+        "updates": 0,
+        "history_frames": 0,
+        "rendered_frames": 1,
+        "logic_tick": 0,
+        "last_missing_visual_channels": 0,
+        "frames_with_missing_visuals": 0,
+        "last_effect_draw_calls": 24,
+        "last_effect_vertices": 72,
+        "last_circle_meshes": 0,
+        "last_font_draw_calls": 1,
+        "last_font_vertices": 32,
+        "last_ui_sprite_draw_calls": 15,
+        "stage_mesh_draw_calls": 0,
+        "animated_stage_mesh_draw_calls": 0
+      },
+      "renderer_sha256": "1466d3ff95fd854176aa78c177bc27dbdea79850c5d5baf9d024217fc97dcb8c",
+      "packet_sha256": "c13ecf452feea83570100656c356cdd4f12664fc7a622b2db0dc32fe46fefcf1",
+      "reference_sha256": "9f55db757912369bde6939bf468b566292a0733690a72b2f8396e6c52702a6b3",
+      "rgba_sha256": "829ad97e847df0b726fc5902c7e46be8404e2ef3f78e5bc28a5e3961ba3bbcfe",
+      "state_report_sha256": null,
+      "manifest_sha256": "62a9de6f575d249f26fa3196851ded45d192e96dec6f2f6f4e12b650e7948a08",
+      "source_renderer_sha256": "9211e29340b49e106ef215a0f7df88a39041fd88d9cbc730736dc2079f72a6b6",
+      "verifier_sha256": "7d0e1726598532cbf843b24a9d0cf560635090173fe7f7337418468ff7fd6ef1",
+      "original_state_substituted_in_this_check": false,
+      "natural_flow_accepted": false,
+      "all_visual_channels_present": true,
+      "passed": true
+    }
+  },
+  "root_cause": {
+    "component": "native_ui_triangles endpoint interpolation",
+    "old_expression": "float(double(end.u-start.u)*t+start.u)",
+    "fixed_expression": "float((double(end.u)-start.u)*t+start.u)",
+    "old_corner_u": 0.7439777851104736,
+    "original_corner_u": 0.7439778447151184,
+    "changed_components": [
+      "x",
+      "y",
+      "u",
+      "v"
+    ],
+    "before_second_frame": {
+      "rgb_pixels": 8,
+      "alpha_pixels": 5,
+      "max_channel_difference": 1
+    },
+    "after_second_frame": {
+      "rgb_pixels": 0,
+      "alpha_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "earlier_fixes": [
+      "PAT local/UI world/projection grouping",
+      "PAT alpha submission gate",
+      "byte sampling, nearest-even weights and alpha/add/sub UI blending"
+    ]
+  },
+  "direct_setup_audit": {
+    "before_triangles": 105,
+    "before_exact_inputs_and_coefficients": 103,
+    "before_differing_rows": [
+      {
+        "draw": 4,
+        "triangle": 3,
+        "original_row": 20,
+        "max_scaled_input_difference": 5.960464477539063e-08,
+        "permutation": [
+          0,
+          1,
+          2
+        ],
+        "coefficient_word_differences": 2,
+        "indices": [
+          0,
+          2
+        ],
+        "native_coefficients": [
+          -0.000635435339063406,
+          0.0010934023885056376,
+          0.0010850876569747925,
+          0.00033665914088487625,
+          0.7762967348098755,
+          -0.7273285388946533
+        ],
+        "original_coefficients": [
+          -0.0006354351644404233,
+          0.0010934023885056376,
+          0.0010850874241441488,
+          0.00033665914088487625,
+          0.7762967348098755,
+          -0.7273285388946533
+        ],
+        "native_vertex": [
+          [
+            510.5411376953125,
+            504.4172058105469,
+            0.998992919921875,
+            0.0
+          ],
+          [
+            878.676513671875,
+            720.0,
+            0.998992919921875,
+            0.47509801387786865
+          ],
+          [
+            1280.0,
+            720.0,
+            0.7439777851104736,
+            0.9139060378074646
+          ]
+        ],
+        "original_vertex": [
+          [
+            510.5411376953125,
+            504.4172058105469,
+            0.998992919921875,
+            0.0
+          ],
+          [
+            878.676513671875,
+            720.0,
+            0.998992919921875,
+            0.47509801387786865
+          ],
+          [
+            1280.0,
+            720.0,
+            0.7439778447151184,
+            0.9139060378074646
+          ]
+        ]
+      },
+      {
+        "draw": 4,
+        "triangle": 4,
+        "original_row": 21,
+        "max_scaled_input_difference": 5.960464477539063e-08,
+        "permutation": [
+          0,
+          1,
+          2
+        ],
+        "coefficient_word_differences": 3,
+        "indices": [
+          0,
+          2,
+          4
+        ],
+        "native_coefficients": [
+          -0.000635435339063406,
+          0.0010934022720903158,
+          0.0010850875405594707,
+          0.0003366593737155199,
+          0.7762967944145203,
+          -0.7273285984992981
+        ],
+        "original_coefficients": [
+          -0.0006354352808557451,
+          0.0010934022720903158,
+          0.0010850876569747925,
+          0.0003366593737155199,
+          0.7762967348098755,
+          -0.7273285984992981
+        ],
+        "native_vertex": [
+          [
+            510.5411376953125,
+            504.4172058105469,
+            0.998992919921875,
+            0.0
+          ],
+          [
+            1280.0,
+            720.0,
+            0.7439777851104736,
+            0.9139060378074646
+          ],
+          [
+            1280.0,
+            256.5357360839844,
+            0.24107852578163147,
+            0.757876455783844
+          ]
+        ],
+        "original_vertex": [
+          [
+            510.5411376953125,
+            504.4172058105469,
+            0.998992919921875,
+            0.0
+          ],
+          [
+            1280.0,
+            720.0,
+            0.7439778447151184,
+            0.9139060378074646
+          ],
+          [
+            1280.0,
+            256.5357360839844,
+            0.24107852578163147,
+            0.757876455783844
+          ]
+        ]
+      }
+    ],
+    "after": {
+      "passed": true,
+      "triangles": 105,
+      "exact_input_triangles": 105,
+      "exact_coefficient_triangles": 105
+    },
+    "original_trace_sha256": "202432ac5812a3b315a79889068478a369e4746571e11b5786c0c358a73c6959",
+    "native_trace_sha256": "c9be781a6db79a4a559e736e6ea07e2dd8a807b64c3d89daf19e1af505237bf7",
+    "original_shader_replaced": false,
+    "original_jit_function_forwarded": true,
+    "captured_vertices_or_coefficients_assigned_to_renderer": false,
+    "pairing": "Vertex/UV inputs only; never coefficients",
+    "original_gate": "Read-only data/6/rot 0x3f05637a. Private process temporarily paused to install observation request, then resumed; not uninterrupted natural timing."
+  },
+  "three_failure_rule": {
+    "followed": true,
+    "audits": [
+      "Actual GPU constants, matrix grouping and texture bytes",
+      "Original GPU outputs and direct unchanged Mesa setup observation"
+    ],
+    "rejected_candidates_reverted": true
+  },
+  "validation_semantics": {
+    "select_state_restoration": true,
+    "select_fields_per_frame": 706,
+    "select_state_mismatches_per_frame": 0,
+    "title_callback_schedule_replayed": true,
+    "production_trace_macro_enabled": false,
+    "private_files_restored": true,
+    "original_game_read_only": true,
+    "offline_isolated_original_worker": true,
+    "pass_requires_RGBA_exact_and_no_missing_visual_channels": true
+  },
+  "limitations": [
+    "Only two selected animation phases; not all select interactions or independent cold startup.",
+    "Unrelated loading-early fixture still has 34 alpha-only differing pixels; not accepted by this task.",
+    "Pinned Wine/Mesa reference backend; not a claim about every Windows GPU rasterizer."
+  ],
+  "artifact_inventory": {
+    "scope": "Existing plus newly retained select artifacts; logical sizes, not unique allocated disk usage",
+    "directories": 79,
+    "files": 5577,
+    "bytes": 802829635,
+    "new_full_resource_banks": 0,
+    "deleted_evidence": false
+  },
+  "pinned_changed_shader": {
+    "entry": "MenuParticlePS",
+    "target": "ps_4_0",
+    "options": [
+      "/O3",
+      "/Gis"
+    ],
+    "symbol": "NativeMenuParticlePS",
+    "source": "src/native_render.hlsl",
+    "source_sha256": "918417fc7d99665d10871a79ecb17f27f688b35f49c2323599062b603ad218b5",
+    "header_sha256": "b4e905619958593a805da3d93c49cc40432dd821f304a6f701d8f2fd4690395b",
+    "compiler": "Windows Kits 10.0.26100.0 x86 FXC",
+    "regenerate": "fxc /nologo /O3 /Gis /T ps_4_0 /E MenuParticlePS /Vn NativeMenuParticlePS /Fh shaders/render_menu_particle_ps.h src/native_render.hlsl",
+    "bytecode_sha256": "65d47abc7e314310755008fdea453486cb31584181af148dc265a0ff3faab713",
+    "header_normalization": "Trailing horizontal whitespace removed; DXBC payload unchanged."
+  },
+  "original_fixture_paths": {
+    "first": "artifacts/ui-select-state-original06",
+    "second": "artifacts/ui-select-prefix-original07"
+  },
+  "verification_invocation_corrections": [
+    "One repeated check used a mistaken original07 directory name and stopped before loading state. No capture was deleted; rerun with ui-select-prefix-original07 passed."
+  ]
+}

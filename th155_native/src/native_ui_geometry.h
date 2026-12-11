@@ -39,10 +39,10 @@ inline unsigned native_ui_triangles(const NativeUiVertex quad[4],NativeUiTriangl
                     const bool nearA=(da<0?-da:da)<(db<0?-db:db);
                     const auto& start=nearA?a:b;const auto& end=nearA?b:a;
                     const float t=nearA?-da/(db-da):db/(db-da);
-                    // Mesa's clipper contracts this multiply/add. Round the
-                    // endpoint difference first,then round the interpolation once.
-                    next[size++]={float(double(end.x-start.x)*t+start.x),float(double(end.y-start.y)*t+start.y),
-                                  float(double(end.u-start.u)*t+start.u),float(double(end.v-start.v)*t+start.v),true};
+                    // Keep the endpoint difference wide until interpolation ends.
+                    // Early float rounding changes UV at doubly clipped corners.
+                    next[size++]={float((double(end.x)-start.x)*t+start.x),float((double(end.y)-start.y)*t+start.y),
+                                  float((double(end.u)-start.u)*t+start.u),float((double(end.v)-start.v)*t+start.v),true};
                 }
             }
             n=size;for(unsigned i=0;i<n;++i)polygon[i]=next[i];

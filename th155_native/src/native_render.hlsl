@@ -222,9 +222,12 @@ float4 UiInterpolatedPS(Fragment input,uint primitiveIndex:SV_PrimitiveID):SV_TA
 }
 float4 MenuParticlePS(Fragment input):SV_TARGET {
     float2 uv=mad(uiGradient.zw,input.position.y-.5,mad(uiGradient.xy,input.position.x-.5,uiOrigin.xy));
-    int4 source=int4(round(saturate(sampleByte(image,uv,true)*input.color)*255));
+    int4 source=int4(round(saturate(sampleByte(image,uv,true,drawOptions.x!=0)*input.color)*255));
     int4 destination=int4(round(glow.Load(int3(int2(input.position.xy),0))*255));
-    int3 rgb=multiplyByte(source,source.a).rgb+multiplyByte(destination,255-source.a).rgb;
+    int3 contribution=multiplyByte(source,source.a).rgb;
+    int3 rgb=drawOptions.x==2?contribution+destination.rgb:
+             drawOptions.x==3?destination.rgb-contribution:
+             contribution+multiplyByte(destination,255-source.a).rgb;
     return float4(clamp(rgb,0,255),source.a)/255;
 }
 float4 HudPS(Fragment input):SV_TARGET {
