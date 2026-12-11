@@ -1,0 +1,90 @@
+{
+  "scope": "Qualify manual type150 bloom and tracked rose group removal against retail.",
+  "passed": true,
+  "completed": 1,
+  "total": 1,
+  "percentage": 100.0,
+  "checks": {
+    "complete_pair": true,
+    "child_array_bound": true,
+    "value_arrays_bound": true,
+    "exact_child_fields": true,
+    "same_resources": true,
+    "full_parent_child_keys": true,
+    "no_truncated_or_ambiguous_data": true,
+    "actual_recorded_inputs": true,
+    "frozen_live_observations": true,
+    "no_state_writes": true,
+    "manual_input_before_expiry": true,
+    "derived_child_duration": true,
+    "one_initial_MP_cost_only": true
+  },
+  "items": [
+    {
+      "id": "manual_bloom_and_release",
+      "passed": true
+    }
+  ],
+  "first_spawn": 761,
+  "objects": 24,
+  "queue_armed": 769,
+  "bloom_count": 833,
+  "owner_bloom_motion": 3051,
+  "child_bloom_motion": 6050,
+  "parent_array_cleared": 844,
+  "group_removal": 950,
+  "live_after_array_clear": 106,
+  "observed_after_removal": 96,
+  "initial_bloom_flag2": [
+    43
+  ],
+  "manual_bloom": 833,
+  "compared_child_rows": 6864,
+  "attached_child_rows": 4536,
+  "sources": {
+    "data/actor/koishi.nut": {
+      "sha256": "3721e97af5265c2459b66c30b6c5aa75b41f7d7aef112a96656acacd7e6a1a66",
+      "prepared": [
+        "actor-definition-158.bin"
+      ]
+    },
+    "data/actor/koishi_shot.nut": {
+      "sha256": "59a99d15f0cc3e5c51a930490f4d37eb89eeba0efda973d55c9deddaed276182",
+      "prepared": [
+        "actor-definition-162.bin"
+      ]
+    },
+    "data/actor/koishi_base.nut": {
+      "sha256": "525398e4ff29b9aaefcbf50569ba0229d4ef05e6917ef6e01dddc547b1bde7c4",
+      "prepared": [
+        "actor-definition-159.bin"
+      ]
+    }
+  },
+  "references": {
+    "artifacts\\koishi-manual-bloom-original\\qualification.json": "f857b4bab29e8e4a0c350fb4de7ef7a0b08cf065ef4ee318dbb685c0c87fc550",
+    "artifacts\\koishi-manual-bloom-original\\full-array.json": "16921f5033bacc3536dcf0597e8cbb67ce30939b4ad273a17d1afc2cefe0ac0e",
+    "artifacts\\koishi-manual-bloom-original\\full-values.json": "b80f1a027d26aa4738f6cc82c4b8051291ee4771f658288d80cce1ddfaee9937",
+    "artifacts\\koishi-manual-bloom-control\\report.json": "c314fc1c63a8d766842feb9b56ef366d87898eec969c57f12b8cf7ec115f1c2d",
+    "artifacts\\koishi-manual-bloom-recording\\report.json": "242571aa3a81231a337819a5b59cadb736f48310da721cdeb735d1711260e036",
+    "artifacts\\koishi-manual-bloom-recording\\recorded.rep": "0840ed8d807c5b0129fb7f96ffe6ab7345b1c68b2a75facd07f07a11178f55ad",
+    "artifacts\\koishi-manual-bloom-live-gpu\\report.json": "6ff0828a154da944de0addae086fd026065ec0d4586a6b46b89ee05cea46195b"
+  },
+  "verifier_sha256": "01abcd4da7506622b13781d08fcd32c5343b56139f84673fa8a8d6040b97d91f",
+  "game_fix_candidates": 0,
+  "inventory": {
+    "files": 91,
+    "bytes": 19732161,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  },
+  "pixels": false,
+  "whole_character_complete": false,
+  "limits": [
+    "Selected ground manual bloom age only; upper duration cap, other skill types and partner cases remain separate.",
+    "Local ordered reference ordinals identify tracked objects within each capture, not native addresses across processes.",
+    "Group removal or parent reference removal does not prove native/Squirrel destructor or garbage-collection timing.",
+    "Attached motion/take/key, coordinates and selected count/flag2/cancelCount are paired; alpha, rotation, scale and other emitted objects remain separate.",
+    "Detached poses/fields are observer zero/null sentinels; no claim that released actors were assigned zero coordinates."
+  ]
+}
