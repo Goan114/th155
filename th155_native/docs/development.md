@@ -1303,3 +1303,31 @@ take/key均与原版逐更新一致。原版配对9168条子对象记录，其�
 tools\build_script_state_audit.cmd --value-array autoCount --value-array preAutoCount --value-array attackType --value-array autoCancelLevel --value-array autoAttackTimes --value-array autoAttack --array-member roseF --array-field count --array-field flag2 --array-field cancelCount
 python tools/qualify_native_koishi_roses.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-rose-native --original artifacts/koishi-rose-original --baseline evidence/native_koishi_skill_hurt_queue_20261211.json --output artifacts/NEW-koishi-rose-check.json
 ```
+
+## 恋：玫瑰队列自然超时自动开花与组移除
+
+`native_koishi_auto_bloom_20261211.json`自然路径1/1通过，无游戏实现修改。
+物理下+C于761消耗MP并生成24个6050／take0玫瑰，769登记slot2／type150、
+300等待计数、预延时0、取消等级60。之后无再次技能输入，主人全程9999生命，
+队列计数从1耗尽时1068进入原版SP_F_AutoBloom_Init／动作3052，所选计数等字段
+清零、autoAttackTimes[2]成为1；没有经过主动开花3051。
+
+1079的动作回调逐个调用roseF对象func[2]，进入6052／take1，然后将roseF替换成
+空数组。这时24个对象仍在对象组中，继续经过take2和take3，到1202才全部移出组。
+数组清空与组移除相隔123更新，之后又观察78更新；不能以父数组变空作为已经释放
+对象的证据。本例与受击时保持24个null弱引用的数组形状不同，两条原版路径均保留。
+
+真实双轨1280更新录像正常菜单播放，正式GPU逐更新与诊断原生状态一致，冻结
+保存／GPU事件一致，原版自然回浏览器完成渐入。5120条演员、48640个队伍值、
+全声明标量、23040个队列数组值和12480条跟踪子对象记录全部匹配，其中10584条
+仍在组内。比较包含每个对象的坐标、动作／take/key、count／flag2／cancelCount。
+已跟踪对象离开父数组后仍继续观察，未将离开父引用误当作对象消失。
+
+复用前组冻结诊断包，新增91文件、25324846字节，无资源副本或逐帧图像。
+验证器增加 `--auto-bloom`，旧主人受击用例复用捕获回归2/2通过。组移除仍不证明
+完整析构／GC时刻，也不涵盖alpha、旋转、缩放和其他派生花瓣／闪光对象内容。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-koishi-bloom --case koishi-skill-auto --combat-frames 1600 --frames 4400
+python tools/qualify_native_koishi_roses.py --auto-bloom --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-bloom-native --original artifacts/koishi-bloom-original --producer artifacts/koishi-bloom-control --recording artifacts/koishi-bloom-recording --live-gpu artifacts/koishi-bloom-live-gpu --output artifacts/NEW-koishi-bloom-check.json
+```

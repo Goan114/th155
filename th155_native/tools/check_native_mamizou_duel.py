@@ -156,11 +156,26 @@ class Policy:
                 target=row['items'].index('ret_title')
                 return (16 if row['cursor']==target else 8 if row['cursor']<target else 4),0
             return 16,0
-        if scene=='select':return ((16,16)if frame%24<12 else(0,0))if self.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit']else(16,16)
+        if scene=='select':return ((16,16)if frame%24<12 else(0,0))if self.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit','koishi-skill-auto']else(16,16)
         if scene!='battle' or row['state']!=8:return 0,0
-        expected='marisa'if self.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit']else'mamizou'
+        expected='marisa'if self.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit','koishi-skill-auto']else'mamizou'
         if row['teams'][0]['master']!=expected:raise ValueError('Physical selection did not choose '+expected)
         p,q=row['teams'];pkeys=pads=0
+        if self.case=='koishi-skill-auto':
+            if q['master']!='koishi':raise ValueError('Physical selection did not choose Koishi')
+            k=row['koishi']
+            if self.phase=='start'and q['free']and q['mp']>=200:
+                self.phase='skill';self.until=frame+6;return 0,72
+            if self.phase=='skill':
+                if k['present'][2]and k['kind'][2]==150:self.phase='auto'
+                return 0,72 if frame<self.until else 0
+            if self.phase=='auto':
+                if q['motion']==3052:self.cast=True
+                if self.cast and not k['present'][2]and q['free']:
+                    if self.success_at is None:self.success_at=frame
+                    if frame-self.success_at>=180:self.returning=True
+                return 0,0
+            return 0,0
         if self.case=='koishi-skill-hit':
             if q['master']!='koishi':raise ValueError('Physical selection did not choose Koishi')
             k=row['koishi'];forward=2 if q['direction']>0 else 1
@@ -620,7 +635,7 @@ class Policy:
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ['assets','driver','fixture','output']:p.add_argument('--'+n,type=Path,required=True)
-    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA','kasen-owner-hit','futo-dish','futo-occult','mokou-health','hijiri-chant','hijiri-interrupt','udonge-san','sinmyoumaru-climax','doremy-mukon','doremy-levels','doremy-owner-hit','kokoro-emotion','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit'],default='aliens');p.add_argument('--producer',type=Path)
+    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA','kasen-owner-hit','futo-dish','futo-occult','mokou-health','hijiri-chant','hijiri-interrupt','udonge-san','sinmyoumaru-climax','doremy-mukon','doremy-levels','doremy-owner-hit','kokoro-emotion','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit','koishi-skill-auto'],default='aliens');p.add_argument('--producer',type=Path)
     p.add_argument('--targets',default='A,B,C',help='Alien families that stop the physical controller after observed resource loss.')
     p.add_argument('--spell-attack',choices=['charged','grab'],default='charged')
     p.add_argument('--save-frame',type=int,default=0,help='Save the actual live recorder at this physical update; no actor state loaded.')
@@ -662,7 +677,7 @@ def main():
         with(out/'stdout.txt').open('wb')as stdout,(out/'stderr.txt').open('wb')as stderr:run=subprocess.run(cmd,stdout=stdout,stderr=stderr,timeout=a.timeout)
         code=run.returncode;complete=True
     else:
-        arrows=['left','down','up','down','up']if a.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit']else['down','down','down','down','right']
+        arrows=['left','down','up','down','up']if a.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit','koishi-skill-auto']else['down','down','down','down','right']
         opening=make_inputs('vs_player',arrows,0)+[bytes(256)]*240
         pad_navigation={}
         if a.case=='kasen-owner-hit':
@@ -711,9 +726,9 @@ def main():
                         if a.case.startswith('kasen-')and a.case!='kasen-owner-hit'and i>640 and keys[208]and pad_down<3:
                             physical_pad=8;pad_down+=1
                         if i in pad_navigation:physical_pad=pad_navigation[i]
-                        if a.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit']and policy.slave_page and not policy.slave_moved:
+                        if a.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit','koishi-skill-auto']and policy.slave_page and not policy.slave_moved:
                             keys=bytearray(256);keys[keyboard[b'right']]=128;policy.slave_moved=True
-                        if(a.case in['kasen-owner-hit','udonge-san','sinmyoumaru-climax','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit']or a.case.startswith(('futo-','doremy-')))and policy.last_scene=='battle':keys=bytes(256);physical_pad=0
+                        if(a.case in['kasen-owner-hit','udonge-san','sinmyoumaru-climax','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit','koishi-skill-auto']or a.case.startswith(('futo-','doremy-')))and policy.last_scene=='battle':keys=bytes(256);physical_pad=0
                     else:
                         for bit,scan in mapping:
                             if mask&bit:keys[scan]=128
@@ -787,6 +802,11 @@ def main():
         armed=next((r for r in rows if r['present'][2]and r['kind'][2]==150),None)
         checks['actual_dual_queue_armed']=armed is not None and armed['present'][0]and armed['kind'][0]==6
         checks['actual_skill_owner_hurt_clear']=armed is not None and any(r['life']<9999 and r['damage']==1 and not r['present'][2]and r['kind'][2]==0 and r['present'][0]and r['kind'][0]==6 for r in rows)
+    if a.case=='koishi-skill-auto':
+        rows=[e['koishi']for e in events if 'koishi'in e]
+        checks['actual_skill_queue_armed']=any(r['present'][2]and r['kind'][2]==150 for r in rows)
+        checks['actual_auto_bloom_motion']=any(r['motion']==3052 for r in rows)
+        checks['owner_unhurt']=bool(rows)and all(r['life']==9999 and not r['damage']for r in rows)
     if a.case.startswith('doremy-'):
         rows=[e['doremy']for e in events if 'doremy'in e]
         checks['actual_dream_charge_cap']=bool(rows)and max(r['charge']for r in rows)==100 and any(a['charge']==b['charge']==100 and len(b['stock'])==4 and {i['id']for i in b['items']if i['take']==5}-{i['id']for i in a['items']if i['take']==5}for a,b in zip(rows,rows[1:]))
@@ -813,7 +833,7 @@ def main():
             metadata,tracks=read_tracks((out/'recorded.rep').read_bytes())
             recording=dict(sha256=sha(out/'recorded.rep'),metadata=metadata,frames=[len(t)for t in tracks],original_save_path=saved_files[0]['path'])
             checks['two_real_tracks_saved']=len(tracks)==2 and len(tracks[0])==len(tracks[1])>0
-            checks['recording_metadata_matches_selected']=metadata['master_name']==['marisa'if a.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit']else'mamizou','jyoon'if a.case.startswith('jyoon-')else'koishi'if a.case.startswith('koishi-')else'kokoro'if a.case=='kokoro-emotion'else'doremy'if a.case.startswith('doremy-')else'sinmyoumaru'if a.case=='sinmyoumaru-climax'else'udonge'if a.case=='udonge-san'else'futo'if a.case.startswith('futo-')else'hijiri'if a.case.startswith('hijiri-')else'mokou'if a.case=='mokou-health'else'kasen'if a.case.startswith('kasen-')else'marisa']
+            checks['recording_metadata_matches_selected']=metadata['master_name']==['marisa'if a.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit','koishi-skill-auto']else'mamizou','jyoon'if a.case.startswith('jyoon-')else'koishi'if a.case.startswith('koishi-')else'kokoro'if a.case=='kokoro-emotion'else'doremy'if a.case.startswith('doremy-')else'sinmyoumaru'if a.case=='sinmyoumaru-climax'else'udonge'if a.case=='udonge-san'else'futo'if a.case.startswith('futo-')else'hijiri'if a.case.startswith('hijiri-')else'mokou'if a.case=='mokou-health'else'kasen'if a.case.startswith('kasen-')else'marisa']
             first=next(s for s in states if s['scene']=='battle')
             checks['recording_covers_requested_update']=all(len(t)==a.save_frame-first['frame']+first['count']for t in tracks)
         if previous_replay is not None:(bank/'replay/phase1.rep').write_bytes(previous_replay)
