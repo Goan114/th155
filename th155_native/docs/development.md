@@ -1877,3 +1877,33 @@ python tools/qualify_native_kasen_return_hit.py --game D:/Touhou-project/Game/th
 ```powershell
 python tools/audit_native_local_guards.py --assets build/prepared-resources --output artifacts/NEW-local-guard-arguments.json
 ```
+
+
+## 当前练习宏：原生录制文件由原版自然加载
+
+`native_practice_macro_original_interop_20261211.json` 两步验收2/2：当前无窗口
+生产版以真实键盘和原始练习菜单录制、保存、播放、结束标记循环及停止，五步
+5/5通过；原版冷启动后以实际菜单进入练习，加载这份相同字节的211更新宏，
+观察416个实际录制轨道游标采样，完成两次游标回绕后停止并返回练习菜单。
+输入共46个非零字，末字16384是正常结束提示；原版使用后文件哈希不变。
+这只接受原生文件被原版读取，不是双向全部格式或所有角色宏的声明。
+
+旧check_native_practice_macro.py每次overlay整套资源，现在复用共享Lease，
+不再导入旧整套bank生成器。只归档录出的一个宏；已有同名私有文件会备份并在
+finally逐字恢复，另以真实录制覆盖现有自有哨兵文件后验证恢复，两个自然录制
+产生的宏字节也相同。其它宏槽位不扫描、不覆盖，已恢复两个私有工作区的输入。
+
+原版导航前三次失败均保留，记录于navigation-audit.json，没有据此修改游戏：
+初版标题就绪条件不足；其次在对战渐隐期间发送暂停；之后错误要求栈深度1。
+只读诊断确认原版保留父场景，vs栈深度3；改为等待真实UpdateMain/active以及
+渐隐清除和解暂停后，正常加载、两次循环、停止全部完成。游戏候选修改0次，
+原版无VM调用、无进程内存写入或注入。当前EXE、资源及普通数值均未变化。
+
+此项不包含全部九个宏槽位、新增GPU/像素验收或原版人物轨迹逐字段配对。
+宏导航过程只读取原版内存，配置、存档与宏输入均在隔离副本中。
+
+```powershell
+python tools/check_native_practice_macro.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --play --output artifacts/NEW-practice-macro
+# 原版运行入口与冻结读取工具：artifacts/practice-macro-current-original-loop/plan.json、run.sh。
+python tools/qualify_native_practice_macro_interop.py --native artifacts/practice-macro-current-shared --preservation artifacts/practice-macro-existing-preservation --original artifacts/practice-macro-current-original-loop --output artifacts/NEW-practice-macro-interop.json
+```

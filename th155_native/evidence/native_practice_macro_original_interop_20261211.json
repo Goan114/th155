@@ -1,0 +1,76 @@
+{
+  "scope": "Current native-produced practice macro loaded, looped twice and stopped through the original natural practice UI.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Current physical record/save/play/end-cue-loop/stop and preserve existing private macro",
+    "Original natural UI loads the actual saved bytes, loops actual cursor twice, then stops"
+  ],
+  "native_substeps_completed": 5,
+  "native_substeps_total": 5,
+  "macro_frames": 211,
+  "active_words": 46,
+  "original_samples": 416,
+  "original_wraps": 2,
+  "checks": {
+    "native_record_save_play_loop_stop": true,
+    "actual_track_and_end_cue": true,
+    "existing_macro_preserved": true,
+    "original_natural_practice": true,
+    "original_loaded_real_track": true,
+    "original_two_actual_cursor_wraps": true,
+    "original_pause_stop": true,
+    "original_file_unchanged": true
+  },
+  "proofs": {
+    "artifacts\\practice-macro-current-shared\\report.json": "0f34fe978f0af7a40a43b1edfa7b29857fb484d13d0e7173fb04ec683ba5d61e",
+    "artifacts\\practice-macro-current-shared\\recorded.mcr": "e91989c7fe3148c67823767cf72f129c89ba7b9c1e3386cf352e5d5ef5f7cf5d",
+    "artifacts\\practice-macro-current-shared\\worker-restoration.json": "b5c6561f977a203e33f5a002a1b3aec730c21f9aab183ec5b1032ed44df87441",
+    "artifacts\\practice-macro-existing-preservation\\report.json": "0103128c469d7b8aab87f848302f20d9e42cab5ba2503693b4ae361d7ebde12a",
+    "artifacts\\practice-macro-existing-preservation\\worker-restoration.json": "cb469c3887a24b4b62d754f8a9adba0a35494ec180027ce749e58903d9eb2620",
+    "artifacts\\practice-macro-current-original-loop\\plan.json": "a7f5e5a04c1f5b0d9cd4c8665b36148c531ce349c662c0d43db71cc8f5670013",
+    "artifacts\\practice-macro-current-original-loop\\reference\\report.json": "7b0adceab3f092fe103ccc33d8aeb2e7b95ecd82fb0d239dcdde26a5dc0779fd",
+    "artifacts\\practice-macro-current-original-loop\\reference\\samples.jsonl": "189651e6c96963a740024f618d95bedf105fabad4fd47b9fd37242691d2ad9a1",
+    "F:\\CODE\\th155\\th155_native\\artifacts\\practice-macro-current-shared\\navigation-audit.json": "7d5b441b2c41b478a32e76066fae1169cb4b2487305ecf3909d3bf64e5bc1e01",
+    "F:\\CODE\\th155\\th155_native\\artifacts\\practice-macro-current-original-loop\\worker-restoration.json": "b0ed69e3202b61ee48797f06561d29c5066e02bce37833a86e99f6a4ee19d3fc"
+  },
+  "production_game_code_changed": false,
+  "game_repair_candidates": 0,
+  "tool_changes": [
+    "Reuse shared replay-worker Lease; remove per-run full resource overlay and retired probe dependency.",
+    "Archive only the selected generated macro and restore an existing same-named private macro byte-for-byte.",
+    "Read-only original practice navigation and recorder cursor polling with actual ready/fade gates."
+  ],
+  "source_hashes": {
+    "tools/check_native_practice_macro.py": "6e82a33813c9d52b1e6a05c588965ef14aedd4bf72b26f283243bbed8e81d2ed",
+    "tools/observe_retail_practice_macro.py": "e8d2fd9ddb39cf7adc1a92c6ef85054f324c65cf560743fdf8c36d913b154ed4",
+    "tools/qualify_native_practice_macro_interop.py": "d70fd958ac9dbf9273c9770f13340590fb429876aefa2801de0dbd21fa4fd2a7",
+    "tools/native_practice_support.py": "c5060d8c565cd0fe99491413c0debc5ac660bd0d32f8071e2c64ab279c2b138f",
+    "tools/native_replay_workspace.py": "febfa7a10ab2ca9825d4cad4790f43949d11eb050af9652f2509ce344ae4a60f"
+  },
+  "executables": {
+    "th155-input.exe": "e194bd04bb3de7ecf26dc65772bace8abdbe2ba90bd93f6bdd2d90d9fbda1675",
+    "th155-native.exe": "f49bc4ac3e19bcf2c27d107cb5ae3244001b5432fa445e4fd63302fb4efc595f"
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "original_read_only": true,
+  "original_VM_calls": 0,
+  "original_process_writes": 0,
+  "injection": false,
+  "private_workers_restored": true,
+  "same_Present": false,
+  "pixels": false,
+  "toolchain": "Existing VS2015 Update3 190024210 x86 production build; no production code changed or rebuild required.",
+  "limits": [
+    "One Marisa/Reimu macro slot with normal end cue; not all nine slots or every malformed file.",
+    "Original loading/cursor loops/stop and native physical record/play are accepted; actor trajectories and all device combinations are not paired."
+  ],
+  "artifact_inventory": {
+    "files": 85,
+    "logical_bytes": 2058753,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  }
+}
