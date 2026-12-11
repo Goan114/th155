@@ -1597,7 +1597,9 @@ struct NativeRenderer::Impl {
         context->Unmap(staging.p,0);
         uLongf length=compressBound(uLong(pixels.size()));std::vector<unsigned char> packed(length);
         if(compress2(packed.data(),&length,pixels.data(),uLong(pixels.size()),Z_DEFAULT_COMPRESSION)!=Z_OK)throw std::runtime_error("Faild to create snapshot.");
-        FILE* file=std::fopen(path,"wb");if(!file)throw std::runtime_error("Faild to create snapshot.");
+        // Retail4376f3 skips the PNG writer when fopen_s leaves a null FILE,
+        // releases the readback storage and returns to the running game.
+        FILE* file=std::fopen(path,"wb");if(!file)return;
         bool ok=true;
         auto word=[&](unsigned v){const unsigned char bytes[]={static_cast<unsigned char>(v>>24),static_cast<unsigned char>(v>>16),static_cast<unsigned char>(v>>8),static_cast<unsigned char>(v)};ok&=std::fwrite(bytes,1,4,file)==4;};
         auto chunk=[&](const char* type,const unsigned char* bytes,unsigned size){

@@ -1,0 +1,6 @@
+{
+  "exit_code": 5,
+  "stderr": "Faild to create snapshot.",
+  "driver_sha256": "e7bd2a17591c9e587c6f9ef237f40b3e5a2be91ebee3e32332975facbd6997f0",
+  "renderer_sha256": "a0d0b4e2e047e5d0c47b55ea1bd2122f49c77e86ed6d0ed97439b1401754022f"
+}

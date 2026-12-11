@@ -1,0 +1,87 @@
+{
+  "scope": "Screenshot fopen failure must drop the snapshot and continue, not throw out of the window loop",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Confirm retail null-FILE cleanup/return and reproduce native exception",
+    "Repair the writer and verify continued real-GPU Present on the original compiler"
+  ],
+  "base_commit": "e3a2c8d",
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_contract": {
+    "entry": "0x4375a0",
+    "fopen_s_call": "0x4376eb",
+    "null_FILE_branch": "0x4376f3..0x4376f7 -> 0x4378e1",
+    "cleanup_return": "0x4378e1..0x4378fe",
+    "return_value": true,
+    "caller_ignores_result": "0x40e2d2..0x40e2d7",
+    "basis": "Pinned original static assembly, not a new original runtime experiment"
+  },
+  "before": {
+    "exit_code": 5,
+    "stderr": "Faild to create snapshot.",
+    "driver_sha256": "e7bd2a17591c9e587c6f9ef237f40b3e5a2be91ebee3e32332975facbd6997f0",
+    "renderer_sha256": "a0d0b4e2e047e5d0c47b55ea1bd2122f49c77e86ed6d0ed97439b1401754022f"
+  },
+  "after": {
+    "exit_code": 0,
+    "driver_sha256": "4b2aee6c72dec5a9eae239f7887a423bd8d65b74cd6a41862a2eb9846bc5ed58",
+    "renderer_sha256": "67e792a21263b43e620afd2690adaf6fb5e2363f280261061a458a5e8622afbf",
+    "result": {
+      "passed": true,
+      "warp": false,
+      "hidden_window": true,
+      "actual_renderer_swap_chain": true,
+      "rendered_frames": 1,
+      "png_open_failure_continued": true,
+      "game_startup": false
+    }
+  },
+  "observation": "The component calls the actual production NativeRenderer with a hidden hardware HWND and passes an existing directory to capture_png, making fopen fail. Its harness catches an exception as exit5; the old window main would map that exception to exit3 by source inspection. After repair the same test draws/presents again and exits0.",
+  "compiler": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.57800000000134,
+    "executables": {
+      "th155-input.exe": "98f3c5ea0453925e1582b7ddb77a5818a9e96b3d74285cb1720a65953056e1a8",
+      "th155-native.exe": "32bcaae9c865bf3e252cb0b13f83025f1da51e8ce768644f2b4689fc91b979bc"
+    }
+  },
+  "manifest_sha256": "e963d2b3b42f12085f66085d9f16de951591f2d6c5d9bb6db360a8101c3f08a7",
+  "sources": {
+    "src/native_renderer.cpp": "67e792a21263b43e620afd2690adaf6fb5e2363f280261061a458a5e8622afbf",
+    "src/native_window.cpp": "491d4e6e35caf360eb07c333e4b32145e46ceb200d38dab73976cec7291fd493",
+    "tests/native_window_device.cpp": "8cfc779761d42968be73719365565858135f78bb381a59973a09d7161678b9f6"
+  },
+  "proofs": {
+    "artifacts\\snapshot-open-failure\\after.json": "8b1ffe113f5b0a61336190626a97e7fc91df076ef78c75a5b2efb516d51e4b4e",
+    "artifacts\\snapshot-open-failure\\after.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts\\snapshot-open-failure\\after.stdout": "f62a82a56c2fe52170480582cf88adb9ed723562368515f43c4a858736e69b06",
+    "artifacts\\snapshot-open-failure\\before.json": "ef18c89b4586181d95cd2725d6daa1a4495d4dbc35c32b40db2cd39d9e030db1",
+    "artifacts\\snapshot-open-failure\\before.stderr": "73590b9ba857fc665134a9c8eec7c76334c21ae4230ac47edc4380ec0ae117de",
+    "artifacts\\snapshot-open-failure\\before.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts\\snapshot-open-failure\\original-open-branch.asm": "3056146ed030228298cb2d1ff99375c2cff4660eff4bcf914e78f5806746e21f"
+  },
+  "limits": [
+    "No natural original Print Screen in a read-only screenshot folder was run; original failure behavior is established from the null-FILE branch and ignored return.",
+    "Only fopen failure changed. Disk-full, partial fwrite/fclose failure and PNG compressor errors are not accepted by this repair.",
+    "The existing directory is a deterministic fopen failure fixture, not a claim that the normal screenshot name selector chooses a directory.",
+    "Existing screenshot key/path/RGB evidence is reused; it was not all rerun against the latest binary. No new image captures, full replay or same-Present/pixel acceptance."
+  ],
+  "game_candidates": 1,
+  "failed_game_candidates": 0,
+  "commands": [
+    "cmd /c tools\\build_delivery.cmd --jobs 4",
+    "cmd /c tools\\build_native_window_messages_test.cmd",
+    "build\\native\\window-device-test.exe build\\prepared-resources"
+  ],
+  "footprint": {
+    "files": 7,
+    "bytes": 2597,
+    "full_resource_banks": 0,
+    "frame_images": 0
+  }
+}

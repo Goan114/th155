@@ -16,9 +16,12 @@ int main(int argc,char** argv) {
         th155::NativeRenderer renderer(window,warp,argv[1]);
         if(renderer.is_fullscreen())return 6;
         renderer.update("MENU|[]");renderer.draw();renderer.present();
+        // fopen cannot open an existing directory for writing. Retail4375a0
+        // drops this snapshot and returns to the caller; the renderer remains usable.
+        renderer.capture_png(".");renderer.present();
         if(IsWindowVisible(window) || renderer.missing_visuals())result=4;
     }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());result=5;}
     DestroyWindow(window);
-    if(!result)std::printf("{\"passed\":true,\"warp\":%s,\"hidden_window\":true,\"actual_renderer_swap_chain\":true,\"rendered_frames\":1,\"game_startup\":false}\n",warp?"true":"false");
+    if(!result)std::printf("{\"passed\":true,\"warp\":%s,\"hidden_window\":true,\"actual_renderer_swap_chain\":true,\"rendered_frames\":1,\"png_open_failure_continued\":true,\"game_startup\":false}\n",warp?"true":"false");
     return result;
 }

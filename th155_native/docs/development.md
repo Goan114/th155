@@ -2243,3 +2243,20 @@ build\native\window-cursor-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 cmd /c tools\build_native_window_messages_test.cmd
 build\native\window-device-test.exe build\prepared-resources
 ```
+
+截图文件打开失败修复现2/2（100%），见 `native_screenshot_open_failure_20261211.json`。
+原版4376eb fopen_s后若FILE为null，4376f7跳到4378e1释放读回存储，仍返回true；
+40e2d2调用者不检查返回值，继续循环。原生capture_png此前在同样失败点抛异常，
+会被窗口main映射为退出3。现在只将该失败分支改为返回，保留自动存储清理。
+实际隐藏硬件renderer对现存目录调用PNG写入（确定无法fopen）：旧代码抛异常由
+组件捕获为5，新代码同一夹具继续Present并正常0退出。该组件不是执行完整窗口main，
+也不是正常截图选择器会选择目录的声明；原版依据为固定EXE反汇编，没有新自然Print
+只读目录实验。正常PNG成功、热键/路径证据复用；磁盘写满/部分写失败仍不由此完成。
+VS2015 U3 190024210 x86重新构建通过；没有生成截图、整套资源副本或长录像。
+复验：先 `cmd /c tools\build_delivery.cmd --jobs 4`，再
+`cmd /c tools\build_native_window_messages_test.cmd`，最后
+`build\native\window-device-test.exe build\prepared-resources`。
+本轮其它候选只做只读排查：468项原版脚本清单中SetCommonTrail/SetTrailEffect无直接
+调用者，故未补CreateActor2DTrail；ActorTimeStop虽被TalkActionA2引用，但未找到
+PE原生注册字面量，不能仅按调用名猜测新增绑定。已有输入合并/清理组件覆盖继续复用，
+没有为这些未确认缺口扩展重复录像；它们不被本次截图修复计作完成。

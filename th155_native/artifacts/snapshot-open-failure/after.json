@@ -1,0 +1,14 @@
+{
+  "exit_code": 0,
+  "driver_sha256": "4b2aee6c72dec5a9eae239f7887a423bd8d65b74cd6a41862a2eb9846bc5ed58",
+  "renderer_sha256": "67e792a21263b43e620afd2690adaf6fb5e2363f280261061a458a5e8622afbf",
+  "result": {
+    "passed": true,
+    "warp": false,
+    "hidden_window": true,
+    "actual_renderer_swap_chain": true,
+    "rendered_frames": 1,
+    "png_open_failure_continued": true,
+    "game_startup": false
+  }
+}
