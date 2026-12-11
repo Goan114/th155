@@ -304,7 +304,8 @@ SQInteger save(HSQUIRRELVM vm) {
         Bytes meta;table(vm,5,meta);Bytes compressed=block(meta),out={'T','F','R','P',0};
         word(out,uint32_t(version));word(out,uint32_t(compressed.size()));out.insert(out.end(),compressed.begin(),compressed.end());word(out,uint32_t(r.tracks.size()));
         for(auto& t:r.tracks){Bytes raw;raw.reserve(t.words.size()*2);for(auto n:t.words){raw.push_back(static_cast<unsigned char>(n));raw.push_back(static_cast<unsigned char>(n>>8));}compressed=block(raw);out.insert(out.end(),compressed.begin(),compressed.end());}
-        FILE* f=std::fopen(path,"wb");if(!f)throw std::runtime_error("Cannot create replay file");
+        // Retail568f60 returns false when fopen_s cannot open the target.
+        FILE* f=std::fopen(path,"wb");if(!f){sq_pushbool(vm,SQFalse);return 1;}
         bool ok=std::fwrite(out.data(),1,out.size(),f)==out.size();int closed=std::fclose(f);
         if(!ok || closed)throw std::runtime_error("Replay file write failed");
         sq_pushbool(vm,SQTrue);return 1;

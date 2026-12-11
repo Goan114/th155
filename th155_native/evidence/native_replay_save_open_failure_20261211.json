@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "scope": "Original recorder Save open-failure return and recovery on the same native recorder; not complete local I/O acceptance.",
+  "completed": 1,
+  "total": 1,
+  "percentage": 100,
+  "root_cause": "NativeReplayVM::save threw Cannot create replay file on fopen failure; original568f60 returns false at569267.",
+  "repair": "Return SQFalse instead of throwing only when target fopen fails. Normal encoding, track data and other exception policy unchanged.",
+  "original_component": {
+    "function": "568f60",
+    "failure_branch": "568fa1/568fc3 ->569267",
+    "file_io": "Host actual fopen_s/fwrite/fclose on private targets; no game file writes",
+    "host_metadata_encoding": true
+  },
+  "cases": [
+    "Missing parent directory",
+    "Existing directory as file target",
+    "Read-only owned file",
+    "Successful zero-track save and load after all failures"
+  ],
+  "results": {
+    "pre_fix_passed_cases": 1,
+    "post_fix_passed_cases": 4,
+    "total_cases": 4,
+    "current_stock_executable_agrees": true,
+    "original_native_zero_track_bytes_identical": true,
+    "original_readonly_marker_retained": true,
+    "automatic_manual_recorder_regression_passed": true
+  },
+  "limits": [
+    "Component API calls, not natural menu presentation.",
+    "Zero-track original success checks core Save bytes with host-encoded metadata, not independent original metadata serialization.",
+    "Full disk, short write, failed flush and unsupported metadata are separate."
+  ],
+  "game_repair_candidates": 1,
+  "three_failed_candidates_tool_audit_required": false,
+  "proofs": {
+    "artifacts/replay-save-open-failure-before/report.json": "77175a957aa433a5a17929ff6bf03c9dedd7f46d4bbfb7be624250854406afc5",
+    "artifacts/replay-save-open-failure-production/report.json": "1d62fade2052016bca725bae05796119231abd99ade60e6b800699b142d29a00",
+    "artifacts/replay-save-open-failure-recorder-regression/report.json": "371d79e996079b788a9638b58382505f9d9ffa44b166d67f5ca900a7d3a20e95",
+    "artifacts/replay-save-open-failure-production/build-report.json": "38b7b31ce2745b7326cd6631d17f1cff1fcd53b2250917139f9b455450d002e6"
+  },
+  "implementation_sha256": "cd70232733e1aa6308ee8df4c5eb197a75dd09d45a31d65e485fb3d023aed9a1",
+  "manifest_sha256": "9d7a805cb9ac9b73553c1927fe38823cf8a365c24bdf549ccab39635b9883567",
+  "footprint": {
+    "files": 48,
+    "bytes": 136273,
+    "resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

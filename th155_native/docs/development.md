@@ -1410,3 +1410,24 @@ com_level=100并进入2010／3990等动作，关闭后cpuState为空且位置固
 python tools/check_native_practice_settings.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-cpu --case-plan artifacts/cpu-integration-current/case-plan.json --frames 6400 --timeout 180
 python tools/qualify_native_cpu_integration.py --game D:/Touhou-project/Game/th155-1.21b --producer artifacts/NEW-cpu --output artifacts/NEW-cpu/qualification.json
 ```
+
+
+## 录像保存打开失败的返回行为
+
+`native_replay_save_open_failure_20261211.json`记录一项真实差异修复1/1。
+原版568f60在fopen_s失败时经569267返回false，本地NativeReplayVM::save原先抛出
+Cannot create replay file。现仅将该打开失败分支改为返回SQFalse。
+
+原版映射函数保留Save控制流，用宿主实际CRT访问私有测试目标：父目录不存在、目标
+是目录、只读文件三项均返回false，且只读标记内容保持。修复前本地三项全抛异常，
+修复后与原版一致。同一个recorder失败后仍能成功保存和加载，4/4通过；真实正式
+th155-input.exe链接服务也执行相同四例。零轨迹成功文件的核心Save输出逐字节相同，
+元数据编码由宿主提供，因此不宣称独立原版元数据编码等价。
+
+自动64／手动64／EOF2的原有录制回归通过。未用菜单或像素验收名义描述这些组件调用，
+也未涵盖磁盘满、短写、flush失败和不支持的元数据。首轮游戏候选即通过。
+
+```powershell
+cmd /c tools\build_native_replay_save_failure_oracle.cmd
+python tools/check_native_replay_save_failure.py --game D:/Touhou-project/Game/th155-1.21b --driver bin/th155-input.exe --output artifacts/NEW-save-failure
+```
