@@ -20,6 +20,7 @@ def main():
     p.add_argument('--observe-camera',action='store_true',help='Read camera shake with the sampled battle state.')
     p.add_argument('--observe-jyoon',action='store_true',help='Read actual master owner and Shion child, including after partner changes.')
     p.add_argument('--observe-koishi',action='store_true',help='Read actual master queue triplets, including while benched.')
+    p.add_argument('--observe-team-resources',action='store_true',help='Read the nineteen typed team resource/stop/combo/spell fields.')
     p.add_argument('--allow-single-track',action='store_true',help='Owned one-track browser boundary case; not a valid two-player replay claim.')
     p.add_argument('--sample-phase',type=int,choices=range(6),default=2);a=p.parse_args()
     a.output.mkdir();g=None;samples=[];actions=[];phases=[];errors=[];began=time.monotonic()
@@ -91,6 +92,15 @@ def main():
                 if k in f:actor[k.decode()]=scalar(g,f[k])
             if b'event_getAttack'in f:actor['event_getAttack_nonnull']=g.pair(f[b'event_getAttack'])[0]!=0x01000001
             actor['life']=scalar(g,t[b'life']);actor['sp']=scalar(g,t[b'sp'])
+            if a.observe_team_resources:
+                names=['life','regain_life','mp','op','sp','sp_max','sp_max2','op_stop','op_stop_max','slave_ban','sp_stop','combo_count','combo_stun','damage_life','mp_stop','sp2_enable','spell_active','spell_time','spell_use_count']
+                values={};kinds={}
+                for key in names:
+                    kind,bits=g.pair(t[key.encode()]);kinds[key]=kind
+                    if kind==0x01000008:values[key]=bool(bits)
+                    elif kind in(0x05000002,0x05000004):values[key]=struct.unpack('<f'if kind==0x05000004 else'<i',struct.pack('<I',bits))[0]
+                    else:raise ValueError(f'unexpected team resource type {kind:#x}')
+                actor['team_resources']=values;actor['team_resource_types']=kinds
             for key in[b'regain_life',b'enable_regain']:
                 actor[key.decode()]=scalar(g,t[key])
             if b'brokenDish'in f:

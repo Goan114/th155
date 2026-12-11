@@ -2075,3 +2075,32 @@ python tools/qualify_native_koishi_partner_queue.py --air --game D:/Touhou-proje
 python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/koishi-air-auto-input/derived.rep --koishi-trace --behavior-trace --team-detail-trace --original-terminal --output artifacts/NEW-koishi-air-auto
 python tools/qualify_native_koishi_partner_queue.py --air --air-auto --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-air-auto-native --gpu artifacts/koishi-air-auto-gpu --control artifacts/koishi-air-auto-control --original artifacts/koishi-air-auto-original --replay artifacts/koishi-air-auto-input/derived.rep --output artifacts/NEW-koishi-air-auto-pair.json
 ```
+
+## 恋恋命中确认后的地面进攻换出
+
+`native_koishi_offensive_partner_queue_20261211.json` 2/2。在空中登记slot0队列后，
+让P0实际右移接近，不写坐标。P1取消809普通换人，在830..835按A16、845..850按
+前方向D129，保留1180..1185普通换回。元数据/随机种子不变；两侧输入变更分别
+保存派生记录。839地面1000命中，848主人3918/搭档灵梦3913构成真实进攻换人，
+队列848..1182全部335更新冻结300/36，1183换回，1218自动1230。
+
+原版和当前3300条当前角色、29700队列值、62700个十九项队伍资源/停顿/连段/符卡
+状态值及3945个当前恋恋centerStop/hitResult/flagState配对零差异，保留实际SQ类型。
+OP在849从1000减至996，之后泄漏至0及换回停顿的轨迹也包含在资源配对中。
+188和1229未采到，count0两个人物不强配；主命中、登记、进攻换人、换回、回调
+关键边界与整个待机区间无漏采。原版七次初始化读取竞争保留。当前无窗口/GPU/
+去队列观察器对照一致；没有同Present、像素、全人物或空中进攻换人结论。
+
+四份输入探路均未当作通过：缺少前方向、未命中，或落地恢复后变成普通换人。
+三份未触发后先审计实际cancelLV/flagState/hitResult及原版Input_Master条件，
+随后加入前方向与实际接触，未为迎合输入修改游戏。队列观察器增加四个只读值。
+新原版--observe-team-resources初版沿用scalar，丢失Bool类型，造成6600项纯类型
+差异；审计确认数值均相等且仅sp2_enable/spell_active两字段。已改读取一次SQ标签
+和原始值，明确保留Bool/Integer/Float，并重新完整运行原版；未放宽比较器。
+旧失败记录与审计保留，零游戏候选修复，不涉及三轮游戏修复失败后继续盲改。
+
+```powershell
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/koishi-offensive-close-input/derived.rep --koishi-trace --behavior-trace --team-detail-trace --original-terminal --output artifacts/NEW-koishi-offensive
+# GPU改生产窗口EXE并加--gpu；原版冻结入口见artifacts/koishi-offensive-typed-original。
+python tools/qualify_native_koishi_partner_queue.py --offensive --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-offensive-close-native --gpu artifacts/koishi-offensive-close-gpu --control artifacts/koishi-offensive-close-control --original artifacts/koishi-offensive-typed-original --replay artifacts/koishi-offensive-close-input/derived.rep --output artifacts/NEW-koishi-offensive-pair.json
+```
