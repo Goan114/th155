@@ -41,7 +41,8 @@ void value(HSQUIRRELVM vm,SQInteger index,Bytes& out,bool tableFile) {
     case OT_FLOAT:{SQFloat n;sq_getfloat(vm,index,&n);uint32_t bits;memcpy(&bits,&n,4);word(out,bits);return;}
     case OT_BOOL:{SQBool n;sq_getbool(vm,index,&n);out.push_back(n?1:0);return;}
     case OT_STRING:{const SQChar* text;sq_getstring(vm,index,&text);SQInteger n=sq_getsize(vm,index);word(out,uint32_t(n));out.insert(out.end(),text,text+n);return;}
-    case OT_ARRAY:word(out,uint32_t(sq_getsize(vm,index)));table(vm,index,out,tableFile);return;
+    case OT_ARRAY:{const auto n=sq_getsize(vm,index);word(out,uint32_t(n));
+        if(n)table(vm,index,out,tableFile);return;}
     case OT_TABLE:table(vm,index,out,tableFile);return;
     case OT_CLOSURE:case OT_NATIVECLOSURE:if(tableFile)return;break;
     default:break;
@@ -86,7 +87,7 @@ struct TableReader {
             bool keep=existing(vm,target,OT_ARRAY);if(reused)*reused=keep;
             if(!keep)sq_newarray(vm,SQInteger(n));
             else if(sq_getsize(vm,-1)<SQInteger(n))sq_arrayresize(vm,-1,SQInteger(n));
-            entries(vm,true);break;}
+            if(n)entries(vm,true);break;}
         case OT_TABLE:{bool keep=existing(vm,target,OT_TABLE);if(reused)*reused=keep;
             if(!keep)sq_newtable(vm);entries(vm,false);break;}
         // Retail SaveTable emits method tags without a payload; LoadTableEx

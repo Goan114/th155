@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "scope": "Original/native typed-table empty-array encoding and bidirectional reading; host compression and VM.",
+  "completed": 1,
+  "total": 1,
+  "percentage": 100,
+  "root_cause": "Native writer and reader both serialized/expected a table-end marker after a zero array length. Original skips the array body entirely, so native files could stop original parsing early and native could not read original empty arrays.",
+  "original_contract": {
+    "writer": "54d4a7..54d4a9 skips recursion for size0",
+    "reader": "54cd47..54cd49 skips recursion for size0",
+    "writer_function": "54cfc0",
+    "reader_function": "54c680"
+  },
+  "repair": "Omit empty-array body on save and skip it on read. Correct both Python reference decoders as well.",
+  "results": {
+    "pre_fix_original_bytes": 168,
+    "pre_fix_native_bytes": 180,
+    "extra_bytes_per_empty_array": 4,
+    "empty_arrays_in_fixture": 3,
+    "post_fix_bytes_both": 168,
+    "raw_stream_byte_exact": true,
+    "original_reads_native": true,
+    "native_reads_original": true,
+    "nested_empty_arrays_and_empty_table_preserved": true,
+    "stock_executable_reads_and_writes_original_stream": true,
+    "both_python_decoders_consume_exact_original_bytes": true
+  },
+  "production_regression": {
+    "recursive_merge_and_open_failures": true,
+    "automatic_manual_recorder": true
+  },
+  "proofs": {
+    "artifacts/empty-array-codec-before/report.json": "51eaf3f55881a17e2c289ec75679c87966be4637e17aa1c16552a1ae79917391",
+    "artifacts/empty-array-codec-production/report.json": "a051c35f60ac13a7d8e74d6652ebda59d178326c12911bdc02906c5383cf91cf",
+    "artifacts/empty-array-merge-regression/report.json": "71be11f23aeb8cb00c821c2fafff88fb53ec076c9a9ba502e5e0a9b61aa27a3d",
+    "artifacts/empty-array-recorder-regression/report.json": "d5704cf5072101680ee4d5545be584ceeb20510a38259ba7bc0a10b0fcbb4912",
+    "artifacts/empty-array-codec-production/build-report.json": "5c72eaf3e14346a12f3e4105f1d4994c0669d48842354b7619c769892ead703c"
+  },
+  "source_sha256": "5de3eba763e318d6f2fcb49a1598f668dba9d6f5e324b8f5fbe5b31f7fc71315",
+  "game_repair_candidates": 1,
+  "three_failed_candidates_tool_audit_required": false,
+  "limits": [
+    "Original raw writer/reader execute; VM, heap, fixture file transport and compressed wrapping are host adapters.",
+    "No new independent original zlib or UI/pixel acceptance.",
+    "This format is shared by tables and replay metadata; default nonempty-track recorder regression passed."
+  ],
+  "footprint": {
+    "files": 63,
+    "bytes": 97545,
+    "resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

@@ -17,7 +17,7 @@ def typed(v):
  if isinstance(v,float):return struct.pack('<If',0x05000004,v)
  if isinstance(v,str):
   b=v.encode('ascii');return struct.pack('<II',0x08000010,len(b))+b
- if isinstance(v,list):return struct.pack('<II',0x08000040,len(v))+entries(dict(enumerate(v)))
+ if isinstance(v,list):return struct.pack('<II',0x08000040,len(v))+(entries(dict(enumerate(v)))if v else b'')
  return struct.pack('<I',0x0a000020)+entries(v)
 def entries(v):return b''.join(typed(k)+typed(x)for k,x in v.items())+typed(None)
 SCRIPT=JSON_SERIALIZER+r'''

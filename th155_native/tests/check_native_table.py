@@ -25,7 +25,7 @@ def obj(s):
     if tag in [0x08000100,0x08000200]:return ('method',tag)
     if tag==0x0a000020:return table(s)
     if tag==0x08000040:
-        size=word(s);entries=table(s)
+        size=word(s);entries=table(s)if size else{}
         if set(entries)!=set(range(size)):raise ValueError('unexpected array indexes')
         return [entries[i]for i in range(size)]
     raise ValueError('unknown original table tag: '+hex(tag))

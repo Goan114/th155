@@ -47,7 +47,7 @@ def obj(stream):
         return value.decode("cp932")
     if tag == 0x08000040:
         count = u32(stream)
-        entries = table(stream)
+        entries = table(stream) if count else {}
         if set(entries) != set(range(count)):
             raise ValueError("unexpected array indexes")
         return [entries[i] for i in range(count)]

@@ -29,6 +29,25 @@ static SQInteger decode(HSQUIRRELVM vm){
     }
     sq_pushinteger(vm,buffer[3]);return 1;
 }
+static SQInteger encode(HSQUIRRELVM vm){
+    const char* path;sq_getstring(vm,2,&path);std::vector<unsigned char> bytes(65536,0);
+    unsigned buffer[]={reinterpret_cast<unsigned>(bytes.data()),reinterpret_cast<unsigned>(bytes.data()+bytes.size()),reinterpret_cast<unsigned>(bytes.data()+bytes.size()),0};
+    HSQOBJECT target;sq_getstackobj(vm,3,&target);auto function=retail+0x14cfc0;auto data=buffer;auto source=&target;
+    __asm {
+        push source
+        mov ecx,data
+        mov edx,vm
+        call function
+        add esp,4
+    }
+    FILE* file=std::fopen(path,"wb");if(!file)return sq_throwerror(vm,"Cannot write raw table fixture");std::fwrite(bytes.data(),1,buffer[3],file);std::fclose(file);
+    sq_pushinteger(vm,buffer[3]);return 1;
+}
+static SQInteger native_encode(HSQUIRRELVM vm){
+    const char* path;sq_getstring(vm,2,&path);NativeReplayVM::Bytes bytes;NativeReplayVM::table(vm,3,bytes,true);
+    FILE* file=std::fopen(path,"wb");if(!file)return sq_throwerror(vm,"Cannot write native table fixture");std::fwrite(bytes.data(),1,bytes.size(),file);std::fclose(file);
+    sq_pushinteger(vm,SQInteger(bytes.size()));return 1;
+}
 static bool __fastcall open_file(void*,void*,const char* path,void*){
     FILE* file=std::fopen(path,"rb");if(file){std::fclose(file);std::fprintf(stderr,"Expected inaccessible file fixture\n");std::abort();}return false;
 }
@@ -56,11 +75,14 @@ int main(int argc,char** argv){
     jump(0x5843f0,reinterpret_cast<void*>(sq_pushobject));jump(0x584370,reinterpret_cast<void*>(sq_pushinteger));jump(0x5842f0,reinterpret_cast<void*>(sq_pushfloat));jump(0x584250,reinterpret_cast<void*>(sq_pushbool));jump(0x5844b0,reinterpret_cast<void*>(sq_pushstring));
     jump(0x584970,reinterpret_cast<void*>(sq_rawset));jump(0x582390,reinterpret_cast<void*>(sq_get));jump(0x583400,reinterpret_cast<void*>(sq_gettype));jump(0x583310,reinterpret_cast<void*>(sq_getstackobj));
     jump(0x584200,reinterpret_cast<void*>(sq_poptop));jump(0x5841f0,reinterpret_cast<void*>(sq_pop));jump(0x583c10,reinterpret_cast<void*>(sq_newtable));jump(0x5837a0,reinterpret_cast<void*>(sq_newarray));jump(0x583270,reinterpret_cast<void*>(sq_getsize));jump(0x5819e0,reinterpret_cast<void*>(sq_arrayresize));
+    jump(0x583ec0,reinterpret_cast<void*>(sq_next));jump(0x5843e0,reinterpret_cast<void*>(sq_pushnull));jump(0x583360,reinterpret_cast<void*>(sq_getstring));jump(0x582e20,reinterpret_cast<void*>(sq_getinteger));jump(0x582bf0,reinterpret_cast<void*>(sq_getfloat));jump(0x5825e0,reinterpret_cast<void*>(sq_getbool));
     for(unsigned address:{0x8db1c4u,0x8db1ecu,0x8db23cu})*reinterpret_cast<unsigned*>(retail+address-0x400000)=1;
     jump(0x423e50,reinterpret_cast<void*>(open_file));
     auto vm=sq_open(512);sq_setprintfunc(vm,diagnostic,diagnostic);sq_pushroottable(vm);sqstd_register_iolib(vm);sqstd_seterrorhandlers(vm);NativeReplayVM::register_api(vm);
     sq_pushstring(vm,"RetailDecodeTable",-1);sq_newclosure(vm,decode,0);sq_newslot(vm,-3,SQFalse);
     sq_pushstring(vm,"RetailLoadMissing",-1);sq_newclosure(vm,load_missing,0);sq_newslot(vm,-3,SQFalse);
+    sq_pushstring(vm,"RetailEncodeTable",-1);sq_newclosure(vm,encode,0);sq_newslot(vm,-3,SQFalse);
+    sq_pushstring(vm,"NativeEncodeTable",-1);sq_newclosure(vm,native_encode,0);sq_newslot(vm,-3,SQFalse);
     const bool ok=SQ_SUCCEEDED(sqstd_dofile(vm,argv[3],SQTrue,SQTrue));
     if(ok){const char* value;if(SQ_FAILED(sq_getstring(vm,-1,&value)))return 3;std::fputs(value,stdout);}sq_close(vm);return ok?0:1;
 }

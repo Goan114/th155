@@ -1454,3 +1454,24 @@ sq_get桥接。初次夹具崩溃保留且未当作游戏差异；正式有效�
 cmd /c tools\build_native_savedata_merge_oracle.cmd
 python tools/check_native_savedata_merge.py --game D:/Touhou-project/Game/th155-1.21b --driver bin/th155-input.exe --output artifacts/NEW-savedata-merge
 ```
+
+
+## 空数组在原版与本地之间的格式互通
+
+`native_empty_array_codec_20261211.json`已解决上项空数组跟进点1/1。原版54cfc0写数组
+长度0后不写递归正文，54c680读长度0后也直接继续下个字段。本地原先额外写／读了
+一个4字节结束标签；包含3个嵌套空数组的夹具，原版168字节、本地180字节。
+修复前原版无法完整读取本地结果，本地也无法读取原版，只有本地自读通过。
+
+现C++写／读均省略空数组正文，原版与本地原始字节流全部168字节相同，双向读取、
+后续字段17、嵌套空数组和空表均一致。正式th155-input.exe读入原版压缩夹具、写出的
+解压流也一致。tools/replay_info.py和tests/check_native_table.py的独立解析器原先
+有同样误判，已一起修正并以实际原版写出的字节流验证。不是单纯让本地自读变绿。
+
+递归合并／打开失败5项与自动／手动录制回归均通过，编译器仍为190024210 x86。
+原版原始读写函数执行，VM、内存和压缩封装为宿主；不宣称原版zlib或界面像素验收。
+
+```powershell
+cmd /c tools\build_native_savedata_merge_oracle.cmd
+python tools/check_native_empty_array_codec.py --game D:/Touhou-project/Game/th155-1.21b --driver bin/th155-input.exe --output artifacts/NEW-empty-array
+```
