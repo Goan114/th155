@@ -413,3 +413,21 @@ cmd /c tools\build_native_keyboard_poll_test.cmd
 build\native\keyboard-poll-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 cmd /c tools\build_delivery.cmd --jobs 4
 ```
+2026-12-11 手柄阶段三项清单现1/3（33.3%），见
+`evidence/native_directinput_pad_poll_20261211.json`：普通DirectInput转换已通过；
+XInput路由、系统接入与必要回归两项待办。原生此前直接输出原轴值，现按原版
+前60次成功读取持续更新六轴基准，之后扣除基准；换用80字节DIJOYSTATE，按
+GetCapabilities的按钮数保留原始字节，修正POV轴在四个正方向处的区间判断。
+轮询先Poll，仅Poll失败时Acquire；GetDeviceState只有S_OK才接收，其余清零。
+旧实现72步仅1份完整64字节状态相同，调用顺序全部不同；单次修改后72/72状态及
+调用序列相同，包含60次基准采样、POV边界、Poll失败及E_FAIL/S_FALSE读取。
+键盘6/6回归及VS2015 U3 190024210 x86生产重建通过。测试编译实际NativeInput，
+工厂/COM/前台窗口查询均是受控夹具；原版只替换XInput IAT为未连接的提供者并
+设置私有全局数组，没有改原版指令。不涉及真实手柄、热插拔、完整初始化或UI。
+本次能力字段取12按钮、输出全32字节比较，不推及超过32按钮的设备。原生原有
+device-wide轴范围设置尚待复查，不能由本项称原版逐轴属性枚举或XInput已完成。
+
+```powershell
+cmd /c tools\build_native_pad_poll_test.cmd
+build\native\pad-poll-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+```

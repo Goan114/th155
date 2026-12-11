@@ -1,0 +1,167 @@
+{
+  "scope": "Normal DirectInput controller calibration, POV conversion, raw button bytes and Poll/Acquire/Read sequence",
+  "passed": true,
+  "stage": {
+    "completed": 1,
+    "total": 3,
+    "percentage": 33.333333333333336,
+    "checklist": [
+      {
+        "item": "Normal DirectInput state conversion",
+        "status": "passed"
+      },
+      {
+        "item": "XInput routing",
+        "status": "pending"
+      },
+      {
+        "item": "System integration and necessary regressions",
+        "status": "pending"
+      }
+    ]
+  },
+  "base_commit": "3b1f23c",
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_entries": {
+    "pad_update": "0x43b930",
+    "normal_poll": "0x43bb2e",
+    "reacquire_only_after_failed_poll": "0x43bb40",
+    "DIJOYSTATE_80_byte_read": "0x43bb54",
+    "S_OK_only": "0x43bb59",
+    "first_60_successful_reads": "0x43bb5f..0x43bba0",
+    "subtract_baseline": "0x43bba3..0x43bbfd",
+    "POV": "0x43bc00..0x43bc5d",
+    "capability_button_count": "0x43c078..0x43c090"
+  },
+  "before": {
+    "passed": false,
+    "paired_steps": 72,
+    "equal_64_byte_states": 1,
+    "equal_poll_acquire_read_sequences": 0,
+    "axis_mismatches": 71,
+    "POV_mismatches": 5,
+    "button_byte_mismatches": 71,
+    "native_data_format_bytes": 272,
+    "original_calibration_successes": 60,
+    "no_real_device_or_focus_access": true,
+    "original_instruction_patches": false,
+    "XInput_IAT_provider_replaced": true,
+    "game_startup": false
+  },
+  "before_pins": {
+    "src/native_input.cpp": "e4a3d72b8bc0ee37841f39603b56a1e3b14e7e94f45798551616439180cbd4bf",
+    "build/native/pad-poll-test.exe": "96250b96a99ecb1d0f97cde73428b53ddaec6c9c3a5d14e66396efd3c7fa5487",
+    "tests/native_pad_poll.cpp": "ad8dd84e0db81ce1d2d27847150df256049a3fb19a34ac42b42712b18ed8e85a"
+  },
+  "after": {
+    "passed": true,
+    "paired_steps": 72,
+    "equal_64_byte_states": 72,
+    "equal_poll_acquire_read_sequences": 72,
+    "axis_mismatches": 0,
+    "POV_mismatches": 0,
+    "button_byte_mismatches": 0,
+    "native_data_format_bytes": 80,
+    "original_calibration_successes": 60,
+    "no_real_device_or_focus_access": true,
+    "original_instruction_patches": false,
+    "XInput_IAT_provider_replaced": true,
+    "game_startup": false
+  },
+  "keyboard_regression": {
+    "passed": true,
+    "paired_steps": 6,
+    "equal_keyboard_buffers": 6,
+    "equal_read_acquire_sequences": 6,
+    "initial_acquire": true,
+    "native_foreground_guard": true,
+    "no_real_input_or_focus_access": true,
+    "original_instruction_patches": false,
+    "game_startup": false,
+    "mask_mismatch_steps": [],
+    "sequence_mismatch_steps": []
+  },
+  "production": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.812999999994645,
+    "executables": {
+      "th155-input.exe": "bec8b5a852b652dbf13c43a7335ac2700dd0767bfcee34f366c996df9ef376db",
+      "th155-native.exe": "e06c602371cffd331a6789512ca9f614e888d53bdf001512ea4e83e2b7b54042"
+    }
+  },
+  "game_candidates": 1,
+  "three_failure_threshold_reached": false,
+  "source_sha256": {
+    "src/native_input.cpp": "aa9b44b1511bb023f8182c5fc7424a3ef7e4e0a43e9f05663f5c07280e8623e3",
+    "tests/native_pad_poll.cpp": "ad8dd84e0db81ce1d2d27847150df256049a3fb19a34ac42b42712b18ed8e85a",
+    "tools/build_native_pad_poll_test.cmd": "e64cfa9aa4949d9284ff7ab34098302a869db91dbc6eb34cf877b4eb6312779f"
+  },
+  "component_binary_sha256": "9e2dc5a8874ea674104520894b1a960c57cd3a1d37ec9014c47c41f6348da0e5",
+  "keyboard_regression_binary_sha256": "a66fd5df9565f2b3b75dc7f4db0a1ef7d4c7e61073dbf1b36e7ede8212f87216",
+  "manifest_sha256": "ad90b433aee51da22990f241e2d30ff68b2f5df7efa28450bedc2bddb0f93402",
+  "artifacts": {
+    "after.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "after.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after.stdout": {
+      "bytes": 364,
+      "sha256": "fb5c0c6e784d914423fe89e67184f3f098ec8563d8a1c2bda0db2b575b659c10"
+    },
+    "before-pins.json": {
+      "bytes": 300,
+      "sha256": "4e74668b371c2a61bb745cafed4246585a951934d653c08ef900a56d8a0b3d77"
+    },
+    "before.exitcode": {
+      "bytes": 3,
+      "sha256": "7c468f5e59f2871b946e051445493bbcace531d597edbbcc9935e7d02d025114"
+    },
+    "before.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "before.stdout": {
+      "bytes": 366,
+      "sha256": "4045afc9b28f2762ccb24112095af325e07a92ecd45abb8d4e3ab3ce81703cfe"
+    },
+    "keyboard-regression.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "keyboard-regression.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "keyboard-regression.stdout": {
+      "bytes": 297,
+      "sha256": "b7adbd043594ebc8505dfd92c6ad7a96da200ecd4cb9e3b730ba6962586d6cee"
+    },
+    "original-directinput.txt": {
+      "bytes": 8472,
+      "sha256": "b1314dc6770d11a30e3f75d242439e2e373cde5f613a0228bbf54c66f544a4ed"
+    }
+  },
+  "retained_artifact_files": 11,
+  "retained_artifact_bytes": 9808,
+  "limits": [
+    "Actual NativeInput constructor, enum callback and poll compile with test-only factory/foreground providers and controlled COM devices. No real device or desktop input/focus access occurs.",
+    "Original complete43b930 runs in a private mapped image with one normal device, fixed capability count12, private global arrays and an absent-XInput IAT provider. Original instructions are unchanged; original enumeration/initialization is not executed.",
+    "72 snapshots compare entire64-byte output and Poll/Acquire/Read sequence. Includes60 successful varying calibration readings, nine POV checkpoints, failed Poll with successful Read, E_FAIL and S_FALSE reads.",
+    "12 declared button bytes tested, including128 and1 values; all32 output bytes compared. Hardware declaring more than32 buttons, all device/property-setting combinations and actual driver calibration are not accepted by this finite test.",
+    "Original axis-object property enumeration, XInput recognition/routing and hotplug remain separate remaining work. Normal producer still uses its preexisting device-wide range setup until that setup is reviewed.",
+    "No game startup, full character, same-Present, pixel, real-hardware or all-controller acceptance is implied."
+  ],
+  "commands": [
+    "cmd /c tools\\build_native_pad_poll_test.cmd",
+    "build\\native\\pad-poll-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_native_keyboard_poll_test.cmd",
+    "build\\native\\keyboard-poll-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ]
+}
