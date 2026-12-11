@@ -1,0 +1,73 @@
+{
+  "requested_check": "Search how Mamizou SpellA and its outstanding damage callback can be triggered.",
+  "consulted": "2026-12-11",
+  "card": "変化「分福熱湯風呂」 / 变化「分福热汤风吕」",
+  "local_audit": {
+    "path": "evidence/native_mamizou_spellA_version_audit_20261211.json",
+    "sha256": "5f37562545c371ac1b04f9f83301d9a3ed3f409442c5107b1321d4f10c35192f"
+  },
+  "sources": [
+    {
+      "url": "https://steamcommunity.com/games/716710/announcements/detail/3678928662963644374",
+      "role": "Official 1.21 announcement; readable transcript below."
+    },
+    {
+      "url": "https://steamdb.info/patchnotes/11753922/",
+      "role": "1.21 transcript, 2023-07-21",
+      "findings": [
+        "Post-darkening startup5F faster and invulnerable until attack.",
+        "Offensive possession fixes retained minion-loss-on-hit state."
+      ]
+    },
+    {
+      "url": "https://thbwiki.cc/附带文档:东方凭依华/history_beta",
+      "role": "Official beta-history mirror, ver1.19 beta190430",
+      "findings": [
+        "Developer intended early interception reliability; deliberately avoided invulnerability immediately at input.",
+        "Beta commentary is not a different final-release version claim."
+      ]
+    },
+    {
+      "url": "https://w.atwiki.jp/th155reigeki/pages/52.html",
+      "role": "TH155 beginner controls",
+      "findings": [
+        "Master chooses one spell at character selection; B+C declares once funded."
+      ]
+    },
+    {
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1258066737&l=japanese",
+      "role": "TH155 controls/move guide",
+      "findings": [
+        "B+C is declare/spell; Bunbuku initial hit is melee."
+      ]
+    },
+    {
+      "url": "https://wikiwiki.jp/lemoten/憑依華天子キャラ対",
+      "role": "TH155 matchup guide",
+      "findings": [
+        "Bunbuku begins melee then projectiles; recommends punishing the jump-out ending. Not evidence of a callback-triggering hit."
+      ]
+    }
+  ],
+  "ordinary_activation": "Select Mamizou master first card; SP1000 from original card CSV; B+C declare, release and B+C to cast. Existing native corpus casts confirm activation, not new retail comparison.",
+  "outstanding_question": "Not normal casting: requires actual damage reset while Spell_A has bound DamageLostRaccoon, producing a natural raccoon loss.",
+  "excluded_sources": "TH135/TH145 and 2013-2014 Mamizou wiki advice cannot establish current TH1551.21b behavior.",
+  "result": "No verified current-version natural callback-trigger recipe found. Version changes and local hook explain failed startup/tag hypotheses.",
+  "remaining": [
+    "Current-version forced damage route during callback binding remains unproven.",
+    "Possible retained legacy handler is a hypothesis, not accepted dead-code proof."
+  ],
+  "hit_path_stage": {
+    "completed": 10,
+    "total": 11,
+    "percentage": 90.9
+  },
+  "callback_branch_accepted": false,
+  "bounded_artifact_inventory": {
+    "directories": 23,
+    "files": 341,
+    "logical_bytes": 101558384,
+    "full_resource_bank_copies": 0,
+    "note": "Explicit experiment directories only; excludes existing corpus, reused shared bank and historical evidence."
+  }
+}

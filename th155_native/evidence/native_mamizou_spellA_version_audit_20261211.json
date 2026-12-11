@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "scope": "Pin retail card/version and tag-reset sources; no universal reachability claim.",
+  "sources": {
+    "data/spell/mamizou.csv": {
+      "sha256": "ded8a46628e575c581755e127dec2c0d4ea2040da1c37c41c9ba019e030d6b99",
+      "prepared": [],
+      "prepared_byte_equality_checked": false
+    },
+    "data/actor/mamizou_init.nut": {
+      "sha256": "32dff944f67175d8976d89670125b99ad2627c0a82a1b62f0a1268443111108e",
+      "prepared": [
+        "actor-definition-169.bin"
+      ],
+      "prepared_byte_equality_checked": true
+    },
+    "data/actor/player_team_move.nut": {
+      "sha256": "f8dc79036a5c2d3bbb42c935b4428fa5644acc4a3b116ad49b0b70b4936fa3ff",
+      "prepared": [
+        "6c21aae0.bin",
+        "actor-definition-63.bin"
+      ],
+      "prepared_byte_equality_checked": true
+    }
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "card": [
+    "0",
+    "1000",
+    "変化「分福熱湯風呂」",
+    "Spell_A_Init",
+    "",
+    "1000"
+  ],
+  "history_sha256": "ffea247d2ee9e0f56ac1ed4e75382e3bbcdaca4446245aa7cb329c9bf03163d5",
+  "patch": "ver1.21 230721",
+  "findings": [
+    "Spell_A is Bunbuku Hot Soup Bathtub, selected index0, SP1000.",
+    "1.21 adds invulnerability after darkening until attack and accelerates this interval by5F.",
+    "The same patch fixes minion-loss-on-hit state persisting through offensive possession.",
+    "Mamizou initializer binds change_reset to direct child3/function5, which clears event_getAttack.",
+    "Team_Change_Common calls change_reset at PC164/165."
+  ],
+  "original_modified": false,
+  "game_fix_candidates": 0,
+  "callback_branch_accepted": false,
+  "limits": [
+    "Static version/source audit; does not prove the handler unreachable through every route.",
+    "Startup invulnerability alone says nothing conclusive about every later spell phase."
+  ],
+  "verifier_sha256": "5ab97f2cb26c0d211ac41021a1d67d81f85590f5604ec17559f619521b0e8173"
+}

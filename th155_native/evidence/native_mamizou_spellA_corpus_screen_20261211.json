@@ -1,0 +1,265 @@
+{
+  "scope": "Hash-pinned corpus screen and native cold production-browser replay scouting only. No new retail dynamic comparison or callback acceptance.",
+  "stage": {
+    "completed": 11,
+    "total": 11,
+    "percentage": 100
+  },
+  "files_hash_verified": 1000,
+  "version_counts": {
+    "1551191": 238,
+    "1551210": 762
+  },
+  "current_Mamizou_master_slots": 111,
+  "current_SpellA_metadata_files": 11,
+  "actually_cast_files": 3,
+  "actual_casts": 6,
+  "SpellA_origin_stock_drop_candidates": 0,
+  "source_screen_sha256": "953cdb36140e34d78b98051fd19833cef304bce302b48f4a884dc83027b68bdf",
+  "corpus_inventory_sha256": "c170bd10eebaa3889f42fc8455f94cf8c53c2e4b0ddbccfbe0d2b43a04c5f398",
+  "native_runs": [
+    {
+      "path": "artifacts\\mamizou-corpus-terminal-01",
+      "replay_sha256": "51b643f068e6f4315ed4914dddbf16df5f7bb57f0fdd75ecfe9bb1eca651475f",
+      "report_sha256": "87f195f0e3ae4a0caba1d3396b59004ad39ade8b58036002ff566e97de2a3f6a",
+      "trace_sha256": "fd5d99bfe3b236a5af35c4b1221bdcb8ac541ca9e1ebd8ac14a6220a58fc642f",
+      "helper_sha256": "2bb233c537a308909b5e8a60d972fc24923b5c502c3c1a3c7f150a9b57e1f4a4",
+      "native_terminal": "result",
+      "casts": 2,
+      "trace": {
+        "rows": 750,
+        "armed_spellA_samples": 6,
+        "stock_drops": [],
+        "spellA_origin_damage_candidates": [],
+        "spell_chain_samples": 0,
+        "callback_branch_accepted": false,
+        "limits": "Candidate provenance inferred from sampled motion and handler state; child resource loss, same-frame rebinding and mixed causes still require actual path/retail validation."
+      }
+    },
+    {
+      "path": "artifacts\\mamizou-corpus-terminal-02",
+      "replay_sha256": "75b81a80c625716bc3e7e2023fab2e2b700200c4877c9713c639fdd5c4885aec",
+      "report_sha256": "c0a59f5b426d6ca70528105ebf541cf6dd914e23bbd9618cec4109c06174ed0e",
+      "trace_sha256": "472ae911465a2da44c88ff75a6b563e44ac9d8a583829eba5e12e5e89a999df5",
+      "helper_sha256": "2bb233c537a308909b5e8a60d972fc24923b5c502c3c1a3c7f150a9b57e1f4a4",
+      "native_terminal": "result",
+      "casts": 2,
+      "trace": {
+        "rows": 1641,
+        "armed_spellA_samples": 6,
+        "stock_drops": [],
+        "spellA_origin_damage_candidates": [],
+        "spell_chain_samples": 0,
+        "callback_branch_accepted": false,
+        "limits": "Candidate provenance inferred from sampled motion and handler state; child resource loss, same-frame rebinding and mixed causes still require actual path/retail validation."
+      }
+    },
+    {
+      "path": "artifacts\\mamizou-corpus-terminal-03",
+      "replay_sha256": "91f096a75901df7d1391e9ea24306ad99f87d73bc30badd4910691ad8528f23a",
+      "report_sha256": "e2ea3b109b019f84f38a91a325366307f9ab5b7e836d3e4c5ca52043eba90f76",
+      "trace_sha256": "35271562667872572223de9eba2981d7cf561a8ba0b9e134fbfd282bee789a9a",
+      "helper_sha256": "2bb233c537a308909b5e8a60d972fc24923b5c502c3c1a3c7f150a9b57e1f4a4",
+      "native_terminal": "result",
+      "casts": 2,
+      "trace": {
+        "rows": 1180,
+        "armed_spellA_samples": 6,
+        "stock_drops": [],
+        "spellA_origin_damage_candidates": [],
+        "spell_chain_samples": 0,
+        "callback_branch_accepted": false,
+        "limits": "Candidate provenance inferred from sampled motion and handler state; child resource loss, same-frame rebinding and mixed causes still require actual path/retail validation."
+      }
+    },
+    {
+      "path": "artifacts\\mamizou-corpus-terminal-04",
+      "replay_sha256": "ac313426abc9e2a8b30844202c23c2d20267f8655ca0a60a1833330e1869d9e0",
+      "report_sha256": "22fc80c4e2e89c5c400c096ff9f7a4d3367e9576b4dfc2d7384219d57803a3a0",
+      "trace_sha256": "47c9960f23fb4a903e90c9094993ab30dc51e50ee09bd03fb391c904e6480e71",
+      "helper_sha256": "2bb233c537a308909b5e8a60d972fc24923b5c502c3c1a3c7f150a9b57e1f4a4",
+      "native_terminal": "result",
+      "casts": 0,
+      "trace": {
+        "rows": 948,
+        "armed_spellA_samples": 0,
+        "stock_drops": [],
+        "spellA_origin_damage_candidates": [],
+        "spell_chain_samples": 0,
+        "callback_branch_accepted": false,
+        "limits": "Candidate provenance inferred from sampled motion and handler state; child resource loss, same-frame rebinding and mixed causes still require actual path/retail validation."
+      }
+    },
+    {
+      "path": "artifacts\\mamizou-corpus-terminal-05",
+      "replay_sha256": "2ff7b8e5270699b3c8f775fa54fd71546b63e7dfbff8faae8009445573e4c73c",
+      "report_sha256": "ffafbb7d1597b0a36a617a7a7e2731b5cd3afcc3a052b4528ee8f737c0627ab5",
+      "trace_sha256": "dca92ec4d16694ad5d71433b430965590bc267625878704601632c3b61abc360",
+      "helper_sha256": "2bb233c537a308909b5e8a60d972fc24923b5c502c3c1a3c7f150a9b57e1f4a4",
+      "native_terminal": "result",
+      "casts": 0,
+      "trace": {
+        "rows": 507,
+        "armed_spellA_samples": 0,
+        "stock_drops": [],
+        "spellA_origin_damage_candidates": [],
+        "spell_chain_samples": 0,
+        "callback_branch_accepted": false,
+        "limits": "Candidate provenance inferred from sampled motion and handler state; child resource loss, same-frame rebinding and mixed causes still require actual path/retail validation."
+      }
+    },
+    {
+      "path": "artifacts\\mamizou-corpus-terminal-06",
+      "replay_sha256": "1618dfa815c963098f5338004dd10ee8c97268b4d10b6fb6f37f0d9ab6cd3435",
+      "report_sha256": "6d7d770ef352026d2ef2dc4b846bf228f4a0a4a8743f6080465b94352d38258d",
+      "trace_sha256": "d775b3f41799b7a13d11c07ea99e6345be570130c8bd6cbf97b1c74d793e25d9",
+      "helper_sha256": "2bb233c537a308909b5e8a60d972fc24923b5c502c3c1a3c7f150a9b57e1f4a4",
+      "native_terminal": "result",
+      "casts": 0,
+      "trace": {
+        "rows": 832,
+        "armed_spellA_samples": 0,
+        "stock_drops": [],
+        "spellA_origin_damage_candidates": [],
+        "spell_chain_samples": 0,
+        "callback_branch_accepted": false,
+        "limits": "Candidate provenance inferred from sampled motion and handler state; child resource loss, same-frame rebinding and mixed causes still require actual path/retail validation."
+      }
+    },
+    {
+      "path": "artifacts\\mamizou-corpus-terminal-07",
+      "replay_sha256": "f0c985042d99ad0006e7397a78363e5067a425a5607e8480becb89c94a450563",
+      "report_sha256": "98cd7fac7a3189f950a2a8ec99498aad795a499d8ea79d92998a422bfbcc1dfe",
+      "trace_sha256": "133832929a181f55129b4f70a267dc00eea8e25308d1ceba79878c63c3f12a8e",
+      "helper_sha256": "2bb233c537a308909b5e8a60d972fc24923b5c502c3c1a3c7f150a9b57e1f4a4",
+      "native_terminal": "result",
+      "casts": 0,
+      "trace": {
+        "rows": 1652,
+        "armed_spellA_samples": 0,
+        "stock_drops": [
+          [
+            8985,
+            8245,
+            1,
+            3,
+            4,
+            3,
+            0,
+            0
+          ]
+        ],
+        "spellA_origin_damage_candidates": [],
+        "spell_chain_samples": 0,
+        "callback_branch_accepted": false,
+        "limits": "Candidate provenance inferred from sampled motion and handler state; child resource loss, same-frame rebinding and mixed causes still require actual path/retail validation."
+      }
+    },
+    {
+      "path": "artifacts\\mamizou-corpus-terminal-08",
+      "replay_sha256": "8ff860128a6115e345ccfad39c53d7db35a9435df332c86c18f4a54c00303828",
+      "report_sha256": "bbc7bf0f8f91936e5f4fcf74fcc05c7f1be678644571448ce83f2fc1e07d8531",
+      "trace_sha256": "2058747475c376423ab3218ce8ab83631a7006c640f7364d4ec68e6c3edc9114",
+      "helper_sha256": "2bb233c537a308909b5e8a60d972fc24923b5c502c3c1a3c7f150a9b57e1f4a4",
+      "native_terminal": "result",
+      "casts": 0,
+      "trace": {
+        "rows": 2010,
+        "armed_spellA_samples": 0,
+        "stock_drops": [
+          [
+            4970,
+            4230,
+            1,
+            3,
+            4,
+            3,
+            0,
+            0
+          ]
+        ],
+        "spellA_origin_damage_candidates": [],
+        "spell_chain_samples": 0,
+        "callback_branch_accepted": false,
+        "limits": "Candidate provenance inferred from sampled motion and handler state; child resource loss, same-frame rebinding and mixed causes still require actual path/retail validation."
+      }
+    },
+    {
+      "path": "artifacts\\mamizou-corpus-terminal-09",
+      "replay_sha256": "97455885e67b74640aec085059dad9fd2f6b678748ac68c1d150317b05566e95",
+      "report_sha256": "925dfd02adee5982c9b2ed93c3c804c803f9b1b782f396e33c533b9af5abb7e5",
+      "trace_sha256": "6cbd4aae0caf0b6fb49627429f47f8214b9a35c46e841e40b5cb49b59a371f1a",
+      "helper_sha256": "2bb233c537a308909b5e8a60d972fc24923b5c502c3c1a3c7f150a9b57e1f4a4",
+      "native_terminal": "result",
+      "casts": 0,
+      "trace": {
+        "rows": 2597,
+        "armed_spellA_samples": 0,
+        "stock_drops": [],
+        "spellA_origin_damage_candidates": [],
+        "spell_chain_samples": 0,
+        "callback_branch_accepted": false,
+        "limits": "Candidate provenance inferred from sampled motion and handler state; child resource loss, same-frame rebinding and mixed causes still require actual path/retail validation."
+      }
+    },
+    {
+      "path": "artifacts\\mamizou-corpus-terminal-10",
+      "replay_sha256": "b81a984ac471fb13e393d10b796abfa20599e53e834f45dbbe85d84c7d88bcf1",
+      "report_sha256": "f119ae9e8aef21e056e5975aecd61867be3c3b4122d308ca046de3e678377a12",
+      "trace_sha256": "ecf7d1f4a7945d23d3de1272f99eb5052b0e87123e088dcbb4a07d8c4354576b",
+      "helper_sha256": "2bb233c537a308909b5e8a60d972fc24923b5c502c3c1a3c7f150a9b57e1f4a4",
+      "native_terminal": "result",
+      "casts": 0,
+      "trace": {
+        "rows": 2475,
+        "armed_spellA_samples": 0,
+        "stock_drops": [],
+        "spellA_origin_damage_candidates": [],
+        "spell_chain_samples": 0,
+        "callback_branch_accepted": false,
+        "limits": "Candidate provenance inferred from sampled motion and handler state; child resource loss, same-frame rebinding and mixed causes still require actual path/retail validation."
+      }
+    },
+    {
+      "path": "artifacts\\mamizou-corpus-terminal-11",
+      "replay_sha256": "b9e9be92c84d82fec8c774a586a7269245e4afa253a29d37353408251012b0f6",
+      "report_sha256": "4d7576c3c74d764fb9a4e4cc96508eb44361fca11b83f91aaace832e4c42ca2b",
+      "trace_sha256": "8c55e91f5cbf64c30ec035efa9c29b57f85aceee8bfe10c5ce57e90779560020",
+      "helper_sha256": "2bb233c537a308909b5e8a60d972fc24923b5c502c3c1a3c7f150a9b57e1f4a4",
+      "native_terminal": "result",
+      "casts": 0,
+      "trace": {
+        "rows": 2698,
+        "armed_spellA_samples": 0,
+        "stock_drops": [],
+        "spellA_origin_damage_candidates": [],
+        "spell_chain_samples": 0,
+        "callback_branch_accepted": false,
+        "limits": "Candidate provenance inferred from sampled motion and handler state; child resource loss, same-frame rebinding and mixed causes still require actual path/retail validation."
+      }
+    }
+  ],
+  "original_dynamic_compared": false,
+  "pixels": false,
+  "game_changes": false,
+  "Mamizou_callback_checklist": {
+    "completed": 10,
+    "total": 11,
+    "accepted": false
+  },
+  "limits": [
+    "Only current1551210 SpellA-master metadata candidates were played; the238 older-version files were not forced into1.21b.",
+    "Sparse callback provenance is scouting, not causal proof or branch acceptance.",
+    "Pinned-original-terminal is the existing native source-contract mode, not a claim each replay was also run in retail."
+  ],
+  "verifier_audit": "First strict-EOF run ended normally before its unequal recording tails; retained as failed. Explicit pinned-original-terminal mode was then used for all11 scouts. Two non-SpellA resource drops were observed; none followed an armed SpellA window.",
+  "legacy_field_note": "Frozen summaries spell_chain_samples count retained callback while inactive, not actual successful spell-chain events; corrected collector uses retained_callback_while_inactive_samples.",
+  "selector": {
+    "path": "tools/select_native_spellA_replays.py",
+    "sha256": "76e8cc29434a243c910fb284d015d5470e09fcdcb1b1bce0d603766f1de24402"
+  },
+  "reproduced_screen": {
+    "path": "artifacts/mamizou-spellA-corpus-screen/reproducible-screen.json",
+    "sha256": "953cdb36140e34d78b98051fd19833cef304bce302b48f4a884dc83027b68bdf"
+  }
+}

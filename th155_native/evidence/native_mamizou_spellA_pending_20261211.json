@@ -58,9 +58,12 @@
     "Kasen actual occult catch/forced-damage positive control matches171 original samples. Native protected SpellA trial launches its occult shot during the armed window without stock loss; full original pairing of that protected input remains pending. This trial found a real missing result portrait registry and its natural repair is separately accepted.",
     "Original protected Kasen replay completes2822 updates/return:471 paired team samples and674 actor/projectile samples match.43 armed-window projectile samples have hitResult0 and takes0..3, with return without capture. Ordinary ShotCounter is inapplicable because original Kasen2509 take attackLV is0 in all4 takes; its guard exits before changing cancelCount. No actual SpellA callback firing is claimed.",
     "Current independent-device control reaches protected SpellA. Diagnostic public GetDamageReset executes the real bound handler:4->3, one5996 child, cleared handler, same-frame repeat idempotent; exact native/GPU states and title cleanup. This closes the missing-integration suspicion but is not a naturally landed attack and does not close item11.",
-    "Original Nitori SpellB natural replay completes3422 updates and return:571 paired states,740 actor/projectile samples, zero mismatches. Captured interval3112..3261 has150 consecutive original4019/take4 samples; matching native updates4790..4939 keep Mamizou in301/201 with IsFree false and no armed callback. Periodic and final damage are synchronous while/at capture exit. No free-gap SpellA trigger is supplied; arbitrary retarget/cancel routes remain unexcluded."
+    "Original Nitori SpellB natural replay completes3422 updates and return:571 paired states,740 actor/projectile samples, zero mismatches. Captured interval3112..3261 has150 consecutive original4019/take4 samples; matching native updates4790..4939 keep Mamizou in301/201 with IsFree false and no armed callback. Periodic and final damage are synchronous while/at capture exit. No free-gap SpellA trigger is supplied; arbitrary retarget/cancel routes remain unexcluded.",
+    "All1000 corpus hashes checked;762 current-version files,11 matching master SpellA metadata recordings cold-scouted;3 files actually cast6times, no SpellA-origin resource-loss candidate. No new retail dynamic comparison.",
+    "Legal forward+tag spell chain from a source human replay was exercised as derived physical inputs; native/GPU TSV exact, handler clears on bench, later actual damage does not consume a raccoon. Original change_reset hook explains result.",
+    "Official1.21 notes, matching local history.txt, add post-darkening startup invulnerability and fix retained resource-loss state across offensive possession. No current-version natural callback-trigger recipe found online."
   ],
-  "next": "Do not repeat this ordinary Nitori capture as a free-gap trigger. Actual retarget/cancel routes or a different forced-damage entry remain unexcluded.",
+  "next": "Audit current-version forced-damage reachability rather than repeat ordinary attacks/startup interruption or tested tag retention. Do not count existing diagnostic invocation as a natural hit.",
   "game_repair_candidates_attempted": 0,
   "branch_completed": false,
   "original_generic_grab_replay": "native_mamizou_spellA_original_replay_20261211.json",
@@ -74,5 +77,9 @@
   "normal_hammer_control": "native_sinmyoumaru_hammer_capture_20261211.json",
   "controller_three_failure_audit": "artifacts/sinmyoumaru-climax-controller-audit/report.json",
   "diagnostic_reset_integration": "native_mamizou_spellA_reset_integration_20261211.json",
-  "Nitori_capture_original": "native_nitori_spellB_capture_20261211.json"
+  "Nitori_capture_original": "native_nitori_spellB_capture_20261211.json",
+  "corpus_screen": "native_mamizou_spellA_corpus_screen_20261211.json",
+  "tag_cleanup": "native_mamizou_spellA_tag_cleanup_20261211.json",
+  "version_audit": "native_mamizou_spellA_version_audit_20261211.json",
+  "web_research": "native_mamizou_spellA_web_research_20261211.json"
 }

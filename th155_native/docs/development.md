@@ -1606,3 +1606,61 @@ python tools/check_native_mamizou_duel.py --assets build/prepared-resources --dr
 # 原版只读挂载、启动命令及冻结观察脚本：artifacts/mamizou-nitori-capture-original/plan.json、run.sh、frozen-tools/
 python tools/qualify_retail_mamizou_spellA.py --case nitori-capture --original artifacts/mamizou-nitori-capture-original/reference --producer artifacts/mamizou-nitori-capture-recording --recording artifacts/mamizou-nitori-capture-recording --gpu artifacts/mamizou-nitori-capture-gpu --output artifacts/NEW-nitori-pair.json
 ```
+
+## 狸猫符卡 A：现有录像筛选
+
+`native_mamizou_spellA_corpus_screen_20261211.json` 记录1000份录像逐项哈希校验，
+其中762份为当前1551210、238份为旧1551191。当前版本111个狸猫主角色槽中，
+选第一张符卡的录像11份，逐份冷启动自然标题/录像菜单播放并返回，完成11/11。
+只有3份实际发动该符卡，共6次；没有发现来源于该符卡挂接的资源扣除候选。
+输入B+C边沿只用于筛选，不替代真实motion/回调状态观察。
+
+这里使用现有 `--original-terminal` 的原版终止源契约处理比赛结束后的未消费
+尾帧；首例严格EOF失败证据仍保留。它不代表这11份逐一新跑过原版，更不代表
+人物完整验收。旧版录像没有强塞进1.21b。新增探针观察master（含退场状态），
+不持有演员强引用，不改演员结果。狸猫自然受击路径仍为10/11（90.9%）。
+
+```powershell
+python tools/select_native_spellA_replays.py --corpus artifacts/replay-corpus --output artifacts/NEW-spellA-screen.json
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay PATH.rep --mamizou-trace --original-terminal --output artifacts/NEW-spellA-scout
+```
+
+## 狸猫符卡 A：实际符卡连携与换人清理
+
+`native_mamizou_spellA_tag_cleanup_20261211.json` 保存定向检查1/1。从第二份人类
+录像的真实命中窗口派生物理输入：元数据、对手轨道、己方8390前的输入不变，
+8390..8401为前方向+换人，之后己方中立。派生录像不是未修改的人类录像。
+战斗8383时回调挂接且Cancel_Check(200)允许；8393退场至3910时回调已清；
+8404副角色符卡计数到2；8741狸猫返回后实际受伤，资源保持4、回调未挂接。
+无窗口/GPU均20949更新完成并返回，1061行稀疏轨迹逐字相同。
+
+原版 `mamizou_init.nut` 初始化器把change_reset绑定至直接子闭包3（展开函数5），
+其内容为event_getAttack=null；公共Team_Change_Common在PC164/165调用该钩子。
+原版与准备脚本逐字相同。此处没有新增原版动态配对、同一Present或像素比较。
+
+验证器修正单独记录：初次中立换人输入缺少前方向，未发动连携；修正的是输入。
+旧摘要spell_chain_samples统计的是退场后仍挂回调的样本，不是连携次数，已改名
+retained_callback_while_inactive_samples，并增加退场记录。冻结发射器和TSV逐字
+核对后只重算摘要，旧证据没有覆盖。另一个未攒够SP的控制器试验保留为失败记录，
+实验控制器已撤回。此阶段没有游戏实现候选修改，不触发三轮游戏修复失败计数。
+
+## 用户要求的网络检索：符卡发动与版本差异
+
+`native_mamizou_spellA_web_research_20261211.json` 保存来源链接与结论边界。
+原版TFCS卡表确认Spell_A是变化「分福热汤风吕」，选项0、SP1000。普通发动为
+狸猫主角色选择此卡，攒够SP后B+C宣言，松开再B+C发动；现有6次实际发动已见证。
+当前欠缺的是挂接DamageLostRaccoon期间自然受击的分支，普通发动不等于它通过。
+
+[1.21更新记录](https://steamdb.info/patchnotes/11753922/) 明确记载暗转后至攻击
+发生缩短5F并无敌化，同时修复攻势憑依后残留受击消耗手下状态。只读本地history.txt
+的ver1.21 230721段一致；1.21b条目只改心的特效。旧版攻略不能直接套用。
+[开发者beta说明镜像](https://thbwiki.cc/附带文档:东方凭依华/history_beta) 还说明
+目标是提高预置迎击的可靠性，刻意没有做成按键瞬间就无敌。
+
+未找到可信的当前版本特殊回调自然触发配方。结合PAT保护区和换人钩子，遗留回调
+是值得审计的假说；现有材料仍不能证明全路径不可达，不能据此改成11/11。
+
+```powershell
+python tools/audit_native_mamizou_spellA_version.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --output artifacts/NEW-spellA-version-audit.json
+python tools/check_native_spellA_reset.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --producer artifacts/mamizou-spellA-independent-join --cancel-probe --output artifacts/NEW-spellA-cancel
+```

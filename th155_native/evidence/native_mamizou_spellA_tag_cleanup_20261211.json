@@ -1,0 +1,206 @@
+{
+  "scope": "Derived physical-command replay; actual native spell chain, not an unchanged human replay or new retail process comparison.",
+  "stage": {
+    "completed": 1,
+    "total": 1,
+    "percentage": 100
+  },
+  "plan": {
+    "path": "artifacts/mamizou-derived-forward-chain-input/plan.json",
+    "sha256": "b81f606d3a68aecfcb29b85cf51e7190fd5141e23f0f24a940b02881b3724aab"
+  },
+  "source_audit": {
+    "path": "evidence/native_mamizou_spellA_version_audit_20261211.json",
+    "sha256": "5f37562545c371ac1b04f9f83301d9a3ed3f409442c5107b1321d4f10c35192f"
+  },
+  "runs": [
+    {
+      "report": {
+        "path": "artifacts/mamizou-derived-forward-chain-run/report.json",
+        "sha256": "e1d0c864e30edb388d4b04559f0b19db61c47130bdd6955bf6eadab81595bce2"
+      },
+      "trace": {
+        "path": "artifacts/mamizou-derived-forward-chain-run/mamizou.tsv",
+        "sha256": "25c3865a218118bff561cfe2778e3d4e42149916746fd5fcd654a85901be722a"
+      },
+      "frozen_helper": {
+        "path": "artifacts/mamizou-derived-forward-chain-run/mamizou-helper.py",
+        "sha256": "5523bd72b64becd07b8ad272e9750f8967e724053f55fb220fcc02429db7fb8c"
+      },
+      "physical_updates": 20949
+    },
+    {
+      "report": {
+        "path": "artifacts/mamizou-derived-forward-chain-gpu/report.json",
+        "sha256": "ba4cc317194f88c7a5429b8972d91700929bec31c0318d0b74ab0a008267a26b"
+      },
+      "trace": {
+        "path": "artifacts/mamizou-derived-forward-chain-gpu/mamizou.tsv",
+        "sha256": "25c3865a218118bff561cfe2778e3d4e42149916746fd5fcd654a85901be722a"
+      },
+      "frozen_helper": {
+        "path": "artifacts/mamizou-derived-forward-chain-gpu/mamizou-helper.py",
+        "sha256": "5523bd72b64becd07b8ad272e9750f8967e724053f55fb220fcc02429db7fb8c"
+      },
+      "physical_updates": 20949
+    }
+  ],
+  "observation_summary": {
+    "spellA_exits_to_bench": [
+      {
+        "previous_sparse_count": 8383,
+        "count": 8393,
+        "side": 1,
+        "stock": 4,
+        "before_bound": 1,
+        "after_bound": 0,
+        "motion": 3910
+      }
+    ],
+    "rows": 1061,
+    "armed_spellA_samples": 3,
+    "stock_drops": [],
+    "spellA_origin_damage_candidates": [],
+    "retained_callback_while_inactive_samples": 0,
+    "callback_branch_accepted": false,
+    "limits": "Candidate provenance inferred from sampled motion and handler state; child resource loss, same-frame rebinding and mixed causes still require actual path/retail validation."
+  },
+  "selected_samples": [
+    {
+      "physical": 9123,
+      "count": 8383,
+      "side": 1,
+      "serial": 3,
+      "motion": 4000,
+      "take": 5,
+      "stock": 4,
+      "revive": 0,
+      "bound": 1,
+      "damage": 0,
+      "from_spellA": 1,
+      "active": 1,
+      "hit": 1,
+      "cancel200": 1,
+      "sp": 2300,
+      "sp_max2": 2300,
+      "op": 1450,
+      "direction": -1,
+      "op_stop": 0,
+      "slave_ban": 0,
+      "spell_use_count": 1
+    },
+    {
+      "physical": 9133,
+      "count": 8393,
+      "side": 1,
+      "serial": 3,
+      "motion": 3910,
+      "take": 0,
+      "stock": 4,
+      "revive": 0,
+      "bound": 0,
+      "damage": 0,
+      "from_spellA": 0,
+      "active": 0,
+      "hit": 1,
+      "cancel200": 0,
+      "sp": 2300,
+      "sp_max2": 2300,
+      "op": 1470,
+      "direction": -1,
+      "op_stop": 0,
+      "slave_ban": 0,
+      "spell_use_count": 1
+    },
+    {
+      "physical": 9144,
+      "count": 8404,
+      "side": 1,
+      "serial": 3,
+      "motion": 3910,
+      "take": 1,
+      "stock": 4,
+      "revive": 0,
+      "bound": 0,
+      "damage": 0,
+      "from_spellA": 0,
+      "active": 0,
+      "hit": 1,
+      "cancel200": 0,
+      "sp": 2300,
+      "sp_max2": 2300,
+      "op": 1426,
+      "direction": -1,
+      "op_stop": 0,
+      "slave_ban": 0,
+      "spell_use_count": 2
+    },
+    {
+      "physical": 9269,
+      "count": 8529,
+      "side": 1,
+      "serial": 3,
+      "motion": 3910,
+      "take": 2,
+      "stock": 4,
+      "revive": 0,
+      "bound": 0,
+      "damage": 0,
+      "from_spellA": 0,
+      "active": 0,
+      "hit": 1,
+      "cancel200": 0,
+      "sp": 0,
+      "sp_max2": 2300,
+      "op": 926,
+      "direction": -1,
+      "op_stop": 0,
+      "slave_ban": 0,
+      "spell_use_count": 2
+    },
+    {
+      "physical": 9481,
+      "count": 8741,
+      "side": 1,
+      "serial": 3,
+      "motion": 213,
+      "take": 0,
+      "stock": 4,
+      "revive": 0,
+      "bound": 0,
+      "damage": 2,
+      "from_spellA": 0,
+      "active": 1,
+      "hit": 1,
+      "cancel200": 0,
+      "sp": 88,
+      "sp_max2": 2300,
+      "op": 2,
+      "direction": -1,
+      "op_stop": 0,
+      "slave_ban": 0,
+      "spell_use_count": 2
+    }
+  ],
+  "read_only_cancel_probe": {
+    "directory": "artifacts/mamizou-spellA-chain-readonly",
+    "report": {
+      "path": "artifacts/mamizou-spellA-chain-readonly/report.json",
+      "sha256": "15f6edaff64da3c49b45fa94ea8ecdeb81cc1dc12da2d5f4dc3fdd536dbc8621"
+    },
+    "findings": "243 SpellA samples; whiffed body hitResult0, cancelLV200. This fixture alone cannot legally spell-chain."
+  },
+  "tool_audit": [
+    "Initial neutral tag pulse omitted required forward direction; corrected to left+tag for direction=-1. No game repair.",
+    "Old spell_chain_samples field counted retained bound callbacks on inactive Mamizou, not successful spell chains. Renamed retained_callback_while_inactive_samples and added sparse bench-exit records.",
+    "Summary-only reanalysis retained exact SCRIPT emitter and TSV bytes. Frozen original captures/reports remain unchanged.",
+    "Failed live guard-SP controller never funded enough SP and did not cast. Removed experimental controller; failed artifacts preserved."
+  ],
+  "native_GPU_state_trace_equal": true,
+  "retail_dynamic_compared": false,
+  "same_Present_compared": false,
+  "pixels_compared": false,
+  "callback_branch_accepted": false,
+  "game_repair_candidates": 0,
+  "conclusion": "Tested legal spell-chain clears handler on bench transition; later damage does not lose a raccoon. Matches original source reset hook, not proof of universal callback unreachability."
+}

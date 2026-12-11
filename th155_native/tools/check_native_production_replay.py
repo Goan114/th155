@@ -64,6 +64,7 @@ def main():
     for name in ['assets', 'driver', 'replay', 'output']:
         parser.add_argument('--'+name, type=Path, required=True)
     parser.add_argument('--original-completion',type=Path,help='Pinned original replay/trace/terminal evidence;default requires actual EOF.')
+    parser.add_argument('--mamizou-trace',action='store_true',help='Read-only callback candidate scouting; not branch acceptance.')
     parser.add_argument('--behavior-trace',action='store_true',help='Emit read-only semantic state keyed by actual device cursor.')
     parser.add_argument('--team-trace',action='store_true',help='Also observe typed life/regain/MP/OP/SP/maxima; requires --behavior-trace.')
     parser.add_argument('--team-detail-trace',action='store_true',help='Include team stop counters, combo, slave ban and spell state; implies --team-trace.')
@@ -240,6 +241,10 @@ if(REPLAY_SCRIPT_STATE_AUDIT && !("NativeScriptStateAudit"in getroottable()))thr
         plan=dict(scope='Read-only original input-entry observation during unmodified production-browser replay.',manifest_sha256=sha(args.assets/'manifest.json'),driver_sha256=sha(args.driver),fixture_sha256=fixture_pins,catalog_sha256=sha(args.function_catalog),observer_sha256=sha(args.output/'observer.nut'),replay_sha256=sha(args.replay),physical_sha256=sha(physical),helper_sha256=sha(ROOT/'tools/native_replay_entry_trace.py'),verifier_sha256=sha(args.output/'verifier.py'))
         (args.output/'entry-trace-helper.py').write_bytes((ROOT/'tools/native_replay_entry_trace.py').read_bytes())
         (args.output/'plan.json').write_text(json.dumps(plan,indent=2)+'\n','utf8')
+    if args.mamizou_trace:
+        from native_mamizou_replay_trace import SCRIPT as MAMIZOU_SCRIPT
+        observation+=MAMIZOU_SCRIPT
+        (args.output/'mamizou-helper.py').write_bytes((ROOT/'tools/native_mamizou_replay_trace.py').read_bytes())
     observation=b'::REPLAY_SCRIPT_STATE_AUDIT <- '+str(args.script_state_audit).lower().encode()+b';\n'+observation
     entry = clock+(args.assets/'battle_host.nut').read_bytes()+observation
     (bank/'battle_host.nut').write_bytes(entry)
@@ -298,6 +303,11 @@ if(REPLAY_SCRIPT_STATE_AUDIT && !("NativeScriptStateAudit"in getroottable()))thr
         entry_result=collect(args.output,text,metadata)
         report.update(move_entry_observation=entry_result,state_rows=entry_result['state_rows'],physical_sha256=sha(physical),plan_sha256=sha(args.output/'plan.json'))
         report['passed']=report['passed']and all(entry_result['checks'].values())
+    if args.mamizou_trace:
+        from native_mamizou_replay_trace import collect as collect_mamizou
+        report['mamizou_trace']=collect_mamizou(args.output,text)
+        report['mamizou_helper_sha256']=sha(args.output/'mamizou-helper.py')
+        report['passed']=report['passed']and report['mamizou_trace']['rows']>0
     assert report['replay_sha256']==report['loaded_replay_sha256']
     assert report['production_session_sha256']==report['used_session_sha256']
     (args.output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n','utf8')
