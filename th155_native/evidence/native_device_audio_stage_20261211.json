@@ -1,0 +1,28 @@
+{
+  "scope": "Finite device/audio stage; not all hardware combinations or sample-exact audio.",
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    {
+      "item": "Original system-input devices and menu multi arbitration, independent keyboard/pad join",
+      "complete": true,
+      "proof": "native_menu_system_input_20261211.json"
+    },
+    {
+      "item": "Selected natural BGM/SE switching and same-roster cleanup plus muted real-device components",
+      "complete": true,
+      "proof": "native_audio_lifecycle_20261211.json"
+    }
+  ],
+  "references": {
+    "native_menu_system_input_20261211.json": "c3075a988cd8152edbda9073d63e7eeeeaf8c116aef18b9c584bd41a7619209a",
+    "native_audio_lifecycle_20261211.json": "6fdc4bea934341206c7e7ad1c6dd6c967420e6e405c2bbb3d5d13c01f6c575eb"
+  },
+  "limits": [
+    "Actual controller hotplug and all physical device combinations remain unproven.",
+    "Audio PCM mix/sample clock and long soak are outside this finite stage.",
+    "Mamizou natural SpellA callback remains pending10/11; strong diagnostic execution is separately passed."
+  ],
+  "whole_game_completion_percentage": null
+}

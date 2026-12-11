@@ -1688,3 +1688,41 @@ python tools/check_native_spellA_reset.py --assets build/prepared-resources --dr
 python tools/derive_native_replay_commands.py --source artifacts/sinmyoumaru-climax-recording/recorded.rep --output artifacts/NEW-hammer-buffer-input --side 0 --pulse 4660:4668:96 --pulse 5060:5068:96
 python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/NEW-hammer-buffer-input/derived.rep --mamizou-trace --original-terminal --output artifacts/NEW-hammer-buffer-run
 ```
+
+## 当前音频：自然切换、重复使用及静音设备检查
+
+`native_audio_lifecycle_20261211.json` 保存有限音频清单4/4：三份不同角色录像的
+自然BGM/SE切换、同一份录像重复三次后的回收、原始单声道/立体声音效的静音
+DirectSound播放、音乐循环/暂停恢复/后台渐隐的静音设备组件。设备/音频有限阶段
+现为2/2，依据 `native_device_audio_stage_20261211.json`，不代表全游戏完成。
+
+自然流程使用当前生产EXE和资源，从冷启动标题进入录像菜单，在同进程完整播放
+三次并返回。两组均保持与当前冷启动基准的演员/团队轨迹相同；菜单音乐501、
+战斗音乐105、返回501。七个音乐实例已被观察，四个菜单空闲点均只存活当前
+音乐实例，观察器仅保留弱引用。同角色组三次返回后VM存活播放器均388；不同
+角色组的373/374/388不能直接当作泄漏，因为角色音效集合不同。窗口报告里的
+players/pcm_bytes是累计加载计数，也不能作存活对象数量使用。
+
+实际声卡探针另行运行，始终静音：原版单/双声道PCM均成功创建并播放；音乐
+暂停期间补充计数不变、恢复后增加，循环与释放后的后台渐隐完成。组件检查
+不替代上述自然流程；没有新增原版动态配对、混音PCM或采样时钟一致的声明。
+当前原版sound.nut与实际准备执行的audio-sound.bin逐字相同。
+
+本轮修复的是构建入口：旧编译器检查错误依赖已经退休的native/archive_path.cpp。
+现只编译独立架构/版本探针，仍强制190024210/x86，并核对PE Rich编译器及链接器
+24210记录；增加/fp:strict。两个声卡探针与只读原版的指纹检查均通过，普通游戏
+音频代码和生产EXE未修改。只读原版SHA校验已在检查器内直接完成，普通构建
+不再依赖历史逆向工具模块。
+
+本轮运行证据68文件约11.1MiB，无整套资源副本、逐帧图像或PCM输出录音。
+实际手柄热插拔、所有设备组合、长时间浸泡及原版混音相位仍未证明。
+
+```powershell
+cmd /c tools\build_native_audio_test.cmd
+cmd /c tools\build_native_music_test.cmd
+build/native/music-device-test.exe
+python tools/check_v140.py D:/Touhou-project/Game/th155-1.21b/th155.exe --original
+# 自然三录像流程沿用 tools/check_native_replay_sequence.py，增加 --audio-trace；
+# 本轮精确命令保存在 artifacts/audio-lifecycle-current/command.json 和两个流程report.json。
+python tools/qualify_native_audio_lifecycle.py --mixed artifacts/audio-lifecycle-current/sequence --repeated artifacts/audio-lifecycle-current/repeated-roster --devices artifacts/native-audio-current-devices --output artifacts/NEW-audio-qualification.json
+```

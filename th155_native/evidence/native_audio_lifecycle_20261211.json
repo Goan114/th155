@@ -1,0 +1,405 @@
+{
+  "passed": true,
+  "scope": "Finite current audio lifecycle checklist: natural selected browser transitions plus separate muted DirectSound components.",
+  "stage": {
+    "completed": 4,
+    "total": 4,
+    "percentage": 100
+  },
+  "checklist": [
+    "Three mixed-roster replay BGM switches and real SE dispatch through natural title/browser/battle/return.",
+    "Three repeated-roster plays: live VM players stabilize at388 after first match; current music instance only at each idle checkpoint.",
+    "Muted DirectSound SE uploads/plays for original mono and stereo resources.",
+    "Muted DirectSound music loop, pause/resume, release/background fade plus silent EOF component."
+  ],
+  "checks": {
+    "mixed_three_actual_BGM_switches": true,
+    "mixed_old_music_instances_released": true,
+    "mixed_SE_dispatch": true,
+    "repeated_three_actual_BGM_switches": true,
+    "repeated_old_music_instances_released": true,
+    "repeated_SE_dispatch": true,
+    "repeated_idle_VM_players_stable": true,
+    "muted_SE_device": true,
+    "muted_BGM_pause_resume": true,
+    "background_fade_releases": true
+  },
+  "natural_audio_rows": {
+    "mixed": [
+      [
+        "idle",
+        "0",
+        "856",
+        "82",
+        "6",
+        "6",
+        "6",
+        "82",
+        "501",
+        "/music-501.pcm",
+        "1",
+        "-",
+        "1",
+        "1"
+      ],
+      [
+        "playing",
+        "1",
+        "887",
+        "373",
+        "7",
+        "7",
+        "7",
+        "477",
+        "105",
+        "/music-105.pcm",
+        "0",
+        "-",
+        "2",
+        "1"
+      ],
+      [
+        "idle",
+        "1",
+        "3003",
+        "373",
+        "19",
+        "18",
+        "19",
+        "478",
+        "501",
+        "/music-501.pcm",
+        "1",
+        "-",
+        "3",
+        "1"
+      ],
+      [
+        "playing",
+        "2",
+        "3095",
+        "665",
+        "21",
+        "20",
+        "21",
+        "874",
+        "105",
+        "/music-105.pcm",
+        "0",
+        "-",
+        "4",
+        "1"
+      ],
+      [
+        "idle",
+        "2",
+        "5229",
+        "374",
+        "29",
+        "28",
+        "29",
+        "875",
+        "501",
+        "/music-501.pcm",
+        "1",
+        "-",
+        "5",
+        "1"
+      ],
+      [
+        "playing",
+        "3",
+        "5321",
+        "680",
+        "32",
+        "31",
+        "32",
+        "1284",
+        "105",
+        "/music-105.pcm",
+        "0",
+        "-",
+        "6",
+        "1"
+      ],
+      [
+        "idle",
+        "3",
+        "7363",
+        "388",
+        "102",
+        "57",
+        "102",
+        "1285",
+        "501",
+        "/music-501.pcm",
+        "1",
+        "-",
+        "7",
+        "1"
+      ]
+    ],
+    "repeated": [
+      [
+        "idle",
+        "0",
+        "856",
+        "82",
+        "6",
+        "6",
+        "6",
+        "82",
+        "501",
+        "/music-501.pcm",
+        "1",
+        "-",
+        "1",
+        "1"
+      ],
+      [
+        "playing",
+        "1",
+        "887",
+        "388",
+        "8",
+        "8",
+        "8",
+        "491",
+        "105",
+        "/music-105.pcm",
+        "0",
+        "-",
+        "2",
+        "1"
+      ],
+      [
+        "idle",
+        "1",
+        "2929",
+        "388",
+        "78",
+        "34",
+        "78",
+        "492",
+        "501",
+        "/music-501.pcm",
+        "1",
+        "-",
+        "3",
+        "1"
+      ],
+      [
+        "playing",
+        "2",
+        "3021",
+        "694",
+        "81",
+        "37",
+        "81",
+        "901",
+        "105",
+        "/music-105.pcm",
+        "0",
+        "-",
+        "4",
+        "1"
+      ],
+      [
+        "idle",
+        "2",
+        "5063",
+        "388",
+        "151",
+        "63",
+        "151",
+        "902",
+        "501",
+        "/music-501.pcm",
+        "1",
+        "-",
+        "5",
+        "1"
+      ],
+      [
+        "playing",
+        "3",
+        "5155",
+        "694",
+        "154",
+        "66",
+        "154",
+        "1311",
+        "105",
+        "/music-105.pcm",
+        "0",
+        "-",
+        "6",
+        "1"
+      ],
+      [
+        "idle",
+        "3",
+        "7197",
+        "388",
+        "224",
+        "92",
+        "224",
+        "1312",
+        "501",
+        "/music-501.pcm",
+        "1",
+        "-",
+        "7",
+        "1"
+      ]
+    ]
+  },
+  "proofs": {
+    "artifacts\\audio-lifecycle-current\\sequence\\report.json": "71721c3d1c9362ff7d422710346fe62ac2971a99a1724d048aaf42ec569921c9",
+    "artifacts\\audio-lifecycle-current\\repeated-roster\\report.json": "25269ef20433b31d2f6eadafe6c1d9ee2370b38be0006b9da89a2922409d0321",
+    "artifacts\\audio-lifecycle-current\\cold-koishi\\report.json": "8b363a4f852f3ef4a3ced5c85bf43b9647995350b6f54b72fbd7d012241ffaa1",
+    "artifacts\\audio-lifecycle-current\\cold-jyoon\\report.json": "088215457484857ef9e60303510ff010256412b70017a17206a443f871b25942",
+    "artifacts\\audio-lifecycle-current\\cold-mamizou\\report.json": "95c10d74de6adfa8e5b183fb8adb8d6141bd2787537466fb2b353aa462f94463",
+    "artifacts\\native-audio-current-devices\\report.json": "296db0bb0f398af9e642c42b86b918830e91705802ad1c6b223608ba2664413c",
+    "artifacts/audio-lifecycle-current/qualification.json": "7f54c66dbf8d07fc9c2546e074bdddb4fa3a1646eaefebb940a0141f4f24c041"
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "driver_sha256": "49794b500708c1558688de6cc1b861e3f8de283b99202772a6bc0f6ed2dcf525",
+  "original_sound_script_sha256": "4cbc934f9f7cc8ba68f41d3679c6e65a15c3b6b35ab72066af2b5fd26d28b937",
+  "original_sound_script_matches": true,
+  "toolchain_fix": "Retired native/archive_path.cpp was an unrelated missing dependency in compiler check; compile the architecture/version probe alone and preserve Rich-header compiler/linker verification.",
+  "probe_fingerprints": {
+    "build/native/music-device-test.exe": [
+      [
+        241,
+        40116,
+        13
+      ],
+      [
+        243,
+        40116,
+        124
+      ],
+      [
+        242,
+        40116,
+        25
+      ],
+      [
+        259,
+        24123,
+        22
+      ],
+      [
+        261,
+        24123,
+        102
+      ],
+      [
+        260,
+        24123,
+        22
+      ],
+      [
+        203,
+        65501,
+        7
+      ],
+      [
+        1,
+        0,
+        130
+      ],
+      [
+        261,
+        24210,
+        3
+      ],
+      [
+        258,
+        24210,
+        1
+      ]
+    ],
+    "build/native/audio-device-test.exe": [
+      [
+        241,
+        40116,
+        14
+      ],
+      [
+        243,
+        40116,
+        136
+      ],
+      [
+        242,
+        40116,
+        25
+      ],
+      [
+        259,
+        24123,
+        22
+      ],
+      [
+        261,
+        24123,
+        102
+      ],
+      [
+        260,
+        24123,
+        22
+      ],
+      [
+        203,
+        65501,
+        7
+      ],
+      [
+        1,
+        0,
+        133
+      ],
+      [
+        261,
+        24210,
+        3
+      ],
+      [
+        258,
+        24210,
+        1
+      ]
+    ]
+  },
+  "source_hashes": {
+    "src/native_audio.cpp": "ea4fbba92c232b7c764ae9fa8ec7b49d9d12335835213f788e16180141cc59fa",
+    "src/native_music.cpp": "e8b6782a0d64b6b0e7063c6f364ecc07919370808ec0deb3c364b8db3a554c4c",
+    "src/native_audio_vm.cpp": "570ccd2955a36796727a25a078a82e6a0fc50a5f9f8bf7ee923ddb53bf0c5717",
+    "src/audio_host.nut": "f5d3592f2586a100a3e050f43720b4518140430a4b9167155ff54919ce6204a2",
+    "tools/check_v140_build.cmd": "0452ac6252e56d4f71d6a2e0eeee23d801be15f6e2e37fac616741d358663269",
+    "tests/native_toolchain.cpp": "3ab601290057d59ec873beef202e48d333bb857898e71419d4c93b41eab42685",
+    "tools/check_v140.py": "aa0e083e225ea99bc102ac3193157d3cc4a96857f58dfbbf41525d1edc3aede3",
+    "tools/native_audio_lifecycle_trace.py": "6cf7d4ee3dc8f18393c4150f2544d2c828954624366d711b897034f041e5ac07",
+    "tools/check_native_replay_sequence.py": "c79f8ed3930b1df8201a09777e68445b50407d22ad31296bfb110fedbb7588ff"
+  },
+  "native_audio_production_changed": false,
+  "new_original_dynamic_comparison": false,
+  "retail_mix_PCM_compared": false,
+  "original_sample_clock_compared": false,
+  "pixels_compared": false,
+  "limits": [
+    "Muted device probes are components, not natural scene acceptance; scene observations come from separate cold-start production runs.",
+    "Window audio players/PCM-byte counters are cumulative loads, not live objects; do not mistake them for a memory leak.",
+    "The roster test is three plays per process, not a long soak or proof for all modes/devices.",
+    "No original/native sample-exact output or streaming phase equivalence is claimed."
+  ],
+  "artifact_inventory": {
+    "files": 68,
+    "logical_bytes": 11672848,
+    "full_resource_banks_copied": 0
+  },
+  "qualification_tool_sha256": "bcaf7a1455e6d0432bf939d360ba5ab673a89c35722c2f7ddd5cdf23302f98db"
+}
