@@ -647,3 +647,21 @@ Python replay_info保留严格校验作为诊断工具；损坏流兼容以C++�
 python tools\check_native_replay_integrity.py --output artifacts\<new-case> --driver bin\th155-input.exe
 python tools\check_native_replay_header_natural.py --output artifacts\<new-case> --checksum-errors
 ```
+
+2026-12-11 BGM游标查询失败阶段2/2（100%），见
+`evidence/native_music_cursor_failure_20261211.json`。原版56d580在56d59c调用
+GetCurrentPosition后直接消费写游标，不测试HRESULT；NativeMusic此前会抛出
+异常，后台查询失败还会永久记录failure，使后续事件失败。现移除此额外门槛，
+继续轮询/补充。受控COM在E_FAIL和DSERR_BUFFERLOST时仍提供有效游标，原版
+函数与真实原生音乐consumer十五步、九次增量补充和完整ring PCM一致，恢复
+S_OK后正常；两次20ms保持使后台worker也实际运行。正常游标十五步、八步
+播放/停止/音量失败及释放回归、静音真实DirectSound SE和BGM循环/暂停恢复/
+渐退回收组件均通过；既有编译器生产构建通过。查询次数由线程调度决定，不
+作为逐次时钟等价。真实驱动失败不写输出时，原版局部值未初始化；原生置零
+避免未定义读取，本项不声称此类输出像原版。没有真实拔插或自然流程/像素
+对照，创建、上传、运行时Lock/Unlock失败仍是独立合同。无资源库复制。
+
+```powershell
+cmd /c tools\build_native_music_cursor_test.cmd
+build\native\music-cursor-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe --cursor-failures
+```

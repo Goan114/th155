@@ -1,0 +1,196 @@
+{
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "scope": "BGM runtime cursor query HRESULT continuation, with valid write cursor supplied even when HRESULT fails.",
+  "checklist": [
+    "Confirm original56d59c/56d59f ignores HRESULT and reproduce native exception.",
+    "Remove extra exception gate; pair ring refill/PCM under E_FAIL and DSERR_BUFFERLOST plus recovery; run necessary device/mutation regressions."
+  ],
+  "original_entry": "56d580",
+  "instruction_patches": false,
+  "root_cause": "NativeMusic::update checked GetCurrentPosition HRESULT; a query failure threw or poisoned the background worker, while original56d59f immediately consumes its output.",
+  "repair": "Ignore this HRESULT and continue polling/refilling; initialize native local cursor to0 to avoid undefined reads if provider writes nothing.",
+  "before": {
+    "exitcode": 7,
+    "stdout": "",
+    "stderr": "native music DirectSound operation failed\r\n",
+    "command": [
+      "build\\native\\music-cursor-test.exe",
+      "D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+      "--cursor-failures"
+    ],
+    "source_sha256": "f3b52b24371ed6a574b03b5167ec543f979cbcfca6435a643d85211f9e1155e2",
+    "test_sha256": "d55a50655083996fdb44b22a07dc9b924f8c11e6893747a2e26e277f852f3dd8",
+    "exe_sha256": "1a28e9086bf4703d077df984958e028381062af7796eddebcc97084a969a6dc5"
+  },
+  "validation": {
+    "passed": true,
+    "rows": [
+      {
+        "name": "worker-fail-recover",
+        "exitcode": 0,
+        "result": {
+          "passed": true,
+          "steps": 15,
+          "original_refills": 9,
+          "native_incremental_refills": 9,
+          "post_rejected_stop_refills": 7,
+          "original_rejected_queries": 16,
+          "native_rejected_queries": 14,
+          "valid_cursor_supplied_even_on_error": true,
+          "ring_pcm_equal": true,
+          "write_cursor_only": true,
+          "play_cursor_stationary": true,
+          "audio_device_used": false,
+          "instruction_patches": false,
+          "game_startup": false
+        },
+        "command": [
+          "build\\native\\music-cursor-test.exe",
+          "D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+          "--cursor-failures"
+        ],
+        "binary_sha256": "760638a4b373b4bc5308ff02699e13a5fa1258b07753dfe7de672dea36d5217c"
+      },
+      {
+        "name": "normal-cursor",
+        "exitcode": 0,
+        "result": {
+          "passed": true,
+          "steps": 15,
+          "original_refills": 9,
+          "native_incremental_refills": 9,
+          "post_rejected_stop_refills": 7,
+          "original_rejected_queries": 0,
+          "native_rejected_queries": 0,
+          "valid_cursor_supplied_even_on_error": true,
+          "ring_pcm_equal": true,
+          "write_cursor_only": true,
+          "play_cursor_stationary": true,
+          "audio_device_used": false,
+          "instruction_patches": false,
+          "game_startup": false
+        },
+        "command": [
+          "build\\native\\music-cursor-test.exe",
+          "D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe"
+        ],
+        "binary_sha256": "760638a4b373b4bc5308ff02699e13a5fa1258b07753dfe7de672dea36d5217c"
+      },
+      {
+        "name": "mutations",
+        "exitcode": 0,
+        "result": {
+          "passed": true,
+          "steps": 8,
+          "failed_mutations": 6,
+          "releases": 1,
+          "real_native_music_consumer": true,
+          "buffer_cursor_stationary": true,
+          "audio_device_used": false,
+          "instruction_patches": false,
+          "game_startup": false
+        },
+        "command": [
+          "build\\native\\music-failure-test.exe",
+          "D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe"
+        ],
+        "binary_sha256": "0f94451d9aa3019dea5fe66e6708745020731f1b3f32ef91713e8bcf14f43a62"
+      },
+      {
+        "name": "muted-SE-device",
+        "exitcode": 0,
+        "result": {
+          "device_active": true,
+          "players": 2,
+          "pcm_bytes": 1024,
+          "starts": 2,
+          "muted_device_probe": true,
+          "audible_output_compared": false
+        },
+        "command": [
+          "build\\native\\audio-device-test.exe",
+          "artifacts\\sound-buffer-failure\\silence16.tfwa",
+          "artifacts\\sound-buffer-failure\\silence16.tfwa"
+        ],
+        "binary_sha256": "5be23a2b92f9f644c16a8ef52862ffd5efd7e4007f347283c69797129174428a"
+      },
+      {
+        "name": "muted-BGM-device",
+        "exitcode": 0,
+        "result": {
+          "passed": true,
+          "device_muted": true,
+          "loop_pcm_frames_checked": 4000,
+          "one_shot_eof_zero_padded": true,
+          "offscreen_released_fade_clip": true,
+          "refills_before_pause": 3,
+          "refills_while_paused": 3,
+          "refills_after_resume": 4,
+          "observed_loops": 36,
+          "released_background_fade_completed": true,
+          "retail_mix_pcm_equal": false
+        },
+        "command": [
+          "build\\native\\music-device-test.exe"
+        ],
+        "binary_sha256": "b94a43c7dc9d2c39f32cb4f9894797079df6b43da83c9fd9737ee9e0377398f7"
+      }
+    ],
+    "source_sha256": "d2f6f013fddfc82f0f4d9a1e81ebab5e60fb28b0039770a3679c9e857377971d",
+    "test_sha256": "d53f3fcf6033bda35ef23184816fb4da0985949456a79676c47dce6dbce43ee2"
+  },
+  "compiler": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 18.562999999994645,
+    "executables": {
+      "th155-input.exe": "9546050668698935c72e31ba360e84508f4c9129357904009045d4f31040e2bb",
+      "th155-native.exe": "6af5bfb7f5312038484b9db0a03191fd54866653be0cfb4835047b822f81e506"
+    }
+  },
+  "verifier_audit": {
+    "game_candidates": 1,
+    "failed_game_candidates": 0,
+    "three_failure_threshold_reached": false,
+    "notes": [
+      "Final fixture holds E_FAIL and DSERR_BUFFERLOST for20ms each so the actual native worker polls in addition to synchronous process updates; initial after pass retained."
+    ]
+  },
+  "limits": [
+    "Synthetic COM supplies a valid write cursor on failed HRESULT; unwritten output on actual driver failure is unspecified in original and not claimed equivalent.",
+    "Original56d580 executes unchanged with controlled silent PCM decoder, COM buffer and private original ring state.",
+    "Query counts differ with worker scheduling; compare selected refill checkpoints and complete ring PCM, not exact poll timing.",
+    "Muted real DirectSound SE/BGM component checks are native only, not real disconnect/reconnect, audible mix or original sample-clock comparison.",
+    "No natural title/battle or same-Present/pixel acceptance in this audio component stage.",
+    "Creation, initial upload, runtime Lock/Unlock and device creation failures remain separate contracts."
+  ],
+  "commands": [
+    "cmd /c tools\\build_native_music_cursor_test.cmd",
+    "build\\native\\music-cursor-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe --cursor-failures",
+    "build\\native\\music-cursor-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_native_music_failure_test.cmd",
+    "build\\native\\music-failure-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_native_music_test.cmd",
+    "build\\native\\music-device-test.exe",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ],
+  "proofs": {
+    "artifacts/music-query-failure-before/report.json": "c42da32f2d0326cc7cd7ed4ad165db6479faf677e9a36fd79708232accf0e272",
+    "artifacts/music-query-failure-after/report.json": "8d1fa4466e6ab4d060171bb9957a329311ea5bef86d44a0f0aa43bd65f2db340",
+    "artifacts/music-query-failure-final/report.json": "640ab073f14646be928222a370b0f772eaf8d913943c557c57e532aa9c0c89be"
+  },
+  "source_hashes": {
+    "src/native_music.cpp": "d2f6f013fddfc82f0f4d9a1e81ebab5e60fb28b0039770a3679c9e857377971d",
+    "tests/native_music_cursor.cpp": "d53f3fcf6033bda35ef23184816fb4da0985949456a79676c47dce6dbce43ee2"
+  },
+  "footprint": {
+    "files": 20,
+    "bytes": 10486,
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

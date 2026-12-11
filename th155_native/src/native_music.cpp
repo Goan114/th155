@@ -67,7 +67,9 @@ struct NativeMusic::Impl {
             // Retail56d59c requests only the write cursor and continues polling
             // after Stop, including a rejected Stop. The actual cursor owns
             // refill progress; a request-side playing flag cannot gate it.
-            DWORD cursor;check(s.sound->GetCurrentPosition(nullptr,&cursor));
+            // Retail56d59f consumes the query output without testing HRESULT.
+            // A rejected query must not poison the whole streaming worker.
+            DWORD cursor=0;s.sound->GetCurrentPosition(nullptr,&cursor);
             // Retail56d59f..56d5c9 tests ring offsets directly. A cursor can
             // move backward after Stop; treating that as a whole revolution
             // would overwrite a complete ring with newly decoded PCM.

@@ -13,6 +13,8 @@ static_assert(_MSC_FULL_VER==190024210 && sizeof(void*)==4,"Original compiler re
 struct Buffer {
     void** table;
     std::atomic<unsigned> write{0},play_queries{0},write_queries{0},locks{0};
+    std::atomic<HRESULT> query_result{S_OK};
+    std::atomic<unsigned> rejected_queries{0};
     unsigned last_offset=0;
     HRESULT stop_status=S_OK;
     std::vector<unsigned char> pcm=std::vector<unsigned char>(0x20000);
@@ -22,7 +24,8 @@ struct Decoder {void** table;unsigned reads=0;};
 HRESULT WINAPI create(Device* d,LPCDSBUFFERDESC,LPDIRECTSOUNDBUFFER* out,LPUNKNOWN){*out=reinterpret_cast<LPDIRECTSOUNDBUFFER>(d->buffer);return S_OK;}
 ULONG WINAPI release(Buffer*){return 0;}
 HRESULT WINAPI position(Buffer* b,LPDWORD play,LPDWORD write){
-    if(play){++b->play_queries;*play=0;}if(write){++b->write_queries;*write=b->write.load();}return S_OK;
+    if(play){++b->play_queries;*play=0;}if(write){++b->write_queries;*write=b->write.load();}
+    HRESULT result=b->query_result.load();if(FAILED(result))++b->rejected_queries;return result;
 }
 HRESULT WINAPI lock(Buffer* b,DWORD at,DWORD n,LPVOID* first,LPDWORD a,LPVOID* second,LPDWORD c,DWORD){
     if(at+n>b->pcm.size())return E_INVALIDARG;
@@ -34,7 +37,8 @@ HRESULT WINAPI stop(Buffer* b){return b->stop_status;}
 HRESULT WINAPI volume(Buffer*,LONG){return S_OK;}
 unsigned __fastcall read(Decoder* d,void*,void* out,unsigned n){++d->reads;std::memset(out,0x3c,n);return n;}
 int main(int argc,char** argv)try{
-    if(argc!=2 || !map_retail(argv[1]))return 2;
+    bool failures=argc==3 && std::strcmp(argv[2],"--cursor-failures")==0;
+    if((argc!=2 && !failures) || !map_retail(argv[1]))return 2;
     void* table[23]={};table[2]=release;table[4]=position;table[11]=lock;
     table[12]=play;table[15]=volume;table[18]=stop;table[19]=unlock;
     void* device_table[11]={};device_table[3]=create;
@@ -60,7 +64,10 @@ int main(int argc,char** argv)try{
             th155::AudioEvent halt(th155::AudioEvent::MusicStop);halt.handle=1;music.process(halt);
             post_stop_refills=decoder.reads;
         }
-        original.write=w;native.write=w;
+        HRESULT result=failures && steps>=3 && steps<8?E_FAIL:failures && steps>=8 && steps<12?DSERR_BUFFERLOST:S_OK;
+        original.query_result=result;native.query_result=result;original.write=w;native.write=w;
+        // Exercise the actual worker, not just process()'s synchronous update.
+        if(failures && (steps==3 || steps==8))Sleep(20);
         unsigned count=0;while(refill(ring,&decoder)){if(++count>8)return 3;}
         th155::AudioEvent settle(th155::AudioEvent::MusicVolume);settle.handle=1;settle.start=true;music.process(settle);
         if(native.play_queries || !native.write_queries || original.play_queries || !original.write_queries){
@@ -73,5 +80,6 @@ int main(int argc,char** argv)try{
         ++steps;
     }
     if(decoder.reads<=post_stop_refills)return 6;
-    std::printf("{\"passed\":true,\"steps\":%u,\"original_refills\":%u,\"native_incremental_refills\":%u,\"post_rejected_stop_refills\":%u,\"ring_pcm_equal\":true,\"write_cursor_only\":true,\"play_cursor_stationary\":true,\"audio_device_used\":false,\"instruction_patches\":false,\"game_startup\":false}\n",steps,decoder.reads,status->refills.load()-initial_refills,decoder.reads-post_stop_refills);
+    if(failures && (!original.rejected_queries || !native.rejected_queries))return 8;
+    std::printf("{\"passed\":true,\"steps\":%u,\"original_refills\":%u,\"native_incremental_refills\":%u,\"post_rejected_stop_refills\":%u,\"original_rejected_queries\":%u,\"native_rejected_queries\":%u,\"valid_cursor_supplied_even_on_error\":true,\"ring_pcm_equal\":true,\"write_cursor_only\":true,\"play_cursor_stationary\":true,\"audio_device_used\":false,\"instruction_patches\":false,\"game_startup\":false}\n",steps,decoder.reads,status->refills.load()-initial_refills,decoder.reads-post_stop_refills,original.rejected_queries.load(),native.rejected_queries.load());
 }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());return 7;}
