@@ -665,3 +665,19 @@ S_OK后正常；两次20ms保持使后台worker也实际运行。正常游标十
 cmd /c tools\build_native_music_cursor_test.cmd
 build\native\music-cursor-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe --cursor-failures
 ```
+
+2026-12-11 录像早期失败旧状态阶段2/2（100%），见
+`evidence/native_replay_failure_state_20261211.json`。原版568c10持有两条已有
+轨迹，夹具预设游标2，连续遇到缺失文件、错误签名及错误版本时都返回false，
+录制器对象、元数据缓冲、轨迹字段及轨迹字节不变。原生同三条原始API路径
+返回null，Snapshot保留，下一输入仍是第三帧[4,3]；重新加载有效录像后从
+[1,0]重新播放，实际生产EXE结果相同。无需修改运行时代码。
+初版验证器误把手动Next当作自动设备回调，预期active计数2/1；Next只移动
+cursor，已修正为0/0并保留首轮failed证据，没有为测试去改游戏。原版调用
+用文件/堆/所有权适配器，并非自然播放；本项不推及userdata门面、菜单弹窗、
+中途损坏回滚、像素或任意异常输入。继续保留这些范围区别。
+
+```powershell
+cmd /c tools\build_native_savedata_merge_oracle.cmd
+python tools\check_native_replay_failure_state.py --output artifacts\<new-case>
+```

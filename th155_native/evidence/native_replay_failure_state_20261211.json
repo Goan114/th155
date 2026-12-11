@@ -1,0 +1,215 @@
+{
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "scope": "Raw recorder missing/signature/version failure preservation and native continuation/recovery, not arbitrary malformed replay or userdata facade.",
+  "checklist": [
+    "Run original568c10 with preexisting two-track state and playback cursor2; compare retained object/header/tracks.",
+    "Compare native state before/after all three failures, next input pair and valid-file reload in actual stock executable."
+  ],
+  "production_game_code_changed": false,
+  "original_entry": "568c10",
+  "validation": {
+    "passed": true,
+    "scope": "Missing/signature/version failures preserve preexisting raw recorder tracks.\n\nOriginal568c10 with host file/vector ownership adapters, plus production native\nraw recorder API. Not the userdata facade, arbitrary corruption or natural UI.\n",
+    "checks": {
+      "process": true,
+      "original_failure_preserves": true,
+      "native_failure_preserves": true,
+      "native_playback_continues": true,
+      "native_recovery": true,
+      "stock_executable_exact": true
+    },
+    "rows": {
+      "native": [
+        {
+          "loaded": false,
+          "unchanged": true,
+          "restarted": [
+            1,
+            0
+          ],
+          "recovery": {
+            "game_mode": 1,
+            "seed": 155
+          },
+          "name": "missing.rep",
+          "before": [
+            [
+              2,
+              6,
+              0
+            ],
+            [
+              2,
+              4,
+              0
+            ]
+          ],
+          "next": [
+            4,
+            3
+          ],
+          "after": [
+            [
+              2,
+              6,
+              0
+            ],
+            [
+              2,
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "loaded": false,
+          "unchanged": true,
+          "restarted": [
+            1,
+            0
+          ],
+          "recovery": {
+            "game_mode": 1,
+            "seed": 155
+          },
+          "name": "wrong_magic.rep",
+          "before": [
+            [
+              2,
+              6,
+              0
+            ],
+            [
+              2,
+              4,
+              0
+            ]
+          ],
+          "next": [
+            4,
+            3
+          ],
+          "after": [
+            [
+              2,
+              6,
+              0
+            ],
+            [
+              2,
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "loaded": false,
+          "unchanged": true,
+          "restarted": [
+            1,
+            0
+          ],
+          "recovery": {
+            "game_mode": 1,
+            "seed": 155
+          },
+          "name": "wrong_version.rep",
+          "before": [
+            [
+              2,
+              6,
+              0
+            ],
+            [
+              2,
+              4,
+              0
+            ]
+          ],
+          "next": [
+            4,
+            3
+          ],
+          "after": [
+            [
+              2,
+              6,
+              0
+            ],
+            [
+              2,
+              4,
+              0
+            ]
+          ]
+        }
+      ],
+      "original": [
+        {
+          "name": "missing.rep",
+          "unchanged": true,
+          "loaded": false
+        },
+        {
+          "name": "wrong_magic.rep",
+          "unchanged": true,
+          "loaded": false
+        },
+        {
+          "name": "wrong_version.rep",
+          "unchanged": true,
+          "loaded": false
+        }
+      ]
+    },
+    "command": [
+      "F:\\CODE\\th155\\th155_native\\build\\native\\savedata-merge.exe",
+      "D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+      "F:\\CODE\\th155\\th155_native\\artifacts\\replay-failure-state-final",
+      "check.nut",
+      "full-loader"
+    ],
+    "exitcode": 0,
+    "source_replay_sha256": "9347e644c3d8480d3a18fe2d3fdd22c9531c271368172e202b235827972c17a3",
+    "original_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+    "driver_sha256": "9546050668698935c72e31ba360e84508f4c9129357904009045d4f31040e2bb",
+    "oracle_sha256": "dd2afe117472c4ede26062567b13219f3ac01bf0aeb50c01741889ff19458599",
+    "oracle_source_sha256": "aef11f3d4925d765d6ba1b7614c52ada2ddbc10bbbe1e44479e6d37317a3dd4a",
+    "verifier_sha256": "c184b4678a900fafded8499b35da70f1aa224d4237aad3d4375e0b4db03d1363",
+    "game_source_sha256": "0b45b2ea5e9717ba4db86bf497b064c54b2d77dad283930dd3dda029dc9d5c92"
+  },
+  "verifier_audit": {
+    "game_candidates": 0,
+    "failed_game_candidates": 0,
+    "three_failure_threshold_reached": false,
+    "issues": [
+      "Initial verifier expected active=2/1 after manual Next. Source NativeReplayHost.Next only moves cursor; active counts are updated by the automatic device reader. Corrected verifier expectation to0/0 without changing runtime; initial failed report retained."
+    ]
+  },
+  "limits": [
+    "Original file/heap/track-vector ownership helpers are adapters; preexisting cursor2 is fixture-seeded, not natural gameplay.",
+    "Covers early open/signature/version failure only; no arbitrary mid-load corruption rollback claim.",
+    "Native raw recorder state/continuation and linked production executable are checked; no new original VM facade/userdata, menu popup, full natural process, same-Present or pixel acceptance."
+  ],
+  "proofs": {
+    "artifacts/replay-failure-state/report.json": "25ab57f59c0b0c0123e892f440fbb0dbc14ad7a7784e79e829fff2c678871733",
+    "artifacts/replay-failure-state-final/report.json": "838beabc22cf9224778bc61bfc25935c2b12cd93c2f677436bb788810134ec80"
+  },
+  "commands": [
+    "cmd /c tools\\build_native_savedata_merge_oracle.cmd",
+    "python tools\\check_native_replay_failure_state.py --output artifacts\\<new-case>"
+  ],
+  "source_hashes": {
+    "tests/native_savedata_merge_oracle.cpp": "aef11f3d4925d765d6ba1b7614c52ada2ddbc10bbbe1e44479e6d37317a3dd4a",
+    "tools/check_native_replay_failure_state.py": "c184b4678a900fafded8499b35da70f1aa224d4237aad3d4375e0b4db03d1363"
+  },
+  "footprint": {
+    "files": 20,
+    "bytes": 16092,
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

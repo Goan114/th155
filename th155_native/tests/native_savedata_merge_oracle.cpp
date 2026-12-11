@@ -159,6 +159,35 @@ static SQInteger replay_load_file(HSQUIRRELVM vm){
     }
     sq_newslot(vm,-3,SQFalse);std::free(entries);std::free(reinterpret_cast<void*>(object[1]));return 1;
 }
+static SQInteger replay_failure_state(HSQUIRRELVM vm){
+    const char* path;sq_getstring(vm,2,&path);unsigned object[9]={};
+    auto load=reinterpret_cast<bool(__thiscall*)(void*,const char*,unsigned)>(retail+0x168c10);
+    if(!load(object,path,1551210))return sq_throwerror(vm,"Seed replay load failed");
+    if(loader_file){std::fclose(loader_file);loader_file=nullptr;}
+    auto entries=reinterpret_cast<unsigned*>(object[4]);const unsigned count=(object[5]-object[4])/8;
+    if(count!=2)return sq_throwerror(vm,"Expected two seed tracks");
+    std::vector<unsigned> before(object,object+9),track0,track1;
+    auto a=reinterpret_cast<unsigned*>(entries[0]),b=reinterpret_cast<unsigned*>(entries[2]);
+    // Controlled preexisting playback counters; no original device callback in
+    // this file-failure component. Playback itself is validated separately.
+    a[1]=b[1]=2;track0.assign(a,a+8);track1.assign(b,b+8);
+    std::vector<unsigned char> header(reinterpret_cast<unsigned char*>(object[1]),reinterpret_cast<unsigned char*>(object[2]));
+    std::vector<unsigned short> words0(reinterpret_cast<unsigned short*>(a[4]),reinterpret_cast<unsigned short*>(a[5]));
+    std::vector<unsigned short> words1(reinterpret_cast<unsigned short*>(b[4]),reinterpret_cast<unsigned short*>(b[5]));
+    sq_newarray(vm,0);
+    for(const char* bad:{"missing.rep","wrong_magic.rep","wrong_version.rep"}){
+        bool ok=load(object,bad,1551210);if(loader_file){std::fclose(loader_file);loader_file=nullptr;}
+        bool unchanged=!std::memcmp(object,before.data(),sizeof object) &&
+            !std::memcmp(a,track0.data(),32) && !std::memcmp(b,track1.data(),32) &&
+            !std::memcmp(reinterpret_cast<void*>(object[1]),header.data(),header.size()) &&
+            !std::memcmp(reinterpret_cast<void*>(a[4]),words0.data(),words0.size()*2) &&
+            !std::memcmp(reinterpret_cast<void*>(b[4]),words1.data(),words1.size()*2);
+        sq_newtable(vm);NativeReplayVM::field(vm,"name",bad);
+        sq_pushstring(vm,"loaded",-1);sq_pushbool(vm,ok?SQTrue:SQFalse);sq_newslot(vm,-3,SQFalse);
+        sq_pushstring(vm,"unchanged",-1);sq_pushbool(vm,unchanged?SQTrue:SQFalse);sq_newslot(vm,-3,SQFalse);sq_arrayappend(vm,-2);
+    }
+    std::free(reinterpret_cast<void*>(a[4]));std::free(reinterpret_cast<void*>(b[4]));std::free(a);std::free(b);std::free(entries);std::free(reinterpret_cast<void*>(object[1]));return 1;
+}
 static SQInteger load_missing(HSQUIRRELVM vm){
     const char* path;sq_getstring(vm,2,&path);auto function=retail+0x14cde0;unsigned result;
     __asm {
@@ -203,6 +232,7 @@ int main(int argc,char** argv){
     sq_pushstring(vm,"RetailReadRequests",-1);sq_newclosure(vm,read_requests,0);sq_newslot(vm,-3,SQFalse);
     sq_pushstring(vm,"RetailReplayHeader",-1);sq_newclosure(vm,replay_header_file,0);sq_newslot(vm,-3,SQFalse);
     sq_pushstring(vm,"RetailReplayLoad",-1);sq_newclosure(vm,replay_load_file,0);sq_newslot(vm,-3,SQFalse);
+    sq_pushstring(vm,"RetailReplayFailureState",-1);sq_newclosure(vm,replay_failure_state,0);sq_newslot(vm,-3,SQFalse);
     const bool ok=SQ_SUCCEEDED(sqstd_dofile(vm,argv[3],SQTrue,SQTrue));
     if(ok){const char* value;if(SQ_FAILED(sq_getstring(vm,-1,&value)))return 3;std::fputs(value,stdout);}sq_close(vm);return ok?0:1;
 }
