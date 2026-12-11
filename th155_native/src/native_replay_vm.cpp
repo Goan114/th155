@@ -81,7 +81,7 @@ struct TableReader {
         case OT_NULL:sq_pushnull(vm);break;
         case OT_INTEGER:sq_pushinteger(vm,SQInteger(readWord()));break;
         case OT_FLOAT:{uint32_t bits=readWord();float n;memcpy(&n,&bits,4);sq_pushfloat(vm,n);break;}
-        case OT_BOOL:if(at==data.size() || data[at]>1)throw std::runtime_error("Invalid savedata bool");sq_pushbool(vm,data[at++]?SQTrue:SQFalse);break;
+        case OT_BOOL:if(at==data.size())throw std::runtime_error("Truncated savedata bool");sq_pushbool(vm,data[at++]?SQTrue:SQFalse);break;
         case OT_STRING:{uint32_t n=readWord();if(n>data.size()-at)throw std::runtime_error("Truncated savedata string");sq_pushstring(vm,reinterpret_cast<const char*>(data.data()+at),SQInteger(n));at+=n;break;}
         case OT_ARRAY:{uint32_t n=readWord();if(n>data.size())throw std::runtime_error("Invalid savedata array");
             bool keep=existing(vm,target,OT_ARRAY);if(reused)*reused=keep;
@@ -93,7 +93,8 @@ struct TableReader {
         // Retail SaveTable emits method tags without a payload; LoadTableEx
         // leaves the destination's live script methods in place.
         case OT_CLOSURE:case OT_NATIVECLOSURE:sq_pushnull(vm);break;
-        default:throw std::runtime_error("Unknown savedata type");
+        // Retail54c680 leaves the initialized null object for unknown tags.
+        default:sq_pushnull(vm);return OT_NULL;
         }
         return type;
     }
@@ -188,18 +189,20 @@ SQInteger load_table(HSQUIRRELVM vm) {
     FILE* file=std::fopen(path,"rb");if(!file){sq_pushbool(vm,SQFalse);return 1;}
     try {
         std::fseek(file,0,SEEK_END);long size=std::ftell(file);std::rewind(file);
-        if(size<4){std::fclose(file);file=nullptr;throw std::runtime_error("Truncated savedata file");}
+        if(size<0){std::fclose(file);file=nullptr;throw std::runtime_error("Unreadable savedata file");}
         // Retail54cde0 supplies the declared compressed length to433060;
         // file, deflate and decoded-table suffixes do not invalidate a table.
-        const auto declared=file_word(file);
-        const auto available=uint32_t(size-4);
+        uint32_t declared=0;std::fread(&declared,1,4,file);
+        const auto available=size>4?uint32_t(size-4):0;
         Bytes packed(declared<available?declared:available);
         bool ok=std::fread(packed.data(),1,packed.size(),file)==packed.size();std::fclose(file);file=nullptr;
         if(!ok)throw std::runtime_error("Truncated savedata file");
         z_stream stream={};stream.next_in=packed.data();stream.avail_in=uInt(packed.size());
         if(inflateInit(&stream)!=Z_OK)throw std::runtime_error("Savedata inflater failed");
-        Bytes raw;int result;
-        do {unsigned char chunk[4096];stream.next_out=chunk;stream.avail_out=sizeof chunk;result=inflate(&stream,Z_NO_FLUSH);raw.insert(raw.end(),chunk,chunk+sizeof chunk-stream.avail_out);}while(result==Z_OK);
+        // Retail54ceae supplies a zero-initialized0xfa000-byte decoded buffer.
+        // Missing table bytes therefore read as zero; unknown key tags end it.
+        Bytes raw(0xfa000);stream.next_out=raw.data();stream.avail_out=uInt(raw.size());
+        inflate(&stream,Z_NO_FLUSH);
         // Retail54cf20 ignores433060's result and reads the bytes it produced,
         // including a complete table followed by a bad/missing zlib checksum.
         inflateEnd(&stream);

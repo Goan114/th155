@@ -1,0 +1,92 @@
+{
+  "passed": true,
+  "completed": 3,
+  "total": 3,
+  "percentage": 100,
+  "checklist": [
+    "Malformed savedata: original11-case reader/return/recovery pairing plus stock execution and empty-profile cold boot.",
+    "Short replay headers: original rejection with old-state preservation; stock rejection/recovery and natural browser metadata plus full valid replay return.",
+    "Screenshot directory removed after boot: real OS error, directory restoration and subsequent PNG save in both programs."
+  ],
+  "checks": {
+    "savedata_component": true,
+    "replay_component": true,
+    "native_cold_flow": true,
+    "original_cold_flow": true,
+    "empty_original_profiles": true,
+    "same_fault_files": true,
+    "same_replay": true,
+    "original_bad_headers": true,
+    "both_dialog_messages": true,
+    "original_screenshot_recovered": true,
+    "private_files_restored": true,
+    "production_build": true,
+    "source_pins": true,
+    "no_original_injection": true,
+    "necessary_regressions": true,
+    "original_mismatch_recorded": true
+  },
+  "fix": "Native savedata now uses original zero-initialized0xfa000 decode buffer and ignored inflate status; accepts nonzero bool and initialized-null unknown tags. No replay/screenshot game changes.",
+  "verification": {
+    "interaction": "Both cold programs pass menu navigation, replay and screenshot recovery.",
+    "state": "Component values/returns and recorder preservation/recovery exact; natural replay reaches1046 updates in both programs.",
+    "same_Present": false,
+    "pixels": false,
+    "arbitrary_corruption": false
+  },
+  "verifier_audit": {
+    "game_candidates": 1,
+    "failed_game_candidates": 0,
+    "findings": [
+      "Native stderr gate delivery could lag behind rendering; replaced log timing with owned file rendezvous.",
+      "Browser all includes malformed filenames; only metadata headers reject. Navigate to actual valid file.",
+      "Native modal exposed sole button id2; helper now filters owned PID and uses actual enabled button instead of assuming IDOK1.",
+      "Compare original A-string after each environment codepage conversion: native932 versus Wine1252."
+    ],
+    "failed_attempts": [
+      "artifacts/local-error-flow-native",
+      "artifacts/local-error-flow-native02",
+      "artifacts/local-error-flow-native03"
+    ]
+  },
+  "necessary_regressions": {
+    "savedata-malformed-merge-regression": true,
+    "savedata-malformed-replay-regression": true
+  },
+  "compiler": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.5,
+    "executables": {
+      "th155-input.exe": "450088b2a539c6bc6f422930a11a8a45ccfdf2e102ac6cd037b000eceace7581",
+      "th155-native.exe": "c0aa63d03e55e0af2977f0511a3250905f3671bb37571d55d6d1cd4d415acc7e"
+    }
+  },
+  "artifacts": {
+    "artifacts/savedata-malformed-before/report.json": "745b7d8f71964351429112de5ec93d3b5eb52d1f12ab4d0ccab8f60ef7d7e6cd",
+    "artifacts/savedata-malformed-production/report.json": "09ff44576d6fb1aa6f5fb10b605ebc5d274a7436bffdb8e97f8b00a97e81aa23",
+    "artifacts/replay-malformed-closeout/report.json": "df4aa7ef5ae146cceb78ffe3d6bf178caac357a1c50291f20915bc853ed05fce",
+    "artifacts/local-error-flow-native04/report.json": "9ce9367f7da5ee57131cf6b59cd1ee7c3767c4f0598eeb0483d289c4efecc33f",
+    "artifacts/local-error-flow-original/reference/report.json": "d57b966ce9ad894d2d0d3ab6b64a2c3570a6217e3534a3b841c7d649c6970ff6",
+    "artifacts/local-error-flow-original/plan.json": "3301a0e4b56539223cb2114102bd4e5b29fb5f66e5031a15f81bf2ac5dc2c251",
+    "artifacts/local-error-flow-original/worker-restored.json": "9b4b0086c87be1c0378240a52d4651eb6efc69a4c9c4b30d3d90323d52075069",
+    "build/delivery/report.json": "a7123dd96c89ffd76eb269f6cac3de0ee7c91bcc5f4d57e44df20f9667c24ec3",
+    "artifacts/savedata-malformed-merge-regression/report.json": "b58b4817f197c4c80ff7a053fa8fa7df73a3939beb6e957ab475abf712cd582f",
+    "artifacts/savedata-malformed-replay-regression/report.json": "26e6b17f777be098a655e1f71fa6a831810340daf24da58c0f50c0c42e391bf6"
+  },
+  "source_sha256": {
+    "savedata": "c6b203bc64fd838c515d969c31ce0ad19a84394ffa5f2226b8f81e54a98d3f8a",
+    "screenshot": "387f0d7ed35243695ef8a4c2d0cf041485c5f9a4247a972b10fc4cc0c102c467"
+  },
+  "footprint": {
+    "final_capture_files": 75,
+    "final_capture_bytes": 1951513,
+    "all_attempt_files": 181,
+    "all_attempt_bytes": 6256069,
+    "full_resource_trees_created": 0,
+    "per_frame_images": false
+  },
+  "user_scope": "Miko third-card3/3 plus this local-error3/3 complete; stop per latest user instruction. Hardware deferred and removed Mamizou branch remain excluded.",
+  "qualifier_sha256": "ba589c1482680d9b759717376ac2cc523dbad4e5699ccae343599a36c440b69d"
+}

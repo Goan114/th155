@@ -80,6 +80,7 @@ def main():
     parser.add_argument('--visible',action='store_true',help='Show the GPU replay window instead of an offscreen render target.')
     parser.add_argument('--render-every',type=int,default=120)
     parser.add_argument('--timeout',type=float,default=180,help='Runtime deadline;retain partial logs on timeout.')
+    parser.add_argument('--prepare-only',action='store_true',help='Freeze normal inputs/entry and seed private worker, without launching the game.')
     parser.add_argument('--original-result-end',action='store_true',help='Require the pinned original BeginResult -> End ->30-update fade callback,allowing a post-match recording tail.')
     parser.add_argument('--original-terminal',action='store_true',help='Require the original result callback or observed slot_offset EOF -> EndWithFade branch; preserve unequal tracks.')
     args = parser.parse_args()
@@ -274,6 +275,11 @@ if(REPLAY_SCRIPT_STATE_AUDIT && !("NativeScriptStateAudit"in getroottable()))thr
         if not args.visible:command.append('--offscreen')
         command+=['--physical-inputs',str(physical.resolve()),'--frames',str(len(rows)),'--render-every',str(args.render_every)]
     else:command.append(str(physical.resolve()))
+    if args.prepare_only:
+        ready=dict(prepared=True,command=command,frames=len(rows),physical=str(physical.resolve()),bank=str(bank.resolve()),replay_sha256=sha(args.replay),driver_sha256=sha(args.driver),manifest_sha256=sha(args.assets/'manifest.json'),fixture_sha256=fixture_pins,verifier_sha256=sha(Path(__file__)))
+        (args.output/'preparation.json').write_text(json.dumps(ready,indent=2)+'\n','utf8')
+        if lease:lease.close()
+        print(json.dumps(ready));return 0
     started=time.monotonic();timed_out=False;exit_code=None
     with(args.output/'stdout.txt').open('wb')as stdout,(args.output/'stderr.txt').open('wb')as stderr:
         try:exit_code=subprocess.run(command,stdout=stdout,stderr=stderr,timeout=args.timeout).returncode

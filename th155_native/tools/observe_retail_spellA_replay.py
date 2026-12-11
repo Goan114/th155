@@ -23,6 +23,8 @@ def main():
     p.add_argument('--observe-team-resources',action='store_true',help='Read the nineteen typed team resource/stop/combo/spell fields.')
     p.add_argument('--stable-snapshots',action='store_true',help='Require identical independent snapshots2ms apart at the same count; reject observed mid-update changes.')
     p.add_argument('--observe-miko',action='store_true',help='Read current Miko mantle choice/style/time and aura-list length.')
+    p.add_argument('--malformed-replays',action='store_true')
+    p.add_argument('--screenshot-missing-dir',action='store_true',help='Private screenshot directory disappears after boot; acknowledge error and verify subsequent screenshot.')
     p.add_argument('--allow-single-track',action='store_true',help='Owned one-track browser boundary case; not a valid two-player replay claim.')
     p.add_argument('--sample-phase',type=int,choices=range(6),default=2);a=p.parse_args()
     a.output.mkdir();g=None;samples=[];actions=[];phases=[];errors=[];began=time.monotonic()
@@ -158,6 +160,29 @@ def main():
         wait(attach)
         windows=subprocess.check_output(['xdotool','search','--onlyvisible','--name','Antinomy of Common Flowers'],text=True).splitlines();assert len(windows)==1;report['x11_window']=windows[0]
         phases.append('natural-title-ready');save()
+        if a.screenshot_missing_dir:
+            subprocess.run(['xdotool','windowfocus','--sync',report['x11_window']],check=True)
+            folder=Path('/game/ss');backup=Path('/game/ss.owned-error-backup');assert folder.is_dir()and not backup.exists()
+            before={x.name:sha(x)for x in folder.iterdir()if x.is_file()};folder.rename(backup)
+            try:
+                subprocess.run(['xdotool','keydown','Print'],check=True)
+                try:
+                    query=subprocess.run(['wine','/results/dialog-query.exe','10000'],capture_output=True,timeout=15)
+                finally:subprocess.run(['xdotool','keyup','Print'],check=True)
+                dialog=json.loads(query.stdout);assert query.returncode==0 and dialog['found']
+            finally:
+                assert not folder.exists();backup.rename(folder)
+            wait(lambda:int.from_bytes(g.read(0x8daca0,4),'little')==0,5)
+            subprocess.run(['xdotool','windowfocus','--sync',report['x11_window']],check=True)
+            subprocess.run(['xdotool','keydown','Print'],check=True)
+            def new_shot():return[x for x in folder.iterdir()if x.is_file()and x.name not in before]
+            try:wait(lambda:len(new_shot())==1,5)
+            finally:subprocess.run(['xdotool','keyup','Print'],check=True)
+            shot=new_shot()[0];raw=shot.read_bytes();(a.output/'recovered.png').write_bytes(raw)
+            assert shot.parent==folder and shot.name not in before;shot.unlink()
+            report['screenshot_recovery']=dict(dialog=dialog,png_dimensions=list(struct.unpack('>II',raw[16:24])),png_sha256=hashlib.sha256(raw).hexdigest(),
+                preexisting_files_preserved=all(sha(folder/n)==pin for n,pin in before.items()),directory_restored=True)
+            phases.append('screenshot-error-and-recovery');save()
         for _ in range(12):
             value=title_cursor()[0]
             if value==5:break
@@ -165,10 +190,25 @@ def main():
         assert title_cursor()[0]==5
         press('z',lambda:scene()[0]!='title'or not title_cursor()[1])
         wait(lambda:scene()[0]=='replay_select'and scene()[2]==0 and fade_clear(),30)
-        page=g.fields(fields(b'menu')[b'replay_select'][1]);ptr,n=g.pair(page[b'all'][1]+0x18);assert n==1
-        entry=g.fields(g.pair(ptr)[1]);assert entry[b'name'][0]==STRING
-        text=entry[b'name'][1];assert g.read(text+0x1c,g.pair(text+0x14)[0]).decode('cp932')=='phase1.rep'
-        phases.append('single-phase1-replay-selected');save()
+        def browser_entries():
+            page=g.fields(fields(b'menu')[b'replay_select'][1]);ptr,n=g.pair(page[b'all'][1]+0x18);entries=[]
+            for i in range(n):
+                e=g.fields(g.pair(ptr+8*i)[1]);text=e[b'name'][1]
+                entries.append(dict(name=g.read(text+0x1c,g.pair(text+0x14)[0]).decode('cp932'),header_loaded=b'header'in e and e[b'header'][0]==TABLE))
+            return entries
+        expected=[dict(name='phase1.rep',header_loaded=True)]
+        if a.malformed_replays:expected += [dict(name=n,header_loaded=False)for n in ['empty.rep','magic_only.rep','partial_version.rep']]
+        wait(lambda:sorted(browser_entries(),key=lambda e:e['name'])==sorted(expected,key=lambda e:e['name']),15)
+        report['browser_entries']=browser_entries();save()
+        target=next(i for i,e in enumerate(report['browser_entries'])if e['name']=='phase1.rep')
+        def replay_cursor():
+            page=g.fields(fields(b'menu')[b'replay_select'][1]);return scalar(g,g.instance_fields(*g.pair(page[b'cursor'][2]))[b'val'])
+        for _ in range(len(expected)):
+            value=replay_cursor()
+            if value==target:break
+            press('Down'if value<target else'Up',lambda:replay_cursor()!=value)
+        assert replay_cursor()==target
+        phases.append('phase1-replay-selected');save()
         press('z',lambda:scene()[0]!='replay_select'or scene()[2]>0)
         wait(lambda:scene()[0]=='vs'and g.integer(fields(b'replay')[b'state'][2])==2,45)
         phases.append('original-playback');last=None;maximum=0;done=False;started=time.monotonic();lastsave=started;had_objects=False

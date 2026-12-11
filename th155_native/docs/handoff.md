@@ -755,3 +755,46 @@ tostring六有效数字比较，其它所列值直接比较；不声称全部类
 Present、像素、整个人物完成。源码只增加验证接线，没有游戏实现候选或改动。
 两工作区均恢复，无整套资源树/逐帧图像。按用户最新要求：接着处理剩余已列
 本地异常路径，完成后停止，不再展开人物分支。
+
+2026-12-11 本轮本地异常收尾3/3（100%），见
+`evidence/native_local_errors_closeout_20261211.json`。有限清单是坏存档、严重截短
+录像头、启动后截图目录消失；不代表任意损坏输入、全部本地异常或全游戏完成。
+唯一游戏修复在`src/native_replay_vm.cpp`：LoadTable采用原版54ceae的零初始化
+0xfa000解压缓冲，并忽略一次inflate返回值；缺失字段为零、未知标签按初始化
+null处理、bool非零即true。空文件、短文件、无效zlib、未知标签、缺终止、部分
+整数及非标准bool等11例与原版54cde0/54c680的返回、默认值和随后有效加载相同。
+原版组件仍使用宿主文件/堆/VM接口，未把它当自然启动。生产EXE也跑同11例；
+现有嵌套存档合并/引用身份及正常录像/后缀/负例回归通过。原编译器VS2015 U3
+190024210 x86、165个编译单元，浮点strict及既有单文件fast例外保持。
+
+自然流程分别启动原版和当前生产GPU EXE，均从空system.dat/score.dat进入标题，
+在录像菜单看到三份无有效header的坏文件和有效phase1.rep；选中有效文件后
+完整播放1046更新并返回。三个坏头及缺失文件的原版568c10检查确认失败仍保持
+旧录像缓冲/游标；native继续消费及有效重载也匹配，无需修改录像实现。
+两边均在标题实际运行后移走私有ss目录、触发PrintScreen错误弹窗，确认后恢复
+原目录，第二次保存1280x720 PNG，原有截图不变。仅保存两张必要恢复截图，
+不声称两者同一Present或像素匹配；Wine1252与本机932分别按实际码页核对同一
+原始日文MessageBoxA字节。游戏截图实现无需修改。
+
+本轮先审计了验证器：stderr可能缓冲，不能靠日志到达时间移目录，已改私有
+文件握手；文件浏览器all包含坏文件，拒绝的是header而不是文件条目；本机
+错误框的唯一按钮id为2，旧helper硬发IDOK1不能关闭，已按自有PID和实际按钮
+处理。失败尝试保留。游戏候选仅一轮且未失败，不存在三轮失败后继续盲改。
+两个共享有锁工作区的私有配置/存档/录像及截图目录已恢复，无新整套资源树。
+最新两个阶段：神子当前第三符卡3/3，本地异常3/3；按用户要求停止，后续不自动
+展开新人物或硬件验证。真实设备拔插仍由用户跳过；已移除的狸猫开大掉落检查
+不恢复为待办。历史异步定时观察不构成这三项自然交互的失败或同帧验收声明。
+
+复验入口（使用新输出目录，先恢复共享资源和构建原编译器）：
+```powershell
+python tools/check_native_savedata_malformed.py --output artifacts/NEW-save --driver bin/th155-input.exe
+python tools/check_native_replay_malformed.py --output artifacts/NEW-replay
+python tools/check_native_local_error_flow.py --output artifacts/NEW-native
+python tools/check_retail_readonly_replay.py --replay artifacts/savedata-merge-final-natural/assets/replay/phase1.rep --output artifacts/NEW-original --container th155-main-local-error-new --timeout 100 --empty-profiles --invalid-replays artifacts/replay-malformed-closeout --screenshot-missing-dir --stable-snapshots
+python tools/qualify_native_local_errors.py --savedata artifacts/savedata-malformed-production --replay artifacts/replay-malformed-closeout --native artifacts/local-error-flow-native04 --original artifacts/local-error-flow-original --output evidence/native_local_errors_closeout_20261211.json
+```
+`check_native_local_error_flow.py`固定使用保留的1046更新phase1及坏头夹具目录，
+只生成一份输入和少量脚本；缺这些本地输入时应取回对应原始录像/夹具，不能
+恢复战斗内存来替代。原版工具需要本机既有离线Podman镜像cc7f941f1a2d。
+
+本轮本地异常全部尝试与回归共181个文件、6256069字节；最终四份捕获75个文件、1951513字节。未清理既有证据。

@@ -174,9 +174,14 @@ static SQInteger replay_failure_state(HSQUIRRELVM vm){
     std::vector<unsigned char> header(reinterpret_cast<unsigned char*>(object[1]),reinterpret_cast<unsigned char*>(object[2]));
     std::vector<unsigned short> words0(reinterpret_cast<unsigned short*>(a[4]),reinterpret_cast<unsigned short*>(a[5]));
     std::vector<unsigned short> words1(reinterpret_cast<unsigned short*>(b[4]),reinterpret_cast<unsigned short*>(b[5]));
+    std::vector<std::string> failures={"missing.rep","wrong_magic.rep","wrong_version.rep"};
+    if(sq_gettop(vm)>2 && sq_gettype(vm,3)==OT_ARRAY){
+        failures.clear();const auto total=sq_getsize(vm,3);
+        for(SQInteger i=0;i<total;++i){sq_pushinteger(vm,i);sq_get(vm,3);const char* name;sq_getstring(vm,-1,&name);failures.emplace_back(name);sq_pop(vm,1);}
+    }
     sq_newarray(vm,0);
-    for(const char* bad:{"missing.rep","wrong_magic.rep","wrong_version.rep"}){
-        bool ok=load(object,bad,1551210);if(loader_file){std::fclose(loader_file);loader_file=nullptr;}
+    for(const auto& bad:failures){
+        bool ok=load(object,bad.c_str(),1551210);if(loader_file){std::fclose(loader_file);loader_file=nullptr;}
         bool unchanged=!std::memcmp(object,before.data(),sizeof object) &&
             !std::memcmp(a,track0.data(),32) && !std::memcmp(b,track1.data(),32) &&
             !std::memcmp(reinterpret_cast<void*>(object[1]),header.data(),header.size()) &&
@@ -202,6 +207,7 @@ static SQInteger load_missing(HSQUIRRELVM vm){
     sq_pushbool(vm,result?SQTrue:SQFalse);return 1;
 }
 int main(int argc,char** argv){
+    SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOGPFAULTERRORBOX);
     if(argc!=4 && argc!=5){std::fprintf(stderr,"arguments %d\n",argc);return 2;}
     if(!map_retail(argv[1])){std::fprintf(stderr,"map failed %lu\n",GetLastError());return 2;}
     if(!SetCurrentDirectoryA(argv[2])){std::fprintf(stderr,"directory failed %lu\n",GetLastError());return 2;}
