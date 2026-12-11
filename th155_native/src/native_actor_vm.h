@@ -296,6 +296,7 @@ inline SQInteger live_actors(HSQUIRRELVM v){
         integer(v,"group",a->mask);integer(v,"group_attached",a->group!=nullptr);integer(v,"script_pinned",a->pinned);
         integer(v,"parent_id",a->parent?a->parent->id:0);integer(v,"children",int(a->children.size()));
         integer(v,"motion",a->animation?a->animation->motion:0);integer(v,"take",a->animation?a->animation->take:0);integer(v,"key",a->animation?a->animation->key:0);
+        integer(v,"frame_raw",a->animation?a->animation->time:0);
         integer(v,"render_connected",bool(a->render));sq_arrayappend(v,-2);
     }return 1;
 }

@@ -29,18 +29,19 @@
     },
     "round_1": {
       "total": 3,
-      "passed": 2,
+      "passed": 3,
       "criteria": [
         "timing_and_phase",
         "transforms_and_layers",
         "paired_present_RGBA_pixels"
       ],
       "passed_criteria": [
+        "timing_and_phase",
         "transforms_and_layers",
         "paired_present_RGBA_pixels"
       ],
-      "timing_status": "pending boundary and phase verification",
-      "evidence": "evidence/native_round1_slot_projection_20261212.json"
+      "timing_status": "177 original active clock rows match; birth-frame group-domain limit and paired pixel samples explicitly recorded",
+      "evidence": "evidence/native_round1_pixel_alignment_20261212.json"
     },
     "other_backgrounds": {
       "total": 33,
@@ -421,5 +422,5 @@
     "Finite checklist progress only; stop after all three stages."
   ],
   "stop_after_all_stages": true,
-  "active_stage": "round_1"
+  "active_stage": "other_backgrounds"
 }

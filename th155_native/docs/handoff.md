@@ -1030,3 +1030,14 @@ python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts/NE
 python -X utf8 tools/check_retail_idle_battle_pixels.py --replay artifacts/idle-pixels-fixture03/idle.rep --output artifacts/NEW-fps-reference
 python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts/NEW-fps-reference/reference/idle --replay artifacts/idle-pixels-fixture03/idle.rep --output artifacts/NEW-fps-native --wine --pair-fps-source --layers
 ```
+
+## 2026-12-12：ROUND 1 阶段完成，继续其他33个背景
+
+证据 evidence/native_round1_pixel_alignment_20261212.json。首帧280→281、早段281→282、
+中段300→301、后段350→351整帧RGBA零差；首帧最终构建另确认遮挡前完整背景目标RGBA零差。
+原版Present0..500记录中177条已进入活动组的字幕动画时钟逐项匹配，ROUND1最后活动帧389，
+390起不在组中。新建对象的渲染连接早于活动组刷新：281/381不能把原版组列表与原生注册表
+直接当作同域比较；此边界由实际首帧像素、后续原始时钟和原版立即Update字节码共同约束。
+没有恢复战斗状态或替换输出包，不宣称逐帧图像全穷举、真实独立时钟或全部GPU平台一致。
+字幕阶段3/3。其他背景清单33项尚未验收，继续相同后端的冷流程和完整背景目标对照。
+此阶段新增1779文件、277318518逻辑字节，完整资源树0；后续常量改为单容器文件。

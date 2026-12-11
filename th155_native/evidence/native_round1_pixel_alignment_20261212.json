@@ -1,0 +1,106 @@
+{
+  "scope": "Bounded neutral shrine ROUND1 cold-flow acceptance. Paired backend, script startup clock and observed FPS inputs. No mid-battle restoration.",
+  "passed": true,
+  "pixel_samples": [
+    {
+      "name": "first_present",
+      "file": "artifacts/round1-native09-object-filter/report.json",
+      "sha256": "0bf51f588285f9fa5ed576410568f43e142d8fce92c38cc9374887ae8458712c",
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "state_fields": 63,
+      "renderer_sha256": "fade2337ed0cbdde80b18e074598d583eff50c09e3ac4e375672b8894ae5f668",
+      "manifest_sha256": "cf177d1c3c730ed9367cf6d9d024e345987f6b61d3eb3cf75268bd6eb0da2e4a"
+    },
+    {
+      "name": "first_visible_sample",
+      "file": "artifacts/round1-native03-onset/report.json",
+      "sha256": "d363965594dbbda8b5e78c1be800029a1b86a2f50290e1b5cd6a2a5c9a01efc8",
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "state_fields": 62,
+      "renderer_sha256": "822ddaf338c44bf96a8d085dc8fb0c932a2249492613c5fab230b7a0c5b661b4",
+      "manifest_sha256": "9192be108a02c136c11853bf9449fcf9edc9f2a3f47a45be26f815443f878a3c"
+    },
+    {
+      "name": "middle",
+      "file": "artifacts/round1-native02-slot-camera/report.json",
+      "sha256": "a61350f0f2d8df225118d2fb61960b231169f63506335d812b087687314ad2ee",
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "state_fields": 62,
+      "renderer_sha256": "e9340c01cb2d76d68d63ea24f3d4985d122fd3ab0e77fa3b3558249d8ac0604b",
+      "manifest_sha256": "9192be108a02c136c11853bf9449fcf9edc9f2a3f47a45be26f815443f878a3c"
+    },
+    {
+      "name": "late_final",
+      "file": "artifacts/round1-native10-final-late/report.json",
+      "sha256": "f017b3f2f3cade0d0355ede906ba125f2808f5269d75971229ae52d21e361f52",
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "state_fields": 62,
+      "renderer_sha256": "fade2337ed0cbdde80b18e074598d583eff50c09e3ac4e375672b8894ae5f668",
+      "manifest_sha256": "cf177d1c3c730ed9367cf6d9d024e345987f6b61d3eb3cf75268bd6eb0da2e4a"
+    }
+  ],
+  "timing": {
+    "original_Present_counts": [
+      0,
+      500
+    ],
+    "original_samples": 501,
+    "original_active_actor_clock_rows": 177,
+    "all_original_active_clock_rows_match": true,
+    "round1_first_render_connection": 281,
+    "round1_group_first_observation": 282,
+    "round1_last_active_count": 389,
+    "round1_absent_from_count": 390,
+    "birth_frame_domain_limit": "Original active group excludes newly rendered actors on creation frames281/381; compare existing group clocks and paired pixels, not native registry presence to active-group membership.",
+    "original_trace": "artifacts/round1-original06-final-onset/round-timeline.txt",
+    "native_trace": "artifacts/round1-native10-final-late/monitor-stderr.txt",
+    "original_light_creation": "Unmodified actor-module.bin::SetEffectLight connects render slot then invokes Update immediately."
+  },
+  "verifier_audit": {
+    "wrong_offset_rejected": "original02/03 used SQInstance+0x1c instead of +0x20; no game changes based on them",
+    "allocation_tail_probe_rejected": "original05 attempted physical allocation tail and hit null storage at count282. Never accept that timeline.",
+    "accepted_reference": "original04 reads +0x20 and active group size only; complete0..500 with END501, no ERROR",
+    "limit": "Original active-group membership and native live render connections differ on creation frames281 and381. Use paired pixels and original immediate Update bytecode, not a guessed extra animation tick."
+  },
+  "separate_repairs": [
+    "021e22f",
+    "8f3772b"
+  ],
+  "artifact_inventory": {
+    "files": 1779,
+    "logical_bytes": 277318518,
+    "full_resource_trees_created": 0
+  },
+  "no_pixel_masks": true,
+  "whole_game_acceptance": false,
+  "all_frames_pixel_compared": false,
+  "stop_after_other_backgrounds": true
+}
