@@ -150,7 +150,7 @@ def main():
     try:
         report['initial_files']={n:sha(Path('/game',n))for n in ['th155.exe','th155.pak','th155b.pak','system.dat','score.dat','config.ini','replay/phase1.rep']};save()
         metadata,tracks=read_tracks(Path('/game/replay/phase1.rep').read_bytes())
-        assert (len(tracks)==2 and len(tracks[0])==len(tracks[1])>0)or(a.allow_single_track and len(tracks)==1 and len(tracks[0])>0)
+        assert (len(tracks)==2 and min(map(len,tracks))>0)or(a.allow_single_track and len(tracks)==1 and len(tracks[0])>0)
         report['expected_replay_updates']=len(tracks[0])
         report['sample_count_phase']=a.sample_phase
         def attach():

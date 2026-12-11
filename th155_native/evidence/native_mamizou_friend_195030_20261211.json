@@ -1,0 +1,184 @@
+{
+  "full_flow_passed": false,
+  "completed": 2,
+  "total": 3,
+  "percentage": 66.66666666666667,
+  "scope": "New user replay195030: metadata/native full flow accepted; original full-flow acceptance not reached, bounded protection observations retained.",
+  "replay_sha256": "75e8572349dfa05339956710f064ab79f0a368a684f2f343c142bf4f6fcad295",
+  "track_frames": [
+    17516,
+    17515
+  ],
+  "checks": {
+    "original_collision_flag_contract": true,
+    "native_complete": true,
+    "original_complete": false,
+    "same_replay": true,
+    "original_tuple": true,
+    "actual_five_casts": false,
+    "original_natural_protection": true,
+    "original_protected_life_constant": true,
+    "original_positive_damage_control": true,
+    "native_selected_state_matches": true,
+    "native_no_damage_during_spells": true,
+    "original_take1_2_collision_invulnerability": true,
+    "original_take3_5_without_hurt": true,
+    "startup_and_recovery_have_hurt": true,
+    "protected_stock_retained": true,
+    "read_only_original": true,
+    "worker_restored": true,
+    "user_file_unchanged": true
+  },
+  "observed_protection_supported": true,
+  "original_protected_samples": 368,
+  "original_mamizou_samples": 599,
+  "selected_state_mismatches": 0,
+  "episodes": [
+    {
+      "start": 3540,
+      "native_takes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "original_samples": 300,
+      "protected_samples": 184,
+      "protected_count_range": [
+        3610,
+        3793
+      ],
+      "protected_life": [
+        3308
+      ],
+      "protected_stock": [
+        4
+      ],
+      "hurt_counts": [
+        0
+      ]
+    },
+    {
+      "start": 7653,
+      "native_takes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "original_samples": 299,
+      "protected_samples": 184,
+      "protected_count_range": [
+        7723,
+        7906
+      ],
+      "protected_life": [
+        9999
+      ],
+      "protected_stock": [
+        4
+      ],
+      "hurt_counts": [
+        0
+      ]
+    },
+    {
+      "start": 11734,
+      "native_takes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "original_samples": 0,
+      "protected_samples": 0,
+      "protected_count_range": null,
+      "protected_life": [],
+      "protected_stock": [],
+      "hurt_counts": []
+    },
+    {
+      "start": 14381,
+      "native_takes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "original_samples": 0,
+      "protected_samples": 0,
+      "protected_count_range": null,
+      "protected_life": [],
+      "protected_stock": [],
+      "hurt_counts": []
+    },
+    {
+      "start": 16681,
+      "native_takes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "original_samples": 0,
+      "protected_samples": 0,
+      "protected_count_range": null,
+      "protected_life": [],
+      "protected_stock": [],
+      "hurt_counts": []
+    }
+  ],
+  "original_maxcount": 11205,
+  "original_limit": "Software-rendered original reached11205 updates during350-second playback observation limit; its report remains passed=false/returned=false. No retry or full original playback claim.",
+  "conclusion": "The big transformed phase is protected from ordinary collision attacks: no hurt shapes in takes3-5; startup transition takes1-2 carry the original object/normal/grab rejection flags. Startup take0 and recovery takes6-7 have hurt shapes. This is not a proof against every scripted forced-damage route.",
+  "startup_recovery_limit": "PAT take0 and takes6-7 contain hurt shapes; cannot call the entire move immune from startup through recovery.",
+  "verification": {
+    "metadata": true,
+    "native_complete": true,
+    "original_complete": false,
+    "original_read_only": true,
+    "original_process_started_naturally": true,
+    "restored_state": false,
+    "same_Present": false,
+    "pixels": false
+  },
+  "verifier_fix": "Observer incorrectly required equal positive track lengths. Accept any two positive track lengths, matching the existing original recorder contract. This replay differs by one word. No original or native game change.",
+  "removed_requirement_restored": false,
+  "production_game_code_changed": false,
+  "game_candidates": 0,
+  "original_PAT_sha256": "652438b212bc2d14c3f187b44f7799b9c8417b041cc3769fddf0e0943feb4ee5",
+  "original_collision_source_sha256": "8a3dc613f49f7ed0fda9fe39048ae6b3cfdbb99eea7b8a537c0c5b13c6b842b5",
+  "proofs": {
+    "artifacts/mamizou-friend-195030-native/report.json": "b505003dd53903340a0bc7488fa9c6e063b0999dd225e48db6ddb5e945b4876b",
+    "artifacts/mamizou-friend-195030-original/comparison.json": "9259984bfef014c7f745f1121bf0f7c6e9f5022cecbac54b1e4ed5f917d8e805",
+    "artifacts/mamizou-friend-195030-original/reference/report.json": "fa65ba0428d6c16d519ebd9dcd09e35ea4aa3a60c3cd41327cc855513bec346d",
+    "artifacts/mamizou-friend-195030-native/worker-restored.json": "197a389ffb02417fed5de0167709b6d934e8a6d82e1f658a861c28becd663fa3",
+    "artifacts/mamizou-friend-195030-original/worker-restored.json": "28288eb77c8b73abd9a06b5c755b212e2a4e1ddf2024460af7ab9e04dbbf10d5"
+  },
+  "footprint": {
+    "files": 47,
+    "bytes": 13667539,
+    "full_resource_copies": 0,
+    "images": 0
+  }
+}
