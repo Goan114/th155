@@ -1,0 +1,101 @@
+{
+  "scope": "Selected Marisa/Reimu practice macro file directions: native-produced211 updates read by original, original-produced52 updates read by current native.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "directions": [
+    {
+      "direction": "native to original",
+      "passed": true,
+      "report": "native_practice_macro_original_interop_20261211.json",
+      "sha256": "83111b1827952f00b57c79aab8f5903a202238736f9b291d0b95b3302e2692bf",
+      "frames": 211
+    },
+    {
+      "direction": "original to native",
+      "passed": true,
+      "frames": 52,
+      "qualification": "artifacts/practice-macro-retail-to-native/qualification.json"
+    }
+  ],
+  "reverse_stage_completed": 2,
+  "reverse_stage_total": 2,
+  "reverse_checklist": [
+    "Record and save actual physical movement/attack in original private practice session",
+    "Load unchanged original file through current native practice menu, loop twice and stop"
+  ],
+  "original_macro_frames": 52,
+  "original_nonzero_words": 19,
+  "original_play_samples": 97,
+  "original_cursor_wraps": 2,
+  "native_cursor_before": [
+    26,
+    52,
+    13
+  ],
+  "native_cursor_after_two_loops": [
+    26,
+    52,
+    13
+  ],
+  "native_BeginPlay_count": [
+    1,
+    3
+  ],
+  "checks": {
+    "original_natural_record_save": true,
+    "actual_movement_and_attack": true,
+    "actual_original_file": true,
+    "original_two_loops_and_stop": true,
+    "native_normal_load_flow": true,
+    "same_bytes_and_metadata": true,
+    "no_native_rerecord": true,
+    "actual_device_consumption": true,
+    "native_two_end_cue_loops": true,
+    "native_stopped_at_menu": true,
+    "existing_record_mode_regression": true,
+    "zero_resource_copies": true
+  },
+  "proofs": {
+    "artifacts\\practice-macro-retail-record\\plan.json": "feea9e7e76021cbda2044925af02d5adb9c637830ae62ce5794da53591d639b9",
+    "artifacts\\practice-macro-retail-record\\reference\\report.json": "bc9a7956e1aceb858ed7457c7312110f7e80203710d68a30f3bbf453fb16d9e2",
+    "artifacts\\practice-macro-retail-record\\reference\\samples.jsonl": "b3a02aac01ef0840fc538162514ca41b9fd9e322014c7aaf899ad37215853f65",
+    "artifacts\\practice-macro-retail-record\\reference\\recorded.mcr": "b2f5faf29904a26f5e95163189dd5f3a1952a2eeeb4209bae6ede673c34c6ea4",
+    "artifacts\\practice-macro-retail-to-native\\report.json": "42b1268a20791a7613061272889a7b523ac98f65b502c411622a7aae227c74ad",
+    "artifacts\\practice-macro-retail-to-native\\worker-restoration.json": "b5c6561f977a203e33f5a002a1b3aec730c21f9aab183ec5b1032ed44df87441",
+    "artifacts\\practice-macro-source-mode-regression\\report.json": "af769239971fa140066ddf3156a8598a9aa060038eea992cfa463b5937df663b",
+    "artifacts\\practice-macro-source-mode-regression\\worker-restoration.json": "b5c6561f977a203e33f5a002a1b3aec730c21f9aab183ec5b1032ed44df87441",
+    "F:\\CODE\\th155\\th155_native\\artifacts\\practice-macro-retail-record\\worker-restoration.json": "139bed95c337406c41405410329b226cd81c0b1762d4c769138b8d937bf5e502"
+  },
+  "source_hashes": {
+    "tools/check_native_practice_macro.py": "2dbddb9222859ef96314dc468946b13e1ceb03c4d00119a0812792bde5642be0",
+    "tools/observe_retail_practice_macro.py": "58c89747d21436b4e5f7114c15e34e3ff69a46516576036afe1ebf0f6172bbaa",
+    "tools/qualify_native_practice_macro_reverse.py": "cda7bd9f7921ae8781593727d1b8355dade7e6e05737ad2d56ada1980ab26c85"
+  },
+  "executables": {
+    "th155-input.exe": "e194bd04bb3de7ecf26dc65772bace8abdbe2ba90bd93f6bdd2d90d9fbda1675",
+    "th155-native.exe": "f49bc4ac3e19bcf2c27d107cb5ae3244001b5432fa445e4fd63302fb4efc595f"
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "production_game_code_changed": false,
+  "game_repair_candidates": 0,
+  "observer_game_state_writes": false,
+  "original_VM_calls": 0,
+  "original_process_writes": 0,
+  "injection": false,
+  "private_workers_restored": true,
+  "toolchain": "Existing production VS2015 Update3 190024210 x86; no game code rebuilt.",
+  "same_Present": false,
+  "pixels": false,
+  "limits": [
+    "One selected Marisa/Reimu macro slot; other slots, malformed inputs, and arbitrary metadata remain separate.",
+    "Input file, real cursor/counters and UI lifecycle are checked; original/native actor trajectories are not paired by this test."
+  ],
+  "artifact_inventory": {
+    "files": 39,
+    "logical_bytes": 1783361,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  }
+}

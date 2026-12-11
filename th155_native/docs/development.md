@@ -1907,3 +1907,33 @@ python tools/check_native_practice_macro.py --assets build/prepared-resources --
 # 原版运行入口与冻结读取工具：artifacts/practice-macro-current-original-loop/plan.json、run.sh。
 python tools/qualify_native_practice_macro_interop.py --native artifacts/practice-macro-current-shared --preservation artifacts/practice-macro-existing-preservation --original artifacts/practice-macro-current-original-loop --output artifacts/NEW-practice-macro-interop.json
 ```
+
+
+## 练习宏反向：原版录制文件由当前原生菜单读取
+
+`native_practice_macro_bidirectional_20261211.json` 两个文件方向2/2，范围仍限定
+Marisa/Reimu的一个槽位和本次移动/攻击输入。沿用已通过的原生211更新文件被
+原版读取证据，本次另由原版以实际Right/Z/中立/Escape操作录出52更新、19个
+非零输入的版本0文件。原版自己完成两次游标回绕并停止，97个播放游标采样均
+有效。时长来自实际记录，不将墙钟按键时长当作精确帧数。
+
+当前生产版从冷启动经练习菜单直接加载这份原始文件，没有重新录制或写回。
+52个字和元数据不变；两个播放检查点的游标/总长/非零消费数均[26,52,13]，
+期间BeginPlay从1到3，确认实际完成两次结束标记循环；最终停止回练习菜单。
+消费数独立按原版文件前26字复算。正常211更新录制模式也回归，通过且输出
+宏文件与上一轮相同，新增参数未改变原有输入序列或正常运行。
+
+check_native_practice_macro.py增加--source-macro，仅在该模式复制指定自有
+输入到私有目标，加载/循环/停止后恢复旧文件；仍复用共享Lease。原版观察器
+增加--record，实际让原版完成录制和保存，随后读取实际轨道长度验证播放，
+未调用VM、写内存或恢复演员状态。两个私有宏路径已恢复，未动原版游戏目录。
+游戏源码、生产EXE、编译器和资源组合均未变化。
+
+此项不接受其它八槽、任意损坏元数据、全部设备组合或原版/原生人物轨迹配对；
+它补足当前选定文件样本的双向自然UI使用，不是整个练习系统已完全验收。
+
+```powershell
+python tools/check_native_practice_macro.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --source-macro artifacts/practice-macro-retail-record/reference/recorded.mcr --output artifacts/NEW-retail-macro-native
+# 原版录制入口及只读挂载：artifacts/practice-macro-retail-record/plan.json、run.sh。
+python tools/qualify_native_practice_macro_reverse.py --original artifacts/practice-macro-retail-record --native artifacts/practice-macro-retail-to-native --regression artifacts/practice-macro-source-mode-regression --output artifacts/NEW-macro-reverse-pair.json
+```
