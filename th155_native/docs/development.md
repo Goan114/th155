@@ -1475,3 +1475,27 @@ python tools/check_native_savedata_merge.py --game D:/Touhou-project/Game/th155-
 cmd /c tools\build_native_savedata_merge_oracle.cmd
 python tools/check_native_empty_array_codec.py --game D:/Touhou-project/Game/th155-1.21b --driver bin/th155-input.exe --output artifacts/NEW-empty-array
 ```
+
+
+## 当前构建连续录像后的状态清理
+
+`native_local_sequence_cleanup_20261211.json`完成3份短录像的同进程顺序检查3/3。
+使用既有恋主动开花、女苑空中灵异、猯藏命中录像，分别1046／1064／972更新，
+先取得当前GPU冷进程基准，再在一个正常标题／录像菜单进程连续播放。
+每次完整EOF与30更新退出渐变均通过，演员和队伍轨迹与对应冷基准一致。
+初次空闲及三次返回的NativeActorHost演员／挂组／绘制连接／脚本固定数全为0，
+旧录像器弱引用数均为0；每次实际角色输入命令仍为原版0..6，没有重复注册。
+
+首轮游戏已跑完但分析器对默认EOF基准的空original_result_policy取字段时报错。
+修工具时要求默认模式的目标就是两轨完整长度，并继续验证EndWithFade的30更新；
+没有把空策略作为忽略结束条件。失败原始日志保留，新流程完整通过。
+
+只证明这些有限对象和三次播放，不能据此声称无长期内存／音频／VRAM问题，也没有
+新增原版画面或像素验收。公共战斗维持用户已接受的收口状态，本项是本地连续使用。
+本轮本地系统三项清单现3/3；见`native_local_system_stage_20261211.json`，不是全游戏
+或全部本地子系统的完成率。
+
+```powershell
+# 三个cold目录须由当前同一th155-native.exe与同一资源／配置生成；详见plan中的哈希。
+python tools/check_native_replay_sequence.py --assets build/prepared-resources --driver bin/th155-native.exe --fixture profiles/default --replay artifacts/koishi-manual-bloom-recording/recorded.rep --baseline artifacts/local-sequence-cold-koishi --replay artifacts/jyoon-air-recording/recorded.rep --baseline artifacts/local-sequence-cold-jyoon --replay artifacts/mamizou-duel-grab-positive-recording-final/recorded.rep --baseline artifacts/local-sequence-cold-mamizou --output artifacts/NEW-local-sequence --command-registry --timeout 180
+```

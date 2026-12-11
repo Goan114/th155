@@ -1,0 +1,41 @@
+{
+  "scope": "Finite local-system checklist started after public battle acceptance. Not all local systems or the whole game.",
+  "passed": true,
+  "completed": 3,
+  "total": 3,
+  "percentage": 100,
+  "checklist": [
+    {
+      "item": "Replay save open failure and same-recorder recovery",
+      "complete": true,
+      "proof": "evidence/native_replay_save_open_failure_20261211.json",
+      "commit": "1fb7f76"
+    },
+    {
+      "item": "Savedata read/default-container preservation and file interoperability",
+      "complete": true,
+      "proofs": [
+        "evidence/native_savedata_recursive_merge_20261211.json",
+        "evidence/native_empty_array_codec_20261211.json"
+      ],
+      "commits": [
+        "556b126",
+        "edf657b"
+      ]
+    },
+    {
+      "item": "Sequential browser playback and object/recorder reset",
+      "complete": true,
+      "proof": "evidence/native_local_sequence_cleanup_20261211.json",
+      "native_runs": 3
+    }
+  ],
+  "references": {
+    "evidence/native_replay_save_open_failure_20261211.json": "087e22d76c5a89ddccc2c6215ce1bb7cc40622ee2a0a11e492f5ab052a67ce71",
+    "evidence/native_savedata_recursive_merge_20261211.json": "50153cc192b413dd0b13951b4f55d38e59f9cc04b5722084a5af3ed26a46741c",
+    "evidence/native_empty_array_codec_20261211.json": "31798bc96b2430dc2ad07b93542dcee4c93637bcb3010c578989099c939ee2f3",
+    "evidence/native_local_sequence_cleanup_20261211.json": "f324ae248cf3508f542d52984fc6c7e4aaaf14c96e263cebb753bb713c7a92e3"
+  },
+  "next": "Continue remaining local device/audio and character-specific behavior scope. Public battle remains accepted under user stopping rule; no renewed broad public-combat search.",
+  "whole_game_completion_percentage": null
+}

@@ -188,14 +188,19 @@ def main():
         for source,target in [('RESULT','RESULT_BEGIN'),('END','END'),('FINISHED','FINISHED')]:
             end_samples[target]=[r[1:]for r in events[source]if int(r[0])==index]
         _,tracks=metadata_tracks[index-1]
-        target,terminal_ok,branch=original_terminal_target(end_samples,tracks,baselines[index-1]['original_result_policy'])
+        policy=baselines[index-1]['original_result_policy']
+        # Default cold runs require actual EOF on both tracks, rather than
+        # a pinned early original-result policy. EndWithFade still uses30.
+        default_eof=policy is None
+        target,terminal_ok,branch=original_terminal_target(end_samples,tracks,policy or dict(fade_updates=30))
         end_tracks=[list(map(int,r[1:]))for r in events['TRACK']if int(r[0])==index]
         expected=baselines[index-1]['expected_track_targets']
+        if default_eof:terminal_ok &= expected==list(map(len,tracks))and target==len(tracks[0])
         exact_tracks=end_tracks==[[s,expected[s],len(t),sum(v!=0 for v in t[:expected[s]])]for s,t in enumerate(tracks)]
         comparisons.append(dict(segment=index,actor_rows=len(behavior),team_rows=len(teams),
             actor_trace_equal=digest_rows(behavior)==digest_rows((baseline/'behavior.txt').read_text('ascii').splitlines()),
             typed_team_trace_equal=digest_rows(teams)==sha(baseline/'teams.txt'),
-            terminal_ok=terminal_ok,terminal_branch=branch,terminal_target=target,tracks_match=exact_tracks))
+            terminal_ok=terminal_ok,terminal_branch=branch,terminal_target=target,default_full_EOF=default_eof,tracks_match=exact_tracks))
     idle_events=events['IDLE'];idle_ok=len(idle_events)==4
     for index,r in enumerate(idle_events):
         expected_ui=['true','false','2']if index==0 else baselines[index-1]['samples']['RETURN'][-1][1:4]

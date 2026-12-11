@@ -1,0 +1,288 @@
+{
+  "passed": true,
+  "scope": "Current build: three distinct owned replays in one natural browser process with cold native baselines; limited cleanup acceptance.",
+  "completed": 3,
+  "total": 3,
+  "percentage": 100,
+  "checks": {
+    "one_process_completed": true,
+    "all_updates": true,
+    "three_playbacks": true,
+    "three_complete_terminal_branches": true,
+    "cold_actor_traces_equal": true,
+    "cold_team_traces_equal": true,
+    "settled_browser_and_recorder_reset": true,
+    "no_missing_draw_channels": true,
+    "idle_native_actor_count_stable": true,
+    "old_recorders_released": true,
+    "fixture_unchanged": true,
+    "no_script_errors": true,
+    "command_ids_keep_original_registration": true
+  },
+  "comparisons": [
+    {
+      "segment": 1,
+      "actor_rows": 4184,
+      "team_rows": 2092,
+      "actor_trace_equal": true,
+      "typed_team_trace_equal": true,
+      "terminal_ok": true,
+      "terminal_branch": "eof",
+      "terminal_target": 1046,
+      "default_full_EOF": true,
+      "tracks_match": true
+    },
+    {
+      "segment": 2,
+      "actor_rows": 4256,
+      "team_rows": 2128,
+      "actor_trace_equal": true,
+      "typed_team_trace_equal": true,
+      "terminal_ok": true,
+      "terminal_branch": "eof",
+      "terminal_target": 1064,
+      "default_full_EOF": true,
+      "tracks_match": true
+    },
+    {
+      "segment": 3,
+      "actor_rows": 3888,
+      "team_rows": 1944,
+      "actor_trace_equal": true,
+      "typed_team_trace_equal": true,
+      "terminal_ok": true,
+      "terminal_branch": "eof",
+      "terminal_target": 972,
+      "default_full_EOF": true,
+      "tracks_match": true
+    }
+  ],
+  "actor_rows": 12328,
+  "team_rows": 6164,
+  "idle_actor_counts": [
+    [
+      "idle",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "idle",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "idle",
+      "2",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "idle",
+      "3",
+      "0",
+      "0",
+      "0",
+      "0"
+    ]
+  ],
+  "idle_recorder_live": [
+    [
+      "0",
+      "0"
+    ],
+    [
+      "1",
+      "0"
+    ],
+    [
+      "2",
+      "0"
+    ],
+    [
+      "3",
+      "0"
+    ]
+  ],
+  "command_ids": [
+    [
+      "1",
+      "0",
+      "0",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "1",
+      "1",
+      "0",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "1",
+      "1",
+      "1",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "2",
+      "0",
+      "0",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "2",
+      "0",
+      "1",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "2",
+      "1",
+      "0",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "2",
+      "1",
+      "1",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "3",
+      "0",
+      "0",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "3",
+      "0",
+      "1",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "3",
+      "1",
+      "0",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    [
+      "3",
+      "1",
+      "1",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ]
+  ],
+  "process_launches": 1,
+  "driver_sha256": "49794b500708c1558688de6cc1b861e3f8de283b99202772a6bc0f6ed2dcf525",
+  "manifest_sha256": "9d7a805cb9ac9b73553c1927fe38823cf8a365c24bdf549ccab39635b9883567",
+  "replay_sha256": [
+    "0840ed8d807c5b0129fb7f96ffe6ab7345b1c68b2a75facd07f07a11178f55ad",
+    "b98afb874f5aee13d97e55565c53cfa7f2b7592399545048ceff6b853f45900d",
+    "2178d938091f5b9b6ff7c05fc61ac4c91476fab413e1c7042ae9676cea08da2d"
+  ],
+  "proofs": {
+    "artifacts/local-sequence-current-fixed/report.json": "704d9938fcfb81336fdae4ab6850b00bf81974116c2a84cb9fcc7c249750e1a8",
+    "artifacts/local-sequence-current-fixed/plan.json": "b1b64c5905c85056ff0f6853f991633a7da9a9ef71ffd92cc45398ee8e39b4bf",
+    "artifacts/local-sequence-current/verifier-failure.json": "30df3d5c85ebb6923fde1e18bc1c598d30e71d40c80184b631a17c0ffa2d26fd",
+    "artifacts/local-sequence-cold-koishi/report.json": "69432caeabb522237ea0c0e0d8b1a659eb80fb384c76dec013b71787a116dfe5",
+    "artifacts/local-sequence-cold-jyoon/report.json": "16d91c6e05661603210637254fd33df7afc6d1525b8d240552a445b55423f0a8",
+    "artifacts/local-sequence-cold-mamizou/report.json": "ce24017c0eb579222b1074a466a9d529fe9418da58a2c3d3a2014b86e1f1dd2b"
+  },
+  "verifier_audit": "Game completed all three playbacks; first analyzer assumed non-null original-result policies. Corrected the default full-EOF branch while requiring exact full track targets and30-update end fade. No game fix in response; failed logs retained.",
+  "remaining_limits": [
+    "Three selected replays, not every mode transition or long-duration memory/VRAM proof.",
+    "Cold native actor/team equality; no new original state or pixel claim.",
+    "Zero NativeActorHost actors and weak recorder references do not cover every audio/renderer/cache object."
+  ],
+  "footprint": {
+    "files": 59,
+    "bytes": 11746654,
+    "resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}
