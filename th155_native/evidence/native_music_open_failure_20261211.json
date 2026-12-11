@@ -1,0 +1,218 @@
+{
+  "scope": "Unknown/unprepared BGM path returns false and retains existing stream rather than throwing",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Confirm original Open false propagation and reproduce adapter exception",
+    "Repair lookup failure and verify original sound module play/preload/recovery; publish reproducible script update"
+  ],
+  "base_commit": "3ef3fb1",
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_entries": {
+    "facade": "0x56a4d0",
+    "lower_open_forced_failure": "0x56a680",
+    "false_branch": "0x56a65d"
+  },
+  "original_component_instruction_patch": {
+    "location": "0x56a680",
+    "kind": "private mapped image JMP to __fastcall false-return fixture",
+    "intent": "Force internal decoder/open rejection; execute unchanged public facade and compare complete facade storage before/after with empty and sentinel owners",
+    "not_proven": "Original decoder/resource I/O or actual missing-file loading is not executed"
+  },
+  "original_script_provenance": {
+    "original_sound_script_sha256": "4cbc934f9f7cc8ba68f41d3679c6e65a15c3b6b35ab72066af2b5fd26d28b937",
+    "original_sound_script_byte_exact": true,
+    "fixture_path_absent_from_original": true,
+    "fixture_path": "__th155_missing_open_fixture__.ogg",
+    "test_binary_sha256": "c33c9addaeff035c6d225652dd2b34a20080cb1795c3a4c04790f10c6a90ad72"
+  },
+  "before": {
+    "exitcode": 5,
+    "stderr": "unknown BGM Open and original sound flow: BGM track is outside the prepared native resource set: __th155_missing_open_fixture__.ogg",
+    "pins": {
+      "source_sha256": "f5d3592f2586a100a3e050f43720b4518140430a4b9167155ff54919ce6204a2",
+      "binary_sha256": "c33c9addaeff035c6d225652dd2b34a20080cb1795c3a4c04790f10c6a90ad72",
+      "sound_script_sha256": "4cbc934f9f7cc8ba68f41d3679c6e65a15c3b6b35ab72066af2b5fd26d28b937"
+    }
+  },
+  "component": {
+    "passed": true,
+    "original_forced_lower_open_failures": 2,
+    "fresh_unknown_returns_false": true,
+    "failed_reopen_preserves_handle_and_position": true,
+    "original_PlayBGM_and_PreLoadBGM_executed": true,
+    "valid_music_loads": 2,
+    "valid_music_play_requests": 2,
+    "recovered_after_failure": true,
+    "original_private_instruction_hook": true,
+    "native_audio_VM_used": true,
+    "audio_device_used": false,
+    "game_startup": false
+  },
+  "resource_preparation": {
+    "passed": true,
+    "resources": 13468,
+    "extras": 2,
+    "verified": 13470,
+    "missing": [],
+    "game": "D:\\Touhou-project\\Game\\th155-1.21b",
+    "output": "F:\\CODE\\th155\\th155_native\\build\\prepared-resources",
+    "source_read_only": true,
+    "retired_legacy_entry": "replay-battle-entry.nut",
+    "gameplay_or_pixels_tested": false,
+    "seconds": 93.453
+  },
+  "manifest_sha256": "ad90b433aee51da22990f241e2d30ff68b2f5df7efa28450bedc2bddb0f93402",
+  "audio_host_LF_sha256": "1b9646c91d8a2c1765b792c0b65acf908255efd0d87b0c6d43a62e99412efbdf",
+  "resource_refresh": {
+    "worker": {
+      "previous_manifest_sha256": "e963d2b3b42f12085f66085d9f16de951591f2d6c5d9bb6db360a8101c3f08a7",
+      "manifest_sha256": "ad90b433aee51da22990f241e2d30ff68b2f5df7efa28450bedc2bddb0f93402",
+      "changed": [
+        "audio_host.nut"
+      ],
+      "archive": "F:\\CODE\\th155\\th155_native\\sandbox\\replay-worker\\resource-history\\e963d2b3b42f12085f66085d9f16de951591f2d6c5d9bb6db360a8101c3f08a7",
+      "full_resource_copy": false,
+      "private_files_changed": false
+    },
+    "runtime": {
+      "previous_manifest_sha256": "e963d2b3b42f12085f66085d9f16de951591f2d6c5d9bb6db360a8101c3f08a7",
+      "manifest_sha256": "ad90b433aee51da22990f241e2d30ff68b2f5df7efa28450bedc2bddb0f93402",
+      "changed": [
+        "audio_host.nut"
+      ],
+      "archive": "F:\\CODE\\th155\\th155_native\\runtime\\resource-history\\e963d2b3b42f12085f66085d9f16de951591f2d6c5d9bb6db360a8101c3f08a7",
+      "full_resource_copy": false,
+      "private_files_changed": false
+    }
+  },
+  "production_executables_reused": {
+    "build_commit": "3ef3fb1",
+    "compiler": "VS2015 Update3 190024210 x86",
+    "reason": "Only runtime script changed; production C++ and executable bytes unchanged",
+    "sha256": {
+      "th155-input.exe": "a974d9cc5dabb9bf5e6432bba958b970b81efdcbaef1c79e09e03cf9afa31678",
+      "th155-native.exe": "97f2f64b6f90d1c54d00a2af1f9a812a5cf0e19d127602b49a304924db02f668"
+    }
+  },
+  "verifier_audit": {
+    "game_candidates": 1,
+    "bootstrap_failure": "Test initially omitted NativeAudioPlay, required by production boot_host; corrected bootstrap to match that service. The first two failed runs are retained.",
+    "three_failure_threshold_reached": false
+  },
+  "source_sha256": {
+    "src/audio_host.nut": "1b9646c91d8a2c1765b792c0b65acf908255efd0d87b0c6d43a62e99412efbdf",
+    "tools/prepare_resources.py": "4c1b500eb8873ed23f6db89c714194685c98d34d3622a2fceeec7ee39c63632b",
+    "tests/native_music_open_failure.cpp": "9814e9d8e094c0fc3d0df081a415fd9ea62978d0b23913d31bb8ccbe88361494",
+    "tools/build_native_music_open_failure_test.cmd": "e59fae6763f8ec5863b252b087d267e92f00dbb4948f323f940545dffeaea7e6"
+  },
+  "artifacts": {
+    "after.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "after.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after.stdout": {
+      "bytes": 390,
+      "sha256": "e63abfaf7c4fb3df4c77e7667a7bc4755806867adc45adfd3833df091a13c3fe"
+    },
+    "before-final.exitcode": {
+      "bytes": 3,
+      "sha256": "7fb2aaeaf3eef66b52db104118c30f62899f5f0df520350a94a8fcb843c0dfdf"
+    },
+    "before-final.stderr": {
+      "bytes": 133,
+      "sha256": "952ba76b559426a093c61d781a6bce86f61b584bf6cef7a387bb0d1cf512b7e0"
+    },
+    "before-final.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "before-pins.json": {
+      "bytes": 270,
+      "sha256": "ce8d9cd4fb14ee622a5250b2e8980f62bd278c799742b57276abaabc922153d6"
+    },
+    "before-v2.exitcode": {
+      "bytes": 3,
+      "sha256": "7fb2aaeaf3eef66b52db104118c30f62899f5f0df520350a94a8fcb843c0dfdf"
+    },
+    "before-v2.stderr": {
+      "bytes": 67,
+      "sha256": "6710cc82db57051c382534bbd7e74b1ed26125632e013b1fdc3982ab47496182"
+    },
+    "before-v2.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "before.exitcode": {
+      "bytes": 3,
+      "sha256": "7fb2aaeaf3eef66b52db104118c30f62899f5f0df520350a94a8fcb843c0dfdf"
+    },
+    "before.stderr": {
+      "bytes": 23,
+      "sha256": "788f199037c4c58af8b243d91f0fe5ae31ca08748425619b050827a646e96440"
+    },
+    "before.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-open-return.txt": {
+      "bytes": 1570,
+      "sha256": "53be2a52a9237372a579b6b1194b3cc0bfb94b9c58e37affc9d08505a9ebb366"
+    },
+    "prepare.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prepare.stdout": {
+      "bytes": 443,
+      "sha256": "c664a0350a34335fea2ba791fcabe96120df4a5584dcbf42ebd54fb0b6d38781"
+    },
+    "runtime-refresh.json": {
+      "bytes": 435,
+      "sha256": "91faf35db9341d108965837466bd4b64da5b2468b6351042eb2def3de81977d4"
+    },
+    "source-provenance.json": {
+      "bytes": 342,
+      "sha256": "e26ff3fc88ded28f8d5391b6f96d5e8d9acff793e893347ce25c2e384f8fd979"
+    },
+    "worker-refresh.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "worker-refresh.stdout": {
+      "bytes": 429,
+      "sha256": "6475f1d42f822f812e65c35b4f0125560ba4388738d8e7c0d0261f64172342cd"
+    }
+  },
+  "retained_artifact_files": 20,
+  "retained_artifact_bytes": 4114,
+  "resource_history_metadata": {
+    "runtime/resource-history/e963d2b3b42f12085f66085d9f16de951591f2d6c5d9bb6db360a8101c3f08a7": {
+      "files": 2,
+      "bytes": 1891820
+    },
+    "sandbox/replay-worker/resource-history/e963d2b3b42f12085f66085d9f16de951591f2d6c5d9bb6db360a8101c3f08a7": {
+      "files": 2,
+      "bytes": 1891820
+    }
+  },
+  "limits": [
+    "Component only: real current native VM, prepared SE metadata/PCM, original sound.nut and production audio adapter. Original PlayBGM and PreLoadBGM run with one filename replaced in memory by the absent fixture path.",
+    "Replay state is a fixed PLAY stub to bypass progress/save bookkeeping; this is not a replay run, natural UI startup, hardware playback or full game acceptance.",
+    "The native device event consumer is not invoked; two successful MusicLoad and MusicPlay requests are counted. No audible output or original asynchronous music worker is proved.",
+    "Unknown path failure preserves old native handle/GetPos and original facade storage; no complete successful original reopen/volume/time-gate contract is claimed.",
+    "Declared prepared files that are missing/corrupt still retain explicit native diagnostics. This repair concerns the resource-map lookup miss only."
+  ],
+  "commands": [
+    "cmd /c tools\\build_native_music_open_failure_test.cmd",
+    "build\\native\\music-open-failure-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe F:\\CODE\\th155\\th155_native\\build\\prepared-resources F:\\CODE\\th155\\th155_native\\src\\audio_host.nut",
+    "python tools\\prepare_resources.py D:\\Touhou-project\\Game\\th155-1.21b --output build\\prepared-resources --repair",
+    "python tools\\native_replay_workspace.py --assets build\\prepared-resources --output sandbox\\replay-worker --refresh"
+  ]
+}

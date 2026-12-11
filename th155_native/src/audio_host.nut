@@ -28,7 +28,7 @@ if(NativeReplayHost.Readable("music-files.nut")) {
     class StreamingSoundPlayer {
         handle=-1;volume=1.0;parent_volume=1.0;
         function Open(path,preview=true){
-            if(!(path in musicFiles))throw "BGM track is outside the prepared native resource set: "+path;
+            if(!(path in musicFiles))return false;
             handle=NativeAudioHost.MusicOpen(musicFiles[path]);return true;
         }
         function SetVolume(value){volume=value<0?0.0:value>1?1.0:value.tofloat();NativeAudioHost.MusicVolume(handle,volume,parent_volume,true);}

@@ -374,3 +374,24 @@ DSBCAPS_LOCSOFTWARE。原版也含GLOBALFOCUS，本轮没有修改焦点行为�
 cmd /c tools\build_native_sound_description_test.cmd
 build\native\sound-description-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 ```
+2026-12-11 BGM资源表外路径失败返回现2/2（100%），见
+`evidence/native_music_open_failure_20261211.json`。原版公开Open56a4d0在内部
+Open失败时于56a65d返回false。原生适配器此前对music-files表外路径直接throw，
+现返回false；已有播放器不替换。组件执行真实当前原生VM、生产audio_host以及
+与原版逐字节相同的sound.nut：新对象未知打开、已打开对象失败重开、原版
+PlayBGM/PreLoadBGM失败及恢复成功均通过，有效MusicLoad/Play请求各2次。
+原版短函数检查把私有映像56a680改跳到失败夹具，公开失败分支保持原样；不声称
+原版解码器、资源I/O或自然缺失文件流程也已执行。原生组件用固定PLAY状态跳过
+成绩写入，不是录像或自然UI流程；未连接实际音频消费者/声卡。已声明但损坏或
+缺失的预处理文件仍保留原有诊断，本次仅修正资源表查找失败。
+资源生成器新增audio_host源哈希，13,470项资源/附加文件检查通过。生成资源、
+runtime/assets、共享worker已仅替换audio_host及清单，旧脚本/清单保留在各自
+resource-history，没有整套资源复制。当前清单SHA-256为
+ad90b433aee51da22990f241e2d30ff68b2f5df7efa28450bedc2bddb0f93402。
+复用3ef3fb1的VS2015 U3 190024210 x86生产EXE；本次只改运行脚本，无需重编译
+生产C++。夹具补齐NativeAudioPlay前的失败保留，仅一次游戏候选修改。
+
+```powershell
+cmd /c tools\build_native_music_open_failure_test.cmd
+build\native\music-open-failure-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe F:\CODE\th155\th155_native\build\prepared-resources F:\CODE\th155\th155_native\src\audio_host.nut
+```

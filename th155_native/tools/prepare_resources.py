@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 RETIRED='replay-battle-entry.nut'
 SOURCE_HOST_HASHES={
+ 'audio_host.nut':'1b9646c91d8a2c1765b792c0b65acf908255efd0d87b0c6d43a62e99412efbdf',
  'player_input_host.nut':'117cad6ac53e430938b352a5670e552d705b0978bb7ad22b0f43066b2abcf714',
  'select_host.nut':'d3cd75716126249687b9df7762f05e329eb412a4e1ec36c1160adec9c374fdd4',
  'replay_host.nut':'b8e8f0c8d2a4116cf50ebacfdf4ed137ee634a23c25222700eaa5fa90ac0c096',
