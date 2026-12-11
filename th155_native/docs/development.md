@@ -2154,3 +2154,35 @@ hitResult/flagState零差异，count217开场漏采、count0两人物未配对�
 python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/koishi-incoming-ground-input/derived.rep --koishi-trace --behavior-trace --team-detail-trace --original-terminal --output artifacts/NEW-koishi-incoming
 python tools/qualify_native_koishi_partner_queue.py --incoming-offensive --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-incoming-ground-native --gpu artifacts/koishi-incoming-ground-gpu --control artifacts/koishi-incoming-ground-control --original artifacts/koishi-incoming-ground-original --replay artifacts/koishi-incoming-ground-input/derived.rep --output artifacts/NEW-koishi-incoming-pair.json
 ```
+
+## 恋恋空中进攻入场与有界前缀证据复用
+
+`native_koishi_air_offensive_incoming_queue_20261211.json` 2/2。双方957..962上升，
+保留灵梦980..985的A，将前D从992..997移至1000..1011，元数据不改。当前/原版
+994空中命中，1005恋恋以3914在中心线上方进攻入场，1023入场攻击实际命中；
+队列保留，1092落地后自动1230。OP消耗、停顿和十九项SQ类型队伍状态一并比较。
+无窗口/GPU/去观察器对照一致，旧地面入场模式仍通过且不能当空中入场通过。
+
+主原版全流程完成，但漏采待机847，最初严格资格记录保持失败。为避免为一个已有
+同前缀观察点再跑整段，新增--prefix-original/--prefix-replay：只允许取另一份已完成
+自然原版运行里、实际输入首次差异之前的缺失点，不能替换主运行已有样本。要求
+EXE/两PAK/配置/两存档哈希、观察器源码、压缩元数据字节及解码输入前缀相同，
+并核实全部共同前缀的原版队伍状态相等。本例首次差异957，共同955状态全相同，
+仅补847；该点随后也按当前原生人物、队列和带SQ类型资源值严格配对。另一份700
+即分叉的原版记录不能补847，反例仍失败。没有把捕获状态应用到任何运行实例。
+
+最终合并3304当前角色、29736队列值、62776队伍值、4956当前角色取消相关值零差异，
+193待机及关键边界齐全；两个人物count0未配、六次主运行初始化读取竞争保留。
+必须注明单点来自另一运行，不能声称主运行一次全采齐。零游戏修复候选、无重编译/
+新资源bank/逐帧画面，也没有同Present、像素或完整人物结论。其它队列、中心线下方
+入场仍独立；七份有限slot0换人见证的历史版本汇总见front_partner_matrix索引。
+
+```powershell
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/koishi-incoming-air-input/derived.rep --koishi-trace --behavior-trace --team-detail-trace --original-terminal --output artifacts/NEW-koishi-air-incoming
+python tools/qualify_native_koishi_partner_queue.py --incoming-offensive --incoming-air --prefix-original artifacts/koishi-incoming-ground-original --prefix-replay artifacts/koishi-incoming-ground-input/derived.rep --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-incoming-air-native --gpu artifacts/koishi-incoming-air-gpu --control artifacts/koishi-incoming-air-control --original artifacts/koishi-incoming-air-original --replay artifacts/koishi-incoming-air-input/derived.rep --output artifacts/NEW-koishi-air-incoming-pair.json
+```
+
+后续验证密度收缩：本组连续零差异的七份见证作为复用基线，不再逐个穷举相近队列/
+换人分支。优先实际缺失的原生绑定和逻辑，只有新API、公共运行时变更或真实差异
+需要必要原版对照。少量流程检查不能冒充完整验收，未覆盖范围照实保留；减少重复
+验证也不表示整体Goal或完整人物已完成。

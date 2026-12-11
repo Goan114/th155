@@ -1,0 +1,74 @@
+{
+  "scope": "Index of seven explicitly selected slot0 front-queue/tag witnesses, not complete Koishi or all-tag coverage.",
+  "completed": 7,
+  "total": 7,
+  "percentage": 100,
+  "rows": [
+    {
+      "evidence": "evidence\\native_koishi_partner_queue_20261211.json",
+      "sha256": "fc33a9a50199d3e37712e5635a2626d753fdafd7c9a61c777293aa625c5dd3e5",
+      "scope": "Selected ground slot0 front-type6 automatic queue through ordinary Koishi tag-out, frozen bench interval, tag-back and expiry.",
+      "passed": true,
+      "production_game_code_changed": false
+    },
+    {
+      "evidence": "evidence\\native_koishi_air_partner_queue_20261211.json",
+      "sha256": "c0bddc445318b13785ca0ca81deae3d5a6f181a8bad78a46d7c430cde50e9b5a",
+      "scope": "Slot0 air front queue, actual ordinary air tag-out, frozen bench, return and ground auto-attack callback.",
+      "passed": true,
+      "production_game_code_changed": false
+    },
+    {
+      "evidence": "evidence\\native_koishi_air_auto_queue_20261211.json",
+      "sha256": "7fe82efba1876fcbca90f00a383db3b6804ff58c90ae7b8e6fc87b5dd31f33a7",
+      "scope": "Slot0 air front queue across air tag, return, re-ascent and an actual air automatic callback.",
+      "passed": true,
+      "production_game_code_changed": false
+    },
+    {
+      "evidence": "evidence\\native_koishi_offensive_partner_queue_20261211.json",
+      "sha256": "2722ec82c305044106dd37624cf18347a259768acd51109a8658f8a2ee80c90a",
+      "scope": "Koishi retains an air-registered slot0 front queue through actual ground A hit-confirmed offensive tag-out, bench, ordinary return and later automatic attack.",
+      "passed": true,
+      "production_game_code_changed": false
+    },
+    {
+      "evidence": "evidence\\native_koishi_air_offensive_partner_queue_20261211.json",
+      "sha256": "2b54cbac301db345039b44cadc8b2441e7be98462d4f7deba468823e462bc262",
+      "scope": "Koishi air front queue retained through actual air hit-confirmed offensive tag-out, full bench, ordinary return and automatic callback.",
+      "passed": true,
+      "production_game_code_changed": false
+    },
+    {
+      "evidence": "evidence\\native_koishi_offensive_incoming_queue_20261211.json",
+      "sha256": "a74c6ecdb532711f76617e91e8183d61195f8bf736ef18750c6f54f6dd0188f7",
+      "scope": "Retained Koishi slot0 air front queue through ordinary air out, Reimu ground hit-confirmed offensive Koishi entry, real entry hit and later automatic callback.",
+      "passed": true,
+      "production_game_code_changed": false
+    },
+    {
+      "evidence": "evidence\\native_koishi_air_offensive_incoming_queue_20261211.json",
+      "sha256": "28ec0b966a3f515e28038ad79ce5ae8e656f57f2c5a73c87d2fc72be0e754007",
+      "scope": "Retained Koishi slot0 air front queue through ordinary air out, Reimu actual air contact, full-OP Koishi air offensive entry/hit and later ground automatic callback.",
+      "passed": true,
+      "production_game_code_changed": false
+    }
+  ],
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "historical_binary_snapshots": true,
+  "all_seven_rerun_with_latest_executable": false,
+  "latest_witness_uses_current_binary": true,
+  "production_game_code_changes_in_these_witnesses": 0,
+  "whole_character_complete": false,
+  "whole_goal_complete": false,
+  "remaining_examples": [
+    "Other queue slots/types and below-center air entry.",
+    "Other characters and local systems remain under the active Goal."
+  ],
+  "comparison_layers": {
+    "interactions": "Natural title/replay/browser flows in original and native.",
+    "state": "Selected actors, queue triplets, and later typed team resources; per-row report defines exact coverage.",
+    "same_Present": false,
+    "pixels": false
+  }
+}

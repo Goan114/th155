@@ -1,0 +1,189 @@
+{
+  "scope": "Retained Koishi slot0 air front queue through ordinary air out, Reimu actual air contact, full-OP Koishi air offensive entry/hit and later ground automatic callback.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Current actual air incoming/entry-hit flow with GPU and unobserved control",
+    "Full typed original pairing with explicitly bounded identical-prefix reuse for one missing observation"
+  ],
+  "original_updates": 1652,
+  "first_slave_hit": 994,
+  "air_offensive_entry": 1005,
+  "incoming_motion": 3914,
+  "incoming_hit": 1023,
+  "automatic_callback": 1092,
+  "bench_interval": [
+    812,
+    1004
+  ],
+  "bench_updates": 193,
+  "frozen_timer_values": [
+    300,
+    68
+  ],
+  "current_actor_pairs": 3304,
+  "queue_pairs": 1652,
+  "array_values_paired": 29736,
+  "team_resource_values_paired": 62776,
+  "active_current_values_paired": 4956,
+  "primary_missing_counts": [
+    847
+  ],
+  "primary_missing_bench_counts": [
+    847
+  ],
+  "prefix_reuse": {
+    "first_input_difference": 957,
+    "common_original_states_equal": 955,
+    "added_counts": [
+      847
+    ],
+    "original": "artifacts\\koishi-incoming-ground-original",
+    "replay": "artifacts\\koishi-incoming-ground-input\\derived.rep",
+    "replay_sha256": "b9a57790d209051ca0a5f46be42fa6f1ffc32dd51761f996cac7979bdf676a36",
+    "report_sha256": "8e6c85cb6d9b9662fa80cd3f1029e6ddf4ab59b3cc005d53e82c3bf773ed85ae",
+    "samples_sha256": "a2b0d35abfe183e4a731824804522c743e04b4f9c22f61fa80cd8ebd46e047ce",
+    "scope": "Only previously missing observations from a byte-identical input prefix of another completed natural original run; primary samples never replaced."
+  },
+  "missing_critical_counts": [],
+  "missing_bench_counts_after_explicit_reuse": [],
+  "unsampled_counts_after_explicit_reuse": [],
+  "unpaired_preupdate_actor_samples": 2,
+  "polling_errors": [
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')"
+  ],
+  "differences": [],
+  "checks": {
+    "full_original_flow": true,
+    "native_GPU_equal": true,
+    "unobserved_control_equal": true,
+    "actual_armed_bench": true,
+    "whole_bench_queue_frozen": true,
+    "return_retains_queue": true,
+    "actual_post_return_resume": true,
+    "substantial_pairs": true,
+    "whole_bench_sampled": true,
+    "exact_critical_boundaries": true,
+    "no_differences": true,
+    "ordinary_air_tag_out": true,
+    "full_OP_before_offensive_return": true,
+    "OP_spent_and_stopped_after_entry": true,
+    "actual_offensive_incoming": true,
+    "actual_incoming_hit": true,
+    "resource_pairing": true,
+    "ground_callback_after_return": true,
+    "later_ground_auto_executes": true,
+    "slave_air_hit_confirm": true
+  },
+  "sources": {
+    "data/actor/koishi_init.nut": {
+      "sha256": "ee401b3d5b6a85ca558e8ed3168041510e1cf75af71ef78f4c202a3eb8c177ae",
+      "prepared": [
+        "actor-definition-157.bin"
+      ]
+    },
+    "data/actor/koishi_base.nut": {
+      "sha256": "525398e4ff29b9aaefcbf50569ba0229d4ef05e6917ef6e01dddc547b1bde7c4",
+      "prepared": [
+        "actor-definition-159.bin"
+      ]
+    },
+    "data/actor/koishi.nut": {
+      "sha256": "3721e97af5265c2459b66c30b6c5aa75b41f7d7aef112a96656acacd7e6a1a66",
+      "prepared": [
+        "actor-definition-158.bin"
+      ]
+    },
+    "data/actor/script/player_input.nut": {
+      "sha256": "32c281594dbd9e132f0e7e59f1e74ceda2effb3eb82a6d7d0f65f1f61c7aa034",
+      "prepared": [
+        "actor-definition-7.bin"
+      ]
+    },
+    "data/actor/player_team_move.nut": {
+      "sha256": "f8dc79036a5c2d3bbb42c935b4428fa5644acc4a3b116ad49b0b70b4936fa3ff",
+      "prepared": [
+        "6c21aae0.bin",
+        "actor-definition-63.bin"
+      ]
+    },
+    "data/actor/koishi_team.nut": {
+      "sha256": "acd11f7af374d14771c76c001c1fdc7e1830eddb9a4441532867ba31729c47a7",
+      "prepared": [
+        "actor-definition-161.bin"
+      ]
+    }
+  },
+  "input_recipe": {
+    "base": "artifacts/koishi-incoming-ground-input/derived.rep",
+    "edits": [
+      "Both sides up4 at957..962",
+      "P1 clear forwardD992..997 and move it to1000..1011; retain A980..985"
+    ],
+    "metadata_bytes_unchanged": true,
+    "actor_or_outcome_writes": false,
+    "replay_sha256": "951474a346c6f81c99a6c844ebbd84a76843b04d1b6140e6f5e52a3fed1af5f5"
+  },
+  "verifier_controls": {
+    "ground_incoming_still_passes": true,
+    "ground_incoming_rejected_as_air": true,
+    "divergent_short_prefix_rejected": true,
+    "short_prefix_first_difference": 700,
+    "short_prefix_added_counts": []
+  },
+  "production_game_code_changed": false,
+  "game_repair_candidates": 0,
+  "original_VM_calls": 0,
+  "original_process_writes": 0,
+  "injection": false,
+  "executables": {
+    "th155-input.exe": "f46f83e712bd041c78d4638b620eb7417c44ff858552201dbad8e932f52b6d9c",
+    "th155-native.exe": "da2d40a1703bc2ab461b3b6d8ed449a1216400bdc1dce9f572b570a4979d90ed"
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "source_hashes": {
+    "tools\\qualify_native_koishi_partner_queue.py": "ab79bf513c7242f71acdc7ca86a2ca8e6be81d06f724b481e65164b300099b9f",
+    "tools\\native_koishi_replay_trace.py": "abd104ecb0ae33986e72d88d052242398c8ffc23f8c4023ac2fc2947167d2d3c",
+    "tools\\observe_retail_spellA_replay.py": "32f003a5e374f5ee784503923858b2e78731f6a3a8dc566f7cc5411a3915f150"
+  },
+  "proofs": {
+    "artifacts\\koishi-incoming-air-native\\qualification-prefix-final.json": "ef7fc155891171d0c18bf5ac801f35773702af62897c92203be603e1ac161c2b",
+    "artifacts\\koishi-incoming-air-native\\qualification.json": "df17aeed85e21ea6d31fdfec132343a1500933f6b34b757374a702a1b8b45ac8",
+    "artifacts\\koishi-incoming-air-native\\ground-qualifier-regression.json": "1fdfb10fb45028962aa24f7a224452ee57a150d9b833c332a1f29a65540a19c5",
+    "artifacts\\koishi-incoming-air-native\\negative-ground-as-air.json": "b342a78fbbc86d05f026a321234daa4110f9e23b542bd0a6de8db4942d65aae5",
+    "artifacts\\koishi-incoming-air-native\\negative-short-prefix.json": "5f20cb2290cc257e464251fddf61c403dbe7092d152e1efbbdb7082d43752885",
+    "artifacts\\koishi-incoming-air-native\\report.json": "59e08a06e5d3b59b5a973589dfdca7cea209f2d2c05290cb58099fd4e63b8250",
+    "artifacts\\koishi-incoming-air-gpu\\report.json": "b78265db862454da2c93f424982fe68cdb56b8063d6d03660c871f6854842959",
+    "artifacts\\koishi-incoming-air-control\\report.json": "e12fe0317322c7ac8baa8da61db5447586dbc5be9d04e0e6d5591229e4ad2e20",
+    "artifacts\\koishi-incoming-air-original\\plan.json": "fd552cab37da86ba9dfe4d27b02d2e7d2407aba7b170211be5cade063578a3ac",
+    "artifacts\\koishi-incoming-air-original\\reference\\report.json": "c7836aec794f9577abe02cb7ebd701140b9fae275e0cca65f0d5a9726e17ac0d",
+    "artifacts\\koishi-incoming-air-original\\reference\\samples.jsonl": "22c7a246b15aae09ca1e842cb58154f140ce065c7e7d661c49a566630b768b07",
+    "artifacts\\koishi-incoming-ground-original\\reference\\report.json": "8e6c85cb6d9b9662fa80cd3f1029e6ddf4ab59b3cc005d53e82c3bf773ed85ae",
+    "artifacts\\koishi-incoming-ground-original\\reference\\samples.jsonl": "a2b0d35abfe183e4a731824804522c743e04b4f9c22f61fa80cd8ebd46e047ce",
+    "artifacts\\koishi-incoming-air-input-p0\\plan.json": "60539af1e52300170338c24991be2dc867513184da0154f27f7f28e09a856a35",
+    "artifacts\\koishi-incoming-air-input\\plan.json": "a950e33335e8c944616fc7888ee72ac684db96342bdf29186ac29b96ff2a1d04"
+  },
+  "toolchain": "Existing VS2015 Update3 190024210 x86 production binaries; no rebuild or game implementation change.",
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "limits": [
+    "Selected slot0 air front queue and air offensive incoming Koishi; other queues and below-center entry remain separate.",
+    "autoAttack entries are compared by presence, not opaque closure identity. No full projectile or destructor claim.",
+    "Primary original run missed847; that point is from an existing completed original run strictly before first changed input957. Do not claim every sample came from one run.",
+    "No captured state was applied to either runtime; supplementary observations only enter the comparison."
+  ],
+  "artifact_inventory": {
+    "files": 86,
+    "logical_bytes": 12253981,
+    "frame_images": 0,
+    "full_resource_copies": 0
+  }
+}
