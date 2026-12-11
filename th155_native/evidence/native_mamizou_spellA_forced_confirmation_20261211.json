@@ -1,0 +1,85 @@
+{
+  "scope": "User-requested current forced execution confirmation; diagnostic public GetDamageReset, not natural attack.",
+  "passed": true,
+  "stage": {
+    "completed": 1,
+    "total": 1,
+    "percentage": 100
+  },
+  "report": "artifacts\\mamizou-spellA-forced-current-confirmation\\report.json",
+  "report_sha256": "fb24042513423a884cb3f993039acbce7d9210d13a2478bdb84f493385cef0cf",
+  "driver_sha256": "883666d538ab5307d01cb34f3490f883b9448ee2fa457ce1d9ffa1ab459825d1",
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "checks": {
+    "process": true,
+    "natural_spell_entered": true,
+    "actual_protected_binding": true,
+    "public_reset_binding": true,
+    "title_cleanup": true,
+    "stock_decrement_once": true,
+    "handler_cleared": true,
+    "second_reset_idempotent": true,
+    "child_created": true,
+    "life_unchanged": true
+  },
+  "rows": [
+    {
+      "twice": {
+        "life": 9999,
+        "take": 3,
+        "stock": 3,
+        "children": [
+          536
+        ],
+        "handler": false,
+        "motion": 4000,
+        "hurt": 0,
+        "has_handler": false,
+        "revive": 0
+      },
+      "after": {
+        "life": 9999,
+        "take": 3,
+        "stock": 3,
+        "children": [
+          536
+        ],
+        "handler": false,
+        "motion": 4000,
+        "hurt": 0,
+        "has_handler": false,
+        "revive": 0
+      },
+      "before": {
+        "life": 9999,
+        "take": 3,
+        "stock": 4,
+        "children": [],
+        "handler": true,
+        "motion": 4000,
+        "hurt": 0,
+        "has_handler": true,
+        "revive": 0
+      },
+      "public_reset_binding": true,
+      "frame": 5082
+    }
+  ],
+  "end": [
+    {
+      "children": [],
+      "title": true,
+      "live": 0,
+      "frame": 10512
+    }
+  ],
+  "game_or_resource_changes": false,
+  "natural_attack_witness": false,
+  "original_process_compared": false,
+  "pixels": false,
+  "hit_path_coverage": {
+    "completed": 10,
+    "total": 11,
+    "percentage": 90.9
+  }
+}
