@@ -395,3 +395,21 @@ ad90b433aee51da22990f241e2d30ff68b2f5df7efa28450bedc2bddb0f93402。
 cmd /c tools\build_native_music_open_failure_test.cmd
 build\native\music-open-failure-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe F:\CODE\th155\th155_native\build\prepared-resources F:\CODE\th155\th155_native\src\audio_host.nut
 ```
+2026-12-11 本地键盘轮询契约现2/2（100%），见
+`evidence/native_keyboard_poll_20261211.json`。NativeInputHost.Active是物理输入与
+旧mask适配器之间的选择标志，非窗口焦点；保留其含义。实际键盘路径按原版
+43b84a初始化Acquire一次，43b850先GetDeviceState，仅失败时Acquire并清空
+全部256字节；成功且任一Alt字节非零时清除Enter。此前原生每帧先Acquire、
+忽略失败后的部分写入、未屏蔽Alt+Enter。现去掉正常帧多余Acquire及预清零。
+旧实现6步中4份按键状态、全部6份调用顺序不一致；单次修改后6/6完整256字节
+和GetDeviceState/Acquire序列一致。独立失焦guard检查保持物理provider并返回零键。
+测试编译实际native_input.cpp，只在测试翻译单元替换DirectInput工厂及前台窗口
+查询；原版短函数用私有全局COM记录器，不改原版指令。未读取/操作实际键盘或
+桌面焦点，不代表完整原版激活流程、真实热插拔或所有设备已验收。手柄路径未改。
+VS2015 U3 190024210 x86生产重建通过，脚本与资源清单仍为ad90b433开头的版本。
+
+```powershell
+cmd /c tools\build_native_keyboard_poll_test.cmd
+build\native\keyboard-poll-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+cmd /c tools\build_delivery.cmd --jobs 4
+```

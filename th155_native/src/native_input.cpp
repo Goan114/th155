@@ -22,14 +22,18 @@ struct NativeInput::Impl {
             throw std::runtime_error("Cannot create native input service");
         if(FAILED(api->CreateDevice(GUID_SysKeyboard,&keyboard,nullptr)) || FAILED(keyboard->SetDataFormat(&c_dfDIKeyboard)) ||
            FAILED(keyboard->SetCooperativeLevel(window,DISCL_FOREGROUND|DISCL_NONEXCLUSIVE)))throw std::runtime_error("Cannot initialize native keyboard");
+        keyboard->Acquire(); // Retail43b84a acquires once during initialization.
         api->EnumDevices(DI8DEVCLASS_GAMECTRL,enumerate,this,DIEDFL_ATTACHEDONLY);state.pads.resize(pads.size());state.active=true;
     }
     ~Impl(){for(auto* pad:pads){pad->Unacquire();pad->Release();}if(keyboard){keyboard->Unacquire();keyboard->Release();}if(api)api->Release();}
     const NativeRawInput& poll() {
-        std::memset(state.keys,0,sizeof state.keys);
         for(auto& pad:state.pads)std::memset(&pad,0,sizeof pad);
-        if(GetForegroundWindow()!=window)return state;
-        keyboard->Acquire();keyboard->GetDeviceState(sizeof state.keys,state.keys);
+        if(GetForegroundWindow()!=window){std::memset(state.keys,0,sizeof state.keys);return state;}
+        // Retail43b850 reads first, reacquires only on failure, and clears any
+        // partially written failed state. Alt+Enter never becomes a menu Enter.
+        if(FAILED(keyboard->GetDeviceState(sizeof state.keys,state.keys))){
+            keyboard->Acquire();std::memset(state.keys,0,sizeof state.keys);
+        }else if(state.keys[0x38] || state.keys[0xb8])state.keys[0x1c]=0;
         for(unsigned i=0;i<pads.size();++i) {
             auto* device=pads[i];DIJOYSTATE2 raw={};device->Acquire();device->Poll();
             if(FAILED(device->GetDeviceState(sizeof raw,&raw)))continue;

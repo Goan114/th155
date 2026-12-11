@@ -1,0 +1,142 @@
+{
+  "scope": "Original keyboard read/reacquire/failed-state clearing and Alt+Enter suppression in actual production NativeInput",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Confirm provider Active meaning, original keyboard initialization/read contract and reproduce native differences",
+    "Repair actual NativeInput, compare controlled COM calls/full key buffers and rebuild production"
+  ],
+  "base_commit": "94dbaf0",
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_entries": {
+    "initial_acquire": "0x43b84a",
+    "poll": "0x43b850",
+    "read": "0x43b867",
+    "failed_read_acquire": "0x43b876",
+    "failed_read_clear": "0x43b885",
+    "Alt_Enter_filter": "0x43b88e..0x43b8a0"
+  },
+  "cases": [
+    "Enter without Alt",
+    "Left Alt plus Enter",
+    "Right Alt nonzero low bit plus Enter",
+    "DIERR_INPUTLOST with partial destination and recovery on Acquire",
+    "Successful next read after recovery",
+    "E_FAIL with partially written destination"
+  ],
+  "before": {
+    "passed": false,
+    "paired_steps": 6,
+    "equal_keyboard_buffers": 2,
+    "equal_read_acquire_sequences": 0,
+    "initial_acquire": false,
+    "native_foreground_guard": true,
+    "no_real_input_or_focus_access": true,
+    "original_instruction_patches": false,
+    "game_startup": false,
+    "mask_mismatch_steps": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "sequence_mismatch_steps": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "before_pins": {
+    "src/native_input.cpp": "cabc66dd7a5f9824a12c620d992810480f50c039901beda80e9213b174c6db33",
+    "build/native/keyboard-poll-test.exe": "a9367cc922fb13ec60a548ca628ae81aa883aed0226290cfac370508331c6d27",
+    "tests/native_keyboard_poll.cpp": "8c84ff4e2036c3b6d8a5042e53e20e7cbad85acd9fad6497c012562329072a79"
+  },
+  "after": {
+    "passed": true,
+    "paired_steps": 6,
+    "equal_keyboard_buffers": 6,
+    "equal_read_acquire_sequences": 6,
+    "initial_acquire": true,
+    "native_foreground_guard": true,
+    "no_real_input_or_focus_access": true,
+    "original_instruction_patches": false,
+    "game_startup": false,
+    "mask_mismatch_steps": [],
+    "sequence_mismatch_steps": []
+  },
+  "production": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 17.921999999991385,
+    "executables": {
+      "th155-input.exe": "fd5e4ccc412a71542742972b389439ca4890c511cf4ad6314d59fefe041f9a02",
+      "th155-native.exe": "b4ecd7e0da5be937eddda29b27bf2c882e20fc2391df7d40cfd02b675ad90450"
+    }
+  },
+  "source_sha256": {
+    "src/native_input.cpp": "e4a3d72b8bc0ee37841f39603b56a1e3b14e7e94f45798551616439180cbd4bf",
+    "src/native_input_state.h": "d52b094fe9c06496021fb241c3fa620ce1040f9090b7d673848579fdb5c4ed36",
+    "src/player_input_host.nut": "117cad6ac53e430938b352a5670e552d705b0978bb7ad22b0f43066b2abcf714",
+    "tests/native_keyboard_poll.cpp": "8c84ff4e2036c3b6d8a5042e53e20e7cbad85acd9fad6497c012562329072a79",
+    "tools/build_native_keyboard_poll_test.cmd": "06bbbd299251401384ae663c884e28cfb1df4256fe830fb6f7db1d69ea5a6dbc"
+  },
+  "component_binary_sha256": "923baa3c66340da7f118dc2f5f3d4ba7f11cd3de5e227a264f04ab7a93f26232",
+  "manifest_sha256": "ad90b433aee51da22990f241e2d30ff68b2f5df7efa28450bedc2bddb0f93402",
+  "provider_active_disposition": "Preserved: NativeInputHost.Active selects physical NativePlayerInput devices vs legacy mask adapters; it is not a focus state. Foreground loss keeps provider selected and zeroes keys.",
+  "game_candidates": 1,
+  "three_failure_threshold_reached": false,
+  "artifacts": {
+    "after.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "after.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after.stdout": {
+      "bytes": 297,
+      "sha256": "b7adbd043594ebc8505dfd92c6ad7a96da200ecd4cb9e3b730ba6962586d6cee"
+    },
+    "before-pins.json": {
+      "bytes": 310,
+      "sha256": "11b03d51dbf1c32c71804445ff3a547aa12b6327ccfaef76ba1a7e4644367ac5"
+    },
+    "before.exitcode": {
+      "bytes": 3,
+      "sha256": "7c468f5e59f2871b946e051445493bbcace531d597edbbcc9935e7d02d025114"
+    },
+    "before.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "before.stdout": {
+      "bytes": 317,
+      "sha256": "a0d3cf77cbf9dc819805bc327ae6015faadc1defbf75d15169a428a3bb49a2f9"
+    },
+    "original-keyboard.txt": {
+      "bytes": 2364,
+      "sha256": "f6842e86e5bf42fe9890d3293d94e8577f32ffa9c577d64d07ce08fd56c66abb"
+    }
+  },
+  "retained_artifact_files": 8,
+  "retained_artifact_bytes": 3294,
+  "limits": [
+    "Private original43b850 executes with controlled DirectInput COM callbacks in private globals. Original instructions, including the failed-state memset, are unchanged; original initialization acquisition is supported by static43b84a evidence.",
+    "Test compiles actual src/native_input.cpp with compile-time replacements only for DirectInput8Create and GetForegroundWindow. NativeInput constructor/poll/destructor and COM dispatch run; no real keyboard or desktop-focus reads/actions occur.",
+    "Six paired snapshots compare all256 key bytes and GetDeviceState/Acquire order. Native foreground guard is checked separately, not compared to an original full application focus/activation flow.",
+    "No real keyboard event, controller acquisition/hotplug, natural UI session, full original input initialization, pixels or all-device-combination acceptance is claimed. Controller polling is unchanged.",
+    "Production default compiler/floating point settings retained. Script/resource content is unchanged from manifest ad90b433."
+  ],
+  "commands": [
+    "cmd /c tools\\build_native_keyboard_poll_test.cmd",
+    "build\\native\\keyboard-poll-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ]
+}
