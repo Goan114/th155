@@ -1,0 +1,43 @@
+{
+  "scope": "Audit selective skill queue owner-hurt input and original resource-cost timing.",
+  "passed": true,
+  "game_fix_candidates": 0,
+  "controller_trials": [
+    {
+      "path": "artifacts/koishi-skill-hit-control",
+      "accepted": false,
+      "reason": "ForwardB laser produces heavy damage2 and later clears both queues; does not isolate slot2-only clearing. Native coarse passed report is preserved; no retail acceptance claimed."
+    },
+    {
+      "path": "artifacts/koishi-skill-light-hit-control",
+      "accepted": true,
+      "reason": "NeutralB produces motion200/light damage1. Skill slot2 clears while front slot0 remains armed; the complete retail array/motion/team pairing passes."
+    }
+  ],
+  "verifier_audit": {
+    "first_skill_qualifier_passed": false,
+    "reason": "Assumed the200MP cost coincided with queue registration; original SP_F_Init spends MP at821 before AutoSkillSet registers the queue at829.",
+    "fix": "Bind original AddMP(-200,120) source order and measured cost between front entry and skill registration. No original capture or game code changed.",
+    "legacy_front": "3/3",
+    "legacy_reinput": "2/2"
+  },
+  "references": {
+    "artifacts\\koishi-skill-hit-control\\report.json": "f2e227aa252577688e208d0b7c9c91ab5687e6fbba5727fa651ae8d0cebb6dbd",
+    "artifacts\\koishi-skill-light-hit-control\\report.json": "b579660901a7f8e0a411000ca844747c7bbfe7b8ebac73640df4bdc524876fed",
+    "artifacts\\koishi-skill-hit-original\\qualifier-before-mana-timing-audit.json": "5dbcfde58e577ad8b6ca0d65fb00bcc0111c656a72b77ea4cae134073437f7f7",
+    "artifacts\\koishi-skill-hit-original\\qualifier-legacy-front.json": "051230699f402d5969ab4cf3d3b4d1a312455667aa7a7a56823b5764029a42de",
+    "artifacts\\koishi-skill-hit-original\\qualifier-legacy-reinput.json": "adb302f26df65161ce7b410524aee558734fae5a0650d5a24222e3b122538fa7",
+    "evidence\\native_koishi_skill_hurt_queue_20261211.json": "3ab0f24ce2b1c3cfacacc5bdb9edb0f64eabf222f2705f5ec48ea3a81898f5dd"
+  },
+  "inventory": {
+    "files": 105,
+    "bytes": 22863537,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  },
+  "limits": [
+    "Controller/verifier revisions are not failed game repair candidates; no three-failed-repair threshold was reached.",
+    "Heavy-damage control is not a complete original heavy-damage test.",
+    "Only selected queue values and actual light-damage branch; emitted rose objects and full destruction/reference counting remain separate."
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "scope": "Qualify type150 slot2 queue clearing after actual light owner damage while preserving front slot0.",
+  "passed": true,
+  "completed": 1,
+  "total": 1,
+  "percentage": 100.0,
+  "checks": {
+    "complete_original_pair": true,
+    "correct_characters": true,
+    "exact_array_input": true,
+    "six_complete_triplets": true,
+    "actual_live_and_recording": true,
+    "frozen_observations": true,
+    "no_game_state_writes": true,
+    "same_resources": true,
+    "live_critical_pairs": true,
+    "unaffected_queue_slots": true,
+    "no_skill_reinput": true,
+    "light_live_damage": true,
+    "critical_damage_bridge": true
+  },
+  "items": [
+    {
+      "id": "skill_queue_cleared_on_light_owner_damage",
+      "passed": true
+    }
+  ],
+  "front_entry": 761,
+  "mana_cost_count": 821,
+  "skill_entry": 829,
+  "owner_hit": 970,
+  "skill_clear": 973,
+  "front_count_at_skill_clear": 218,
+  "front_expiry": 1198,
+  "recovery_count": 1021,
+  "observed_after_recovery": 181,
+  "paired_array_words": 21636,
+  "live_pairs": 2975,
+  "mismatches": [],
+  "sources": {
+    "data/actor/koishi.nut": {
+      "sha256": "3721e97af5265c2459b66c30b6c5aa75b41f7d7aef112a96656acacd7e6a1a66",
+      "prepared": [
+        "actor-definition-158.bin"
+      ]
+    },
+    "data/actor/koishi_base.nut": {
+      "sha256": "525398e4ff29b9aaefcbf50569ba0229d4ef05e6917ef6e01dddc547b1bde7c4",
+      "prepared": [
+        "actor-definition-159.bin"
+      ]
+    }
+  },
+  "references": {
+    "artifacts\\koishi-skill-hit-original\\qualification.json": "0f44f247215d81d35995af81d49ed3611f3b9c8ef6e09464cfdbc834c98eff19",
+    "artifacts\\koishi-skill-hit-original\\full-values.json": "69d718b16214d0485b9be3a0056336a60e908e79a4c92a0c32d1e6ebda6b1d92",
+    "artifacts\\koishi-skill-light-hit-control\\report.json": "b579660901a7f8e0a411000ca844747c7bbfe7b8ebac73640df4bdc524876fed",
+    "artifacts\\koishi-skill-light-hit-control\\policy-steps.json": "ff5ba66a701415be79f6331a8acaecfcb332aaabab4f5949b1f30a0faf7d1f0e",
+    "artifacts\\koishi-skill-light-hit-control\\events.json": "57812adc19d10c7eb3e4eb456513803d501c654c4206a6c4efac5bb6ee43ef93",
+    "artifacts\\koishi-skill-hit-recording\\report.json": "c153f618c340ad9e28a1314b45a391342c62bfeaedc5f04ac35d3f36ec997c33",
+    "artifacts\\koishi-skill-hit-recording\\recorded.rep": "bf3b50fecfbacac349670339e08ded2d88f1ea154075d841ed65c1baa5e73da2",
+    "artifacts\\koishi-skill-hit-live-gpu\\report.json": "5e56b293953f0433fc63d4aa2078f0441b7513f87c17baf19f7285c9a4804d7b"
+  },
+  "verifier_sha256": "016444d7c1aa63aeb5713c97c264030fd028c5478dc604f2f0f4682195dddc84",
+  "game_fix_candidates": 0,
+  "inventory": {
+    "files": 103,
+    "bytes": 22856853,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  },
+  "pixels": false,
+  "whole_character_complete": false,
+  "limits": [
+    "Selected ground type150 skill under light damage only; other protected skill types, heavy damage, air and partner cases remain separate.",
+    "Native feedback reports IsDamage1; retail motion/life, typed team values and all selected array words are directly paired. No retail VM getter is invoked.",
+    "Rose projectile references, contents and release/destructor timing are not covered by the selected queue arrays.",
+    "Opaque closure array entries prove only presence. Function identity, nested table contents and complete object lifecycle are not compared."
+  ]
+}

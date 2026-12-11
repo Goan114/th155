@@ -1248,3 +1248,32 @@ autoAttackTimes[0]直接设为180，原版实际数组与原生一致。因此�
 python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-koishi-reinput --case koishi-reinput --combat-frames 1600 --frames 4400
 python tools/qualify_native_koishi_queue.py --reinput --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/koishi-reinput-control --recording artifacts/koishi-reinput-recording --live-gpu artifacts/koishi-reinput-live-gpu --native artifacts/koishi-reinput-native --original artifacts/koishi-reinput-original --output artifacts/NEW-koishi-reinput-check.json
 ```
+
+## 恋：轻受击仅清除所选技能队列
+
+`native_koishi_skill_hurt_queue_20261211.json`所选分支1/1通过，无游戏实现修改。
+物理前+A于761设定slot0／type6，物理下+C的SP_F_Init于821消耗200 MP，829
+在slot2设定type150、计数300、预延时0、取消等级60。消耗与实际队列登记相隔
+8更新，不能在同一更新要求二者同时发生。
+
+魔理沙普通B射击造成970首次生命9999→9624、动作200，原生反馈IsDamage为1；
+973清除slot2的计数、预延时、类型、取消等级、autoAttackTimes并将autoAttack[2]
+置null。此时slot0仍为type6、取消等级30、剩余计数218，回调引用仍非null，
+排除通用的全队列清空路径。原版的演员姿态／生命、带类型队伍值和六数组原始字
+直接配对；未在原版调用IsDamage getter。清除时combo_stun为20，生命仍大于0。
+
+1021主人恢复，之后观察181更新，技能所选字段持续清零。普通slot0继续计时到
+1198自然超时，autoAttackTimes[0]才从0变1；slot1始终保持初始值。真实双轨1202
+更新录像正常菜单播放，4808条演员、45676个队伍值、全声明标量及21636个数组值
+完全一致。冻结保存／GPU事件及正式GPU逐更新状态一致，原版自然返回完成渐入。
+
+`native_koishi_skill_hurt_queue_inspection_20261211.json`保留审计：首次激光重受击
+原生将两组队列都清空，不能算选择性清除；普通B才隔离本分支。第一版验收器错误
+要求消耗和登记同帧，已依据原版源码顺序及实际队伍值修正，原失败报告保留，未
+重跑原版或改游戏来通过。旧前方向3/3、重新输入2/2均复用捕获回归通过。
+不包含其他受保护技能类型、空中、换人，以及玫瑰子对象内容、释放和析构时机。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-koishi-skill-hit --case koishi-skill-hit --combat-frames 1800 --frames 4400
+python tools/qualify_native_koishi_queue.py --skill-hit --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/koishi-skill-light-hit-control --recording artifacts/koishi-skill-hit-recording --live-gpu artifacts/koishi-skill-hit-live-gpu --native artifacts/koishi-skill-hit-native --original artifacts/koishi-skill-hit-original --output artifacts/NEW-koishi-skill-hit-check.json
+```
