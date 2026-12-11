@@ -1,0 +1,160 @@
+{
+  "scope": "Per-axis DirectInput range initialization by object ID without discarding a device on axis property rejection",
+  "passed": true,
+  "stage_completed": 2,
+  "stage_total": 3,
+  "stage_percentage": 66.66666666666667,
+  "last_stage_item": "System integration and necessary regressions still pending; axis setup sub-fix complete",
+  "base_commit": "ccf1244",
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_entries": {
+    "axis_callback": "0x43c320",
+    "axis_enumeration": "0x43c0a6"
+  },
+  "before": {
+    "exitcode": 3,
+    "stderr": "axis initialization differs mode0 original_requests3 native_requests1 retained_pads0",
+    "pins": {
+      "src/native_input.cpp": "16d4ccacab91145450b6401a715096d8aaee1d0850ccdfc881738fbb6074e1d3",
+      "tests/native_pad_axis_init.cpp": "767dbf9bcde6e332982d4cb771dc75d7d0220ce09abd23fb9e151a6de200713c",
+      "build/native/pad-axis-test.exe": "d537d984ee9768d466e17024c158c1e05483db764df5c482a81a9f6396af2608"
+    }
+  },
+  "after": {
+    "passed": true,
+    "paired_cases": 3,
+    "full_DIPROPRANGE_requests_equal": true,
+    "device_retained_after_axis_failure": true,
+    "button_only_device_retained": true,
+    "no_real_input_or_focus_access": true,
+    "original_instruction_patches": false,
+    "game_startup": false
+  },
+  "cases": [
+    "Three axis object IDs succeed",
+    "Second axis property fails: enumeration stops and device remains",
+    "No axes: device remains with no property requests"
+  ],
+  "pad_regression": {
+    "passed": true,
+    "paired_steps": 72,
+    "equal_64_byte_states": 72,
+    "equal_poll_acquire_read_sequences": 72,
+    "axis_mismatches": 0,
+    "POV_mismatches": 0,
+    "button_byte_mismatches": 0,
+    "native_data_format_bytes": 80,
+    "original_calibration_successes": 60,
+    "no_real_device_or_focus_access": true,
+    "original_instruction_patches": false,
+    "XInput_IAT_provider_replaced": true,
+    "game_startup": false
+  },
+  "XInput_regression": {
+    "passed": true,
+    "mapped_single_slot_steps": 8,
+    "mapped_two_slot_steps": 1,
+    "full_64_byte_states_equal": true,
+    "XInput_query_order_equal": true,
+    "disconnect_and_reconnect": true,
+    "native_new_slot_zero_then_sampled": true,
+    "normal_DI_reads_for_XInput": 0,
+    "normal_DI_polls_for_XInput": 0,
+    "PnP_identifier_cases": 3,
+    "WMI_provider_replaced": true,
+    "original_instruction_patches": false,
+    "XInput_IAT_provider_replaced": true,
+    "no_real_input_or_focus_access": true,
+    "game_startup": false
+  },
+  "production": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.375,
+    "executables": {
+      "th155-input.exe": "d4aed04cfe6e451daa592e1bb20fb9ca439e501f6ca0da81f622f4e10b48320f",
+      "th155-native.exe": "1c337ce9b252b28f9d722ce778a2db0a14149cd9dfafe45581044a45b384bac5"
+    }
+  },
+  "source_sha256": {
+    "src/native_input.cpp": "67f86090e4923995b3fb85570b1c7675ece76360cc20efa96071ea84e89d0599",
+    "tests/native_pad_axis_init.cpp": "767dbf9bcde6e332982d4cb771dc75d7d0220ce09abd23fb9e151a6de200713c",
+    "tests/native_pad_poll.cpp": "c26bce88d3f81ae6cc79901bd92b2acbd61520374f7af2b8130cb05b78f8a260",
+    "tests/native_xinput_poll.cpp": "7ff4a31de1faea5ae5a743ddb6581ef7a68df271fd69fe19c1fd31b600a513b1",
+    "tools/build_native_pad_axis_test.cmd": "8d89a58b73877bf219776899e70f241680bb8068bc6f63fb6ab5ba2d83230601"
+  },
+  "component_binary_sha256": "882f5a0059a17c17f70a3465b9f41094f69a5fde528caca5e131c73716613351",
+  "artifacts": {
+    "after.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "after.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after.stdout": {
+      "bytes": 245,
+      "sha256": "fc4ab9be297f16f0be9be80a13646f9619d69578dd7fa04eff878e75ec5bd7ae"
+    },
+    "before-pins.json": {
+      "bytes": 305,
+      "sha256": "271ec2471199f94ba86a7388c90fef48d2eb67948992f006b49d4ccebfd41367"
+    },
+    "before.exitcode": {
+      "bytes": 3,
+      "sha256": "24ba1e99dc06b19351323aae0d7370243d586475a634b7f6ff7927fbc72cfaed"
+    },
+    "before.stderr": {
+      "bytes": 86,
+      "sha256": "29d50904fea6c74f6ea0ac71bdcc320d48c8e2f0f333ce574b8a8522410b9b4a"
+    },
+    "before.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-axis-range.txt": {
+      "bytes": 2858,
+      "sha256": "5486cb0a4a1d81f9a717737ad8712796b157c05798c7334c5bc7433341ee9fa1"
+    },
+    "pad-regression.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "pad-regression.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "pad-regression.stdout": {
+      "bytes": 364,
+      "sha256": "fb5c0c6e784d914423fe89e67184f3f098ec8563d8a1c2bda0db2b575b659c10"
+    },
+    "xinput-regression.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "xinput-regression.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "xinput-regression.stdout": {
+      "bytes": 457,
+      "sha256": "c2b7f29304e0ca8950a910367b165f2f8fe1258e3239c57f6952435d879363ff"
+    }
+  },
+  "retained_artifact_files": 14,
+  "retained_artifact_bytes": 4327,
+  "game_candidates": 1,
+  "verifier_audit": "Fixed fixture comparison: DIPROP_RANGE is a GUID-reference sentinel in the SDK, not an integer-valued macro; comparison uses its sentinel address4. No game retest candidate failed.",
+  "limits": [
+    "Original axis callback executes unchanged with controlled COM property recorder. Actual NativeInput enum callback/constructor uses a synthetic DirectInput factory and foreground provider. No real device/input/focus accesses.",
+    "Full24-byte DIPROPRANGE requests compared. Original outer device enumeration keeping devices after EnumObjects failure is supported by static call-site evidence, not full original enumeration execution.",
+    "Normal pad/XInput component regressions pass. Real drivers, all object/property combinations and natural menu/game integration are not covered here."
+  ],
+  "commands": [
+    "cmd /c tools\\build_native_pad_axis_test.cmd",
+    "build\\native\\pad-axis-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ]
+}

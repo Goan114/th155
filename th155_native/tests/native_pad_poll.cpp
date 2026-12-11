@@ -26,6 +26,7 @@ static HRESULT WINAPI caps(Device*,LPDIDEVCAPS out){out->dwButtons=12;return S_O
 static HRESULT WINAPI data(Device* p,LPCDIDATAFORMAT format){p->data_size=format->dwDataSize;return S_OK;}
 static HRESULT WINAPI cooperate(Device*,HWND,DWORD){return S_OK;}
 static HRESULT WINAPI property(Device*,REFGUID,LPCDIPROPHEADER){return S_OK;}
+static HRESULT WINAPI objects(Device*,LPDIENUMDEVICEOBJECTSCALLBACKW callback,LPVOID context,DWORD){DIDEVICEOBJECTINSTANCEW object={};object.dwType=DIDFT_ABSAXIS;callback(&object,context);return S_OK;}
 static HRESULT WINAPI create(Api*,REFGUID id,LPDIRECTINPUTDEVICE8W* out,LPUNKNOWN){
     *out=reinterpret_cast<LPDIRECTINPUTDEVICE8W>(IsEqualGUID(id,GUID_SysKeyboard)?&keyboard:&native);return S_OK;
 }
@@ -50,7 +51,7 @@ namespace th155 {static bool fixture_product(const GUID&){return false;}}
 static_assert(_MSC_FULL_VER==190024210 && sizeof(void*)==4,"Original compiler required");
 int main(int argc,char** argv){
     if(argc!=2 || !map_retail(argv[1]))return 2;
-    void* table[32]={};table[2]=release;table[3]=caps;table[6]=property;table[7]=acquire;
+    void* table[32]={};table[2]=release;table[3]=caps;table[4]=objects;table[6]=property;table[7]=acquire;
     table[8]=unacquire;table[9]=read;table[11]=data;table[13]=cooperate;table[25]=poll;
     void* api_table[11]={};api_table[2]=release;api_table[3]=create;api_table[4]=enumerate;api.table=api_table;
     Device original;original.table=keyboard.table=native.table=table;keyboard.keyboard=true;

@@ -453,3 +453,17 @@ build\native\xinput-poll-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 cmd /c tools\build_native_xinput_classification_test.cmd
 build\native\xinput-classification-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 ```
+2026-12-11 手柄阶段仍2/3（66.7%）；最后接入项中的逐轴初始化差异已修，见
+`evidence/native_pad_axis_initialization_20261211.json`。原版EnumObjects按DIDFT_AXIS
+枚举，43c320用DIPH_BYID和对象dwType设置-1000..1000。属性失败仅结束轴枚举，
+43c0a6外层不因其返回丢弃设备。原生此前用DIPH_DEVICE一次设置且失败就移除。
+三项受控组件对照现通过：三轴成功、第二轴失败停止枚举且保留设备、纯按钮设备。
+原版回调完整24字节DIPROPRANGE与实际NativeInput枚举回调请求一致；原版外层
+保留设备的依据是调用点静态证据，没有执行原版完整设备枚举。无原版指令修改。
+普通手柄72/72及XInput状态/顺序回归、VS2015 U3 x86生产重建通过。夹具未读取
+真实设备/输入/焦点，不推及全部驱动属性；正常菜单和对战接入仍待验收。
+
+```powershell
+cmd /c tools\build_native_pad_axis_test.cmd
+build\native\pad-axis-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+```

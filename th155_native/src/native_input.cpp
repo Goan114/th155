@@ -10,15 +10,20 @@ struct NativeInput::Impl {
     struct Pad {IDirectInputDevice8W* device=nullptr;LONG center[6]={};unsigned samples=0,buttons=0;int xinput=-1;};
     std::vector<Pad> pads;NativeRawInput state;
     DWORD packets[4]={~0u,~0u,~0u,~0u};
+    static BOOL CALLBACK axis_range(const DIDEVICEOBJECTINSTANCEW* info,void* context){
+        DIPROPRANGE range={};range.diph.dwSize=sizeof range;range.diph.dwHeaderSize=sizeof range.diph;
+        range.diph.dwHow=DIPH_BYID;range.diph.dwObj=info->dwType;range.lMin=-1000;range.lMax=1000;
+        return SUCCEEDED(static_cast<IDirectInputDevice8W*>(context)->SetProperty(DIPROP_RANGE,&range.diph));
+    }
     static BOOL CALLBACK enumerate(const DIDEVICEINSTANCEW* info,void* context) {
         auto& self=*static_cast<Impl*>(context);IDirectInputDevice8W* device=nullptr;
         if(FAILED(self.api->CreateDevice(info->guidInstance,&device,nullptr)))return DIENUM_CONTINUE;
         DIDEVCAPS caps={};caps.dwSize=sizeof caps;device->GetCapabilities(&caps);
+        // Retail43c0a6/43c320 sets each enumerated axis by object ID. Ending
+        // that enumeration on a rejected property does not discard the device.
+        device->EnumObjects(axis_range,device,DIDFT_AXIS);
         if(FAILED(device->SetDataFormat(&c_dfDIJoystick)) ||
            FAILED(device->SetCooperativeLevel(self.window,DISCL_FOREGROUND|DISCL_NONEXCLUSIVE))){device->Release();return DIENUM_CONTINUE;}
-        DIPROPRANGE range={};range.diph.dwSize=sizeof range;range.diph.dwHeaderSize=sizeof range.diph;range.diph.dwHow=DIPH_DEVICE;
-        range.lMin=-1000;range.lMax=1000;
-        if(FAILED(device->SetProperty(DIPROP_RANGE,&range.diph))){device->Release();return DIENUM_CONTINUE;}
         Pad pad;pad.device=device;pad.buttons=caps.dwButtons>32?32:caps.dwButtons;
         if(native_is_xinput_product(info->guidProduct)){
             int first=0;for(const auto& old:self.pads)if(first<=old.xinput)first=old.xinput+1;
