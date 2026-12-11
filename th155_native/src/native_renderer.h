@@ -27,6 +27,7 @@ public:
                         const float* world,const float* projection,const float* color);
     void reset();
     void capture(const char* path);
+    void capture_png(const char* path);
     void capture_layer(const char* layer,const char* path);
     void present();
     void set_window_mode(bool fullscreen,bool vsync);

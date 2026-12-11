@@ -1,0 +1,104 @@
+{
+  "scope": "Restore original global Print Screen screenshot behavior in the current native window runtime.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Read original EXE contract and observe actual held Print Screen with occupied screenshot numbers",
+    "Implement native frame PNG path, compile on original toolchain, verify key/files/frame and gameplay regression"
+  ],
+  "problem": "Native window runtime had no VK_SNAPSHOT action or PNG screenshot writer; native startup also omitted the original ss output directory.",
+  "original_contract": {
+    "entry": "0x40e223..0x40e2f9",
+    "key": "GetAsyncKeyState(VK_SNAPSHOT=0x2c) high bit",
+    "hold_counter": "0x8daca0 increments while held; only1 captures; key-up resets0",
+    "path": "ss/%05d.png",
+    "first_index": 1,
+    "last_index": 99999,
+    "selection": "first GetFileAttributesA INVALID slot",
+    "captured_names_with_1_and_3_occupied": [
+      "00002.png",
+      "00004.png"
+    ],
+    "format": "1280x720 RGB PNG"
+  },
+  "implementation": {
+    "normal_window_key": "Global GetAsyncKeyState after Present",
+    "physical_trace_key": "DIK_SYSRQ0xb7 through the same edge/path/capture code",
+    "no_repeat_while_held": true,
+    "preserve_existing_snapshots": true,
+    "force_actual_draw_for_sampled_diagnostic_snapshot": true,
+    "raw_debug_capture_unchanged": true,
+    "PNG_encoder": "RGB PNG with zlib, existing static zlib dependency; no image runtime or external encoder",
+    "standalone_render_packet_creates_ss": false
+  },
+  "checks": {
+    "original_two_key_presses": true,
+    "original_seed_files_preserved": true,
+    "native_key_hold_and_gap": true,
+    "native_seed_files_preserved": true,
+    "same_RGB_PNG_geometry": true,
+    "same_native_frame_pixels": true,
+    "path_component": true,
+    "original_message_bytes": true,
+    "gameplay_regression": true
+  },
+  "error_messages_cp932": {
+    "title": "83478389815b",
+    "no_directory_message": "89e6919c95db91b690e683668342838c834e8367838a82aa91b68ddd82b582dc82b982f18142",
+    "full_message": "95db91b682c582ab82e98358834e838a815b8393835683878362836782cd393939393982dc82c582c582b78142"
+  },
+  "same_native_frame_RGB_exact": true,
+  "original_pixels_compared": false,
+  "component_full_search_attribute_calls": 100000,
+  "component_real_placeholders": 2,
+  "regression_updates": 1652,
+  "regression_actor_team_queue_unchanged": true,
+  "proofs": {
+    "artifacts\\snapshot-native-qualified\\report.json": "0392527c798438a19040646382be8109fc20bbf3f85687b0c992465a31c51e33",
+    "artifacts\\snapshot-native-qualified\\final.rgba": "b8d3149b8d38198e40398069d803c1e4b9cfa4d6d8030be8c4420775645eeecc",
+    "artifacts\\snapshot-original\\plan.json": "704b428caaa7ad04f9d7e01edb3efc44b85b639feb86789b512a047ed3fb40b2",
+    "artifacts\\snapshot-original\\reference\\report.json": "06f640b31a6de675ac2de86e823f85ad45d308175a6286b2384c5c5e852e63c6",
+    "artifacts\\snapshot-path-final\\oracle.stdout": "b8afb513a9fbc94c2bfa3fc230a1109e49e981c4fb1b60b59aba2e4d38f8cb47",
+    "artifacts\\snapshot-regression-koishi\\report.json": "b70c58ccc7f5d34aac4b329785d370198d5c5b4ecdbb1c4a1af36bd2f785e2b6",
+    "F:\\CODE\\th155\\th155_native\\artifacts\\snapshot-native-qualified\\build-report.json": "3181329c6d408ed8be926d576a6584ca928a39d4ea8ee7efb8c520c4a7c8657f",
+    "F:\\CODE\\th155\\th155_native\\artifacts\\snapshot-native-qualified\\retail-snapshot-contract.asm": "ce1cf1307c14510eea83740e4c051f304ce81acb6e61a1600b07dc3ac9f77b39",
+    "F:\\CODE\\th155\\th155_native\\artifacts\\snapshot-original\\worker-restoration.json": "83a3aa117c420f7a8b0ff9314ddcbb1d86f71ef2d98e2ec22c34df01776f4510"
+  },
+  "source_hashes": {
+    "src/native_screenshot.h": "25b90170901ddb3ccdef3b7eb62427e31696c67058f456565d313593c35aed00",
+    "src/native_renderer.cpp": "aba2dfaee0120de8f248f6cff121f5135578749a1e507e60eb2136f960d98a66",
+    "src/native_renderer.h": "6f33c7f95efa9194986f74be80b792a6299094dc7b44e5ec429b1a692f7d3326",
+    "src/native_window.cpp": "91edaa89425b84d51eef7fad962ed2d0f8b524cc24d76f948590f9d331d8020a",
+    "tests/native_screenshot.cpp": "6b8843c7b331af64b511c64241d04fe3e94bb80e9933bfcaadcf5c8ea0140b3f",
+    "tools/build_native_screenshot_test.cmd": "429846d9f3f071fe2ea15d0e5ff94d70e9b0d5dfcd775b5f6700b52aa4144473",
+    "tools/check_native_screenshot.py": "e5e04abeda79b67abe72e3a5fcb807fc59c407c12ca43115fdca2422a035b93d",
+    "tools/observe_retail_screenshot.py": "f654f001b668cf824a22e90aa21805439c2e9bcb48609a959088fe7db69bdcad",
+    "tools/qualify_native_screenshot.py": "cdea76d0e655585cb7f5d85476898ff1a408b62549e3cab4fa894ab1bb58ca32"
+  },
+  "executables": {
+    "th155-input.exe": "fa303f4bbaa0d40759a44532d9c3694529cb851e3da12bc93b120abadf382c73",
+    "th155-native.exe": "5e97affb2a2da9aa9832b16efceb341f9b1581a5ab47ec1a59426ba7f0c98cf4"
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "toolchain": "VS2015 Update3 190024210 x86; /fp:strict, existing EPA fast exception unchanged",
+  "original_game_modified": false,
+  "original_VM_calls": 0,
+  "original_process_writes": 0,
+  "injection": false,
+  "successful_game_fix_candidates": 1,
+  "failed_game_fix_candidates": 0,
+  "limits": [
+    "Original/current PNG size and color model are matched; same-native-frame pixel identity does not claim original scene pixel alignment.",
+    "Real Print key is exercised in isolated original Wine; current native test injects raw keyboard frames through its production loop.",
+    "Missing/full directory selectors are component-tested and message bytes matched; native modal error UI and original bootstrap failure dialog remain unverified."
+  ],
+  "artifact_inventory": {
+    "files": 77,
+    "logical_bytes": 23330809,
+    "full_resource_copies": 0,
+    "bounded_image_files": 8,
+    "bounded_raw_RGBA_frames": 3
+  }
+}

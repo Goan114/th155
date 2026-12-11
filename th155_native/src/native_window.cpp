@@ -13,6 +13,7 @@
 #include "native_renderer.h"
 #include "native_input.h"
 #include "native_text_input.h"
+#include "native_screenshot.h"
 
 namespace {
 struct BattleSession {~BattleSession(){stop_battle();}};
@@ -103,6 +104,8 @@ int run(int argc,char** argv) {
     }
     if(offscreen && !input.file && !physical.file && !frameLimit)frameLimit=1;
     if(_chdir(argv[1]))throw std::runtime_error("Cannot select native asset directory");
+    if(renderPacket.empty() && !th155::NativeScreenshot::prepare_directory())throw std::runtime_error("Cannot create ss directory");
+    th155::NativeScreenshot screenshots;
     SetProcessDPIAware();HWND window=nullptr;
     if(!offscreen) {
         WNDCLASSW wc={};wc.lpfnWndProc=window_proc;wc.hInstance=GetModuleHandleW(nullptr);
@@ -220,8 +223,15 @@ int run(int argc,char** argv) {
         // Diagnostic sampling changes draw frequency only;every physical input
         // still runs the normal production update and audio/event path.
         const bool dense=renderStart && updates+1>=renderStart && updates+1<=renderEnd;
-        if(renderEvery!=1 && !dense && (updates+1)%renderEvery && updates+1!=frameLimit && updates+1!=physicalHeader[2]){++updates;continue;}
+        bool snapshot=physical.file && screenshots.press((physicalState.keys[0xb7]&128)!=0);
+        if(renderEvery!=1 && !dense && !snapshot && (updates+1)%renderEvery && updates+1!=frameLimit && updates+1!=physicalHeader[2]){++updates;continue;}
         renderer.update(packet);th155::NativeActorFrame actors;read_battle_actor_draws(&actors);renderer.set_actor_frame(std::move(actors));renderer.draw();renderer.present();
+        if(!physical.file && window)snapshot=screenshots.press((GetAsyncKeyState(VK_SNAPSHOT)&0x8000)!=0);
+        if(snapshot){
+            std::string name;const auto result=th155::NativeScreenshot::next_path(name);
+            if(result==th155::SnapshotPath::ready)renderer.capture_png(name.c_str());
+            else MessageBoxA(nullptr,result==th155::SnapshotPath::no_directory?th155::NativeScreenshot::no_directory_message():th155::NativeScreenshot::full_message(),th155::NativeScreenshot::title(),MB_ICONERROR);
+        }
         account();
         if(renderer.missing_visuals()){++missing;if(!firstMissing)firstMissing=tick;}++updates;++rendered;
 #ifdef TH155_INPUT_VIEWER

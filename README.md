@@ -84,6 +84,8 @@ python -X utf8 th155_native/tools/prepare_resources.py "D:/Games/th155-1.21b" --
 
 指定 FFmpeg、检查已有目录及修复生成中断等命令见[资源生成说明](th155_native/docs/resource-generation.md)。**不要把 `prepare_native_battle.py` 的基础导出结果当成完整运行资源**；它保留为底层开发工具。
 
+窗口运行时可按 **Print Screen** 保存当前画面为 PNG，按住只保存一次，松开后可再次截图。文件写入当前运行资源目录的 `ss/`，默认是 `th155_native/runtime/assets/ss/`，从 `00001.png` 起使用首个空编号，不覆盖已有截图。
+
 ## 验证与录像
 
 在构建完成、资源已接入且尚未保存个人录像的运行目录执行：

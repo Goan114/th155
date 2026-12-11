@@ -1969,3 +1969,38 @@ python tools/check_native_production_replay.py --assets build/prepared-resources
 # 原版只读挂载、派生输入哈希及冻结观察器：artifacts/koishi-partner-original/。
 python tools/qualify_native_koishi_partner_queue.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-partner-native --gpu artifacts/koishi-partner-gpu --control artifacts/koishi-partner-unobserved --original artifacts/koishi-partner-original --replay artifacts/koishi-partner-input/derived.rep --output artifacts/NEW-koishi-partner-pair.json
 ```
+
+
+## 原版Print Screen截图热键接入
+
+`native_screenshot_20261211.json` 两步2/2。旧窗口主循环没有VK_SNAPSHOT或PNG
+导出操作，boot适配层也未建立原版ss输出目录。原版EXE40e223..40e2f9在Present
+之后读取GetAsyncKeyState(0x2c)高位，按下计数1时才截图、松开归零；每次从
+ss/00001.png查找至99999，选第一个未占编号。原版隔离运行真实按住Print键两次，
+占用1/3后仅生成2/4，长按期间不连发，旧占位文件逐字保留，格式1280x720 RGB PNG。
+
+当前窗口入口采用相同全局按键和边沿、目录/编号规则；编码直接使用已有zlib
+生成RGB PNG，不依赖Python或外部程序。源帧取实际渲染frame，原RGBA诊断导出
+接口不变。物理输入测试以DIK_SYSRQ0xb7走相同边沿/命名/导出路径；稀疏绘制时
+截图更新强制绘制，避免导出上一个采样帧。纯render-packet工具不创建ss目录。
+
+21更新长按及松开重按在当前生产GPU程序中仅生成2/4，保留1/3内容，最后PNG与
+同一当前原生帧的RGB全部相同。原版/重建版只比较格式、尺寸和操作，不声称两边
+场景像素相同。组件覆盖无目录/非目录、最后99999编号和全满；全满只模拟100000
+次属性读取，不创建十万文件。原版错误标题和两条提示的CP932字节也逐字核对。
+原生模态错误UI和原版启动目录创建失败弹窗仍未验收，不能把组件当全UI验收。
+
+以190024210/x86完整重建165单元，保持/fp:strict及既有EPA例外。当前1652更新
+恋恋换人录像GPU回归的四演员、队伍、队列与旧原版配对基准逐字一致，无缺失绘制。
+新EXE哈希来自本次构建，历史报告仍保留旧哈希。本轮原版只读，两个私有ss测试
+目录只移除本次已归档且哈希确认的四个输出，无整套资源副本或逐帧捕获。
+
+```powershell
+cmd /c tools\build_delivery.cmd --jobs 4
+cmd /c tools\build_native_screenshot_test.cmd
+# 组件需要一个新的自有空目录，写两个占位小文件。
+build/native/screenshot-test.exe artifacts/NEW-snapshot-component
+python tools/check_native_screenshot.py --assets build/prepared-resources --driver bin/th155-native.exe --output artifacts/NEW-snapshot
+# 原版Print键实际运行及冻结只读工具：artifacts/snapshot-original/plan.json、run.sh。
+python tools/qualify_native_screenshot.py --game D:/Touhou-project/Game/th155-1.21b --native artifacts/snapshot-native-qualified --original artifacts/snapshot-original --component artifacts/snapshot-path-final --regression artifacts/snapshot-regression-koishi --output artifacts/NEW-snapshot-qualification.json
+```

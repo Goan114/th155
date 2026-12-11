@@ -12,6 +12,7 @@
 #include <cstdlib>
 #include <cmath>
 #include <stdexcept>
+#include <zlib.h>
 #include "render_sprite_vs.h"
 #include "render_stage_vs.h"
 #include "render_sprite_ps.h"
@@ -1577,6 +1578,33 @@ struct NativeRenderer::Impl {
         }
         context->Unmap(staging.p,0);if(std::fclose(out))ok=false;if(!ok)throw std::runtime_error("Native capture write failed");
     }
+    void capture_png(const char* path) {
+        D3D11_TEXTURE2D_DESC desc;frame.texture->GetDesc(&desc);desc.BindFlags=0;desc.Usage=D3D11_USAGE_STAGING;desc.CPUAccessFlags=D3D11_CPU_ACCESS_READ;
+        Com<ID3D11Texture2D> staging;check(device->CreateTexture2D(&desc,nullptr,&staging.p),"Create snapshot readback");
+        const unsigned stride=1+desc.Width*3;std::vector<unsigned char> pixels(size_t(stride)*desc.Height);
+        context->CopyResource(staging.p,frame.texture.p);D3D11_MAPPED_SUBRESOURCE data;
+        check(context->Map(staging.p,0,D3D11_MAP_READ,0,&data),"Read native snapshot");
+        const bool bgra=desc.Format==DXGI_FORMAT_B8G8R8A8_UNORM;
+        for(unsigned y=0;y<desc.Height;++y){
+            auto target=pixels.data()+size_t(y)*stride;target[0]=0;
+            const auto source=static_cast<const unsigned char*>(data.pData)+size_t(y)*data.RowPitch;
+            for(unsigned x=0;x<desc.Width;++x){target[1+x*3]=source[x*4+(bgra?2:0)];target[2+x*3]=source[x*4+1];target[3+x*3]=source[x*4+(bgra?0:2)];}
+        }
+        context->Unmap(staging.p,0);
+        uLongf length=compressBound(uLong(pixels.size()));std::vector<unsigned char> packed(length);
+        if(compress2(packed.data(),&length,pixels.data(),uLong(pixels.size()),Z_DEFAULT_COMPRESSION)!=Z_OK)throw std::runtime_error("Faild to create snapshot.");
+        FILE* file=std::fopen(path,"wb");if(!file)throw std::runtime_error("Faild to create snapshot.");
+        bool ok=true;
+        auto word=[&](unsigned v){const unsigned char bytes[]={static_cast<unsigned char>(v>>24),static_cast<unsigned char>(v>>16),static_cast<unsigned char>(v>>8),static_cast<unsigned char>(v)};ok&=std::fwrite(bytes,1,4,file)==4;};
+        auto chunk=[&](const char* type,const unsigned char* bytes,unsigned size){
+            word(size);ok&=std::fwrite(type,1,4,file)==4;if(size)ok&=std::fwrite(bytes,1,size,file)==size;
+            uLong crc=crc32(0,reinterpret_cast<const Bytef*>(type),4);if(size)crc=crc32(crc,bytes,size);word(unsigned(crc));
+        };
+        const unsigned char signature[]={137,80,78,71,13,10,26,10};ok&=std::fwrite(signature,1,8,file)==8;
+        const unsigned char header[]={static_cast<unsigned char>(desc.Width>>24),static_cast<unsigned char>(desc.Width>>16),static_cast<unsigned char>(desc.Width>>8),static_cast<unsigned char>(desc.Width),static_cast<unsigned char>(desc.Height>>24),static_cast<unsigned char>(desc.Height>>16),static_cast<unsigned char>(desc.Height>>8),static_cast<unsigned char>(desc.Height),8,2,0,0,0};
+        chunk("IHDR",header,sizeof header);chunk("IDAT",packed.data(),unsigned(length));chunk("IEND",nullptr,0);
+        if(std::fclose(file))ok=false;if(!ok)throw std::runtime_error("Faild to create snapshot.");
+    }
     void capture_layer(const char* layer,const char* path) {
         if(!std::strcmp(layer,"constants")) {
             FILE* file=std::fopen(path,"wb");if(!file)throw std::runtime_error("Cannot write native draw constants");
@@ -1605,6 +1633,7 @@ void NativeRenderer::set_actor_frame(NativeActorFrame frame){if(bool(frame.conne
 unsigned NativeRenderer::draw_actor(NativeActorImages& images,const ActorPatternTake& take,unsigned key,const float* world,const float* projection,const float* color){return impl->draw_actor(images,take,key,world,projection,color);}
 void NativeRenderer::reset(){impl->reset();}
 void NativeRenderer::capture(const char* path){impl->capture_target(impl->frame,path);}
+void NativeRenderer::capture_png(const char* path){impl->capture_png(path);}
 void NativeRenderer::capture_layer(const char* layer,const char* path){impl->capture_layer(layer,path);}
 void NativeRenderer::present(){if(impl->swap.p){impl->context->CopyResource(impl->backbuffer.p,impl->frame.texture.p);check(impl->swap->Present(impl->vsync?1:0,0),"Present native frame");}}
 void NativeRenderer::set_window_mode(bool fullscreen,bool vsync) {
