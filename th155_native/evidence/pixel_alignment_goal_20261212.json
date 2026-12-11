@@ -9,7 +9,7 @@
   "stages": {
     "shrine_scene": {
       "total": 4,
-      "passed": 3,
+      "passed": 4,
       "criteria": [
         "background",
         "combat_HUD",
@@ -21,10 +21,11 @@
         "both_spell_cards_draw_route",
         "matching_bloom_shader_pair"
       ],
-      "latest_report": "artifacts/idle-hud-pipeline-fix01/report.json",
-      "pixel_acceptance": false,
-      "scope": "This one neutral same-count sample on the matched Wine/Mesa backend.",
-      "software_report": "artifacts/idle-lazy-textures02-mesa/report.json"
+      "latest_report": "artifacts/idle-fps-paired01-mesa/report.json",
+      "pixel_acceptance": true,
+      "scope": "One normal cold-flow neutral sample, matched backend, initial script clocks and measured FPS input paired. No state restoration.",
+      "software_report": "artifacts/idle-lazy-textures02-mesa/report.json",
+      "evidence": "evidence/native_shrine_idle_pixel_exact_20261212.json"
     },
     "round_1": {
       "total": 3,
@@ -413,5 +414,6 @@
     "Separate component, natural flow, state pairing, same Present, RGB, RGBA and backend limitations.",
     "Finite checklist progress only; stop after all three stages."
   ],
-  "stop_after_all_stages": true
+  "stop_after_all_stages": true,
+  "active_stage": "round_1"
 }

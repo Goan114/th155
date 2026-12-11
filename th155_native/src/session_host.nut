@@ -1,6 +1,9 @@
 // One session owns the loop,menu,input and fades across replaceable worlds.
 return function(world,createWorld) {
     local left=0,right=0,fps=60,systemMask=0;
+    // The normal window already supplies its measured display rate. The
+    // retained offline HUD helper's private initial60 is not that source.
+    ::GetFPS <- function(){return fps;};
     local settings=dofile("/native-session.nut"),parent=null,newWorld=false;
     local cold=world.scene==null;
     ::input_all <- {

@@ -17,9 +17,12 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for n in ['reference','replay','output']:p.add_argument('--'+n,type=lambda v:Path(v).resolve(),required=True)
- p.add_argument('--wine',action='store_true');p.add_argument('--warp',action='store_true');p.add_argument('--large-address-diagnostic',action='store_true');p.add_argument('--layers',action='store_true');p.add_argument('--settle',type=int,default=0);a=p.parse_args();out=a.output;assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
+ p.add_argument('--wine',action='store_true');p.add_argument('--warp',action='store_true');p.add_argument('--monitor-only',action='store_true');p.add_argument('--pair-fps-source',action='store_true');p.add_argument('--large-address-diagnostic',action='store_true');p.add_argument('--layers',action='store_true');p.add_argument('--settle',type=int,default=0);a=p.parse_args();out=a.output;assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
  meta=json.loads((a.reference/'metadata.json').read_text('utf8'));assert meta['capture_complete']and meta['battle_counts'][1]==meta['battle_counts'][0]+1 and sha(a.replay)==meta['replay_sha256']
  expected=dict((k,int(v,16))for k,v in(line.split()for line in(a.reference/'draw/state-after.txt').read_text().splitlines()));target=expected['battle/count']
+ fps_input=-1
+ if a.pair_fps_source:
+  assert meta['fps_source']['before']==meta['fps_source']['after']==expected['engine/FPS'];fps_input=expected['engine/FPS'];assert 0<=fps_input<=99
  keys=next(k for k in data_only(decode(ROOT/'profiles/default/system.dat'))[b'input'][b'key']if all(0<=k[n]<256 for n in [b'b0',b'down']))
  rows=[bytes(256)]*150
  def press(key,n):
@@ -29,19 +32,23 @@ def main():
  press(keys[b'b0'],150);press(keys[b'b0'],1800)
  def physical(path,tape):path.write_bytes(b'TH155INP'+struct.pack('<II',len(tape),0)+b''.join(tape))
  observer=('\nlocal idleNext=AdvanceLocalBattle,idleStep=0,idleSeen=false;local idleFields='+expression(meta['fields'])+';\n').encode('ascii')+br'''
-::AdvanceLocalBattle=function(l,r,f){Now+=16;++idleStep;local packet=idleNext(l,r,f);
+::AdvanceLocalBattle=function(l,r,f){if(IDLE_FPS_INPUT>=0)f=IDLE_FPS_INPUT;Now+=16;++idleStep;local packet=idleNext(l,r,f);
  if(!idleSeen && "count"in battle && "team"in battle && battle.team.len()==2 && battle.count==IDLE_TARGET){
   idleSeen=true;print(format("IDLE_CAPTURE_STEP %d\n",idleStep));
-  foreach(row in idleFields){local value=getroottable();foreach(key in row.path){
-   if(key=="take")key="keyTake";else if(key=="key")key="keyFrame";
-   if(key=="frame_raw")value=value.frame*100;else value=value[key];
-  }print(format("IDLE_FIELD %s %.17g\n",row.label,typeof value=="bool"?(value?1:0):value));}
+  if("gauge"in battle && "fps"in battle.gauge){local q=battle.gauge.fps;
+   foreach(name in ["kind","value","width","height","digits","filter","x","y","priority","renderSlot","renderSlotOrder","visible"])
+    print("IDLE_FPS "+name+" "+q[name]+"\n");}
+  foreach(row in idleFields){local value;
+   if(row.path[0]=="@fps")value=GetFPS();else{value=getroottable();foreach(key in row.path){
+    if(key=="take")key="keyTake";else if(key=="key")key="keyFrame";
+    if(key=="frame_raw")value=value.frame*100;else value=value[key];
+   }}print(format("IDLE_FIELD %s %.17g\n",row.label,typeof value=="bool"?(value?1:0):value));}
   if(IDLE_MONITOR)return packet;
  }
  return IDLE_MONITOR?"null":packet;
 };
 '''
- observer=observer.replace(b'IDLE_TARGET',str(target).encode())
+ observer=observer.replace(b'IDLE_TARGET',str(target).encode()).replace(b'IDLE_FPS_INPUT',str(fps_input).encode())
  base=b'::Now<-1000;NativeWindowHost.TimeMS<-function(){return Now;};NativeWindowHost.SleepMS<-function(ms){Now+=ms;};\n'+(ROOT/'build/prepared-resources/battle_host.nut').read_bytes()
  work=ROOT/'sandbox/replay-worker';bank=work/'assets';names=PRIVATE|{'replay/phase1.rep'};saved={n:(bank/n).read_bytes()if(bank/n).exists()else None for n in names}
  lease=Lease(work,ROOT/'build/prepared-resources')
@@ -56,6 +63,7 @@ def main():
    tag=expected.get(f['label']+'/@type',f['tag']);value=float(values[f['label']]);actual=struct.unpack('<I',struct.pack('<f',value))[0]if tag==0x05000004 else int(value)&0xffffffff
    if actual!=expected[f['label']]:diff.append(dict(field=f['label'],original_word=expected[f['label']],native_word=actual,native_value=value))
   (out/'state-comparison.json').write_text(json.dumps(dict(compared=len(values),differences=diff,physical_steps=step,actor_fractional_phase_available=False),indent=2)+'\n')
+  if a.monitor_only:print('State-only observation; no pixel acceptance.\n'+text[text.find('IDLE_CAPTURE_STEP'):]);return 0
   entry=base+b'\n::IDLE_MONITOR<-false;\n'+observer;(out/'entry-render.nut').write_bytes(entry);(bank/'battle_host.nut').write_bytes(entry)
   command=[str(ROOT/'bin/th155-native.exe'),str(bank),'--offscreen','--physical-inputs',str(tape),'--frames',str(step),'--capture',str(out/'frame.rgba')]
   if a.large_address_diagnostic:
@@ -86,6 +94,7 @@ def main():
  Image.fromarray(np.concatenate([original[:,:,:3],native[:,:,:3]],axis=1)).resize((1280,360)).save(out/'comparison.png')
  report=dict(scope=__doc__,passed=not diff and not delta.any()and graphics['last_missing_visual_channels']==0,regions=regions,state_fields=len(values),state_differences=diff,graphics=graphics,backend='Wine/Mesa reference backend'if a.wine else'Windows D3D11',original_framebuffer_sha256=sha(a.reference/'draw/framebuffer.bin'),native_rgba_sha256=sha(out/'frame.rgba'),renderer_sha256=sha(ROOT/'bin/th155-native.exe'),driver_sha256=sha(ROOT/'bin/th155-input.exe'),manifest_sha256=sha(ROOT/'build/prepared-resources/manifest.json'),replay_sha256=sha(a.replay),physical_tape_sha256=sha(tape),physical_steps=step,private_files_restored=restored,no_mid_battle_state_or_particle_restoration=True,initial_native_clock_controlled=True,original_full_flow_unmodified=True,all_pixels_including_FPS_and_alpha_compared=True,actor_fractional_animation_phase_compared=False,whole_game_acceptance=False)
  report['frozen_additional_presents']=a.settle;report['natural_final_present']=a.settle==0
+ report['FPS_source_input_controlled']=a.pair_fps_source;report['FPS_source_input_value']=fps_input if a.pair_fps_source else None;report['displayed_number_object_or_packet_replaced']=False
  if a.warp:report['backend']='Windows D3D11 WARP'
  report['large_address_diagnostic_only']=a.large_address_diagnostic;report['actual_rendered_executable_sha256']=sha(Path(command[0]));report['production_executable_unchanged']=True
  (out/'report.json').write_text(json.dumps(report,indent=2)+'\n','utf8');print(json.dumps(report));return 0 if report['passed']else 1

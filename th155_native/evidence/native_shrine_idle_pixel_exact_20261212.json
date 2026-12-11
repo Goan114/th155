@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-12",
+  "scope": "One full neutral shrine battle Present at count1200->1201. Cold normal title/browser replay flow, paired initial script clock and measured FPS input, no battle restoration.",
+  "passed": true,
+  "report": {
+    "scope": "Cold replay to one original battle count, then compare every RGBA pixel.\n\nNo battle-state or captured-particle restoration. Explicit initial preferences,\nowned neutral replay, physical key tape and native startup clock are fixtures.\n",
+    "passed": true,
+    "regions": {
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "HUD_top": {
+        "pixels": 230400,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "HUD_bottom": {
+        "pixels": 140800,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "FPS_corner": {
+        "pixels": 640,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background_center_visible": {
+        "pixels": 73800,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "left_actor_area": {
+        "pixels": 107500,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "right_actor_area": {
+        "pixels": 107500,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    },
+    "state_fields": 62,
+    "state_differences": [],
+    "graphics": {
+      "audio": {
+        "players": 491,
+        "pcm_bytes": 51839948,
+        "requests": 15,
+        "starts": 15,
+        "seeks": 15,
+        "volume_updates": 1063,
+        "device_active": false
+      },
+      "window_mode_requests": 1,
+      "fullscreen_requested": 0,
+      "vsync": 1,
+      "fullscreen_observed": -1,
+      "display_mode_applied": false,
+      "battle_ended": false,
+      "updates": 1941,
+      "rendered_frames": 1941,
+      "menu_frames": 1941,
+      "logic_tick": 0,
+      "frames_with_missing_visuals": 0,
+      "last_missing_visual_channels": 0,
+      "first_missing_tick": 0,
+      "last_effect_draw_calls": 0,
+      "last_effect_vertices": 0,
+      "last_point_quads": 0,
+      "last_point_triangles": 0,
+      "last_trail_layers": 0,
+      "last_ring_meshes": 0,
+      "last_spark_vertices": 0,
+      "last_circle_meshes": 0,
+      "last_font_draw_calls": 0,
+      "last_font_vertices": 0,
+      "last_ui_sprite_draw_calls": 50,
+      "composite_layers": 0,
+      "stage_mesh_draw_calls": 57,
+      "dynamic_stage_material_draw_calls": 0,
+      "animated_stage_mesh_draw_calls": 0,
+      "dynamic_sprite_draw_calls": 0,
+      "effect_totals": {
+        "draw_calls": 8250,
+        "vertices": 44190,
+        "point_quads": 5464,
+        "point_triangles": 0,
+        "pat_multiply_draws": 0,
+        "pat_mask_draws": 0,
+        "trail_layers": 0,
+        "ring_meshes": 21,
+        "spark_vertices": 0,
+        "circle_meshes": 0,
+        "spiral_meshes": 0
+      }
+    },
+    "backend": "Wine/Mesa reference backend",
+    "original_framebuffer_sha256": "deb1da81b7b9d242b2bdfc1af8b2d613346fc840a9d6d641230cf567e3123e96",
+    "native_rgba_sha256": "50bda1fefce0f8bc77f0305b03a383a679b27962ccaa2878bf5cd3b0c3410407",
+    "renderer_sha256": "d93a56ef1778cb0da607d382e941d0c05f14e3fd491b423c822ddc78bcbc0315",
+    "driver_sha256": "c41df948e223c89e71df82d0db5484ab546c7a94dc1c2f86ad97ff9c9a508bd9",
+    "manifest_sha256": "9192be108a02c136c11853bf9449fcf9edc9f2a3f47a45be26f815443f878a3c",
+    "replay_sha256": "e26e4b9fff8199aa34c8b76b6efff6ae8974271ccaff5dd3164344fc7f18517f",
+    "physical_tape_sha256": "7566216a99f4318aec9328a78b2ff47dd6390894c85a979b8cba4eda89b1015a",
+    "physical_steps": 1941,
+    "private_files_restored": true,
+    "no_mid_battle_state_or_particle_restoration": true,
+    "initial_native_clock_controlled": true,
+    "original_full_flow_unmodified": true,
+    "all_pixels_including_FPS_and_alpha_compared": true,
+    "actor_fractional_animation_phase_compared": false,
+    "whole_game_acceptance": false,
+    "frozen_additional_presents": 0,
+    "natural_final_present": true,
+    "FPS_source_input_controlled": true,
+    "FPS_source_input_value": 33,
+    "displayed_number_object_or_packet_replaced": false,
+    "large_address_diagnostic_only": false,
+    "actual_rendered_executable_sha256": "d93a56ef1778cb0da607d382e941d0c05f14e3fd491b423c822ddc78bcbc0315",
+    "production_executable_unchanged": true
+  },
+  "original_fps_source": {
+    "address": 9284856,
+    "getter": 4254240,
+    "getter_code": "a1f8ac8d00c3",
+    "before": 33,
+    "after": 33,
+    "VM_called": false
+  },
+  "build": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.953999999997905,
+    "executables": {
+      "th155-input.exe": "c41df948e223c89e71df82d0db5484ab546c7a94dc1c2f86ad97ff9c9a508bd9",
+      "th155-native.exe": "d93a56ef1778cb0da607d382e941d0c05f14e3fd491b423c822ddc78bcbc0315"
+    }
+  },
+  "source_session_sha256": "8282bba624be19e7074253527b61fc97e742ee50342061bd68e7148fd2b83a6d",
+  "Original_fields_before_and_after_same_Present": true,
+  "RGB_and_RGBA_all_pixels_compared": true,
+  "FPS_or_any_other_region_masked": false,
+  "displayed_number_object_or_packet_replaced": false,
+  "independent_wall_clock_or_all_GPU_platforms_accepted": false,
+  "whole_game_accepted": false
+}

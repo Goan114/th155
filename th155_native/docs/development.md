@@ -2463,3 +2463,20 @@ python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts/NE
 整帧仅284个差异像素，全部位于右上FPS角，full passed=false仍保留；其余921316
 像素RGBA零差。当前神社四项3/4，整张不排除区域的验收仍未完成。FPS已经提交
 绘制，观测到其数值固定60；下一步配对原版实际FPS来源，不能把数值差当作字形丢失。
+
+
+## 2026-12-12：神社完整RGBA画面通过，转入ROUND 1
+
+证据`evidence/native_shrine_idle_pixel_exact_20261212.json`。原版GetFPS代码40ea20
+为`mov eax,[8dacf8];ret`，参考端只读捕获该实际源值，目标Present前后均33。
+正常会话的GetFPS此前仍读离线HUD局部默认60，现返回会话已经收到的实测fps参数。
+对照把观测的33作为原生既有AdvanceLocalBattle第三参数输入；没有给数字对象赋值、
+替换包或遮盖FPS。正式EXE冷启动、标题、录像浏览与1941更新/绘制完整执行，
+62个数值字段零差异，1280x720整帧921600像素RGB和RGBA均零差，没有排除区域。
+限定相同Wine/Mesa后端和明确配对的初始脚本时钟/FPS输入，不宣称独立实时时钟、
+全部显卡平台或全游戏验收。神社本样本四项4/4，Goal继续ROUND 1，再33个其他背景。
+
+```powershell
+python -X utf8 tools/check_retail_idle_battle_pixels.py --replay artifacts/idle-pixels-fixture03/idle.rep --output artifacts/NEW-fps-reference
+python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts/NEW-fps-reference/reference/idle --replay artifacts/idle-pixels-fixture03/idle.rep --output artifacts/NEW-fps-native --wine --pair-fps-source --layers
+```

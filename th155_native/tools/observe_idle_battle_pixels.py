@@ -48,6 +48,8 @@ def main():
   for name in names:
    node=members.get(name.encode())
    if node and node[0]in [INTEGER,BOOL,0x05000004]:word(prefix+'/'+name,node[2]+4,node[0],path+[name],node[2])
+ assert g.read(0x40ea20,6)==bytes.fromhex('a1f8ac8d00c3'),'Original GetFPS getter differs'
+ word('engine/FPS',0x8dacf8,INTEGER,['@fps'])
  numeric(battle,'battle',['battle'],['count','time','state','round','winner'])
  ptr,n=g.pair(battle[b'team'][1]+0x18);assert n==2
  for i in range(2):
@@ -69,6 +71,8 @@ def main():
  assert states['before']['battle/count']==target and states['after']['battle/count']==target+1,states
  assert states['after']['battle/state']==8,states['after']
  assert all(states['after']['actor/%d/motion'%i]==0 for i in [0,1]),'Both fighters must actually idle'
+ assert states['before']['engine/FPS']==states['after']['engine/FPS'],'Choose a Present with stable FPS input'
+ meta['fps_source']=dict(address=0x8dacf8,getter=0x40ea20,getter_code='a1f8ac8d00c3',before=states['before']['engine/FPS'],after=states['after']['engine/FPS'],VM_called=False)
  meta['framebuffer_sha256']=hashlib.sha256((draw/'framebuffer.bin').read_bytes()).hexdigest();meta['capture_complete']=True;meta['battle_counts']=[target,target+1]
  (out/'metadata.json').write_text(json.dumps(meta,indent=2)+'\n');print(json.dumps(dict(capture_complete=True,fields=len(addresses),discovery_count=count)))
 if __name__=='__main__':main()
