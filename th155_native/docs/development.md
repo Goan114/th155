@@ -1865,3 +1865,15 @@ python tools/check_native_production_replay.py --assets build/prepared-resources
 # 原版只读挂载与冻结观察器保存在artifacts/kasen-return-delayed-original/。
 python tools/qualify_native_kasen_return_hit.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/kasen-return-hit-delayed-native --gpu artifacts/kasen-return-hit-delayed-gpu --control artifacts/kasen-return-hit-delayed-control --original artifacts/kasen-return-delayed-original/reference --replay artifacts/kasen-return-hit-delayed-input/derived.rep --output artifacts/NEW-kasen-return-pair.json
 ```
+
+
+## 本地接口限制：先核对实际调用参数
+
+`native_local_guard_arguments_20261211.json` 两项静态审查2/2：491份唯一准备脚本
+中，StopBGM唯一直接FadeBackground调用明确传float1.0；两个EnumFile直接调用
+的第二参数明确为null。当前两个限制没有被这些调用触发，不为猜测的参数重写
+游戏实现。此清单不排除动态拼接名称或别名，也不等于这些调用全部经过运行验收。
+
+```powershell
+python tools/audit_native_local_guards.py --assets build/prepared-resources --output artifacts/NEW-local-guard-arguments.json
+```

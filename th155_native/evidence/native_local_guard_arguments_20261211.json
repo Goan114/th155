@@ -1,0 +1,63 @@
+{
+  "scope": "Inspect literal call arguments for two guarded local APIs; no runtime claim.",
+  "passed": true,
+  "compiled_scripts_unique": 491,
+  "calls": [
+    {
+      "file": "audio-sound.bin",
+      "sha256": "4cbc934f9f7cc8ba68f41d3679c6e65a15c3b6b35ab72066af2b5fd26d28b937",
+      "function": 16,
+      "name": "StopBGM",
+      "method": "FadeBackground",
+      "pc": 10,
+      "call_pc": 13,
+      "argument_register": 5,
+      "argument": 1.0,
+      "guard_accepts": true
+    },
+    {
+      "file": "browser-replay_select.bin",
+      "sha256": "23267b1f26035542b6897868e40947e7c221e6fb16d2526ad5f1e2b3285adf68",
+      "function": 1,
+      "name": "Initialize",
+      "method": "EnumFile",
+      "pc": 26,
+      "call_pc": 29,
+      "argument_register": 5,
+      "argument": null,
+      "guard_accepts": true
+    },
+    {
+      "file": "ce73305a.bin",
+      "sha256": "40a480e9a16e81232ca6d43ef719993c05e70cc9598d2a1a20ed93a78129370d",
+      "function": 10,
+      "name": "EnumFile",
+      "method": "EnumFile",
+      "pc": 6,
+      "call_pc": 13,
+      "argument_register": 7,
+      "argument": null,
+      "guard_accepts": true
+    }
+  ],
+  "checks": {
+    "FadeBackground": true,
+    "EnumFile": true
+  },
+  "completed": 2,
+  "total": 2,
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "verifier_sha256": "95765946d231198b5fd7f9016e0645e966fb326339417194752b2ea9c67f0b09",
+  "production_code_changed": false,
+  "limits": [
+    "Only prepared serialized scripts and direct literal method calls. Aliases and dynamically built names are not excluded.",
+    "A call-site inventory does not prove runtime coverage or that the same-named method belongs to the guarded adapter."
+  ],
+  "proofs": {
+    "artifacts\\local-guard-arguments-current.json": "26234b4ad905b897e357aeb4c5cdc6a07a643aa465948d591269e090e3b9bf5a"
+  },
+  "host_sources": {
+    "src/audio_host.nut": "f5d3592f2586a100a3e050f43720b4518140430a4b9167155ff54919ce6204a2",
+    "src/replay_host.nut": "d91c903ee28a7d0d6574a1931820d7d708ca87cce12f206de81f6b20852fac62"
+  }
+}
