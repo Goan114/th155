@@ -358,3 +358,19 @@ Vorbis解码、线程时序或可听混音一致。loops诊断现统计已解码
 cmd /c tools\build_native_music_cursor_test.cmd
 build\native\music-cursor-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 ```
+2026-12-11 音频缓冲描述差异现2/2（100%），见
+`evidence/native_sound_buffer_description_20261211.json`。原版43d970是SE与BGM
+共用的创建函数，固定flags=0x18088；原生两处原为0x18080，现补齐
+DSBCAPS_LOCSOFTWARE。原版也含GLOBALFOCUS，本轮没有修改焦点行为。
+私有原版映像的创建描述与实际原生BGM加载的完整DSBUFFERDESC及PCM格式一致。
+记录器在创建入口返回E_FAIL以避免分配/QueryInterface；该结果不是失败路由
+等价或实际原版声卡分配验收。SE同一flags表达式已修，真实静音两路缓冲加载
+通过；未替换/注入NativeAudio的工厂。BGM真实静音循环、暂停/恢复及后台渐隐
+回归通过，VS2015 U3 190024210 x86生产重建通过。只用一次游戏候选修改。
+这不证明当前系统听感曾有差异或混音已一致；打开失败/替换契约仍待确认，未据
+本轮结果改动。不新增资源bank、录像或截图。
+
+```powershell
+cmd /c tools\build_native_sound_description_test.cmd
+build\native\sound-description-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+```

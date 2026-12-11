@@ -23,7 +23,8 @@ struct NativeAudio::Impl {
         if(window) {
             ensure_device();
             WAVEFORMATEX fmt={WAVE_FORMAT_PCM,WORD(e.clip->channels),e.clip->rate,e.clip->rate*e.clip->channels*e.clip->bits/8,WORD(e.clip->channels*e.clip->bits/8),WORD(e.clip->bits),0};
-            DSBUFFERDESC desc={};desc.dwSize=sizeof desc;desc.dwFlags=DSBCAPS_CTRLVOLUME|DSBCAPS_GLOBALFOCUS|DSBCAPS_GETCURRENTPOSITION2;
+            // Retail43d9b3 uses0x18088 for both SE and streaming buffers.
+            DSBUFFERDESC desc={};desc.dwSize=sizeof desc;desc.dwFlags=DSBCAPS_LOCSOFTWARE|DSBCAPS_CTRLVOLUME|DSBCAPS_GLOBALFOCUS|DSBCAPS_GETCURRENTPOSITION2;
             desc.dwBufferBytes=DWORD(e.clip->pcm.size());desc.lpwfxFormat=&fmt;
             check(device->CreateSoundBuffer(&desc,&b->sound,nullptr),"Create native SE buffer");
             void *first,*second;DWORD firstBytes,secondBytes;

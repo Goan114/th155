@@ -1,0 +1,174 @@
+{
+  "scope": "Native SE/BGM force software DirectSound secondary buffers with original 0x18088 flags",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Confirm shared original buffer descriptor and reproduce native flag difference",
+    "Repair SE/BGM flag, compare actual BGM descriptor, build production and run muted device regressions"
+  ],
+  "base_commit": "943f906",
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_entries": {
+    "buffer_helper": "0x43d970",
+    "flags_assignment": "0x43d9b3",
+    "BGM_caller": "0x56d07b",
+    "SE_caller": "0x56d146"
+  },
+  "flags": {
+    "original_hex": "0x18088",
+    "old_native_hex": "0x18080",
+    "added": "DSBCAPS_LOCSOFTWARE (0x8)",
+    "retained": [
+      "DSBCAPS_CTRLVOLUME",
+      "DSBCAPS_GLOBALFOCUS",
+      "DSBCAPS_GETCURRENTPOSITION2"
+    ]
+  },
+  "negative_control": {
+    "exitcode": 5,
+    "stderr": "description differs original_flags=0x18088 native_flags=0x18080",
+    "pins": {
+      "src/native_music.cpp": "11120e2581fc8459b142332ffbaa082508e1014bd6886b40fdfd127f21a3c4c9",
+      "src/native_audio.cpp": "3c1c45116f55b530e203ee488b0a75bd7d403e9e728dc2fbe3599b2f9fdd7225",
+      "tests/native_sound_buffer_description.cpp": "249e2ca094d95bcab452f4ab0e13a77577e814dee4839fc47f6d5b053edf5d87",
+      "build/native/sound-description-test.exe": "1969ce55920f7c51cf94ac3ce31df7ff3b7dc7a2d9fa891725a12d2a0dce57aa"
+    }
+  },
+  "component": {
+    "passed": true,
+    "original_flags": 98440,
+    "native_flags": 98440,
+    "buffer_bytes": 131072,
+    "format_equal": true,
+    "complete_description_equal": true,
+    "native_BGM_load_executed": true,
+    "creation_deliberately_rejected": true,
+    "original_instruction_patches": false,
+    "audio_device_used": false,
+    "game_startup": false
+  },
+  "SE_device": {
+    "device_active": true,
+    "players": 2,
+    "pcm_bytes": 1024,
+    "starts": 2,
+    "muted_device_probe": true,
+    "audible_output_compared": false
+  },
+  "BGM_device": {
+    "passed": true,
+    "device_muted": true,
+    "loop_pcm_frames_checked": 4000,
+    "one_shot_eof_zero_padded": true,
+    "offscreen_released_fade_clip": true,
+    "refills_before_pause": 3,
+    "refills_while_paused": 3,
+    "refills_after_resume": 5,
+    "observed_loops": 36,
+    "released_background_fade_completed": true,
+    "retail_mix_pcm_equal": false
+  },
+  "production": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.45300000000134,
+    "executables": {
+      "th155-input.exe": "a974d9cc5dabb9bf5e6432bba958b970b81efdcbaef1c79e09e03cf9afa31678",
+      "th155-native.exe": "97f2f64b6f90d1c54d00a2af1f9a812a5cf0e19d127602b49a304924db02f668"
+    }
+  },
+  "source_sha256": {
+    "src/native_audio.cpp": "c637b223603c7e33a2d09ef56766dd68556726744a1455cb7228f7b785ab9576",
+    "src/native_music.cpp": "f3b52b24371ed6a574b03b5167ec543f979cbcfca6435a643d85211f9e1155e2",
+    "tests/native_sound_buffer_description.cpp": "249e2ca094d95bcab452f4ab0e13a77577e814dee4839fc47f6d5b053edf5d87",
+    "tools/build_native_sound_description_test.cmd": "af05a1b61d06e57a9a9828fc83c5273a54ebc23ae1c74f3fa58f1a10ee7693aa"
+  },
+  "binary_sha256": {
+    "build/native/sound-description-test.exe": "e78f55ccecbbf767f8ea29a42af03a2b71458f2fbb2b2707c2cfd046e86311a0",
+    "build/native/audio-device-test.exe": "9eb34976f0873b23a8f13d1bbbbe04f2588ee69189807f752d45fa12fce2a162",
+    "build/native/music-device-test.exe": "d9e3ef6a1af9eeb1398a8dbe82958e302a5807fd8f7716b3189439315c94a5ac"
+  },
+  "SE_fixture_sha256": "31acc9ca90f24c37f1db32ea0ef5f9bf8cfb78f6a0a3230832273413ecd8e98a",
+  "game_candidates": 1,
+  "three_failure_threshold_reached": false,
+  "artifacts": {
+    "after.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "after.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after.stdout": {
+      "bytes": 291,
+      "sha256": "685dfb5ac53f4d626022939981757bdb6a57009a21ef198f220a5814f0f40c81"
+    },
+    "before-pins.json": {
+      "bytes": 419,
+      "sha256": "f4de771988be993737689cc7a1b2a9300d41688f465fb020ab2c05922f731ca8"
+    },
+    "before.exitcode": {
+      "bytes": 3,
+      "sha256": "7fb2aaeaf3eef66b52db104118c30f62899f5f0df520350a94a8fcb843c0dfdf"
+    },
+    "before.stderr": {
+      "bytes": 65,
+      "sha256": "446c735f69b82d060feac21f368569a3252763b8d9cf7b85847581dbc8d7ad01"
+    },
+    "before.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bgm-device.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "bgm-device.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bgm-device.stdout": {
+      "bytes": 302,
+      "sha256": "803ea85f45af821b45527cdc6ffe43ed0000a49bce4e98c7adbb93a1ed4a004c"
+    },
+    "original-buffer-descriptor.txt": {
+      "bytes": 4457,
+      "sha256": "548a0b61f9e1d7e503fc16e359d10c06d8039ab06394eaf102b7adb229e3be5d"
+    },
+    "se-device.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "se-device.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "se-device.stdout": {
+      "bytes": 122,
+      "sha256": "61ce184e599ce374d0a818aa9f053e20a689442dfee2e7a1b3c7e76eae44f921"
+    }
+  },
+  "retained_artifact_files": 14,
+  "retained_artifact_bytes": 5668,
+  "limits": [
+    "Original helper runs in a private mapped image with a recording DirectSound device pointer in private globals; no original instruction patches or original disk writes.",
+    "The descriptor recorder deliberately returns E_FAIL before QueryInterface or PCM loading. This compares creation descriptors/format, not original failure routing or actual buffer allocation.",
+    "Actual native BGM consumer submits the descriptor; SE uses the same repaired flags expression, checked in source and real muted two-buffer loading. The NativeAudio DirectSound factory was not replaced/instrumented.",
+    "Device tests use synthetic/muted PCM and native playback. This does not prove audible mix equality, original decoder rounding, all device combinations or natural UI acceptance.",
+    "Original has GLOBALFOCUS too; no focus behavior change was made. A flag difference does not establish that current Windows hardware audibly differed.",
+    "Audio Open failure/replacement contracts remain unresolved and were not changed based on this descriptor result."
+  ],
+  "commands": [
+    "cmd /c tools\\build_native_sound_description_test.cmd",
+    "build\\native\\sound-description-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_native_audio_test.cmd",
+    "build\\native\\audio-device-test.exe artifacts\\sound-buffer-failure\\silence16.tfwa artifacts\\sound-buffer-failure\\silence16.tfwa",
+    "cmd /c tools\\build_native_music_test.cmd",
+    "build\\native\\music-device-test.exe",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ]
+}

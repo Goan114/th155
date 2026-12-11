@@ -101,7 +101,8 @@ struct NativeMusic::Impl {
             std::unique_ptr<Stream> s(new Stream);s->clip=e.clip;s->playback=e.playback;
             if(device) {
                 WAVEFORMATEX fmt={WAVE_FORMAT_PCM,WORD(e.clip->channels),e.clip->rate,e.clip->rate*e.clip->channels*2,WORD(e.clip->channels*2),16,0};
-                DSBUFFERDESC desc={};desc.dwSize=sizeof desc;desc.dwFlags=DSBCAPS_CTRLVOLUME|DSBCAPS_GLOBALFOCUS|DSBCAPS_GETCURRENTPOSITION2;
+                // Same original43d970 descriptor as SE: force software mixing.
+                DSBUFFERDESC desc={};desc.dwSize=sizeof desc;desc.dwFlags=DSBCAPS_LOCSOFTWARE|DSBCAPS_CTRLVOLUME|DSBCAPS_GLOBALFOCUS|DSBCAPS_GETCURRENTPOSITION2;
                 desc.dwBufferBytes=ring_bytes;desc.lpwfxFormat=&fmt;check(device->CreateSoundBuffer(&desc,&s->sound,nullptr));
                 void *first,*second;DWORD a,b;
                 check(s->sound->Lock(0,ring_bytes,&first,&a,&second,&b,DSBLOCK_ENTIREBUFFER));
