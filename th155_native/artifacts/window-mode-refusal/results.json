@@ -1,0 +1,32 @@
+{
+  "mode": {
+    "passed": true,
+    "requests": 10,
+    "setter_calls": 6,
+    "rejected_setter_calls": 3,
+    "cache_and_vsync_match": true,
+    "offscreen_request_state": true,
+    "original_entry": "0x40e6e0",
+    "controlled_COM_dependency": true,
+    "instruction_patches": false,
+    "desktop_mode_changed": false,
+    "game_startup": false
+  },
+  "device": {
+    "passed": true,
+    "warp": false,
+    "hidden_window": true,
+    "actual_renderer_swap_chain": true,
+    "rendered_frames": 1,
+    "png_open_failure_continued": true,
+    "game_startup": false
+  },
+  "main_report": {
+    "window_mode_requests": 1,
+    "fullscreen_requested": 0,
+    "fullscreen_observed": -1,
+    "vsync": 0,
+    "display_mode_applied": false,
+    "updates": 1
+  }
+}

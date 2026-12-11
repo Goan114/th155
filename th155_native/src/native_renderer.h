@@ -32,6 +32,7 @@ public:
     void present();
     void set_window_mode(bool fullscreen,bool vsync);
     bool is_fullscreen() const;
+    int observe_fullscreen() const; // -1 unavailable, 0 windowed, 1 fullscreen
     unsigned missing_visuals() const;
     NativeEffectStats effect_stats() const;
     unsigned point_triangle_count() const;

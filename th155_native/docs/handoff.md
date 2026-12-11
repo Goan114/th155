@@ -252,3 +252,30 @@ VS2015 U3 190024210 x86重新构建通过；没有生成截图、整套资源副
 调用者，故未补CreateActor2DTrail；ActorTimeStop虽被TalkActionA2引用，但未找到
 PE原生注册字面量，不能仅按调用名猜测新增绑定。已有输入合并/清理组件覆盖继续复用，
 没有为这些未确认缺口扩展重复录像；它们不被本次截图修复计作完成。
+
+窗口模式请求被拒绝的处理修复现2/2（100%），见
+`native_window_mode_refusal_20261211.json`。原版SetWindowMode的实际入口为40e6e0，
+它缓存请求模式（8dae7c为Windowed），先改缓存再调用SetFullscreenState，并忽略
+HRESULT，随后更新89af01/8dad2d两处vsync值。重复相同请求不会按实际模式重新发起。
+原生此前将HRESULT交给check，失败会在更新缓存/同步值前抛异常，使窗口main退出3。
+现在把相同的请求缓存规则抽入native_window_mode.h并保留原版调用顺序/错误处理。
+原版私有PE和生产helper的10次请求对照通过，共6次setter调用，其中3次返回失败
+（E_FAIL和DXGI_ERROR_NOT_CURRENTLY_AVAILABLE），缓存/同步值/实际模拟状态匹配。
+仅用受控COM依赖，未改原版指令/桌面显示模式；这是组件证据，不是真实驱动拒绝或
+自然Alt+Tab/全屏验收。当前隐藏硬件renderer执行普通窗口态/vsync请求、查询、绘制/
+Present通过。构建仍为VS2015 U3 190024210 x86。没有长录像、图片或整套资源副本。
+
+```powershell
+cmd /c tools\build_delivery.cmd --jobs 4
+cmd /c tools\build_native_window_mode_test.cmd
+build\native\window-mode-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+cmd /c tools\build_native_window_messages_test.cmd
+build\native\window-device-test.exe build\prepared-resources
+```
+
+本修复还纠正诊断字段：fullscreen_observed在窗口销毁前成功查询时为0/1，无窗口或
+查询失败为-1；display_mode_applied现在要求观察有效且与请求模式一致，弃用此前
+仅有HWND即true的含义。is_fullscreen保留布尔接口供光标流程使用。真实生产main的
+单次离屏MENU更新验证请求计数1、fullscreen_requested0、vsync0、observed-1且
+applied=false；复用共享worker Lease，临时入口及原文件恢复证据在同一artifact目录。
+该检查不是自然菜单启动；本轮没有真实驱动拒绝、自然全屏切换或像素验收结论。

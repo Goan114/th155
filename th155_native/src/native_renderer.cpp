@@ -2,6 +2,7 @@
 #include "native_trail_history.h"
 #include "native_dynamic_rectangle.h"
 #include "native_render_order.h"
+#include "native_window_mode.h"
 #include <d3d11.h>
 #include <array>
 #include <vector>
@@ -1643,12 +1644,15 @@ void NativeRenderer::capture_png(const char* path){impl->capture_png(path);}
 void NativeRenderer::capture_layer(const char* layer,const char* path){impl->capture_layer(layer,path);}
 void NativeRenderer::present(){if(impl->swap.p){impl->context->CopyResource(impl->backbuffer.p,impl->frame.texture.p);check(impl->swap->Present(impl->vsync?1:0,0),"Present native frame");}}
 void NativeRenderer::set_window_mode(bool fullscreen,bool vsync) {
-    if(impl->swap.p && fullscreen!=impl->fullscreen)check(impl->swap->SetFullscreenState(fullscreen?TRUE:FALSE,nullptr),"Set native fullscreen mode");
-    impl->fullscreen=fullscreen;impl->vsync=vsync;
+    native_window_mode_apply(impl->swap.p,impl->fullscreen,impl->vsync,fullscreen,vsync);
 }
 bool NativeRenderer::is_fullscreen() const {
-    BOOL state=FALSE;if(impl->swap.p)impl->swap->GetFullscreenState(&state,nullptr);
-    return state==TRUE;
+    return observe_fullscreen()==1;
+}
+int NativeRenderer::observe_fullscreen() const {
+    BOOL state=FALSE;
+    if(!impl->swap.p || FAILED(impl->swap->GetFullscreenState(&state,nullptr)))return -1;
+    return state==TRUE?1:0;
 }
 unsigned NativeRenderer::missing_visuals()const{return impl->missing;}
 NativeEffectStats NativeRenderer::effect_stats()const{return impl->effectStats;}

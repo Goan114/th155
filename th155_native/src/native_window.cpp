@@ -270,15 +270,16 @@ int run(int argc,char** argv) {
         MSG message;while(GetMessageW(&message,nullptr,0,0)>0){TranslateMessage(&message);DispatchMessageW(&message);}
     }
 #endif
+    const int observedFullscreen=window && IsWindow(window)?renderer.observe_fullscreen():-1;
     if(window && IsWindow(window))DestroyWindow(window);
     const auto effects=renderer.effect_stats();const auto fonts=renderer.font_stats();const auto audioStats=audio.stats();
     std::printf("{\"audio\":{\"players\":%u,\"pcm_bytes\":%u,\"requests\":%u,\"starts\":%u,\"seeks\":%u,\"volume_updates\":%u,\"device_active\":%s},"
-        "\"window_mode_requests\":%u,\"fullscreen_requested\":%d,\"vsync\":%d,\"display_mode_applied\":%s,\"battle_ended\":%s,\"updates\":%u,\"rendered_frames\":%u,\"menu_frames\":%u,\"logic_tick\":%d,\"frames_with_missing_visuals\":%u,\"last_missing_visual_channels\":%u,"
+        "\"window_mode_requests\":%u,\"fullscreen_requested\":%d,\"vsync\":%d,\"fullscreen_observed\":%d,\"display_mode_applied\":%s,\"battle_ended\":%s,\"updates\":%u,\"rendered_frames\":%u,\"menu_frames\":%u,\"logic_tick\":%d,\"frames_with_missing_visuals\":%u,\"last_missing_visual_channels\":%u,"
         "\"first_missing_tick\":%d,\"last_effect_draw_calls\":%u,\"last_effect_vertices\":%u,\"last_point_quads\":%u,\"last_point_triangles\":%u,"
         "\"last_trail_layers\":%u,\"last_ring_meshes\":%u,\"last_spark_vertices\":%u,\"last_circle_meshes\":%u,\"last_font_draw_calls\":%u,\"last_font_vertices\":%u,\"last_ui_sprite_draw_calls\":%u,\"composite_layers\":%u,"
         "\"stage_mesh_draw_calls\":%u,\"dynamic_stage_material_draw_calls\":%u,\"animated_stage_mesh_draw_calls\":%u,\"dynamic_sprite_draw_calls\":%u,\"effect_totals\":{\"draw_calls\":%u,\"vertices\":%u,\"point_quads\":%u,\"point_triangles\":%u,\"pat_multiply_draws\":%u,\"pat_mask_draws\":%u,\"trail_layers\":%u,\"ring_meshes\":%u,\"spark_vertices\":%u,\"circle_meshes\":%u,\"spiral_meshes\":%u}}\n",
         audioStats.players,audioStats.pcm_bytes,audioStats.requests,audioStats.starts,audioStats.seeks,audioStats.volume_updates,audioStats.device?"true":"false",
-        modeChanges,modeFullscreen,modeVsync,window?"true":"false",read_battle_ended()?"true":"false",updates,rendered,menuFrames,tick,missing,renderer.missing_visuals(),firstMissing,effects.draw_calls,effects.vertices,
+        modeChanges,modeFullscreen,modeVsync,observedFullscreen,observedFullscreen>=0 && observedFullscreen==modeFullscreen?"true":"false",read_battle_ended()?"true":"false",updates,rendered,menuFrames,tick,missing,renderer.missing_visuals(),firstMissing,effects.draw_calls,effects.vertices,
         effects.point_quads,renderer.point_triangle_count(),effects.trail_layers,effects.ring_meshes,effects.spark_vertices,effects.circle_meshes,fonts.draw_calls,fonts.vertices,fonts.sprite_draw_calls,compositeLayers,stageMeshes,dynamicStageMaterials,animatedStageMeshes,dynamicSprites,totalEffects.draw_calls,totalEffects.vertices,
         totalEffects.point_quads,totalPointTriangles,totalPatMultiply,totalPatMask,totalEffects.trail_layers,totalEffects.ring_meshes,totalEffects.spark_vertices,totalEffects.circle_meshes,totalEffects.spiral_meshes);
     return updates?0:3;

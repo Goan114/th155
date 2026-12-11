@@ -1,0 +1,118 @@
+{
+  "scope": "A rejected SetFullscreenState request must preserve retail cached-mode/vsync behavior and return normally",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Identify original requested-mode cache and ignored HRESULT, and native fatal check",
+    "Match original transitions under successful/rejected COM calls; build production and run hidden hardware path"
+  ],
+  "base_commit": "959ff47",
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_contract": {
+    "entry": "0x40e6e0",
+    "binding": "0x40eab3..0x40eac2",
+    "cache_windowed": "0x8dae7c",
+    "cache_write": "0x40e702",
+    "setter_call": "0x40e710",
+    "vsync_writes": [
+      "0x89af01",
+      "0x8dad2d"
+    ],
+    "result": "HRESULT ignored; update requested cache before setter, then update both vsync flags; identical requests do not retry"
+  },
+  "before": {
+    "evidence": "source inspection, not a driver-induced failure in the old running game",
+    "native_renderer_sha256": "67e792a21263b43e620afd2690adaf6fb5e2363f280261061a458a5e8622afbf",
+    "finding": "SetFullscreenState HRESULT passed to throwing check; exception exits the window main with code3 before cached-mode/vsync updates"
+  },
+  "component": {
+    "passed": true,
+    "requests": 10,
+    "setter_calls": 6,
+    "rejected_setter_calls": 3,
+    "cache_and_vsync_match": true,
+    "offscreen_request_state": true,
+    "original_entry": "0x40e6e0",
+    "controlled_COM_dependency": true,
+    "instruction_patches": false,
+    "desktop_mode_changed": false,
+    "game_startup": false
+  },
+  "hardware": {
+    "passed": true,
+    "warp": false,
+    "hidden_window": true,
+    "actual_renderer_swap_chain": true,
+    "rendered_frames": 1,
+    "png_open_failure_continued": true,
+    "game_startup": false
+  },
+  "compiler": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 26.25,
+    "executables": {
+      "th155-input.exe": "e5a82e93607735ef3262e44927d4498e1d65778b6299367d2f7fb890613fb017",
+      "th155-native.exe": "d49f3c84dfdcefb955a56852ea767ad8fdfd6fbbf88a83a4cf70ff10d4edf3b6"
+    }
+  },
+  "manifest_sha256": "e963d2b3b42f12085f66085d9f16de951591f2d6c5d9bb6db360a8101c3f08a7",
+  "source_sha256": {
+    "src/native_renderer.cpp": "a866aa3e87eb3f360948b757b0bc1bb141a8ceb9dd23c2c12c85234be910b54d",
+    "src/native_renderer.h": "41c5b46d98d5e8138b5f3d59a2c3c0bafac4b0413ebcd4384d14e6f571d4c7ba",
+    "src/native_window_mode.h": "18f6ccccc38e4d5996e0f1fe834fbd5dbed9b4600a6568ee488ff8d8b3aaa47f",
+    "src/native_window.cpp": "b0ea68834b7c81cd27f197ac4e7cf8a0505b2541b570ad4bcb73a6308f6b5db6"
+  },
+  "test_sources": {
+    "tests/native_window_mode.cpp": "d14a017ed518b739c40854b16b4bfdbdbfafa855f436838476a8685c075aef75",
+    "tests/native_window_device.cpp": "82ead8c0b07c4539529bf0d66a26ce9bcbcb98a2b6f63c218054896aab5f0513",
+    "tools/build_native_window_mode_test.cmd": "da0a3895383bf718d147ec3852beccf283af2d61d4d1a53f9a9154d4a67e073f"
+  },
+  "proofs": {
+    "artifacts\\window-mode-refusal\\device.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts\\window-mode-refusal\\device.stdout": "f62a82a56c2fe52170480582cf88adb9ed723562368515f43c4a858736e69b06",
+    "artifacts\\window-mode-refusal\\main-command.json": "a4301d217f1bdeba46db26b943b27ca15c4242cfeff8d82cefcdc54a423211e1",
+    "artifacts\\window-mode-refusal\\main.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts\\window-mode-refusal\\main.stdout": "46362be26148f29aca24bc4e95b6eef2ba8b93137d05e51a8e4bde80589983f4",
+    "artifacts\\window-mode-refusal\\mode.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts\\window-mode-refusal\\mode.stdout": "97190271c2500baa2db725598cc72984a96f1c9cef9b170ae923da3b143a4546",
+    "artifacts\\window-mode-refusal\\original-mode.asm": "b6a1412c4855ec07b35a176c80b4962d094ca980baac0eeb1a0cbd6b5347f731",
+    "artifacts\\window-mode-refusal\\report-entry.nut": "368fc9ee626afcc9338f333bfb41b91948d2504e287270596e3b0594baa4f2d5",
+    "artifacts\\window-mode-refusal\\results.json": "180f37867dacab0d226a43d77d9c7796fd5920f437d33987187d7d15bdd5156c",
+    "artifacts\\window-mode-refusal\\worker-restoration.json": "c7c805298da928bc49a2f6a98218ed8266ee28233040a693333f1b55a40136ab"
+  },
+  "limits": [
+    "Private original PE executes with a controlled swap-chain COM implementation and private initial cache, without original instruction patches or desktop mode changes.",
+    "Three rejected calls cover E_FAIL and DXGI_ERROR_NOT_CURRENTLY_AVAILABLE; not a real driver rejection or natural Alt+Tab/fullscreen acceptance.",
+    "The hidden actual hardware renderer makes an ordinary windowed/vsync request, queries windowed state and renders/presents; it does not enter exclusive fullscreen.",
+    "No full original game, replay, same-Present or pixel comparison."
+  ],
+  "game_candidates": 1,
+  "failed_game_candidates": 0,
+  "commands": [
+    "cmd /c tools\\build_delivery.cmd --jobs 4",
+    "cmd /c tools\\build_native_window_mode_test.cmd",
+    "build\\native\\window-mode-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_native_window_messages_test.cmd",
+    "build\\native\\window-device-test.exe build\\prepared-resources"
+  ],
+  "footprint": {
+    "files": 11,
+    "bytes": 4358,
+    "resource_banks_created": 0,
+    "frame_images": 0
+  },
+  "main_report": {
+    "window_mode_requests": 1,
+    "fullscreen_requested": 0,
+    "fullscreen_observed": -1,
+    "vsync": 0,
+    "display_mode_applied": false,
+    "updates": 1
+  },
+  "diagnostic_change": "fullscreen_observed is0/1 for a successful query before window destruction, -1 for no window/query failure. display_mode_applied now requires an available observation matching the requested mode; its old window-exists meaning is retired.",
+  "diagnostic_check": "Actual production main, one offscreen MENU update with a private minimal entry under the shared worker Lease; original entry restored. Not a natural game/menu flow."
+}
