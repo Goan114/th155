@@ -19,9 +19,11 @@ def block(stream):
         raise ValueError("truncated compressed block")
     decoder = zlib.decompressobj()
     out = decoder.decompress(data)
-    if len(out) != size or not decoder.eof or decoder.unused_data:
+    if len(out) > size or not decoder.eof:
         raise ValueError("invalid compressed block")
-    return out
+    # The original initializes the declared output buffer and does not require
+    # the valid deflate stream to fill it or consume all compressed input.
+    return out + bytes(size - len(out))
 
 
 def obj(stream):
@@ -71,8 +73,9 @@ def read_tracks(data, expected_version=1551210):
     start = stream.tell()
     metadata = io.BytesIO(block(stream))
     info = table(metadata)
-    if stream.tell() - start != section_size or metadata.read(1):
+    if stream.tell() - start > section_size:
         raise ValueError("metadata length mismatch")
+    stream.seek(start + section_size)
     tracks = []
     for _ in range(u32(stream)):
         raw = block(stream)

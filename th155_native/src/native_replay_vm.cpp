@@ -106,16 +106,19 @@ Bytes file_block(FILE* file) {
     const uint32_t packed=file_word(file),size=file_word(file);Bytes input(packed),output(size);
     if(std::fread(input.data(),1,packed,file)!=packed)throw std::runtime_error("Truncated replay block");
     uLongf length=size;
-    if(uncompress(output.data(),&length,input.data(),packed)!=Z_OK || length!=size)throw std::runtime_error("Invalid replay compression");
+    // Retail433060 does not require a valid stream to fill its output buffer.
+    if(uncompress(output.data(),&length,input.data(),packed)!=Z_OK)throw std::runtime_error("Invalid replay compression");
     return output;
 }
 void replay_header(HSQUIRRELVM vm,FILE* file,unsigned version) {
     char magic[5];if(std::fread(magic,1,5,file)!=5 || std::memcmp(magic,"TFRP\0",5) || file_word(file)!=version)
         throw std::runtime_error("Unsupported replay header");
     const unsigned section=file_word(file);long begin=std::ftell(file);Bytes raw=file_block(file);
-    if(std::ftell(file)-begin!=section)throw std::runtime_error("Invalid replay header section");
+    const auto consumed=uint32_t(std::ftell(file)-begin);
+    // Retail5692a0 buffers the whole declared section; the inner block may
+    // leave suffix bytes. Full Load starts its track count after that section.
+    if(consumed>section || std::fseek(file,long(section-consumed),SEEK_CUR))throw std::runtime_error("Invalid replay header section");
     TableReader reader(raw);sq_newtable(vm);reader.entries(vm,false);
-    if(reader.at!=raw.size())throw std::runtime_error("Invalid replay metadata suffix");
 }
 SQInteger header(HSQUIRRELVM vm) {
     const SQInteger top=sq_gettop(vm);const SQChar* path;SQInteger version;sq_getstring(vm,2,&path);sq_getinteger(vm,3,&version);

@@ -510,3 +510,27 @@ VS2015 U3 190024210 x86及既有浮点选项重建通过。新增捕获42文件4
 cmd /c tools\build_native_savedata_merge_oracle.cmd
 python tools\check_native_savedata_suffix.py --output artifacts/NEW-savedata-suffix --driver bin/th155-input.exe
 ```
+
+2026-12-11 录像头部兼容性阶段2/2（100%），见
+`evidence/native_replay_header_compatibility_20261211.json`。原版5692a0读取整段
+声明的头部，4715dd..471650调用433060解压、54c680读取表；三者实际执行确认
+头部尾字节、元数据尾字节及解码缓冲区大于实际数据均可接受。原生额外要求三处
+长度恰好相等，导致有效录像被查询、列表及Load同时拒绝。现允许这些情况，并在
+Load读取轨道数量前跳到整段头部的结束位置。Python录像解析工具有同类额外限制，
+也按原版组件结果修正。7例查询/加载/枚举及生产可执行文件均通过：4种有效头部，
+错误标识、错误版本、文件不存在三个拒绝对照；存档后缀五例必要回归通过。
+验证器先修过一处问题：原版表读取器在末端会扩容，原先测试缓冲区适配器却直接
+abort；实现保留内容的扩容后，才取得有效原版对照，再修改游戏。游戏候选只有
+一轮且通过，未达到三轮失败阈值。失败夹具记录保留，不计游戏差异或验收通过。
+自然接入只新增一次：原有358字节录像组合三种头部变化，保持两条1046更新输入
+不变，冷启动经标题/录像列表/播放/返回完成2653更新，96条流程事件与原有基准
+一致。复用旧观察器及物理输入，没有复制资源库、输入流或保存逐帧图像；共享
+worker的私有配置、入口及录像都恢复。原版组件的文件/堆/VM为宿主适配；自然
+流程是原生无GPU过程，没有新增原版完整流程、Present或像素对照。任意损坏、
+截断、奇数轨道及回滚行为未由此覆盖。VS2015 U3 x86既有浮点选项重建通过。
+
+```powershell
+cmd /c tools\build_native_savedata_merge_oracle.cmd
+python tools\check_native_replay_header_suffix.py --output artifacts/NEW-replay-header --driver bin/th155-input.exe
+python tools\check_native_replay_header_natural.py --output artifacts/NEW-replay-header-flow
+```

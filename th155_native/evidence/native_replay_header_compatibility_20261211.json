@@ -1,0 +1,158 @@
+{
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "scope": "Replay header valid-stream compatibility across native Header/Load/enumeration and one cold native full playback; not all malformed files or complete game acceptance.",
+  "checklist": [
+    {
+      "item": "Confirm original header read/inflate/typed-table decode contract",
+      "status": "passed"
+    },
+    {
+      "item": "Repair native runtime and Python parser; verify production executable and one cold natural replay",
+      "status": "passed"
+    }
+  ],
+  "root_cause": "Native header parsing required exact section consumption, exact decoded output length and no typed-table suffix; original accepts all three valid-stream variations. The Python inspection tool repeated these extra restrictions.",
+  "original_contract": {
+    "header": "5692a0",
+    "signature_version": "56931a..56939f",
+    "whole_section": "5693a1..5693e0",
+    "metadata_decode_caller": "4715dd..471650",
+    "inflater": "433060",
+    "typed_table_reader": "54c680"
+  },
+  "repair": [
+    "Allow valid decompression to leave zero-initialized output-buffer space.",
+    "Advance to declared header-section end before loading input tracks.",
+    "Accept metadata suffix after table terminator.",
+    "Apply the confirmed compatibility rules to tools/replay_info.py."
+  ],
+  "component": {
+    "original_functions_executed": [
+      "5692a0",
+      "433060",
+      "54c680"
+    ],
+    "native_cases": 7,
+    "valid_variants": 4,
+    "before_native_valid": 1,
+    "after_native_valid": 4,
+    "negative_controls": [
+      "wrong magic",
+      "wrong version",
+      "missing file"
+    ],
+    "stock_executable_header_load_enum": true,
+    "python_parser_compared": true
+  },
+  "natural": {
+    "passed": true,
+    "scope": "Cold native title/browser/playback/return with all three header variations.\n\nReuse frozen inputs and read-only observer; no battle state or outcome writes.\nNot a new original-process, GPU or pixel comparison.\n",
+    "checks": {
+      "process": true,
+      "no_VM_error": true,
+      "all_inputs_completed": true,
+      "metadata_and_two_tracks_unchanged": true,
+      "browser_entered": true,
+      "normal_playback_events_identical": true,
+      "returned_to_browser_or_title": true,
+      "private_files_restored": true,
+      "fixture_unchanged": true
+    },
+    "frames": 2653,
+    "track_frames": [
+      1046,
+      1046
+    ],
+    "event_groups": [
+      "RUN",
+      "BROWSER",
+      "TRACK",
+      "BATTLE",
+      "LIFE",
+      "FLOW",
+      "RETURN",
+      "END",
+      "FINISHED",
+      "RESULT_BEGIN"
+    ],
+    "event_rows_compared": 96,
+    "exit_code": 0,
+    "elapsed_seconds": 1.3439999999973224,
+    "command": [
+      "F:\\CODE\\th155\\th155_native\\bin\\th155-input.exe",
+      "F:\\CODE\\th155\\th155_native\\sandbox\\replay-worker\\assets",
+      "F:\\CODE\\th155\\th155_native\\artifacts\\savedata-merge-final-natural\\physical.bin"
+    ],
+    "driver_sha256": "dfe956aeeebc6837417c4d27cb2945d570f98300e231159d002c1e7ce40b24a7",
+    "manifest_sha256": "ad90b433aee51da22990f241e2d30ff68b2f5df7efa28450bedc2bddb0f93402",
+    "observer_sha256": "f772dbfdadeb1d28db50b44153fdaad78bdb8d164972fb78292e5df3760caffc",
+    "physical_sha256": "32041277a72463f57cc805c649c5477fa7c4c06a55fba74892755726cb420126",
+    "source_replay_sha256": "0840ed8d807c5b0129fb7f96ffe6ab7345b1c68b2a75facd07f07a11178f55ad",
+    "modified_replay_sha256": "68002985ef0da483b71c87fa57ab6f9441dfff663568aea3505214be0fa1981c",
+    "source_report_sha256": "9a20c6b05418a242f6ed1de7712108d167852f25f4c468badb760b943c60d8a0",
+    "verifier_sha256": "32b6617ac91dd59ca7dae05c08ea058498d396ad75960aa8f15e05ea586f2e3a",
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  },
+  "build": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.389999999999418,
+    "executables": {
+      "th155-input.exe": "dfe956aeeebc6837417c4d27cb2945d570f98300e231159d002c1e7ce40b24a7",
+      "th155-native.exe": "e68683ceac518994e66b35d2ff17cd2fffb1db3469ea410448998a42262a3a24"
+    }
+  },
+  "verifier_audit": {
+    "performed_before_game_edit": true,
+    "findings": [
+      "Initial bounded-buffer adapter aborted at valid reader end-of-buffer growth (offset45,size49,request102). Added preserving byte-buffer reallocation instead of aborting.",
+      "Corrected fixture then demonstrated all four original valid variants, including independent bad magic/version/missing-file controls.",
+      "Python inspection tool also rejected the three original-accepted variations; repaired against original component outputs before the cold flow test."
+    ],
+    "game_candidates": 1,
+    "failed_game_candidates": 0,
+    "three_failure_threshold_reached": false
+  },
+  "limits": [
+    "Original file transport, heap and VM APIs are host adapters; original enumeration wrapper and full track loader are not executed by the header component.",
+    "Native cold flow uses existing frozen observer and physical inputs, declared clock, and no GPU draw serialization; no restored battle state, new original-process replay, same-Present or pixel claim.",
+    "The component uses zero-track files; the separate cold flow plays two unchanged1046-update tracks through the normal title/browser path.",
+    "Corrupt deflate data, truncation, odd track lengths, all file I/O races and arbitrary rollback behavior are outside this proof."
+  ],
+  "commands": [
+    "cmd /c tools\\build_native_savedata_merge_oracle.cmd",
+    "python tools\\check_native_replay_header_suffix.py --output artifacts\\<new-component> --driver bin\\th155-input.exe",
+    "python tools\\check_native_replay_header_natural.py --output artifacts\\<new-flow>",
+    "python tools\\check_native_savedata_suffix.py --output artifacts\\<new-savedata-regression> --driver bin\\th155-input.exe",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ],
+  "proofs": {
+    "artifacts/replay-header-suffix-before/report.json": "c49a102abfa75e1486a76402c7d9e031314f017d52fa048f27baa8a7640ce1e7",
+    "artifacts/replay-header-suffix-fixture-audit/report.json": "a3e283f10892aed8ea75b5d02de013db81334f641beca957965b8b5a6687c2e5",
+    "artifacts/replay-header-suffix-before-corrected-fixture/report.json": "19489a2c2a84d0fd4a597cf9e7b2d0b5828f9b6f465d100798ec6c54a436d9db",
+    "artifacts/replay-header-suffix-after/report.json": "422a57598368afdc7124f9dfbcfdc26412032b480c55b7f00adfac3da07ce0b2",
+    "artifacts/replay-header-suffix-production/report.json": "0d99b7d827ca142d0c649f4f464d09a6375aaf499eda8695dff5568d520e46be",
+    "artifacts/replay-header-suffix-savedata-regression/report.json": "3e89e11df5f1a2342759a894a8cdc00d165aa9f1b64d52f4d71d551181a0f63c",
+    "artifacts/replay-header-suffix-final-parser/report.json": "d68405c0c15bd9e9ed67977c25bfe57f55bde08fb4ee96b17abba5d0360768f0",
+    "artifacts/replay-header-suffix-natural/report.json": "da8536b9dde8e17ee91305946ad1d7ee8a85bc14f23fbb6db993a78e6e23ee86"
+  },
+  "source_hashes": {
+    "src/native_replay_vm.cpp": "23f0583563e149ee4109c3874a63917e7fd17ce91ab792f0c7803d7f70ee0c36",
+    "tests/native_savedata_merge_oracle.cpp": "1cda5b56cce35350d9fe6994fc1df43e247a1d87708a4f0154365679094d8b04",
+    "tools/replay_info.py": "98412378cd50508bd461e8158cf0908520bceb067f9ee6dcc92a5a0efd8bfe45",
+    "tools/check_native_replay_header_suffix.py": "13c246a735d6121943f0e9bc03d95ee928ebb9137acd2a240e99922589ac9bea",
+    "tools/check_native_replay_header_natural.py": "32b6617ac91dd59ca7dae05c08ea058498d396ad75960aa8f15e05ea586f2e3a"
+  },
+  "footprint": {
+    "files": 84,
+    "bytes": 47054,
+    "full_resource_banks_copied": 0,
+    "frozen_physical_inputs_copied": 0,
+    "frame_images": 0
+  }
+}

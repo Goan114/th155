@@ -64,8 +64,9 @@ static bool __fastcall loader_read(void*,void*,void* output,unsigned bytes){
     return std::fread(output,1,bytes,loader_file)!=0;
 }
 static void __fastcall loader_resize(unsigned* buffer,void*,unsigned size){
-    if(buffer[0])std::abort();
-    auto p=static_cast<unsigned char*>(std::calloc(size,1));
+    const unsigned previous=buffer[0]?buffer[1]-buffer[0]:0;
+    auto p=static_cast<unsigned char*>(std::realloc(reinterpret_cast<void*>(buffer[0]),size?size:1));
+    if(size>previous)std::memset(p+previous,0,size-previous);
     buffer[0]=reinterpret_cast<unsigned>(p);buffer[1]=buffer[2]=buffer[0]+size;
 }
 static void __fastcall loader_destroy(unsigned* buffer,void*){std::free(reinterpret_cast<void*>(buffer[0]));buffer[0]=buffer[1]=buffer[2]=0;}
@@ -92,6 +93,41 @@ static SQInteger load_file(HSQUIRRELVM vm){
 }
 static SQInteger read_requests(HSQUIRRELVM vm){
     sq_newarray(vm,0);for(unsigned i=0;i<loader_read_count && i<2;++i){sq_pushinteger(vm,loader_reads[i]);sq_arrayappend(vm,-2);}return 1;
+}
+static bool __fastcall replay_open(void* self,void*,const char* path){
+    static void* methods[]={nullptr,nullptr,nullptr,nullptr,reinterpret_cast<void*>(loader_read)};
+    *static_cast<void***>(self)=methods;
+    return loader_open(self,nullptr,path,nullptr);
+}
+static SQInteger replay_header_file(HSQUIRRELVM vm){
+    const char* path;sq_getstring(vm,2,&path);SQInteger version;sq_getinteger(vm,3,&version);
+    unsigned object[8]={};
+    const bool ok=reinterpret_cast<bool(__thiscall*)(void*,const char*,unsigned)>(retail+0x1692a0)(object,path,unsigned(version));
+    if(loader_file){std::fclose(loader_file);loader_file=nullptr;}
+    if(!ok){sq_pushnull(vm);return 1;}
+    // Same decode steps as the original enumeration caller4715dd..471650.
+    const auto header=reinterpret_cast<unsigned*>(object[1]);
+    auto output=static_cast<unsigned char*>(std::calloc(header[1],1));
+    auto source=header+2;const auto packed=header[0],output_bytes=header[1];auto inflater=retail+0x33060;
+    __asm {
+        push output_bytes
+        push output
+        mov ecx,source
+        mov edx,packed
+        call inflater
+        add esp,8
+    }
+    unsigned buffer[]={reinterpret_cast<unsigned>(output),reinterpret_cast<unsigned>(output+output_bytes),reinterpret_cast<unsigned>(output+output_bytes),0};
+    sq_newtable(vm);HSQOBJECT table;sq_getstackobj(vm,-1,&table);
+    auto reader=retail+0x14c680;auto data=buffer;auto target=&table;
+    __asm {
+        push target
+        mov ecx,data
+        mov edx,vm
+        call reader
+        add esp,4
+    }
+    std::free(reinterpret_cast<void*>(buffer[0]));std::free(header);return 1;
 }
 static SQInteger load_missing(HSQUIRRELVM vm){
     const char* path;sq_getstring(vm,2,&path);auto function=retail+0x14cde0;unsigned result;
@@ -124,6 +160,7 @@ int main(int argc,char** argv){
         jump(0x423e50,reinterpret_cast<void*>(loader_open));jump(0x424100,reinterpret_cast<void*>(loader_read));
         jump(0x42d650,reinterpret_cast<void*>(loader_resize));jump(0x42d6a0,reinterpret_cast<void*>(loader_destroy));
         jump(0x72ffe0,reinterpret_cast<void*>(loader_zalloc));jump(0x730000,reinterpret_cast<void*>(loader_zfree));
+        jump(0x42de10,reinterpret_cast<void*>(replay_open));jump(0x42df30,reinterpret_cast<void*>(loader_read));
     }
     auto vm=sq_open(512);sq_setprintfunc(vm,diagnostic,diagnostic);sq_pushroottable(vm);sqstd_register_iolib(vm);sqstd_seterrorhandlers(vm);NativeReplayVM::register_api(vm);
     sq_pushstring(vm,"RetailDecodeTable",-1);sq_newclosure(vm,decode,0);sq_newslot(vm,-3,SQFalse);
@@ -132,6 +169,7 @@ int main(int argc,char** argv){
     sq_pushstring(vm,"NativeEncodeTable",-1);sq_newclosure(vm,native_encode,0);sq_newslot(vm,-3,SQFalse);
     sq_pushstring(vm,"RetailLoadFile",-1);sq_newclosure(vm,load_file,0);sq_newslot(vm,-3,SQFalse);
     sq_pushstring(vm,"RetailReadRequests",-1);sq_newclosure(vm,read_requests,0);sq_newslot(vm,-3,SQFalse);
+    sq_pushstring(vm,"RetailReplayHeader",-1);sq_newclosure(vm,replay_header_file,0);sq_newslot(vm,-3,SQFalse);
     const bool ok=SQ_SUCCEEDED(sqstd_dofile(vm,argv[3],SQTrue,SQTrue));
     if(ok){const char* value;if(SQ_FAILED(sq_getstring(vm,-1,&value)))return 3;std::fputs(value,stdout);}sq_close(vm);return ok?0:1;
 }
