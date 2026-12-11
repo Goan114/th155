@@ -1511,8 +1511,9 @@ struct NativeRenderer::Impl {
                 } else layers(int(p[17].value),int(p[18].value),int(p[19].value),int(p[20].value),int(p[21].value),Transform(),p[16].value,-1,p[13].value,p[14].value,p[15].value,true,nullptr,nullptr,matrix,stencilFlag==1?noColourBlend.p:nullptr,uiPS,true,uiProjection);
                 ++fontStats.sprite_draw_calls;continue;
             }
-            if(p[0].value==-1) {
+            if(p[0].value==-1 || p[0].value==-9) {
                 if(p[23].value!=1){++missing;continue;}
+                const bool copiedAnimation=p[0].value==-9;
                 auto image=images.find({int(p[17].value),int(p[18].value)});
                 if(image==images.end()){++missing;continue;}
                 // Sprite and String share the original local*world*screen
@@ -1534,8 +1535,11 @@ struct NativeRenderer::Impl {
                 // Axis-aligned subrectangles retain float sampling too. The
                 // settings borders and bars expose hardware filter rounding
                 // even when every script coordinate is an integer.
-                if(menuMode && !stencilFlag && material==1)uiPS=uiInterpolatedPS.p;
-                if(fullImage && std::equal(matrix,matrix+16,native_ui_projection)) {
+                // ObjectRenderer.filter1 retains the animation sampler's
+                // byte filtering. Treating it as a Sprite's float sampler
+                // changes half-byte alpha values on a scaled/clipped bar.
+                if(menuMode && !stencilFlag && material==1)uiPS=copiedAnimation?menuParticlePS.p:uiInterpolatedPS.p;
+                if(!copiedAnimation && fullImage && std::equal(matrix,matrix+16,native_ui_projection)) {
                     context->PSSetSamplers(0,1,&uiSpriteSampler.p);
                     const bool blackFade=texture.opaqueClient && p[16].value>0 && p[16].value<1 &&
                         p[13].value==0 && p[14].value==0 && p[15].value==0;

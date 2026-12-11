@@ -31,7 +31,7 @@ return function() {
                 if(!p.visible || (p.alpha<=0 && p.kind!=5) || ("nativeDynamic"in p && p.nativeDynamic?p.width==0:p.width<=0))continue;
                 if(p.renderSlotObject!=null && "visible"in p.renderSlotObject && !p.renderSlotObject.visible)continue;
                 local prefix=format("[%d,%d,%d,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,",
-                    nativeAnimation?-5:p.kind==1?-8:p.kind==3?p.font.index:p.kind==4?-2:p.kind==5?-3:p.kind==6?-4:p.kind==7?-6:p.kind==8?-7:-1,p.priority,p.renderSequence,p.x,p.y,p.sx,p.sy,p.ox,p.oy,
+                    nativeAnimation?-5:p.kind==1?-8:p.kind==3?p.font.index:p.kind==4?-2:p.kind==5?-3:p.kind==6?-4:p.kind==7?-6:p.kind==8?-7:p.kind==9?-9:-1,p.priority,p.renderSequence,p.x,p.y,p.sx,p.sy,p.ox,p.oy,
                     p.matrix.sx,p.matrix.sy,p.matrix.x,p.matrix.y,p.red,p.green,p.blue,p.alpha);
                 if(nativeAnimation) {
                     if(p.nativeDynamic)result+=comma+prefix+format("%d,%.9g,%.9g,%.9g,%.9g,1,0",p.nativeControllerId,p.left,p.top,p.width,p.height);

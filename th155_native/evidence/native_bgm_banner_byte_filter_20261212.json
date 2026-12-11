@@ -1,0 +1,270 @@
+{
+  "scope": "Scaled/clipped ObjectRenderer.filter1 BGM banner at count280->281, natural cold replay on paired Wine/Mesa. No pixel masks or object/packet replacement.",
+  "passed": true,
+  "root_cause": "Static copied animation lost ObjectRenderer identity and entered Sprite float sampling, rounding source alpha225.501686 to226 instead of original byte-filtered225.",
+  "repair": "Static copied animation kind0/2 now uses packet tag -9 and existing byte filter/blend shader. Other Sprite path retained.",
+  "shared_interface": "UI -9 row has the same fields as -1; identifies a static ObjectRenderer. Current supported filter1 uses the existing MenuParticlePS byte sampler.",
+  "first_rejected_candidate": "kind0-only marker did not reach BGM source, which is kind2. Retained native08 failed report with same4pixels. No arbitrary tolerance used.",
+  "component_evidence": {
+    "matrix80_bytes_exact": true,
+    "actual_Mesa_setup": "artifacts/round1-banner-diagnostic01/setup-comparison02.json",
+    "setup": {
+      "passed": true,
+      "scope": "Compare captured original Mesa setup outputs with observed C++ UI setup.\n\nPair by vertex/UV inputs only. Coefficients never select the matching row and\nare never assigned to the renderer. This is a component audit, not natural UI acceptance.\n",
+      "triangles": 3,
+      "exact_input_triangles": 3,
+      "exact_coefficient_triangles": 3,
+      "checks": [
+        {
+          "draw": 0,
+          "triangle": 0,
+          "original_row": 4,
+          "scaled_input_distance": 0.0,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "input_word_differences": 0,
+          "coefficient_word_differences": 0
+        },
+        {
+          "draw": 0,
+          "triangle": 1,
+          "original_row": 5,
+          "scaled_input_distance": 0.0,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "input_word_differences": 0,
+          "coefficient_word_differences": 0
+        },
+        {
+          "draw": 0,
+          "triangle": 2,
+          "original_row": 6,
+          "scaled_input_distance": 0.0,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "input_word_differences": 0,
+          "coefficient_word_differences": 0
+        }
+      ],
+      "native_sha256": "d53c61314fea68755aa7168f379747b88d0347de4bdfbe749c6feb268bf1945d",
+      "original_sha256": "e8e817ec794b71c57f8df90dae38d5b30b4ef58555e09c66a0d468fba464c3ec",
+      "verifier_sha256": "6aa4b8280cc132584d7a32e3582229b68a4deb714b9bac7fd4a673b22071d5cb",
+      "reference_coefficients_assigned": false
+    },
+    "original_sampler": "149,1,1,1,8",
+    "original_UV_words": [
+      "0x3d2aaabc",
+      "0x3f068000"
+    ],
+    "original_sample_alpha_word": "0x3f61e1e3",
+    "original_source_texels_BGRA": [
+      [
+        42,
+        118,
+        0,
+        183
+      ],
+      [
+        42,
+        118,
+        0,
+        234
+      ]
+    ],
+    "fixed_weight_x": 213,
+    "original_alpha_byte": 225,
+    "native_float_alpha_before": 225.5016860961914
+  },
+  "natural_report": {
+    "scope": "Cold replay to one original battle count, then compare every RGBA pixel.\n\nNo battle-state or captured-particle restoration. Explicit initial preferences,\nowned neutral replay, physical key tape and native startup clock are fixtures.\n",
+    "passed": true,
+    "regions": {
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "HUD_top": {
+        "pixels": 230400,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "HUD_bottom": {
+        "pixels": 140800,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "FPS_corner": {
+        "pixels": 640,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background_center_visible": {
+        "pixels": 73800,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "left_actor_area": {
+        "pixels": 107500,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "right_actor_area": {
+        "pixels": 107500,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    },
+    "state_fields": 63,
+    "state_differences": [],
+    "graphics": {
+      "audio": {
+        "players": 491,
+        "pcm_bytes": 51839948,
+        "requests": 13,
+        "starts": 13,
+        "seeks": 13,
+        "volume_updates": 1063,
+        "device_active": false
+      },
+      "window_mode_requests": 1,
+      "fullscreen_requested": 0,
+      "vsync": 1,
+      "fullscreen_observed": -1,
+      "display_mode_applied": false,
+      "battle_ended": false,
+      "updates": 1021,
+      "rendered_frames": 1021,
+      "menu_frames": 1021,
+      "logic_tick": 0,
+      "frames_with_missing_visuals": 0,
+      "last_missing_visual_channels": 0,
+      "first_missing_tick": 0,
+      "last_effect_draw_calls": 1,
+      "last_effect_vertices": 6,
+      "last_point_quads": 1,
+      "last_point_triangles": 0,
+      "last_trail_layers": 0,
+      "last_ring_meshes": 0,
+      "last_spark_vertices": 0,
+      "last_circle_meshes": 0,
+      "last_font_draw_calls": 2,
+      "last_font_vertices": 164,
+      "last_ui_sprite_draw_calls": 51,
+      "composite_layers": 0,
+      "stage_mesh_draw_calls": 57,
+      "dynamic_stage_material_draw_calls": 0,
+      "animated_stage_mesh_draw_calls": 0,
+      "dynamic_sprite_draw_calls": 0,
+      "effect_totals": {
+        "draw_calls": 7360,
+        "vertices": 22116,
+        "point_quads": 4512,
+        "point_triangles": 0,
+        "pat_multiply_draws": 0,
+        "pat_mask_draws": 0,
+        "trail_layers": 0,
+        "ring_meshes": 0,
+        "spark_vertices": 0,
+        "circle_meshes": 0,
+        "spiral_meshes": 0
+      }
+    },
+    "backend": "Wine/Mesa reference backend",
+    "original_framebuffer_sha256": "9ec779a0fb7de284bba5b4c8c544006827c9fbfbd7018544fd6f988eb37dec7b",
+    "native_rgba_sha256": "ade025c0e5a8bd2e864cc62ff8ee995ffcf21538ba98b670c1f37f421877192d",
+    "renderer_sha256": "fade2337ed0cbdde80b18e074598d583eff50c09e3ac4e375672b8894ae5f668",
+    "driver_sha256": "a14ca5b48b6f5a87ff69b6324dfc4ede4d088d9f22a0f713e35885d4ef12528e",
+    "manifest_sha256": "cf177d1c3c730ed9367cf6d9d024e345987f6b61d3eb3cf75268bd6eb0da2e4a",
+    "replay_sha256": "e26e4b9fff8199aa34c8b76b6efff6ae8974271ccaff5dd3164344fc7f18517f",
+    "physical_tape_sha256": "e8c3855a2d0a521d691434358ca5e31d262335443b00b8ca96478e4d8e8fa43f",
+    "physical_steps": 1021,
+    "private_files_restored": true,
+    "no_mid_battle_state_or_particle_restoration": true,
+    "initial_native_clock_controlled": true,
+    "original_full_flow_unmodified": true,
+    "all_pixels_including_FPS_and_alpha_compared": true,
+    "actor_fractional_animation_phase_compared": false,
+    "whole_game_acceptance": false,
+    "frozen_additional_presents": 0,
+    "natural_final_present": true,
+    "background_layer": {
+      "pixels": 921600,
+      "rgb_different_pixels": 0,
+      "rgba_different_pixels": 0,
+      "max_rgb": 0,
+      "alpha_different_pixels": 0,
+      "max_alpha": 0,
+      "native_readback": "Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.",
+      "original_readback": "Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD."
+    },
+    "FPS_source_input_controlled": true,
+    "FPS_source_input_value": 33,
+    "displayed_number_object_or_packet_replaced": false,
+    "large_address_diagnostic_only": false,
+    "actual_rendered_executable_sha256": "fade2337ed0cbdde80b18e074598d583eff50c09e3ac4e375672b8894ae5f668",
+    "production_executable_unchanged": true
+  },
+  "reference": "artifacts/round1-original11-banner-sampler/reference/round1",
+  "report_file": "artifacts/round1-native09-object-filter/report.json",
+  "regressions": {
+    "round1-select-regression01": {
+      "scope": "Isolate one selected original menu update and its rendering.\n\nExplicit component restoration: never count as cold natural UI acceptance.\nReuse the leased bank; create only two small temporary VM data files.\n",
+      "passed": true,
+      "RGBA_exact": true,
+      "state_mismatches": 0,
+      "controlled_state_restoration": true,
+      "natural_full_flow": false
+    },
+    "round1-select-regression02": {
+      "scope": "Isolate one selected original menu update and its rendering.\n\nExplicit component restoration: never count as cold natural UI acceptance.\nReuse the leased bank; create only two small temporary VM data files.\n",
+      "passed": true,
+      "RGBA_exact": true,
+      "state_mismatches": 0,
+      "controlled_state_restoration": true,
+      "natural_full_flow": false
+    },
+    "round1-title-pixels01": {
+      "scope": "Render one unchanged packet against a bounded original backbuffer.\n\nThis compares rendering inputs, not natural startup or input-flow behavior.\n",
+      "RGBA_exact": true,
+      "passed": true
+    }
+  },
+  "sources": {
+    "src/native_renderer.cpp": "206a2e91944b249cc3fb409d351360200f1b30286ceed2b242009626fdb1fee5",
+    "src/select_host.nut": "5fab4505473daf97ea0679eba4074f76a208fca6197d8104883ef09fe9cf5a9b",
+    "src/ui_render.nut": "1bc0d0180e9452c8ba0451d7aa0aa3125253832a33aed9d158cb0f1185c5d8f2"
+  },
+  "compiler": "VS2015 Update3 190024210 x86 /fp:strict",
+  "other_backgrounds_accepted": false
+}

@@ -181,6 +181,8 @@ return function() {
         function Set(source) {
             foreach(name in ["kind","atlas","bank","u","v","width","height","filter"])
                 this[name]=source[name];
+            // A copied static animation keeps ObjectRenderer's filter path.
+            if(kind==0 || kind==2)kind=9;
         }
         function ConnectRenderSlot(slot,order) {
             if(slot==::graphics.slot.info || slot==::graphics.slot.info_back || slot==::graphics.slot.actor)::NativeUI.connect(this,order,0,slot);

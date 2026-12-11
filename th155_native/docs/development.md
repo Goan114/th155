@@ -2489,3 +2489,17 @@ render slot 的投影，转用了世界特效相机的两倍缩放。现将连�
 证据 `evidence/native_round1_slot_projection_20261212.json`：正常冷启动、标题与录像流程，
 62 个状态字段一致，同 Wine/Mesa 后端、实测 FPS 输入28配对，整帧921600像素RGBA零差。
 这仅通过一个字幕样本，尚未完成出现/消失时序验收。字幕阶段2/3；后续继续时序与其他背景。
+
+## 2026-12-12：开局滑入 BGM 横条的4个像素修复
+
+ROUND首帧 count280→281 在右下角出现4个RGBA差异像素，最大1。
+矩阵80字节、3/3个原版实际Mesa JIT三角形输入和插值系数均一致。
+只读UV/采样诊断得到u=0x3d2aaabc、v=0x3f068000，原版源alpha取225；
+重建误走浮点插值，225.501686取整226。ObjectRenderer.Set复制的静态源kind2
+此前丢掉对象类型，现以-9包标签保留，并使用现有字节过滤/混合路径。
+新增-9与-1行布局相同，仅标识静态ObjectRenderer；公共渲染集成需同时迁移
+select_host.nut、ui_render.nut、native_renderer.cpp，不能仅迁移一端。
+证据 evidence/native_bgm_banner_byte_filter_20261212.json：正式EXE自然冷流程
+首帧整张921600像素RGBA零差，63个数值字段一致；遮挡前完整背景目标也RGBA零差。
+两个选人组件和标题花瓣回归RGBA零差，组件恢复状态的限制仍明示，未据此宣称自然菜单全验收。
+资源仅原位原子替换2个宿主脚本并保留此前子集，没有新建整套资源树。
