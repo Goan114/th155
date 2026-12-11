@@ -1786,3 +1786,21 @@ python tools/check_native_replay_boundary.py --assets build/prepared-resources -
 # GPU用 bin/th155-native.exe --gpu；原版启动方案在 artifacts/replay-one-track-original/。
 python tools/qualify_native_replay_boundary.py --native artifacts/replay-boundary-fixed --gpu artifacts/replay-boundary-fixed-gpu --original artifacts/replay-one-track-original/reference --oracle artifacts/replay-boundary-fixed/oracle.stdout --before artifacts/replay-boundary-current --output artifacts/NEW-replay-boundary-result.json
 ```
+
+
+## 录像相邻接口：先核实原版槽位契约
+
+`native_replay_slot_contract_20261211.json` 记录三项审查3/3：BeginPlay已有缺槽位
+无操作修复；原版BeginRecord569590也有槽位范围检查；IsFinished绑定471850则
+直接访问有效轨道，并以无符号cursor>=length判断结束，没有缺槽位保护。不能
+据此猜测零轨道文件应当返回true/false，也不增加无依据的生产防御分支。
+
+现有映射原版组件扩展为9项BeginPlay缺槽位、9项BeginRecord缺槽位及16项有效
+轨道结束比较，全部通过。不执行越界IsFinished，不挂钩、不启动游戏；这不能
+代替自然流程。原版录制轨道在SetDevice阶段建条目，当前适配层在Begin阶段建
+条目，完整构造/设备等价尚未由本组件证明。生产EXE与资源均未变化。
+
+```powershell
+cmd /c tools\build_native_replay_slot_oracle.cmd
+build/native/replay-slot-oracle.exe D:/Touhou-project/Game/th155-1.21b/th155.exe
+```

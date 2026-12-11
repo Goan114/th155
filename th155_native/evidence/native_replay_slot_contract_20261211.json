@@ -1,0 +1,49 @@
+{
+  "scope": "Adjacent recorder slot audit after the BeginPlay fix; do not infer an IsFinished missing-slot result.",
+  "passed": true,
+  "completed": 3,
+  "total": 3,
+  "percentage": 100,
+  "checklist": [
+    {
+      "method": "BeginPlay",
+      "entry": "0x569560",
+      "result": "Missing slots ignored; existing repaired natural one-track evidence reused."
+    },
+    {
+      "method": "IsFinished",
+      "entry": "0x471850",
+      "binding": "0x470648",
+      "result": "Direct tracks[slot] access with no range guard; valid entries compare unsigned cursor>=length. Missing-slot outcome is not defined."
+    },
+    {
+      "method": "BeginRecord",
+      "entry": "0x569590",
+      "result": "Missing slots ignored in retail. Native track materialization occurs at Begin rather than SetDevice; this audit does not establish full constructor/device equivalence."
+    }
+  ],
+  "oracle": {
+    "passed": true,
+    "cases": 9,
+    "original_entry": "0x569560",
+    "invalid_slots_no_op": true,
+    "begin_record_invalid_cases": 9,
+    "finished_valid_cases": 16,
+    "finished_missing_slot_guard": false,
+    "function_hooks": false,
+    "game_startup": false
+  },
+  "production_code_changed": false,
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "proofs": {
+    "artifacts\\replay-slot-contract-audit\\finished-binding.asm": "fa662ef627dff36077b54e92345cbd13a97d35520664516306169943dcd685e1",
+    "artifacts\\replay-slot-contract-audit\\finished.asm": "5c5879d1d96c3a10e69f80c81c379acf33d39a6b65eeb20f1523da172a9171bc",
+    "artifacts\\replay-slot-contract-audit\\oracle.stdout": "9f11e751de4a016a2b7bd2b987dc527e787347850a864be5f06773e105ecc2fc",
+    "artifacts\\replay-slot-contract-audit\\start-record.asm": "83a67f9395ae86c60ef57527e0f3051bb6c24df1610edda5b39996e97b4be123"
+  },
+  "source_sha256": "f9d6d225814e12bcb2fe4ee7d07863adb1b8eb02b2cd2357e31f9260acc29f96",
+  "limits": [
+    "Mapped component only; no new natural playback acceptance or invalid IsFinished invocation.",
+    "No zero-track rejection/acceptance claim; no guessed defensive change to production."
+  ]
+}
