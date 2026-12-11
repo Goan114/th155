@@ -2127,3 +2127,30 @@ flagState零差异。81/242开场漏采和count0两人物未配对均披露，�
 python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/koishi-offensive-airhit-input/derived.rep --koishi-trace --behavior-trace --team-detail-trace --original-terminal --output artifacts/NEW-koishi-air-offensive
 python tools/qualify_native_koishi_partner_queue.py --offensive --offensive-air --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-offensive-airhit-native --gpu artifacts/koishi-offensive-airhit-gpu --control artifacts/koishi-offensive-airhit-control --original artifacts/koishi-offensive-airhit-original --replay artifacts/koishi-offensive-airhit-input/derived.rep --output artifacts/NEW-koishi-air-offensive-pair.json
 ```
+
+## 恋恋作为地面进攻搭档入场
+
+`native_koishi_offensive_incoming_queue_20261211.json` 2/2。原版koishi_team的
+Team_Change_AttackB入口清标签/命中/速度，但不调用队列重置；本例以真实运行另证
+保留，不能只凭静态无重置调用就通过。原先从进攻换出路线探路因OP已降至212，
+不满足Input_Slave的OP>=1000门槛，未计通过。改复用普通空中换出的满OP路线：
+P1在908..947左移、980..985按A、992..997按前D，去掉旧1180普通换回；P0和
+元数据不变，无演员/坐标/计时器写入。
+
+当前/原版990灵梦命中，996恋恋3913入场，997 OP从1000到0、入场停顿120，
+1012入场攻击实际命中，1102保留队列自动1230。812..995全部184更新冻结300/68，
+超过剩余预延迟68，证明待机期间未消费。新分支不要求旧进攻换出样本的>=300
+待机长度，旧路径门槛未改；要求完整待机采样、满OP返回、实际进攻入场及命中。
+3302当前角色、29718队列值、62738带类型队伍值、4953个当前角色centerStop/
+hitResult/flagState零差异，count217开场漏采、count0两人物未配对及七次初始化
+读取竞争均披露；关键登记/普通换出/命中/进攻入场/入场命中/回调齐全。
+
+队列观察器新增实际当前角色的只读动作和取消字段，区别于待机恋恋的旧hitResult；
+原版当前角色仍直接读取实际实例。无窗口/GPU/去观察器对照一致，旧进攻换出
+资格复算通过，普通换出不能冒充进攻换出。零游戏候选修复，不重编译、不复制
+整套资源，无同Present或像素结论；空中进攻入场和其它队列仍待独立证据。
+
+```powershell
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/koishi-incoming-ground-input/derived.rep --koishi-trace --behavior-trace --team-detail-trace --original-terminal --output artifacts/NEW-koishi-incoming
+python tools/qualify_native_koishi_partner_queue.py --incoming-offensive --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-incoming-ground-native --gpu artifacts/koishi-incoming-ground-gpu --control artifacts/koishi-incoming-ground-control --original artifacts/koishi-incoming-ground-original --replay artifacts/koishi-incoming-ground-input/derived.rep --output artifacts/NEW-koishi-incoming-pair.json
+```

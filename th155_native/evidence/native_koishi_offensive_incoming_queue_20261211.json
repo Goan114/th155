@@ -1,0 +1,178 @@
+{
+  "scope": "Retained Koishi slot0 air front queue through ordinary air out, Reimu ground hit-confirmed offensive Koishi entry, real entry hit and later automatic callback.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Actual production incoming attack with current-actor observations, GPU and unobserved controls",
+    "Full typed original pairing of all critical incoming and retained-queue boundaries"
+  ],
+  "original_updates": 1652,
+  "first_slave_hit": 990,
+  "ordinary_tag_out": 812,
+  "offensive_Koishi_entry": 996,
+  "incoming_motion": 3913,
+  "incoming_hit": 1012,
+  "automatic_callback": 1102,
+  "bench_interval": [
+    812,
+    995
+  ],
+  "bench_updates": 184,
+  "frozen_timer_values": [
+    300,
+    68
+  ],
+  "bench_longer_than_remaining_predelay": true,
+  "entry_OP_before": 1000,
+  "entry_OP_following_update": 0,
+  "entry_OP_stop": 120,
+  "current_actor_pairs": 3302,
+  "queue_pairs": 1651,
+  "array_values_paired": 29718,
+  "team_resource_values_paired": 62738,
+  "active_current_fields": [
+    "centerStop",
+    "hitResult",
+    "flagState"
+  ],
+  "active_current_values_paired": 4953,
+  "missing_critical_counts": [],
+  "missing_bench_counts": [],
+  "unsampled_replay_counts": [
+    217
+  ],
+  "unpaired_preupdate_actor_samples": 2,
+  "polling_errors": [
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')"
+  ],
+  "differences": [],
+  "checks": {
+    "full_original_flow": true,
+    "native_GPU_equal": true,
+    "unobserved_control_equal": true,
+    "actual_armed_bench": true,
+    "whole_bench_queue_frozen": true,
+    "return_retains_queue": true,
+    "actual_post_return_resume": true,
+    "substantial_pairs": true,
+    "whole_bench_sampled": true,
+    "exact_critical_boundaries": true,
+    "no_differences": true,
+    "ordinary_air_tag_out": true,
+    "slave_ground_hit_confirm": true,
+    "full_OP_before_offensive_return": true,
+    "OP_spent_and_stopped_after_entry": true,
+    "actual_offensive_incoming": true,
+    "actual_incoming_hit": true,
+    "resource_pairing": true,
+    "ground_callback_after_return": true,
+    "later_ground_auto_executes": true
+  },
+  "sources": {
+    "data/actor/koishi_init.nut": {
+      "sha256": "ee401b3d5b6a85ca558e8ed3168041510e1cf75af71ef78f4c202a3eb8c177ae",
+      "prepared": [
+        "actor-definition-157.bin"
+      ]
+    },
+    "data/actor/koishi_base.nut": {
+      "sha256": "525398e4ff29b9aaefcbf50569ba0229d4ef05e6917ef6e01dddc547b1bde7c4",
+      "prepared": [
+        "actor-definition-159.bin"
+      ]
+    },
+    "data/actor/koishi.nut": {
+      "sha256": "3721e97af5265c2459b66c30b6c5aa75b41f7d7aef112a96656acacd7e6a1a66",
+      "prepared": [
+        "actor-definition-158.bin"
+      ]
+    },
+    "data/actor/script/player_input.nut": {
+      "sha256": "32c281594dbd9e132f0e7e59f1e74ceda2effb3eb82a6d7d0f65f1f61c7aa034",
+      "prepared": [
+        "actor-definition-7.bin"
+      ]
+    },
+    "data/actor/player_team_move.nut": {
+      "sha256": "f8dc79036a5c2d3bbb42c935b4428fa5644acc4a3b116ad49b0b70b4936fa3ff",
+      "prepared": [
+        "6c21aae0.bin",
+        "actor-definition-63.bin"
+      ]
+    },
+    "data/actor/koishi_team.nut": {
+      "sha256": "acd11f7af374d14771c76c001c1fdc7e1830eddb9a4441532867ba31729c47a7",
+      "prepared": [
+        "actor-definition-161.bin"
+      ]
+    }
+  },
+  "input_recipe": {
+    "base": "artifacts/koishi-air-tag-input/derived.rep",
+    "edits": [
+      "P1 left1 at908..947, A16 at980..985, forwardD129 at992..997; remove ordinary return1180..1185"
+    ],
+    "metadata_bytes_unchanged": true,
+    "opponent_track_unchanged": true,
+    "actor_or_outcome_writes": false,
+    "replay_sha256": "b9a57790d209051ca0a5f46be42fa6f1ffc32dd51761f996cac7979bdf676a36"
+  },
+  "verifier_controls": {
+    "legacy_outgoing_still_passes": true,
+    "ordinary_out_does_not_count_as_offensive_out": true,
+    "incoming_bench_rule": "Freeze lasts184 updates, exceeding remaining pre-delay68; legacy outgoing>=300-update rule unchanged."
+  },
+  "production_game_code_changed": false,
+  "game_repair_candidates": 0,
+  "original_VM_calls": 0,
+  "original_process_writes": 0,
+  "injection": false,
+  "executables": {
+    "th155-input.exe": "f46f83e712bd041c78d4638b620eb7417c44ff858552201dbad8e932f52b6d9c",
+    "th155-native.exe": "da2d40a1703bc2ab461b3b6d8ed449a1216400bdc1dce9f572b570a4979d90ed"
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "source_hashes": {
+    "tools\\native_koishi_replay_trace.py": "abd104ecb0ae33986e72d88d052242398c8ffc23f8c4023ac2fc2947167d2d3c",
+    "tools\\qualify_native_koishi_partner_queue.py": "a5dc44888e16f51cb4c282c14785d4c138a9408dd81928e6349701614ecf3056",
+    "tools\\observe_retail_spellA_replay.py": "32f003a5e374f5ee784503923858b2e78731f6a3a8dc566f7cc5411a3915f150"
+  },
+  "proofs": {
+    "artifacts\\koishi-incoming-ground-native\\qualification.json": "5f59691d93b6b789a17d55b6bdb58181e81ea7a53376995f677ffaca39308965",
+    "artifacts\\koishi-incoming-ground-native\\input-audit.json": "b8e0ac0ea48131bbf6397ef8e9465db7a67d77d047cce3ba154d505238f157c1",
+    "artifacts\\koishi-incoming-ground-native\\outgoing-qualifier-regression.json": "b33c967eed65cc2d33a3cde2b0daf4834de15df998df83d6bf45bddbf4fa981f",
+    "artifacts\\koishi-incoming-ground-native\\negative-ordinary-out-as-offensive-out.json": "0804ae2c76af5be8eabb416c7df49dc2ac9cb6e091bab2497f2374cf763b51b7",
+    "artifacts\\koishi-incoming-ground-native\\report.json": "9f4d1a8779652e21f38d807ce6f80c0a7757caf2a53ee068761da4516c20e37b",
+    "artifacts\\koishi-incoming-ground-gpu\\report.json": "cff8aef949195c194b00e654768825d56d56f64f9d193edd2554f30a1b47f0d1",
+    "artifacts\\koishi-incoming-ground-control\\report.json": "f2be4bd7807e6c77bf5f21fdb346339a622b7eadc4e49dcb0ce3116ad6e6a548",
+    "artifacts\\koishi-incoming-ground-original\\plan.json": "0ead0efde666e2e3bb9a8b5ce27171a314781ff9b39fca8e327ace91717c5854",
+    "artifacts\\koishi-incoming-ground-original\\reference\\report.json": "8e6c85cb6d9b9662fa80cd3f1029e6ddf4ab59b3cc005d53e82c3bf773ed85ae",
+    "artifacts\\koishi-incoming-ground-original\\reference\\samples.jsonl": "a2b0d35abfe183e4a731824804522c743e04b4f9c22f61fa80cd8ebd46e047ce",
+    "artifacts\\koishi-incoming-ground-input\\plan.json": "0ae05249cb3a54178d4c4fe0eef7fe6e193677664f2c3f3c7444c0bc8d1a09bc",
+    "artifacts\\koishi-incoming-offensive-input\\plan.json": "4e5525dff745823a5dc0bb5d0819b01ebdf2affff3b8adbba0b04c5dc4bc46e8"
+  },
+  "toolchain": "Existing VS2015 Update3 190024210 x86 production binaries; no rebuild or production game code change.",
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "limits": [
+    "Selected slot0 air front queue and ground offensive incoming Koishi; air incoming and other queues remain separate.",
+    "autoAttack entries are compared by presence, not opaque closure identity. No full projectile or destructor claim.",
+    "Only count217 missed; all declared critical and184 bench counts paired.",
+    "Current-actor cancelLV is diagnostic only; original active centerStop/hitResult/flagState are paired."
+  ],
+  "artifact_inventory": {
+    "files": 104,
+    "logical_bytes": 14973600,
+    "frame_images": 0,
+    "full_resource_copies": 0
+  }
+}

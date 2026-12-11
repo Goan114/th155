@@ -17,10 +17,13 @@ def main():
  p.add_argument('--air-auto',action='store_true',help='With --air, require the post-return callback to execute while airborne instead of on the ground.')
  p.add_argument('--offensive',action='store_true',help='Require actual ground hit-confirmed offensive tag-out, complete team resource pairing and retained queue.')
  p.add_argument('--offensive-air',action='store_true',help='With --offensive, require actual air hit-confirmed tag and incoming air offensive motion.')
+ p.add_argument('--incoming-offensive',action='store_true',help='Require ordinary air tag-out, Reimu hit-confirmed ground offensive return and actual Koishi incoming attack.')
  a=p.parse_args();n=read(a.native/'report.json');g=read(a.gpu/'report.json');u=read(a.control/'report.json');o=read(a.original/'reference/report.json')
  assert not a.air_auto or a.air,'--air-auto requires --air'
  assert not(a.offensive and a.air),'Ground offensive witness is separate from ordinary air tag'
  assert not a.offensive_air or a.offensive,'--offensive-air requires --offensive'
+ assert not(a.incoming_offensive and(a.offensive or a.air)),'Choose outgoing or incoming offensive witness'
+ detailed=a.offensive or a.incoming_offensive
  root=Path(__file__).resolve().parents[1];version=read(root/'evidence/version.json')['files']
  assert all(r['passed']for r in [n,g,u,o])and o['returned_browser_or_title']
  assert all(o['initial_files'][name]==version[name]['sha256']for name in ['th155.exe','th155.pak','th155b.pak'])
@@ -43,7 +46,7 @@ def main():
   actors[key]=dict(life=int(r[6]),x=float(r[7]),y=float(r[8]),motion=int(r[12]),take=int(r[13]))
  queues={int(r['count']):r for r in csv.DictReader((a.native/'koishi.tsv').open(),delimiter='\t')}
  team_resources={}
- if a.offensive:
+ if detailed:
   for line in(a.native/'teams.txt').read_text('ascii').splitlines():
    row=line.split();key=(int(row[1]),int(row[4]));assert len(row)==5+len(DETAIL_FIELDS)
    team_resources[key]={name:(bool(int(value[2:]))if value[0]=='b'else float(value[2:])if value[0]=='f'else int(value[2:]))for name,value in zip(DETAIL_FIELDS,row[5:])}
@@ -65,7 +68,7 @@ def main():
    expected=actors[key];actor_pairs+=1
    for name,v in expected.items():
     if not(f32(t[name],v)if name in ['x','y']else t[name]==v):differences.append(dict(count=k,side=side,field=name,original=t[name],native=v))
-   if a.offensive:
+   if detailed:
     values=t['team_resources'];assert set(values)==set(DETAIL_FIELDS)
     for name,value in team_resources[(k,side)].items():
      team_values+=1;original=values[name]
@@ -76,9 +79,9 @@ def main():
    expected=dict(motion=int(v['motion']),take=int(v['take']),current_role='master'if v['current_role']=='0'else'slave')
    for name,val in expected.items():
     if q[name]!=val:differences.append(dict(count=k,field=name,original=q[name],native=val))
-   if a.offensive and t['role']=='master':
+   if a.incoming_offensive or(a.offensive and t['role']=='master'):
     for name in ['centerStop','hitResult','flagState']:
-     value=int(v[name]);actual=t[name];cancel_values+=1
+     value=int(v['active_'+name]if a.incoming_offensive else v[name]);actual=t[name];cancel_values+=1
      if (value&0xffffffff if name=='flagState'else value)!=(actual&0xffffffff if name=='flagState'else actual):differences.append(dict(count=k,field=name,original=actual,native=value))
    for name in FIELDS:
     actual=q[name];assert len(actual)==3
@@ -86,16 +89,20 @@ def main():
     word_pairs+=3
     if actual!=val:differences.append(dict(count=k,field=name,original=actual,native=val))
  critical={start-1,start,start+1,returned-1,returned,returned+1,expired-1,expired,expired+1}
- first_hit=None
- if a.offensive:
+ first_hit=incoming_hit=None
+ if detailed:
   initial_life=actors[(1,0,0)]['life']
   first_hit=min(k for(k,side,role),value in actors.items()if side==0 and role==0 and value['life']<initial_life)
   armed=next(k for k in sorted(queues)if queues[k]['autoAttack0']=='1')
   critical.update([first_hit-1,first_hit,first_hit+1,armed-1,armed,armed+1])
+ if a.incoming_offensive:
+  incoming_hit=min(k for(k,side,role),value in actors.items()if k>returned and side==0 and role==0 and value['life']<actors[(returned,0,0)]['life'])
+  critical.update([incoming_hit-1,incoming_hit,incoming_hit+1])
  missing_critical=sorted(critical-seen);missing_bench=sorted(set(bench)-seen)
  resource=GameResources(a.game);manifest=read(a.assets/'manifest.json');sources={}
- paths=['data/actor/koishi_init.nut','data/actor/koishi_base.nut']+(['data/actor/koishi.nut']if a.air or a.offensive else[])
- if a.offensive:paths+=['data/actor/script/player_input.nut','data/actor/player_team_move.nut']
+ paths=['data/actor/koishi_init.nut','data/actor/koishi_base.nut']+(['data/actor/koishi.nut']if a.air or detailed else[])
+ if detailed:paths+=['data/actor/script/player_input.nut','data/actor/player_team_move.nut']
+ if a.incoming_offensive:paths+=['data/actor/koishi_team.nut']
  for name in paths:
   raw=resource.read(name);digest=hashlib.sha256(raw).hexdigest();prepared=[f for f,h in manifest.items()if h==digest]
   assert prepared and all((a.assets/f).read_bytes()==raw for f in prepared);sources[name]=dict(sha256=digest,prepared=prepared)
@@ -145,22 +152,36 @@ def main():
    checks['hit_confirmed_air_attack']=actors[(start-1,1,0)]['motion']==1234 and int(before['hitResult'])&1!=0 and int(before['centerStop'])**2>1 and actors[(start-1,1,0)]['y']<360
    checks['actual_offensive_tag']=actors[(start,1,0)]['motion']==3918 and actors[(start,1,1)]['motion']==3914 and actors[(start,1,1)]['y']<360
    branch='air front queue retained through actual air hit-confirmed offensive tag, bench, ordinary return and ground auto callback'
+ if a.incoming_offensive:
+  before=queues[returned-1]
+  checks.update(whole_bench_queue_frozen=frozen and len(bench)>int(queues[start]['preAutoCount0']),
+   ordinary_air_tag_out=actors[(start-1,1,0)]['y']<360 and actors[(start,1,1)]['motion']==3942,
+   slave_ground_hit_confirm=int(before['active_motion'])==1000 and int(before['active_hitResult'])&1!=0 and before['active_centerStop']=='0',
+   full_OP_before_offensive_return=team_resources[(returned-1,1)]['op']>=1000 and team_resources[(returned-1,1)]['op_stop']==0,
+   OP_spent_and_stopped_after_entry=team_resources[(returned+1,1)]['op']<team_resources[(returned-1,1)]['op']and team_resources[(returned,1)]['op_stop']>0,
+   actual_offensive_incoming=actors[(returned,1,0)]['motion']==3913 and actors[(returned,1,0)]['y']==360,
+   actual_incoming_hit=actors[(incoming_hit,1,0)]['motion']==3913 and int(queues[incoming_hit]['hitResult'])&1!=0,
+   resource_pairing=team_values>=19*2800,
+   ground_callback_after_return=queues[expired]['motion']=='1230'and int(queues[expired-1]['autoCount0'])>0)
+  checks['later_ground_auto_executes']=checks.pop('later_expiry_executes')
+  branch='air front queue retained across ordinary air out, full-OP ground offensive Koishi entry, actual entry hit and later auto callback'
  result=dict(scope=__doc__,passed=all(checks.values()),checks=checks,completed=2*int(all(checks.values())),total=2,
   branch=branch,
   actor_pairs=actor_pairs,queue_pairs=queue_pairs,array_values_paired=word_pairs,bench_interval=[start,end],bench_updates=len(bench),
   team_resource_values_paired=team_values,
   active_cancel_values_paired=cancel_values,
   first_hit=first_hit,
+  incoming_hit=incoming_hit,
   unpaired_preupdate_actor_samples=initial_actor_samples,
   frozen_timer_values=[int(queues[start]['autoCount0']),int(queues[start]['preAutoCount0'])],returned=returned,
-  expired=expired if not(a.air or a.offensive)else None,triggered=expired if a.air or a.offensive else None,
+  expired=expired if not(a.air or detailed)else None,triggered=expired if a.air or detailed else None,
   range_ready=ready if a.air_auto else None,range_wait_updates=expired-ready if a.air_auto and ready is not None else None,
   missing_critical_counts=missing_critical,missing_bench_counts=missing_bench,differences=differences,original_polling_errors=o['polling_errors'],
   unsampled_replay_counts=sorted(set(range(1,n['track_frames'][0]+1))-seen),
   original_report_sha256=sha(a.original/'reference/report.json'),original_samples_sha256=sha(a.original/'reference/samples.jsonl'),
   replay_sha256=sha(a.replay),sources=sources,verifier_sha256=sha(Path(__file__)),production_game_code_changed=False,
   same_Present=False,pixels=False,whole_character_complete=False,
-  limits=[('Selected slot0 air front queue and hit-confirmed air offensive tag-out; offensive incoming Koishi and other queues remain separate.'if a.offensive_air else'Selected slot0 air front queue and hit-confirmed ground offensive tag-out; offensive incoming Koishi and air offensive tag remain separate.'if a.offensive else'Selected slot0 air front-type6, ordinary air B3 tag and air callback after return; offensive possession and other queues remain separate.'if a.air_auto else'Selected slot0 air front-type6, ordinary air B3 tag and ground callback after return; offensive possession and auto-attack while still airborne remain separate.'if a.air else'Selected slot0 ground front-type6 and ordinary B3 tag only; other queues, offensive possession and air cases remain separate.'),
+  limits=[('Selected slot0 air front queue and ground offensive incoming Koishi; air incoming and other queues remain separate.'if a.incoming_offensive else'Selected slot0 air front queue and hit-confirmed air offensive tag-out; offensive incoming Koishi and other queues remain separate.'if a.offensive_air else'Selected slot0 air front queue and hit-confirmed ground offensive tag-out; offensive incoming Koishi and air offensive tag remain separate.'if a.offensive else'Selected slot0 air front-type6, ordinary air B3 tag and air callback after return; offensive possession and other queues remain separate.'if a.air_auto else'Selected slot0 air front-type6, ordinary air B3 tag and ground callback after return; offensive possession and auto-attack while still airborne remain separate.'if a.air else'Selected slot0 ground front-type6 and ordinary B3 tag only; other queues, offensive possession and air cases remain separate.'),
    'autoAttack entries are compared by presence, not opaque closure identity. No full projectile or destructor claim.'])
  with a.output.open('x',encoding='utf8')as f:f.write(json.dumps(result,indent=2)+'\n')
  print(json.dumps({k:v for k,v in result.items()if k not in ['differences','sources']}));return 0 if result['passed']else 1
