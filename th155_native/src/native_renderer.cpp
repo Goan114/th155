@@ -1454,6 +1454,22 @@ struct NativeRenderer::Impl {
             ID3D11BlendState* uiState=stencilFlag==1?noColourBlend.p:uiBlend[0].p;
             ID3D11PixelShader* uiPS=stencilFlag==1?stencilPS.p:nullptr;
             if(extra && (*extra)[1].value!=0 && (*extra)[1].value!=1)++missing;
+            if(p[0].value==-8) {
+                const auto& number=p[23].items;
+                const auto image=images.find({int(p[17].value),int(p[18].value)});
+                if(image==images.end()){++missing;continue;}
+                std::string value=std::to_string(int(number[1].value));
+                if(number[4].value && int(number[2].value)>int(value.size()))value=std::string(int(number[2].value)-value.size(),'0')+value;
+                sprite_state();drawingHud=true;hudFilter=int(number[0].value);
+                for(int i=int(value.size())-1;i>=0;--i) {
+                    const double offset=(i-int(value.size()))*(p[21].value+number[3].value)+number[3].value;
+                    float pixelMatrix[16];native_font_matrix(float(p[3].value+offset*p[5].value),float(p[4].value),float(p[5].value),float(p[6].value),
+                        float(p[7].value),float(p[8].value),false,float(p[9].value),float(p[10].value),float(p[11].value),float(p[12].value),pixelMatrix,worldXY,worldYX,extra?fullWorld:nullptr,nullptr);
+                    Transform matrix;matrix.a=pixelMatrix[0];matrix.b=pixelMatrix[1];matrix.c=pixelMatrix[4];matrix.d=pixelMatrix[5];matrix.x=pixelMatrix[12];matrix.y=pixelMatrix[13];
+                    rectangle(image->second,p[19].value+p[21].value*(value[i]-'0'),p[20].value,p[21].value,p[22].value,matrix,0xffffffff,p[16].value,1,p[13].value,p[14].value,p[15].value);
+                }
+                drawingHud=false;++fontStats.sprite_draw_calls;continue;
+            }
             if(p[0].value==-3 || p[0].value==-4) {
                 const bool patternUI=p[0].value==-3 && !(extra && !(*extra)[4].items.empty());
                 const float* uiProjection=backgroundOnly?cameraProjection:native_ui_projection;

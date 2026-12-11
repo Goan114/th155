@@ -1,0 +1,15 @@
+{
+  "entry": "HudPS",
+  "target": "ps_4_0",
+  "options": [
+    "/O3",
+    "/Gis"
+  ],
+  "symbol": "NativeHudPS",
+  "source": "src/native_render.hlsl",
+  "source_sha256": "918417fc7d99665d10871a79ecb17f27f688b35f49c2323599062b603ad218b5",
+  "header_sha256": "d5bf4c0b5c5e50fa442ea73da82f72d3967fbca4b308955bbd7076c3afc61c3b",
+  "compiler": "Windows Kits 10.0.26100.0 x86 FXC",
+  "reason": "Match current C++ destination-read HUD blending and parameterized bloom strength instead of stale release shader ABI.",
+  "regenerate": "fxc /nologo /O3 /Gis /T ps_4_0 /E HudPS /Vn NativeHudPS /Fh shaders/render_hud_ps.h src/native_render.hlsl"
+}

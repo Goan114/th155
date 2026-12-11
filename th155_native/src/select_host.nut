@@ -168,10 +168,15 @@ return function() {
         constructor(){base.constructor();matrix=SelectMatrix();}
         function ConnectRenderSlot(slot,order) {
             if(slot==::graphics.slot.ui)::NativeUI.connect(this,order,-1,slot);
+            else if(slot==::graphics.slot.status)::NativeUI.connect(this,order,-1.5,slot);
             else base.ConnectRenderSlot(slot,order);
         }
     }
     ::manbow.Sprite=SelectSprite;
+    class SelectNumber extends SelectSprite {
+        constructor(){base.constructor();kind=1;filter=0;}
+    }
+    ::manbow.Number=SelectNumber;
     class ObjectRenderer extends SelectSprite {
         function Set(source) {
             foreach(name in ["kind","atlas","bank","u","v","width","height","filter"])
