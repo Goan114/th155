@@ -1,0 +1,166 @@
+{
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "scope": "Runtime BGM Unlock HRESULT failure after a successful Lock; not device/Lock failure recovery.",
+  "checklist": [
+    "Original56d580 ignores Unlock result at56d649 and advances decoded offset; reproduce native exception.",
+    "Repair runtime-only commit handling; compare15 steps/full ring PCM, query regression and muted device; production build."
+  ],
+  "original_entry": "56d580",
+  "original_unlock": "56d649",
+  "root_cause": "NativeMusic::upload threw after Unlock failure, skipped decoded-position advance and could terminate the streaming worker. Original ignores HRESULT and advances.",
+  "repair": "Runtime refill ignores Unlock HRESULT; initial prefill retains existing checked commit. Lock/creation unchanged.",
+  "component": {
+    "passed": true,
+    "rows": [
+      {
+        "name": "unlock-fail-recover",
+        "exitcode": 0,
+        "result": {
+          "passed": true,
+          "steps": 15,
+          "original_refills": 9,
+          "native_incremental_refills": 9,
+          "post_rejected_stop_refills": 7,
+          "original_rejected_queries": 0,
+          "native_rejected_queries": 0,
+          "original_rejected_unlocks": 7,
+          "native_rejected_unlocks": 7,
+          "valid_cursor_supplied_even_on_error": true,
+          "ring_pcm_equal": true,
+          "write_cursor_only": true,
+          "play_cursor_stationary": true,
+          "audio_device_used": false,
+          "instruction_patches": false,
+          "game_startup": false
+        },
+        "command": [
+          "build\\native\\music-cursor-test.exe",
+          "D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+          "--unlock-failures"
+        ]
+      },
+      {
+        "name": "query-regression",
+        "exitcode": 0,
+        "result": {
+          "passed": true,
+          "steps": 15,
+          "original_refills": 9,
+          "native_incremental_refills": 9,
+          "post_rejected_stop_refills": 7,
+          "original_rejected_queries": 16,
+          "native_rejected_queries": 14,
+          "original_rejected_unlocks": 0,
+          "native_rejected_unlocks": 0,
+          "valid_cursor_supplied_even_on_error": true,
+          "ring_pcm_equal": true,
+          "write_cursor_only": true,
+          "play_cursor_stationary": true,
+          "audio_device_used": false,
+          "instruction_patches": false,
+          "game_startup": false
+        },
+        "command": [
+          "build\\native\\music-cursor-test.exe",
+          "D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+          "--cursor-failures"
+        ]
+      },
+      {
+        "name": "normal",
+        "exitcode": 0,
+        "result": {
+          "passed": true,
+          "steps": 15,
+          "original_refills": 9,
+          "native_incremental_refills": 9,
+          "post_rejected_stop_refills": 7,
+          "original_rejected_queries": 0,
+          "native_rejected_queries": 0,
+          "original_rejected_unlocks": 0,
+          "native_rejected_unlocks": 0,
+          "valid_cursor_supplied_even_on_error": true,
+          "ring_pcm_equal": true,
+          "write_cursor_only": true,
+          "play_cursor_stationary": true,
+          "audio_device_used": false,
+          "instruction_patches": false,
+          "game_startup": false
+        },
+        "command": [
+          "build\\native\\music-cursor-test.exe",
+          "D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe"
+        ]
+      }
+    ],
+    "source_sha256": "07061dff2657e52e302f73635e1cdcfeda2882d9b59aec61149453b872b619d9",
+    "test_sha256": "a58b28d445a9db6c3cc3d66c38cac46c913da9fe17728ff05849ca384d644adc",
+    "exe_sha256": "c84758701a943633b01954fd47415f1fbf8753b8b5c782ceb7723d631540bbcf"
+  },
+  "device": {
+    "passed": true,
+    "exitcode": 0,
+    "result": {
+      "passed": true,
+      "device_muted": true,
+      "loop_pcm_frames_checked": 4000,
+      "one_shot_eof_zero_padded": true,
+      "offscreen_released_fade_clip": true,
+      "refills_before_pause": 3,
+      "refills_while_paused": 3,
+      "refills_after_resume": 4,
+      "observed_loops": 36,
+      "released_background_fade_completed": true,
+      "retail_mix_pcm_equal": false
+    },
+    "binary_sha256": "5299abf1860257742affd57f07f15ea3e76134efc516d2156f4af14102648c41"
+  },
+  "compiler": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 17.672000000005937,
+    "executables": {
+      "th155-input.exe": "706a9c73890f4838f0bf4cf269cbdb006b71078f5159eedf1a1708c96940cd89",
+      "th155-native.exe": "d3897a295695e014afefd7eec4b9641547c1173cda68271751e0f876284964ba"
+    }
+  },
+  "verifier_audit": {
+    "game_candidates": 1,
+    "failed_game_candidates": 0,
+    "three_failure_threshold_reached": false
+  },
+  "limits": [
+    "Original refill runs unchanged with synthetic decoder/COM and private ring, not an original game startup.",
+    "Lock supplies valid memory; Unlock reports E_FAIL/DSERR_BUFFERLOST seven times, and both decoded offsets and ring PCM match. This does not prove actual driver accepts or plays failed submissions.",
+    "Native actual background thread runs; no exact worker clock or PCM mixing claim.",
+    "Muted real device component is native-only loop/pause/resume/fade/release; no real hotplug failure or new natural UI/GPU comparison.",
+    "Initial upload, device creation and Lock error behavior remain separate."
+  ],
+  "proofs": {
+    "artifacts/music-unlock-failure-before/report.json": "9aff3a9f3e0b93dec0a51d5b9cc6257d1cef6cd02e54602333bc470786ea8c2d",
+    "artifacts/music-unlock-failure-after/report.json": "6b7aa392e49b2d2a717842441a85d01f9498da1b52d6736c5ff958ef41c53f98",
+    "artifacts/music-unlock-failure-device/report.json": "cb56503d3c485b561ae5d480fab1a3adf9068f4f3f0c95c0d8b7bfc395f77344"
+  },
+  "source_hashes": {
+    "src/native_music.cpp": "07061dff2657e52e302f73635e1cdcfeda2882d9b59aec61149453b872b619d9",
+    "tests/native_music_cursor.cpp": "a58b28d445a9db6c3cc3d66c38cac46c913da9fe17728ff05849ca384d644adc"
+  },
+  "commands": [
+    "cmd /c tools\\build_native_music_cursor_test.cmd",
+    "build\\native\\music-cursor-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe --unlock-failures",
+    "build\\native\\music-cursor-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe --cursor-failures",
+    "cmd /c tools\\build_native_music_test.cmd",
+    "build\\native\\music-device-test.exe",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ],
+  "footprint": {
+    "files": 13,
+    "bytes": 5504,
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

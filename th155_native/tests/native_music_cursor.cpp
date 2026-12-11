@@ -15,6 +15,8 @@ struct Buffer {
     std::atomic<unsigned> write{0},play_queries{0},write_queries{0},locks{0};
     std::atomic<HRESULT> query_result{S_OK};
     std::atomic<unsigned> rejected_queries{0};
+    std::atomic<HRESULT> unlock_result{S_OK};
+    std::atomic<unsigned> rejected_unlocks{0};
     unsigned last_offset=0;
     HRESULT stop_status=S_OK;
     std::vector<unsigned char> pcm=std::vector<unsigned char>(0x20000);
@@ -31,14 +33,17 @@ HRESULT WINAPI lock(Buffer* b,DWORD at,DWORD n,LPVOID* first,LPDWORD a,LPVOID* s
     if(at+n>b->pcm.size())return E_INVALIDARG;
     b->last_offset=at;++b->locks;*first=b->pcm.data()+at;*a=n;*second=nullptr;*c=0;return S_OK;
 }
-HRESULT WINAPI unlock(Buffer*,LPVOID,DWORD,LPVOID,DWORD){return S_OK;}
+HRESULT WINAPI unlock(Buffer* b,LPVOID,DWORD,LPVOID,DWORD){
+    HRESULT result=b->unlock_result.load();if(FAILED(result))++b->rejected_unlocks;return result;
+}
 HRESULT WINAPI play(Buffer*,DWORD,DWORD,DWORD){return S_OK;}
 HRESULT WINAPI stop(Buffer* b){return b->stop_status;}
 HRESULT WINAPI volume(Buffer*,LONG){return S_OK;}
 unsigned __fastcall read(Decoder* d,void*,void* out,unsigned n){++d->reads;std::memset(out,0x3c,n);return n;}
 int main(int argc,char** argv)try{
     bool failures=argc==3 && std::strcmp(argv[2],"--cursor-failures")==0;
-    if((argc!=2 && !failures) || !map_retail(argv[1]))return 2;
+    bool unlock_failures=argc==3 && std::strcmp(argv[2],"--unlock-failures")==0;
+    if((argc!=2 && !failures && !unlock_failures) || !map_retail(argv[1]))return 2;
     void* table[23]={};table[2]=release;table[4]=position;table[11]=lock;
     table[12]=play;table[15]=volume;table[18]=stop;table[19]=unlock;
     void* device_table[11]={};device_table[3]=create;
@@ -64,10 +69,12 @@ int main(int argc,char** argv)try{
             th155::AudioEvent halt(th155::AudioEvent::MusicStop);halt.handle=1;music.process(halt);
             post_stop_refills=decoder.reads;
         }
-        HRESULT result=failures && steps>=3 && steps<8?E_FAIL:failures && steps>=8 && steps<12?DSERR_BUFFERLOST:S_OK;
-        original.query_result=result;native.query_result=result;original.write=w;native.write=w;
+        HRESULT result=(failures || unlock_failures) && steps>=3 && steps<8?E_FAIL:(failures || unlock_failures) && steps>=8 && steps<12?DSERR_BUFFERLOST:S_OK;
+        original.query_result=native.query_result=failures?result:S_OK;
+        original.unlock_result=native.unlock_result=unlock_failures?result:S_OK;
+        original.write=w;native.write=w;
         // Exercise the actual worker, not just process()'s synchronous update.
-        if(failures && (steps==3 || steps==8))Sleep(20);
+        if((failures || unlock_failures) && (steps==3 || steps==8))Sleep(20);
         unsigned count=0;while(refill(ring,&decoder)){if(++count>8)return 3;}
         th155::AudioEvent settle(th155::AudioEvent::MusicVolume);settle.handle=1;settle.start=true;music.process(settle);
         if(native.play_queries || !native.write_queries || original.play_queries || !original.write_queries){
@@ -81,5 +88,6 @@ int main(int argc,char** argv)try{
     }
     if(decoder.reads<=post_stop_refills)return 6;
     if(failures && (!original.rejected_queries || !native.rejected_queries))return 8;
-    std::printf("{\"passed\":true,\"steps\":%u,\"original_refills\":%u,\"native_incremental_refills\":%u,\"post_rejected_stop_refills\":%u,\"original_rejected_queries\":%u,\"native_rejected_queries\":%u,\"valid_cursor_supplied_even_on_error\":true,\"ring_pcm_equal\":true,\"write_cursor_only\":true,\"play_cursor_stationary\":true,\"audio_device_used\":false,\"instruction_patches\":false,\"game_startup\":false}\n",steps,decoder.reads,status->refills.load()-initial_refills,decoder.reads-post_stop_refills,original.rejected_queries.load(),native.rejected_queries.load());
+    if(unlock_failures && (!original.rejected_unlocks || !native.rejected_unlocks))return 9;
+    std::printf("{\"passed\":true,\"steps\":%u,\"original_refills\":%u,\"native_incremental_refills\":%u,\"post_rejected_stop_refills\":%u,\"original_rejected_queries\":%u,\"native_rejected_queries\":%u,\"original_rejected_unlocks\":%u,\"native_rejected_unlocks\":%u,\"valid_cursor_supplied_even_on_error\":true,\"ring_pcm_equal\":true,\"write_cursor_only\":true,\"play_cursor_stationary\":true,\"audio_device_used\":false,\"instruction_patches\":false,\"game_startup\":false}\n",steps,decoder.reads,status->refills.load()-initial_refills,decoder.reads-post_stop_refills,original.rejected_queries.load(),native.rejected_queries.load(),original.rejected_unlocks.load(),native.rejected_unlocks.load());
 }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());return 7;}

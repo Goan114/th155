@@ -681,3 +681,19 @@ cursor，已修正为0/0并保留首轮failed证据，没有为测试去改游�
 cmd /c tools\build_native_savedata_merge_oracle.cmd
 python tools\check_native_replay_failure_state.py --output artifacts\<new-case>
 ```
+
+2026-12-11 BGM运行时缓冲提交失败阶段2/2（100%），见
+`evidence/native_music_unlock_failure_20261211.json`。原版56d580在56d649
+调用Unlock后忽略HRESULT并推进解码位置；原生此前抛异常并可能永久停止音乐
+worker。现仅运行时补充按原版忽略Unlock返回，初始化预填仍保留既有检查，
+Lock和设备创建处理未由本证据更改。十五步中七次E_FAIL/DSERR_BUFFERLOST
+提交失败时，原版及原生九次增量补充、偏移及完整ring PCM一致；随后恢复成功，
+后台线程也运行。游标失败/恢复与正常游标回归、静音真实设备循环/暂停恢复/
+渐退回收、VS2015 U3 x86生产构建通过。受控Lock始终提供有效内存，不宣称
+真实设备会播放失败提交的数据，也不推及Lock失败、驱动拔插或原版混音时钟。
+没有资源库/逐帧图像复制。
+
+```powershell
+cmd /c tools\build_native_music_cursor_test.cmd
+build\native\music-cursor-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe --unlock-failures
+```

@@ -42,13 +42,16 @@ struct NativeMusic::Impl {
     std::map<unsigned,std::unique_ptr<Stream>> streams;std::string failure;
     explicit Impl(IDirectSound8* value):device(value){if(device)worker=std::thread([this](){run();});}
     ~Impl(){{std::lock_guard<std::mutex> lock(mutex);ending=true;}wake.notify_one();if(worker.joinable())worker.join();}
-    void upload(Stream& s,unsigned offset,unsigned bytes) {
+    void upload(Stream& s,unsigned offset,unsigned bytes,bool initializing=false) {
         void *first,*second;DWORD a,b;
         check(s.sound->Lock(offset,bytes,&first,&a,&second,&b,0));
         const unsigned block=s.clip->channels*s.clip->bits/8;
         copy_music(*s.clip,s.written/block,a/block,static_cast<unsigned char*>(first));
         if(b)copy_music(*s.clip,(s.written+a)/block,b/block,static_cast<unsigned char*>(second));
-        check(s.sound->Unlock(first,a,second,b));s.written+=bytes;
+        // Retail56d649 advances decoded position even when Unlock fails.
+        // Keep initialization's existing contract separate from runtime refill.
+        HRESULT committed=s.sound->Unlock(first,a,second,b);if(initializing)check(committed);
+        s.written+=bytes;
         const unsigned frame=music_frame(*s.clip,s.written/block);
         s.playback->position=float(frame)/s.clip->rate;++s.playback->refills;
         // Diagnostic loops, like position, follows decoded PCM rather than
@@ -109,7 +112,7 @@ struct NativeMusic::Impl {
                 void *first,*second;DWORD a,b;
                 check(s->sound->Lock(0,ring_bytes,&first,&a,&second,&b,DSBLOCK_ENTIREBUFFER));
                 std::memset(first,0,a);if(b)std::memset(second,0,b);check(s->sound->Unlock(first,a,second,b));
-                upload(*s,0,2*chunk_bytes);
+                upload(*s,0,2*chunk_bytes,true);
             }
             streams.emplace(e.handle,std::move(s));return;
         }
@@ -124,7 +127,7 @@ struct NativeMusic::Impl {
             volume(s,e.start?s.gain:current);
         }
         // Streaming player56a8a0/56a8c0 likewise leaves these HRESULTs to the
-        // device. Creation, uploads and cursor queries retain their own checks.
+        // device. Creation, initial upload and runtime Lock retain their checks.
         if(e.kind==AudioEvent::MusicPlay){s.playback->playing=1;if(s.sound)s.sound->Play(0,0,DSBPLAY_LOOPING);}
         if(e.kind==AudioEvent::MusicStop){s.playback->playing=0;if(s.sound)s.sound->Stop();}
         if(e.kind==AudioEvent::MusicFade){s.fade_ms=e.duration;s.fade_start=GetTickCount64();s.fade_gain=s.gain;}
