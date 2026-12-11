@@ -1,0 +1,74 @@
+{
+  "passed": true,
+  "scope": "Complete savedata table followed by invalid or truncated zlib checksum; not arbitrary malformed typed data.",
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Confirm original54cde0/433060/54c680 load result and merged values for valid, checksum-invalid, checksum-truncated and missing files.",
+    "Repair native load_table; production executable, recursive merge regression and cold startup/VS/return pass."
+  ],
+  "root_cause": "Native rejected all inflate statuses other than Z_STREAM_END before reading an already complete typed table. Original54cf20 ignores the inflater result and parses produced bytes.",
+  "production_change": "Read the produced typed table after inflateEnd, retaining normal reader bounds and initialization failure handling.",
+  "validation": {
+    "component_cases": 4,
+    "stock_executable_cases": 4,
+    "recursive_merge_cases": 5,
+    "natural_startup_frames": 2778,
+    "exact_state_rows": 463,
+    "exact_flow_events": 34,
+    "all_inputs_completed": true,
+    "private_files_restored": true
+  },
+  "compiler": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.35899999999674,
+    "executables": {
+      "th155-input.exe": "200ab0ae27992edacecbd3090b2bce932f276eacac61154ca5fa32c9c7f0287e",
+      "th155-native.exe": "8ec68685eb6899f9d2dcb4151bf6b03629bc01fdb3cb1cccc1a7931dbdb735dd"
+    }
+  },
+  "verifier_audit": {
+    "game_candidates": 1,
+    "failed_game_candidates": 0,
+    "three_failure_threshold_reached": false,
+    "notes": [
+      "Added exact all2778 input-update assertion to cold-flow verifier and reran; original first cold pass retained."
+    ]
+  },
+  "limits": [
+    "Original composite executes unchanged loader/inflater/typed reader with host file, heap and VM adapters; no full original-process startup in this stage.",
+    "Cold native normal boot/selection/VS/return uses fixed16ms clock and read-only state observer, no restored battle state or actor/outcome writes.",
+    "No same-Present, GPU or pixel comparison. No malformed typed-record or arbitrary corruption acceptance.",
+    "Original failure-path allocator behavior is not intentionally reproduced as a leak."
+  ],
+  "proofs": {
+    "artifacts/savedata-integrity-before/report.json": "d56293ca83c58ac8a16655895dadd16e57f13eb0967a45303639d64ecd5f0358",
+    "artifacts/savedata-integrity-after/report.json": "1bc486649fa2084c8fc59416b3627c01923ea2504784cef34e4abb79614f942f",
+    "artifacts/savedata-integrity-production/report.json": "290aa6689638f2121a8ffd93385301ec4cab4fcbbc590450d6435b5dd8939830",
+    "artifacts/savedata-integrity-boot/report.json": "dbe4c2be2d16c7cdb29711d525b3923554274b52a72cc47b2778f59f3e4aaa66",
+    "artifacts/savedata-integrity-boot-final/report.json": "4333c417af2b55b5c12ac87fbcc8bd60de439af1feebf9e72d71da32fdecbf2b",
+    "artifacts/savedata-integrity-merge-regression/report.json": "9fdb92a94e5b42d0e7e890dac2d2be36d2b3a2c69b0061bae7d7eb2755e54f00"
+  },
+  "source_hashes": {
+    "src/native_replay_vm.cpp": "f0bcdf133c6602d562670f78a06a380a99fb3d516d6be69f9d889c29ca444241",
+    "tools/check_native_savedata_integrity.py": "4fef692b520eb10ed95fa86266fbb3edfd9583e4becae379923840c5ffe8a044",
+    "tools/check_native_savedata_boot.py": "b4a4ee864670568863f4be65fc54ae4f8044390f431ecd29b486ac616e0e4ebd",
+    "tests/native_savedata_merge_oracle.cpp": "1cda5b56cce35350d9fe6994fc1df43e247a1d87708a4f0154365679094d8b04"
+  },
+  "commands": [
+    "cmd /c tools\\build_native_savedata_merge_oracle.cmd",
+    "python tools\\check_native_savedata_integrity.py --output artifacts\\<new-case> --driver bin\\th155-input.exe",
+    "python tools\\check_native_savedata_boot.py --output artifacts\\<new-case>",
+    "python tools\\check_native_savedata_merge.py --game D:\\Touhou-project\\Game\\th155-1.21b --output artifacts\\<new-case> --driver bin\\th155-input.exe",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ],
+  "footprint": {
+    "files": 47,
+    "bytes": 63565,
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

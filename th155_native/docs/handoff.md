@@ -611,3 +611,20 @@ cmd /c tools\build_native_input_focus_test.cmd
 build\native\input-focus-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 cmd /c tools\build_retail_input_focus.cmd
 ```
+
+2026-12-11 存档校验尾部兼容阶段2/2（100%），见
+`evidence/native_savedata_integrity_20261211.json`。若完整类型表已解出，原版
+54cde0在54cf20忽略433060解压返回值，即使zlib校验和错误或缺少最后一个
+校验字节，仍合并表并返回true；此前重建版要求Z_STREAM_END，返回false并保留
+旧值。现移除此额外限制，仍保留类型读取边界及inflate初始化失败处理。
+原版组合函数与重建版四例（正常、校验错误、校验截断、缺失文件）配对通过，
+实际生产EXE四例及嵌套合并五例回归通过。私有损坏system.dat自然冷启动2778
+更新完成启动、选人、对战、返回标题；463状态行和34流程事件与正常存档基准
+完全一致，私有文件恢复。原版函数配对使用文件/堆/VM适配器；没有新增完整
+原版进程启动对照或像素验收，不推及任意损坏类型记录。VS2015 U3 x86生产
+构建通过。证据不复制资源库或逐帧图像。
+
+```powershell
+python tools\check_native_savedata_integrity.py --output artifacts\<new-case> --driver bin\th155-input.exe
+python tools\check_native_savedata_boot.py --output artifacts\<new-case>
+```

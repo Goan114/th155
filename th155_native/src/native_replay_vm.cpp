@@ -197,8 +197,9 @@ SQInteger load_table(HSQUIRRELVM vm) {
         if(inflateInit(&stream)!=Z_OK)throw std::runtime_error("Savedata inflater failed");
         Bytes raw;int result;
         do {unsigned char chunk[4096];stream.next_out=chunk;stream.avail_out=sizeof chunk;result=inflate(&stream,Z_NO_FLUSH);raw.insert(raw.end(),chunk,chunk+sizeof chunk-stream.avail_out);}while(result==Z_OK);
-        bool complete=result==Z_STREAM_END;inflateEnd(&stream);
-        if(!complete)throw std::runtime_error("Invalid savedata compression");
+        // Retail54cf20 ignores433060's result and reads the bytes it produced,
+        // including a complete table followed by a bad/missing zlib checksum.
+        inflateEnd(&stream);
         // Preserve nested tables, arrays and their live references as retail
         // does; loading an older file must retain fields it never serialized.
         TableReader reader(raw);sq_push(vm,3);reader.entries(vm,false);
