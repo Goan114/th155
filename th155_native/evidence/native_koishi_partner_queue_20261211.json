@@ -1,0 +1,123 @@
+{
+  "scope": "Selected ground slot0 front-type6 automatic queue through ordinary Koishi tag-out, frozen bench interval, tag-back and expiry.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Actual queue armed during native tag-out/back with GPU and unobserved controls",
+    "Original natural replay pair including the complete bench interval and transition boundaries"
+  ],
+  "original_updates": 1652,
+  "current_actor_pairs": 3302,
+  "queue_pairs": 1651,
+  "array_values_paired": 29718,
+  "bench_interval": [
+    821,
+    1182
+  ],
+  "bench_updates": 362,
+  "frozen_timer_values": [
+    300,
+    69
+  ],
+  "returned": 1183,
+  "expired": 1551,
+  "missing_bench_counts": [],
+  "missing_critical_counts": [],
+  "unsampled_replay_counts": [
+    185
+  ],
+  "unpaired_preupdate_actor_samples": 2,
+  "original_polling_errors": [
+    "ValueError('unexpected reaction field type 0x1000001')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')"
+  ],
+  "differences": [],
+  "checks": {
+    "full_original_flow": true,
+    "native_GPU_equal": true,
+    "unobserved_control_equal": true,
+    "actual_armed_bench": true,
+    "whole_bench_queue_frozen": true,
+    "return_retains_queue": true,
+    "actual_post_return_resume": true,
+    "later_expiry_executes": true,
+    "substantial_pairs": true,
+    "whole_bench_sampled": true,
+    "exact_critical_boundaries": true,
+    "no_differences": true
+  },
+  "input_recipe": {
+    "source": "artifacts/koishi-auto-recording/recorded.rep",
+    "source_sha256": "5577165215acf5515b57ad016e29038a59cfcda5d60539b58b892a6f13d420af",
+    "edits": [
+      "P0 words890..1009 neutral instead of approaching/receding",
+      "P1 neutral from818 onward except B3 at818..823 and1180..1185"
+    ],
+    "derived_sha256": "395b1fdeac0c57d8def2ec7403e5580f8e68cb1675c76d914e98d16856d7ea72",
+    "metadata_bytes_unchanged": true,
+    "actor_or_outcome_writes": false
+  },
+  "original_sources": {
+    "data/actor/koishi_init.nut": {
+      "sha256": "ee401b3d5b6a85ca558e8ed3168041510e1cf75af71ef78f4c202a3eb8c177ae",
+      "prepared": [
+        "actor-definition-157.bin"
+      ]
+    },
+    "data/actor/koishi_base.nut": {
+      "sha256": "525398e4ff29b9aaefcbf50569ba0229d4ef05e6917ef6e01dddc547b1bde7c4",
+      "prepared": [
+        "actor-definition-159.bin"
+      ]
+    }
+  },
+  "source_contract": "Original koishi_init change_reset closure is empty; the natural original run directly verifies that the six selected queue triplets remain frozen while benched, then resume and expire.",
+  "proofs": {
+    "artifacts\\koishi-partner-native\\report.json": "ccbc706da65185893b3997321077dd04bf7eb81c4bdc9ce1b76be0126b601a1e",
+    "artifacts\\koishi-partner-gpu\\report.json": "3eb6c8f03987fdd5bb649b8fe153069199041f6acb0f2df1ed992a4619639b2b",
+    "artifacts\\koishi-partner-unobserved\\report.json": "4d27bbf4b8f249818a655923671309725ab254af30d4d4e68b8feb096952357a",
+    "artifacts\\koishi-partner-native\\qualification-final.json": "5417427bd55023b2709a776d43fa5784510294e9cef97a511e4301551856cb0c",
+    "artifacts\\koishi-partner-native\\initialization-audit.json": "1ad428970a1a9941eebc2b8de8a5954eede0c15b85d6a29334aab566405fae11",
+    "artifacts\\koishi-partner-original\\plan.json": "a158ed051a5174f2dfeda79530580551d669b75e6d9442324cae73f57234d7bf",
+    "artifacts\\koishi-partner-original\\reference\\report.json": "6fa706d944f6bd2231488ea264f6b4fd06091438e861389c02448f1e21c909d2",
+    "artifacts\\koishi-partner-original\\reference\\samples.jsonl": "2156049523201c4b9168a56373b1d68caa3ccffebc662c508150d823035a6045",
+    "artifacts\\koishi-partner-input-p0\\plan.json": "4209fd2bd6d7ba29d1357a7c12ce2d8588b0c0d4b5eecac4055b47b59657398c",
+    "artifacts\\koishi-partner-input\\plan.json": "461c064fdd10618870e6b0aa33a10dec7f96c8f20317f38c44ebcc9fb930658a"
+  },
+  "source_hashes": {
+    "tools/native_koishi_replay_trace.py": "e2d6f9a21f5e56918a337427cc7fda5a4579e3d2bb24da40d88c2f8a63b70253",
+    "tools/qualify_native_koishi_partner_queue.py": "9b5af1e7ca5212857ac1103ab506ccffabc2cb88fd588fbdfe32dc9e7513a85b",
+    "tools/check_native_production_replay.py": "5a1debb2f4ec7e49d53bc617c0b68d4e2d6b15b138fa7acaed4011fdcfa9a66d",
+    "tools/observe_retail_spellA_replay.py": "36184ae40d77f69a0642bc39d3b79e9c344764398f7c416110d0b028d59d943f"
+  },
+  "executables": {
+    "th155-input.exe": "e194bd04bb3de7ecf26dc65772bace8abdbe2ba90bd93f6bdd2d90d9fbda1675",
+    "th155-native.exe": "f49bc4ac3e19bcf2c27d107cb5ae3244001b5432fa445e4fd63302fb4efc595f"
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "production_game_code_changed": false,
+  "game_repair_candidates": 0,
+  "original_VM_calls": 0,
+  "original_process_writes": 0,
+  "injection": false,
+  "toolchain": "Existing VS2015 Update3 190024210 x86 production build; no production code changed or rebuild needed.",
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "limits": [
+    "Selected slot0 ground front-type6 and ordinary B3 tag only; other queues, offensive possession and air cases remain separate.",
+    "autoAttack entries are compared by presence, not opaque closure identity. No full projectile or destructor claim."
+  ],
+  "artifact_inventory": {
+    "files": 85,
+    "logical_bytes": 9450900,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  }
+}

@@ -1937,3 +1937,35 @@ python tools/check_native_practice_macro.py --assets build/prepared-resources --
 # 原版录制入口及只读挂载：artifacts/practice-macro-retail-record/plan.json、run.sh。
 python tools/qualify_native_practice_macro_reverse.py --original artifacts/practice-macro-retail-record --native artifacts/practice-macro-retail-to-native --regression artifacts/practice-macro-source-mode-regression --output artifacts/NEW-macro-reverse-pair.json
 ```
+
+
+## 恋恋正向自动队列：普通换人保留、冻结与恢复
+
+`native_koishi_partner_queue_20261211.json` 两步验收2/2。Ground slot0/type6在
+761更新建立；821普通换人使恋恋进入3910，队列仍在，autoCount/preAutoCount
+固定300/69。821..1182共362更新的六组三元数组全程不变，1183换回时保留，
+随后恢复递减，1551超时清除并使autoAttackTimes[0]增为1。原版自然播放1652
+更新并返回，整段362更新及换出/换回/超时的前后边界全部采到且相同。
+
+3302条当前角色状态、1651组队列及29718个数组值配对无差异，坐标按binary32
+恢复比较。无窗口和GPU的完整四演员/队伍/队列逐字相同，未安装恋恋观察器的
+对照也有相同完整演员和队伍轨迹。原版初始count0没有既有actor trace对应，
+两条未消费输入的演员状态不计入配对；另漏采非关键开场185，均保留在报告。
+初始化检查器曾误索引count0而报错，原文件和审计保留，没有为此改游戏实现。
+
+输入为明确标记的派生录像：去掉目标890..1009靠近输入，恋恋818后中立，仅在
+818..823与1180..1185按B3换出及换回。原始压缩元数据不变，没有演员、计时器、
+资源或结果写入。原版koishi_init的change_reset为空，与实际保留结果一致；
+冻结/恢复时机以本次真实运行配对为依据，不能仅凭空回调推断其它队列也相同。
+
+新增--koishi-trace与原版--observe-koishi只读六组实际数组和主从状态。autoAttack
+只比较条目存在，不比较不透明闭包身份。其它方向、slot1/2、空中及进攻换人
+仍须独立证据；此项不是完整恋恋还原或全场像素验收。生产源码、EXE和资源
+未变化，没有新增整套资源bank或逐帧图像。
+
+```powershell
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/koishi-partner-input/derived.rep --koishi-trace --behavior-trace --team-detail-trace --original-terminal --output artifacts/NEW-koishi-partner
+# GPU用bin/th155-native.exe并加--gpu；对照去掉--koishi-trace。
+# 原版只读挂载、派生输入哈希及冻结观察器：artifacts/koishi-partner-original/。
+python tools/qualify_native_koishi_partner_queue.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-partner-native --gpu artifacts/koishi-partner-gpu --control artifacts/koishi-partner-unobserved --original artifacts/koishi-partner-original --replay artifacts/koishi-partner-input/derived.rep --output artifacts/NEW-koishi-partner-pair.json
+```

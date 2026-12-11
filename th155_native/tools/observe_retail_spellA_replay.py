@@ -19,6 +19,7 @@ def main():
     p.add_argument('--observe-motion',type=int,action='append',default=[])
     p.add_argument('--observe-camera',action='store_true',help='Read camera shake with the sampled battle state.')
     p.add_argument('--observe-jyoon',action='store_true',help='Read actual master owner and Shion child, including after partner changes.')
+    p.add_argument('--observe-koishi',action='store_true',help='Read actual master queue triplets, including while benched.')
     p.add_argument('--allow-single-track',action='store_true',help='Owned one-track browser boundary case; not a valid two-player replay claim.')
     p.add_argument('--sample-phase',type=int,choices=range(6),default=2);a=p.parse_args()
     a.output.mkdir();g=None;samples=[];actions=[];phases=[];errors=[];began=time.monotonic()
@@ -65,6 +66,13 @@ def main():
             actor=dict(motion=motion,take=take,x=x,y=y,hurt=(hi-lo)//8,flagState=flag)
             master_kind,master_obj=g.pair(t[b'master']);master=g.instance_fields(master_kind,master_obj)
             actor['role']='master'if obj==master_obj else'slave'
+            if a.observe_koishi and b'autoCount'in master:
+                owner=g.pair(master_obj+0x20)[0];owner_ctrl=g.pair(owner+0x3c)[0];om,ot=g.pair(owner_ctrl+0x1c)
+                queue=dict(motion=om,take=ot,current_role=actor['role'])
+                for key in [b'autoCount',b'preAutoCount',b'attackType',b'autoCancelLevel',b'autoAttackTimes',b'autoAttack']:
+                    kind,array=g.pair(master[key]);assert kind==ARRAY;begin,total=g.pair(array+0x18);assert total==3
+                    queue[key.decode()]=[g.pair(begin+j*8)[0]!=0x01000001 if key==b'autoAttack'else scalar(g,begin+j*8)for j in range(total)]
+                actor['koishi']=queue
             if a.observe_jyoon and b'shion_act'in master:
                 owner=g.pair(master_obj+0x1c)[1];owner_ctrl=g.pair(owner+0x3c)[0]
                 owner_motion,owner_take=g.pair(owner_ctrl+0x1c)
@@ -159,7 +167,7 @@ def main():
                         if count!=last:
                             last=count
                             object_end=had_objects and not row.get('objects');had_objects=bool(row.get('objects'))
-                            if count%6==a.sample_phase or row['teams'][0]['motion']==4000 or row['teams'][1]['motion']==1800 or row.get('objects')or object_end:
+                            if count%6==a.sample_phase or row['teams'][0]['motion']==4000 or row['teams'][1]['motion']==1800 or row.get('objects')or object_end or a.observe_koishi:
                                 samples.append(row);log.write(json.dumps(row)+'\n');log.flush()
                     if time.monotonic()-lastsave>5:
                         report.update(maxcount=maximum,samples=len(samples),last=row);save();lastsave=time.monotonic()
