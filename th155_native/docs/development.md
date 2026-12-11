@@ -1524,3 +1524,17 @@ python tools/check_native_system_input.py --assets build/prepared-resources --dr
 python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-system-vs --case grab-control --combat-frames 1100 --frames 4000
 python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-native.exe --gpu --fixture profiles/default --output artifacts/NEW-system-gpu --producer artifacts/NEW-system-vs
 ```
+
+
+### 菜单输入自然流程验收补正
+
+回到狸猫检查时，发现旧双人控制器同时按键盘/手柄确认，在原版合并器的计数
+平局规则下优先键盘，第二设备仍为-128。前述3738更新的进入/返回结果仅保留
+流程观察，撤回双设备已可操作的含义。游戏输入实现无需为此修改。
+
+控制器现在在选择页面空闲时单独按一次未用于选人操作的系统手柄b5；新增
+选择设备[-1,0]、实际魔理沙1802/狸猫301抓取及随后扣血断言。当前无窗口和
+GPU共2778更新均通过，轨迹完全一致。精简证据仍在
+`native_menu_system_input_20261211.json`，旧捕获不删除。设备/音频阶段恢复1/2。
+这次核对同时审查了原始物理输入、设备来源、脚本安装顺序及探针名称；此前
+符卡诊断失败没有触发任何游戏逻辑候选修改。

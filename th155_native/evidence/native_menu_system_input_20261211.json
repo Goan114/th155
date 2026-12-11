@@ -41,30 +41,46 @@
       "sha256": "4f92bea9391882e701cfe81eff9aaf78d9c634ad6f4dd012fd4c645af51e760f"
     },
     {
-      "path": "artifacts/system-menu-input-vs-native-multi/report.json",
-      "sha256": "1b90eb26b0b55a1c678fb0dc2b68b5eb570382896417ea3ed87449560237b7e0"
-    },
-    {
-      "path": "artifacts/system-menu-input-vs-final-gpu/report.json",
-      "sha256": "1065183a7b08d42b288b62ff59c3e2d745ce4fc315a4ec3b855ec69e0ded971f"
-    },
-    {
       "path": "artifacts/system-menu-input-final-replay/report.json",
       "sha256": "ede4618a4d25e71be1221b70509962596ac7fcc0eee836286a45d28d5de54a91"
+    },
+    {
+      "path": "artifacts\\system-menu-input-duel-final\\report.json",
+      "sha256": "11fe6bceb7e2b0e88c361ce3015776426fecfbee27df5e53f3fbfb8b9779c061"
+    },
+    {
+      "path": "artifacts\\system-menu-input-duel-final-gpu\\report.json",
+      "sha256": "bbe809d8a15a1158d14768c865b4201a330e06d2cf4adaee0ea02aa95ce12c03"
     }
   ],
   "checks": {
     "component_device_samples": 342,
     "component_stage_multi_samples": 171,
     "component_global_multi_samples": 89,
-    "cold_select_fight_return_updates": 3738,
+    "cold_select_fight_return_updates": 2778,
     "gpu_state_event_matches": true,
-    "replay_browser_flow": true
+    "replay_browser_flow": true,
+    "independent_device_ids": [
+      -1,
+      0
+    ],
+    "actual_grab_and_damage": true
   },
   "three_failure_audit": "After three failed initialization candidates, inspected verifier, resource pins and cold initialization order. Audit found no verifier defect. Later GPU helper empty-packet defect was fixed in verifier before counting its result.",
   "limits": [
     "Physical hardware hotplug is not validated or implemented by this repair.",
     "Original native routines are mapped as component oracle only; native full-flow runs are not new retail full-flow comparisons.",
     "Audio remains deferred."
-  ]
+  ],
+  "superseded_cold_flow_reports": [
+    {
+      "path": "artifacts/system-menu-input-vs-native-multi/report.json",
+      "sha256": "1b90eb26b0b55a1c678fb0dc2b68b5eb570382896417ea3ed87449560237b7e0"
+    },
+    {
+      "path": "artifacts/system-menu-input-vs-final-gpu/report.json",
+      "sha256": "1065183a7b08d42b288b62ff59c3e2d745ce4fc315a4ec3b855ec69e0ded971f"
+    }
+  ],
+  "verifier_correction": "Old simultaneous keyboard/pad confirm tied on keyboard under original input arbitration. Second select device stayed -128; entering a battle alone did not validate both controls. New controller sends unused system pad b5 alone at frame601, then asserts selection IDs[-1,0] and an actual1802/301 grab followed by life loss. Previous flow reports retained, dual-device acceptance superseded."
 }

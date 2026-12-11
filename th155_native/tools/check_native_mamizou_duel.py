@@ -82,7 +82,7 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
  }
  else if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,pause=loop.pause_count};
   if(scene=="pause"){row.cursor <- menu.pause.cursor_item.val;row.items <- menu.pause.item;row.state <- menu.pause.state;}
-  if(scene=="select"){local s=menu.character_select;row.selection <- [];
+  if(scene=="select"){local s=menu.character_select;row.selection <- [];row.selection_device_ids <- clone s.device_id;
    row.character_names <- character_name;row.character_map <- s.character_map_current;
    foreach(t in s.t){local method="other";foreach(n in ["SelectMaster","SelectColorMaster","SelectSpell","SelectSlave","SelectColorSlave","SelectEnd"])
      if(t.state==s[n])method=n;
@@ -754,7 +754,14 @@ def main():
                         for bit,scan in mapping:
                             if mask&bit:keys[scan]=128
                         physical_pad=pmask
-                    data=bytes(keys)+pad(physical_pad,padmap);child.stdin.write(data)
+                    data=bytearray(bytes(keys)+pad(physical_pad,padmap))
+                    # A simultaneous keyboard/pad confirmation ties in retail's
+                    # held-counter merger and selects keyboard. Join the pad
+                    # independently with its otherwise unused system b5.
+                    if i==600:
+                        assert policy.last_scene=='select'and not any(keys)
+                        data[256+32+5]=1
+                    data=bytes(data);child.stdin.write(data)
                     line=child.stdout.readline();stdout.write(line);m=re.fullmatch(rb'DUEL_STEP (\d+) (.*)\r?\n',line)
                     if not m:break
                     assert int(m[1])==i+1;rows.append(data)
@@ -843,6 +850,13 @@ def main():
             checks['actual_owner_hit_and_hole_stopped']=any(r['owner']['damage']and any(h['stopped']for h in r['holes'])for r in rows)
     if a.producer:
         checks['frozen_states_exact']=states==json.loads((a.producer/'states.json').read_text());checks['frozen_events_exact']=events==json.loads((a.producer/'events.json').read_text())
+    if 'selection_device_ids'in source:
+        checks['separate_devices_joined']=any(s.get('selection_device_ids')==[-1,0]for s in states)
+        battle_rows=[s for s in states if s['scene']=='battle']
+        if a.case=='grab-control':
+            locks=[s for s in battle_rows if s['teams'][0]['motion']==301 and s['teams'][1]['motion']==1802]
+            checks['actual_grab_and_damage']=any(t['frame']>s['frame']and t['teams'][0]['life']<s['teams'][0]['life']for s in locks for t in battle_rows)
+        if a.case=='spellA':checks['actual_protected_spell']=any(s['handler']and s['teams'][0]['motion']==4000 for s in battle_rows)
     if a.gpu:checks['gpu_no_missing']=window is not None and window['frames_with_missing_visuals']==0
     recording=None
     if a.save_frame:
