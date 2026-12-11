@@ -1,0 +1,136 @@
+{
+  "scope": "Slot0 air front queue, actual ordinary air tag-out, frozen bench, return and ground auto-attack callback.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Current production headless/GPU and unobserved-control full replay",
+    "Full natural original pairing including every bench and critical update"
+  ],
+  "original_updates": 1652,
+  "current_actor_pairs": 3304,
+  "queue_pairs": 1652,
+  "array_values_paired": 29736,
+  "armed": 761,
+  "air_motion": 1234,
+  "air_tag": 812,
+  "air_partner_motion": 3942,
+  "bench_interval": [
+    812,
+    1182
+  ],
+  "bench_updates": 371,
+  "frozen_timer_values": [
+    300,
+    68
+  ],
+  "returned": 1183,
+  "triggered": 1250,
+  "automatic_motion": 1230,
+  "missing_bench_counts": [],
+  "missing_critical_counts": [],
+  "unsampled_replay_counts": [],
+  "unpaired_preupdate_actor_samples": 2,
+  "polling_errors": [
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')"
+  ],
+  "differences": [],
+  "checks": {
+    "full_original_flow": true,
+    "native_GPU_equal": true,
+    "unobserved_control_equal": true,
+    "actual_armed_bench": true,
+    "whole_bench_queue_frozen": true,
+    "return_retains_queue": true,
+    "actual_post_return_resume": true,
+    "substantial_pairs": true,
+    "whole_bench_sampled": true,
+    "exact_critical_boundaries": true,
+    "no_differences": true,
+    "air_registration": true,
+    "actual_air_tag": true,
+    "exact_air_registration": true,
+    "ground_callback_after_return": true,
+    "later_ground_auto_executes": true
+  },
+  "sources": {
+    "data/actor/koishi_init.nut": {
+      "sha256": "ee401b3d5b6a85ca558e8ed3168041510e1cf75af71ef78f4c202a3eb8c177ae",
+      "prepared": [
+        "actor-definition-157.bin"
+      ]
+    },
+    "data/actor/koishi_base.nut": {
+      "sha256": "525398e4ff29b9aaefcbf50569ba0229d4ef05e6917ef6e01dddc547b1bde7c4",
+      "prepared": [
+        "actor-definition-159.bin"
+      ]
+    },
+    "data/actor/koishi.nut": {
+      "sha256": "3721e97af5265c2459b66c30b6c5aa75b41f7d7aef112a96656acacd7e6a1a66",
+      "prepared": [
+        "actor-definition-158.bin"
+      ]
+    }
+  },
+  "input_recipe": {
+    "base": "artifacts/koishi-partner-input/derived.rep",
+    "edits": [
+      "P1 up at730..735; retain original forwardA758..763",
+      "Move P1 ordinary B3 tag from818..823 to809..814; return B3 unchanged1180..1185"
+    ],
+    "metadata_bytes_unchanged": true,
+    "opponent_track_unchanged": true,
+    "actor_or_outcome_writes": false,
+    "replay_sha256": "dbf34d6564e934051aba4fcaf4bcb8eae747a1292739f93e34437fb382dd02d4"
+  },
+  "controller_audit": "First air-registration scout tagged after reaching center (master y370); final actual air tag is independently required by y312.224915 and partner motion3942. No game repair candidate.",
+  "proofs": {
+    "artifacts\\koishi-air-tag-native\\report.json": "de113119fa53c90974c486ffa523d79fd8f2185b243942003dcc908237e40b87",
+    "artifacts\\koishi-air-tag-gpu\\report.json": "fe0a65bbe5c680b4f24c813325458ea047e6384c528f90c3a6bbfe41d3ba0420",
+    "artifacts\\koishi-air-tag-control\\report.json": "04aae32fd11af4f1e7c12686c2f223c78aceda556f0ab92a2742a2d695352bee",
+    "artifacts\\koishi-air-tag-native\\qualification.json": "5e3f3dd85ead878c6d0e541a040ab6a9964cbe033047fcd0f03bb2210a865a99",
+    "artifacts\\koishi-air-tag-native\\ground-qualifier-regression.json": "746d1dfbd301674d6dda5d85b36abf282dd22141e8071ef2f4b1eb16ca02eba4",
+    "artifacts\\koishi-air-tag-original\\plan.json": "eb6874c4cfc74d51fc37e990db336783d1a6678333ef427c45cd96b728149f22",
+    "artifacts\\koishi-air-tag-original\\reference\\report.json": "23a4800fa24f90bb3d142b835cf4478579ce3678f3f0305a84b3bec291b03885",
+    "artifacts\\koishi-air-tag-original\\reference\\samples.jsonl": "55ce11fbc25e6a6a30a017de97ed6594c1a6eb1810ef79ba6bb6fc80a48da214",
+    "artifacts\\koishi-air-tag-input\\plan.json": "f23319d54621b10ec1294755383987cad3b53152ec68d134bfabb5ed924d4faf",
+    "artifacts\\koishi-air-partner-input\\plan.json": "9a2da98988738f9419ae56a4746cc92aec411321c44efef74d9565f1e05af8a4"
+  },
+  "executables": {
+    "th155-input.exe": "f46f83e712bd041c78d4638b620eb7417c44ff858552201dbad8e932f52b6d9c",
+    "th155-native.exe": "da2d40a1703bc2ab461b3b6d8ed449a1216400bdc1dce9f572b570a4979d90ed"
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "source_hashes": {
+    "tools\\qualify_native_koishi_partner_queue.py": "409945bda8469389b028acbad796a58ee9997ccb1f6a9dc944194541c000d904",
+    "tools\\native_koishi_replay_trace.py": "e2d6f9a21f5e56918a337427cc7fda5a4579e3d2bb24da40d88c2f8a63b70253",
+    "tools\\observe_retail_spellA_replay.py": "36184ae40d77f69a0642bc39d3b79e9c344764398f7c416110d0b028d59d943f"
+  },
+  "production_game_code_changed": false,
+  "game_repair_candidates": 0,
+  "original_VM_calls": 0,
+  "original_process_writes": 0,
+  "injection": false,
+  "toolchain": "Current c113c43 VS2015 Update3 190024210 x86 production build; no rebuild needed for observation-only tools.",
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "limits": [
+    "Selected slot0 air front-type6, ordinary air B3 tag and ground callback after return; offensive possession and auto-attack while still airborne remain separate.",
+    "autoAttack entries are compared by presence, not opaque closure identity. No full projectile or destructor claim."
+  ],
+  "artifact_inventory": {
+    "files": 102,
+    "logical_bytes": 12104225,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  }
+}

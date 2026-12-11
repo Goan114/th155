@@ -12,6 +12,7 @@ def f32(a,b):return struct.pack('<f',float(a))==struct.pack('<f',float(b))
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for name in ['game','assets','native','gpu','control','original','replay','output']:p.add_argument('--'+name,type=Path,required=True)
+ p.add_argument('--air',action='store_true',help='Require air registration/tag-out and ground callback after returning, rather than the ground expiry witness.')
  a=p.parse_args();n=read(a.native/'report.json');g=read(a.gpu/'report.json');u=read(a.control/'report.json');o=read(a.original/'reference/report.json')
  root=Path(__file__).resolve().parents[1];version=read(root/'evidence/version.json')['files']
  assert all(r['passed']for r in [n,g,u,o])and o['returned_browser_or_title']
@@ -65,7 +66,7 @@ def main():
  critical={start-1,start,start+1,returned-1,returned,returned+1,expired-1,expired,expired+1}
  missing_critical=sorted(critical-seen);missing_bench=sorted(set(bench)-seen)
  resource=GameResources(a.game);manifest=read(a.assets/'manifest.json');sources={}
- for name in ['data/actor/koishi_init.nut','data/actor/koishi_base.nut']:
+ for name in ['data/actor/koishi_init.nut','data/actor/koishi_base.nut']+(['data/actor/koishi.nut']if a.air else[]):
   raw=resource.read(name);digest=hashlib.sha256(raw).hexdigest();prepared=[f for f,h in manifest.items()if h==digest]
   assert prepared and all((a.assets/f).read_bytes()==raw for f in prepared);sources[name]=dict(sha256=digest,prepared=prepared)
  init=Closure(resource.read('data/actor/koishi_init.nut'))
@@ -77,16 +78,33 @@ def main():
   later_expiry_executes=queues[expired]['autoAttackTimes0']=='1'and queues[expired]['attackType0']=='0',
   substantial_pairs=actor_pairs>=2800 and queue_pairs>=1400,whole_bench_sampled=not missing_bench,
   exact_critical_boundaries=not missing_critical,no_differences=not differences)
+ branch='ground front queue, ordinary ground tag, later expiry'
+ if a.air:
+  armed=next(k for k in sorted(queues)if queues[k]['autoAttack0']=='1')
+  # Check actual air motion/coordinates and the incoming partner's air-change
+  # take. An earlier input-only scout had landed before its tag and is not
+  # accepted as an air tag merely because it previously registered in the air.
+  checks.update(air_registration=queues[armed]['motion']=='1234'and actors[(armed,1,0)]['y']<360,
+   actual_air_tag=actors[(start-1,1,0)]['y']<360 and actors[(start,1,1)]['motion']==3942,
+   exact_air_registration=armed in seen and armed-1 in seen,
+   ground_callback_after_return=queues[expired]['motion']=='1230'and int(queues[expired-1]['autoCount0'])>0)
+  checks['later_ground_auto_executes']=checks.pop('later_expiry_executes')
+  koishi=Closure(resource.read('data/actor/koishi.nut'))
+  assert koishi.functions[276][0]==b'Atk_HighFront_Air_SetB'
+  assert koishi.functions[278][1]==[b'centerStop',b'Atk_HighFrontAuto_Init',b'Atk_HighFrontAuto_Air_Init']
+  branch='air front queue, actual air tag, frozen bench, ground callback after return'
  result=dict(scope=__doc__,passed=all(checks.values()),checks=checks,completed=2*int(all(checks.values())),total=2,
+  branch=branch,
   actor_pairs=actor_pairs,queue_pairs=queue_pairs,array_values_paired=word_pairs,bench_interval=[start,end],bench_updates=len(bench),
   unpaired_preupdate_actor_samples=initial_actor_samples,
-  frozen_timer_values=[int(queues[start]['autoCount0']),int(queues[start]['preAutoCount0'])],returned=returned,expired=expired,
+  frozen_timer_values=[int(queues[start]['autoCount0']),int(queues[start]['preAutoCount0'])],returned=returned,
+  expired=expired if not a.air else None,triggered=expired if a.air else None,
   missing_critical_counts=missing_critical,missing_bench_counts=missing_bench,differences=differences,original_polling_errors=o['polling_errors'],
   unsampled_replay_counts=sorted(set(range(1,n['track_frames'][0]+1))-seen),
   original_report_sha256=sha(a.original/'reference/report.json'),original_samples_sha256=sha(a.original/'reference/samples.jsonl'),
   replay_sha256=sha(a.replay),sources=sources,verifier_sha256=sha(Path(__file__)),production_game_code_changed=False,
   same_Present=False,pixels=False,whole_character_complete=False,
-  limits=['Selected slot0 ground front-type6 and ordinary B3 tag only; other queues, offensive possession and air cases remain separate.',
+  limits=[('Selected slot0 air front-type6, ordinary air B3 tag and ground callback after return; offensive possession and auto-attack while still airborne remain separate.'if a.air else'Selected slot0 ground front-type6 and ordinary B3 tag only; other queues, offensive possession and air cases remain separate.'),
    'autoAttack entries are compared by presence, not opaque closure identity. No full projectile or destructor claim.'])
  with a.output.open('x',encoding='utf8')as f:f.write(json.dumps(result,indent=2)+'\n')
  print(json.dumps({k:v for k,v in result.items()if k not in ['differences','sources']}));return 0 if result['passed']else 1

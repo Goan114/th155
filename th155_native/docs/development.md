@@ -2032,3 +2032,27 @@ python tools/check_native_boot_directories.py --assets build/prepared-resources 
 # 原版及当前三例隔离运行入口/冻结工具见artifacts/boot-directory-reference和boot-directory-native。
 python tools/qualify_native_boot_directories.py --game D:/Touhou-project/Game/th155-1.21b --original artifacts/boot-directory-reference --native artifacts/boot-directory-native --positive artifacts/boot-directory-positive-restored --snapshot artifacts/boot-directory-screenshot-regression --output artifacts/NEW-boot-directories-pair.json
 ```
+
+## 恋恋空中队列跨普通换人
+
+`native_koishi_air_partner_queue_20261211.json` 2/2。从已配对地面输入仅修改P1：
+730..735上方向4，换出B3从818..823提前到809..814；原有758..763前A、1180..1185
+换回保留，元数据、P0输入、人物状态和结果不改。第一份探路输入虽空中登记，
+但到换出时已回中心，未当作空中换人通过；最终要求实际y和搭档空中换人动作。
+
+当前生产无窗口、GPU和去队列观察器对照全流程一致。原版自然标题/录像菜单进入，
+完整1652更新返回；761登记1234，812换出时y312.224915、搭档3942，812..1182
+全部371更新冻结300/68，1183换回后恢复，1250队列在剩余计时大于0时执行地面1230。
+原版koishi.nut的空中登记回调实际包含地面/空中两种自动入口；本例只证明落地分支。
+3304条当前角色、1652组队列及29736个数组值配对，全1..1652更新均采到；count0
+两个人物样本不在既有行为日志范围，未强行配对。原版7次初始化读取竞争保留。
+
+共享队列资格检查器新增--air断言，旧地面362更新/超时1551证据复算仍通过；这项
+只改验证工具，没有游戏候选修复，未触发三轮失败阈值。进攻换人、保持空中时自动
+发动和其它槽位仍不由此完成；不作同Present或像素结论，不新增资源bank。
+
+```powershell
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/koishi-air-tag-input/derived.rep --koishi-trace --behavior-trace --team-detail-trace --original-terminal --output artifacts/NEW-koishi-air-tag
+# GPU改为bin/th155-native.exe并加--gpu；对照去掉--koishi-trace。
+python tools/qualify_native_koishi_partner_queue.py --air --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-air-tag-native --gpu artifacts/koishi-air-tag-gpu --control artifacts/koishi-air-tag-control --original artifacts/koishi-air-tag-original --replay artifacts/koishi-air-tag-input/derived.rep --output artifacts/NEW-koishi-air-tag-pair.json
+```
