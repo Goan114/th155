@@ -1,0 +1,70 @@
+{
+  "scope": "Menu raw-device counter and merge repair; component and cold native flow acceptance. No whole original process/pixel/hotplug claim.",
+  "stage": {
+    "completed": 1,
+    "total": 2,
+    "items": [
+      {
+        "name": "Menu keyboard/gamepad raw-device mapping and merging",
+        "status": "passed"
+      },
+      {
+        "name": "Audio switching and release",
+        "status": "deferred after Mamizou callback"
+      }
+    ]
+  },
+  "game_change": "Initialize original compiled input.nut during cold select setup, use original single/multi native backend for system devices, root combiner and stage selector; retain headerless calibrated mask fallback. Player assignment wrappers remain deferred until session initialization.",
+  "raw_backend_oracle": {
+    "passed": true,
+    "updates": 240,
+    "exact_word_comparisons": 35667,
+    "single_devices": 3,
+    "scope": "retail native input components;manual multi source ownership fixture;no GPU or game timing"
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "driver_sha256": {
+    "bin/th155-input.exe": "883666d538ab5307d01cb34f3490f883b9448ee2fa457ce1d9ffa1ab459825d1",
+    "bin/th155-native.exe": "49794b500708c1558688de6cc1b861e3f8de283b99202772a6bc0f6ed2dcf525"
+  },
+  "reports": [
+    {
+      "path": "artifacts/system-menu-input-before/report.json",
+      "sha256": "d6c15065a4db467fa31d6380a104912a5cb6212e76c85936618d142bdb61e408"
+    },
+    {
+      "path": "artifacts/system-menu-input-audit/report.json",
+      "sha256": "5ac71d4c78c5e0d66b1ff450ae6e24ba451af216e588cf653ae7c0701d7894dd"
+    },
+    {
+      "path": "artifacts/system-menu-input-final-components/report.json",
+      "sha256": "4f92bea9391882e701cfe81eff9aaf78d9c634ad6f4dd012fd4c645af51e760f"
+    },
+    {
+      "path": "artifacts/system-menu-input-vs-native-multi/report.json",
+      "sha256": "1b90eb26b0b55a1c678fb0dc2b68b5eb570382896417ea3ed87449560237b7e0"
+    },
+    {
+      "path": "artifacts/system-menu-input-vs-final-gpu/report.json",
+      "sha256": "1065183a7b08d42b288b62ff59c3e2d745ce4fc315a4ec3b855ec69e0ded971f"
+    },
+    {
+      "path": "artifacts/system-menu-input-final-replay/report.json",
+      "sha256": "ede4618a4d25e71be1221b70509962596ac7fcc0eee836286a45d28d5de54a91"
+    }
+  ],
+  "checks": {
+    "component_device_samples": 342,
+    "component_stage_multi_samples": 171,
+    "component_global_multi_samples": 89,
+    "cold_select_fight_return_updates": 3738,
+    "gpu_state_event_matches": true,
+    "replay_browser_flow": true
+  },
+  "three_failure_audit": "After three failed initialization candidates, inspected verifier, resource pins and cold initialization order. Audit found no verifier defect. Later GPU helper empty-packet defect was fixed in verifier before counting its result.",
+  "limits": [
+    "Physical hardware hotplug is not validated or implemented by this repair.",
+    "Original native routines are mapped as component oracle only; native full-flow runs are not new retail full-flow comparisons.",
+    "Audio remains deferred."
+  ]
+}

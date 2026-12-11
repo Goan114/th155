@@ -326,6 +326,10 @@ return function() {
             if(selection[name]==value)return name;
         return "unknown";
     };
+    // Cold title setup precedes actor initialization; install the original
+    // input module now so menu input does not depend on having fought once.
+    if(!("NativeInstallSystemInput"in getroottable()))dofile("/player_input_host.nut")({},true);
+    ::NativeInstallSystemInput();
     return {
         registerPatterns=function(patterns){foreach(path,pattern in patterns)data.patterns[path] <- pattern;},
         registerCSV=function(tables){foreach(path,file in tables)data.csv[path] <- file;},

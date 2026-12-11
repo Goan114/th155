@@ -1499,3 +1499,28 @@ python tools/check_native_empty_array_codec.py --game D:/Touhou-project/Game/th1
 # 三个cold目录须由当前同一th155-native.exe与同一资源／配置生成；详见plan中的哈希。
 python tools/check_native_replay_sequence.py --assets build/prepared-resources --driver bin/th155-native.exe --fixture profiles/default --replay artifacts/koishi-manual-bloom-recording/recorded.rep --baseline artifacts/local-sequence-cold-koishi --replay artifacts/jyoon-air-recording/recorded.rep --baseline artifacts/local-sequence-cold-jyoon --replay artifacts/mamizou-duel-grab-positive-recording-final/recorded.rep --baseline artifacts/local-sequence-cold-mamizou --output artifacts/NEW-local-sequence --command-registry --timeout 180
 ```
+
+
+## 菜单设备输入接入原版计数与合并器
+
+`native_menu_system_input_20261211.json` 收口菜单原始设备路径：此前相反方向
+被简化掩码抵消，摇杆轴与 POV 也先按位合并，设备来源与原版计数仲裁不一致。
+现在冷启动时运行原版 input.nut，系统设备、全局合并器及选人舞台合并器使用
+已经原版组件配对的原生输入后端。无头部的历史校准掩码入口保留原适配器。
+玩家设备分配仍在 session 安装后接入，避免冷标题早期缺少分配接口。
+
+原版输入组件240次更新、35667个字精确一致；当前 GPU 组件检查342个系统
+设备、171个菜单合并器和89个全局合并器样本一致，包含相反方向、轴/POV
+冲突、锁定与 Release。自然选人、开战和返回3738更新，无窗口/GPU轨迹一致；
+另一次冷标题经录像菜单播放普通投技录像并返回通过。上述完整流程均为原生
+流程检查，不能替代原版完整流程或像素验收；物理手柄热插拔尚未验证。
+
+初始化修复连续三次失败后先审计验证器及资源版本，定位冷启动早于战斗服务
+初始化。后续 GPU 组件助手曾返回空绘制包，已先修助手再统计通过。
+设备/音频本阶段1/2；音频后移，先返回狸猫第11个特殊回调。
+
+```powershell
+python tools/check_native_system_input.py --assets build/prepared-resources --driver bin/th155-native.exe --gpu --fixture profiles/default --output artifacts/NEW-system-input
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-system-vs --case grab-control --combat-frames 1100 --frames 4000
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-native.exe --gpu --fixture profiles/default --output artifacts/NEW-system-gpu --producer artifacts/NEW-system-vs
+```
