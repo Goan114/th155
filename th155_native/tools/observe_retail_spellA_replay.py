@@ -114,6 +114,7 @@ def main():
                             # null. Preserve that value instead of discarding
                             # every post-hit sample through scalar's type gate.
                             data[key.decode()]=None if key==b'flag1'and g.pair(attrs[key])[0]==0x01000001 else scalar(g,attrs[key])
+                    if b'flag3'in attrs:data['flag3_nonnull']=g.pair(attrs[b'flag3'])[0]!=0x01000001
                     objects.append(data)
         if a.observe_camera:row['camera_shake']=scalar(g,fields(b'camera')[b'shake_radius'][2])
         if g.integer(b[b'count'][2])!=count:return None

@@ -1,0 +1,99 @@
+{
+  "scope": "Actual owner laser damage while uncaptured Kasen occult is returning; natural input and original replay pair.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Actual return-hit-release with native/GPU and unobserved control",
+    "Original natural playback and exact selected state/shot pairing"
+  ],
+  "original_updates": 1046,
+  "actor_pairs": 392,
+  "shot_pairs": 27,
+  "presence_pairs": 196,
+  "return_started_count": 886,
+  "return_flight_take3_count": 891,
+  "owner_hit_count": 892,
+  "release_count": 893,
+  "complete_observed_object_interval": [
+    866,
+    893
+  ],
+  "missing_critical_counts": [],
+  "missing_periodic_intro_counts": [
+    28
+  ],
+  "original_polling_errors": [
+    "ValueError('unexpected reaction field type 0x1000001')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')"
+  ],
+  "differences": [],
+  "input_recipe": {
+    "source": "artifacts/kasen-owner-hit-marisa-laser-recording-complete/recorded.rep",
+    "source_sha256": "f23cc672f28c1328be92f9b7edb4ba67a74efaa409e717c5388f72709993e8e4",
+    "edits": [
+      "P1 words876..883 neutral instead of holding A+B",
+      "P0 laser words854..859 cleared, moved to862..867"
+    ],
+    "derived_sha256": "06a788a04b1eac20c1857d1268fd7d868cfc0bc852a83b3d09fbc3dbe90155a2",
+    "metadata_bytes_unchanged": true,
+    "actor_or_outcome_writes": false
+  },
+  "first_attempt": {
+    "path": "artifacts/kasen-return-hit-native",
+    "acceptance": false,
+    "reason": "Owner still hit on outbound take1 at884; no return witness. Actual unmodified laser arrives before the 20-update minimum hold."
+  },
+  "source_contract": {
+    "file": "data/actor/kasen_shot.nut",
+    "sha256": "33e444bf4a6c53af4996effdf1541eb6cb0a55d8e83b3fada492f88c8bd95a30",
+    "return_initializer": 110,
+    "return_update": 113,
+    "release_callback": 105,
+    "behavior": "Return state tests owner.IsDamage before owner.motion gate; invokes func[0], which releases any captured target and then the shot. This witness has no captured target."
+  },
+  "proofs": {
+    "artifacts\\kasen-return-hit-delayed-native\\report.json": "279f7d1c987409e298f0858bd968cfafe0eb37f3946b61294d2ea91217881e29",
+    "artifacts\\kasen-return-hit-delayed-gpu\\report.json": "e564ce44db06c7a09a8ebde5df5c4c4b00825528b5f78d43d4bac6fe98a1c75c",
+    "artifacts\\kasen-return-hit-delayed-control\\report.json": "dcd5d81c7a8036a34d14ba2b23ccaa73f261097d91bf60ccdffc06be8d93b5d4",
+    "artifacts\\kasen-return-hit-delayed-native\\qualification.json": "7bd4d80db6e8c2956179d4bf7d33cfe435d12b6470d3b252d796c903ca1fd385",
+    "artifacts\\kasen-return-hit-delayed-native\\qualification-lifetime.json": "20d1eebf56c94ec69e3136d404d0e99ed7a079d2f127aca286bc88f89f042493",
+    "artifacts\\kasen-return-hit-delayed-native\\sampling-audit.json": "2599520202b6c3429b60130c52f73e4ff448502919325b9259f6cb81f35e7c8e",
+    "artifacts\\kasen-return-delayed-original\\plan.json": "66e03ad79d771c92f0ab33c388b5e10750d399bdf84995a7c00de578b7173bde",
+    "artifacts\\kasen-return-delayed-original\\reference\\report.json": "ce85775c6d96f14cb176e555ea272ecd39cc9de299391b35d0b25ded97dec86b",
+    "artifacts\\kasen-return-delayed-original\\reference\\samples.jsonl": "ed33232aa742011666ec43f8a35cf1187bdbead7042027b2d207d1e00afeed00",
+    "artifacts\\kasen-return-hit-input\\plan.json": "c5b1de4256b533f7ed1ab0d7d28d0f950b8fe73a45cf9564f85088f010e27e54",
+    "artifacts\\kasen-return-hit-delayed-input\\plan.json": "e8a3e1fec88eda248d044bbae1c9e0a5aba68797e42e6a48fb24c38ef11ad888"
+  },
+  "sources": {
+    "tools/native_kasen_replay_trace.py": "32c8ff50df6fcf48b10a60c0e65c7580962357de5dd13fc56618feb87ea1c98a",
+    "tools/qualify_native_kasen_return_hit.py": "f5da7b5aaf4181591a0d8e9660088efbb4feb1d9aba02adf81ce37965d32cd3f",
+    "tools/check_native_production_replay.py": "9d8ca6700c537f076b5c7be5eabd3377818611efb8b7fdc98b369a81770276bb",
+    "tools/observe_retail_spellA_replay.py": "6854a64e89abe2807e4464151417349af37e4baa34421f130925eb45ec6b049e"
+  },
+  "executables": {
+    "th155-input.exe": "e194bd04bb3de7ecf26dc65772bace8abdbe2ba90bd93f6bdd2d90d9fbda1675",
+    "th155-native.exe": "f49bc4ac3e19bcf2c27d107cb5ae3244001b5432fa445e4fd63302fb4efc595f"
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "production_game_code_changed": false,
+  "game_repair_candidates": 0,
+  "toolchain": "Existing production VS2015 Update3 190024210 x86; no rebuild needed for observation-only tools.",
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "limits": [
+    "Only uncaptured return interrupted by actual owner damage; captured-target interruption remains unexecuted.",
+    "Original states are polled, with full object-presence windows requested; no all-field or every-update equivalence claim."
+  ],
+  "artifact_inventory": {
+    "files": 105,
+    "logical_bytes": 6594986,
+    "whole_resource_copies": 0,
+    "frame_images": 0
+  }
+}

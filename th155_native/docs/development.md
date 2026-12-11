@@ -1832,3 +1832,36 @@ python tools/check_native_production_replay.py --assets build/prepared-resources
 # 原版只读挂载与冻结工具：artifacts/jyoon-b3-tap-original/plan.json、run.sh。
 python tools/qualify_native_jyoon_tap.py --native artifacts/jyoon-b3-current --gpu artifacts/jyoon-b3-current-gpu --control artifacts/jyoon-b3-unobserved --original artifacts/jyoon-b3-tap-original/reference --replay artifacts/jyoon-b3-input/derived.rep --output artifacts/NEW-jyoon-b3-pair.json
 ```
+
+
+## 华扇灵异弹返回途中：主人实际受击后的回收
+
+`native_kasen_return_owner_hit_20261211.json` 两步2/2通过。当前生产无窗口/GPU及
+未安装华扇观察器的对照均自然播放1046更新并返回，完整四演员和队伍轨迹逐字
+相同。原版同一输入也自然返回；392个人物采样、27个弹体采样及196次存在状态
+对照无差异，所比较坐标恢复为binary32后相同。
+
+仅改录像输入：华扇876..883提前松开A+B；魔理沙原854..859激光输入延后8更新
+至862..867。原压缩元数据不变，没有演员、计数、生命、伤害、命中或结果写入。
+第886更新弹体take2开始返回，891转take3，892主人实际受击降至9812，893回收。
+原版866..893全部28个实际弹体生命周期/回收边界更新均采到，未用异步轮询漏帧
+推测回收时刻。原始脚本return闭包113先查owner.IsDamage，再调func[0]/闭包105
+回收；本例flag3为空，不计作已捕获目标的解锁分支。
+
+第一份提前松键输入仍在884以出射take1受击，未满足目标，保留为未接受试验。
+原因是主人至少保持20更新后才进入返回；延后激光后实际进入返回并受击。
+原版轮询另漏采开场28，初版检查器因此拒绝。审计确认差异不是游戏行为，保留
+失败检查器和JSON，并改为要求完整实际弹体生命周期的每个更新，同时继续公开
+开场缺口和五次临时读取失败。没有声称全开场逐更新或全字段等价。
+
+华扇路线有限清单现4/4，见 `native_kasen_occult_route_coverage_20261211.json`；
+捕获中被强制伤害的释放仍未执行，普通弹幕因2501全程无受击框不能作为其方案。
+游戏实现、EXE和资源没有修改，新增只读 --kasen-trace；原版对象读取增加明确的
+flag3_nonnull，不把存在引用等同于完成捕获。没有新增整套资源或逐帧图像。
+
+```powershell
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/kasen-return-hit-delayed-input/derived.rep --kasen-trace --behavior-trace --team-trace --original-terminal --output artifacts/NEW-kasen-return
+# GPU用bin/th155-native.exe并加--gpu；对照去掉--kasen-trace。
+# 原版只读挂载与冻结观察器保存在artifacts/kasen-return-delayed-original/。
+python tools/qualify_native_kasen_return_hit.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/kasen-return-hit-delayed-native --gpu artifacts/kasen-return-hit-delayed-gpu --control artifacts/kasen-return-hit-delayed-control --original artifacts/kasen-return-delayed-original/reference --replay artifacts/kasen-return-hit-delayed-input/derived.rep --output artifacts/NEW-kasen-return-pair.json
+```

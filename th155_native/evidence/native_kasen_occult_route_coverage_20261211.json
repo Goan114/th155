@@ -1,7 +1,7 @@
 {
-  "scope": "Three explicitly selected Kasen occult natural-original replay routes; not full Kasen completion.",
-  "completed": 3,
-  "total": 3,
+  "scope": "Four explicitly selected Kasen occult natural-original replay routes; not full Kasen completion.",
+  "completed": 4,
+  "total": 4,
   "percentage": 100.0,
   "rows": [
     {
@@ -27,6 +27,14 @@
       "passed": true,
       "state_pairs": 173,
       "actor_pairs": 189
+    },
+    {
+      "path": "Uncaptured returning projectile releases on actual owner laser hit",
+      "report": "native_kasen_return_owner_hit_20261211.json",
+      "sha256": "351d6e995e1a04f4b03075ce2c2f66d3792a1ea2c52cc399b496ff9997288bb0",
+      "passed": true,
+      "state_pairs": 196,
+      "actor_pairs": 27
     }
   ],
   "ordinary_shot_cancel_audit": {
@@ -35,7 +43,7 @@
     "ordinary_shot_cancellation_required": false
   },
   "not_verified": [
-    "Owner damage with an already captured target or during return.",
+    "Owner damage with an already captured target; ordinary projectile route has no hurt shapes during2501 and is not assumed reachable.",
     "All screen/return boundaries and state combinations.",
     "Other special capture/forced-damage routes for Mamizou SpellA."
   ],
