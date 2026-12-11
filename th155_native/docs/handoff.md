@@ -565,3 +565,24 @@ SDK请求后，修复前22对6、修复后22对22。窗口、数据格式、初�
 原有6次完整256字节键盘状态及读取/重获顺序回归通过。VS2015 U3 x86生产构建、
 复用2778更新的冷启动菜单/对战/返回接线回归通过。这里使用受控SDK，不宣称
 已实测Windows键或系统开始菜单；失焦时整个输入服务的行为继续单独核对。
+
+2026-12-11 手柄初始化顺序/失败处理阶段2/2（100%），见
+`evidence/native_pad_initialization_order_20261211.json`。原版43bfe0先CreateDevice，
+再SetDataFormat、SetCooperativeLevel(0x05=FOREGROUND|EXCLUSIVE)、GetCapabilities、
+逐轴EnumObjects。原生此前先能力/轴枚举、再格式/协作，并使用0x06，设置失败则
+丢弃设备；CreateDevice失败还会继续枚举。现恢复原版顺序、标志和两种失败处理。
+四例原版前半段SDK请求与实际NativeInput初始化比较由0/4变4/4：正常双设备、
+格式失败、协作失败、首设备创建失败停止后续尝试。最后一例原版失败返回实际
+执行，其余执行到逐轴初始化后跳到原版收尾；43c8c0能力存储为宿主适配，后续
+名称/持久容器/XInput分类未在这份原版前半段实验中执行。不能据此声称所有真实
+驱动都能成功Acquire。原生拒绝设置后保留设备的分支与SDK调用顺序已验证。
+必要回归通过：轴属性3例、普通DI手柄72完整状态及调用顺序、XInput8单槽+1双槽。
+VS2015 U3 190024210 x86既有浮点选项生产重建通过。新捕获5文件4,625字节，没有
+资源库或逐帧图像。没有重复正常菜单长流程或增加原版GPU/像素验收声明。
+窗口失焦仍待独立核对：43d390本身无条件调用键盘/手柄叶函数，尚不能仅据此
+推断整个原版应用在后台的调度；不要把本次初始化修复当作失焦行为已完成。
+
+```powershell
+cmd /c tools\build_native_pad_initialization_test.cmd
+build\native\pad-initialization-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+```

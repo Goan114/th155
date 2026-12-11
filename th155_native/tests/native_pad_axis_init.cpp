@@ -6,13 +6,14 @@
 #include <cstring>
 #include <vector>
 #include <cstdio>
-struct Device{void** table;bool keyboard=false;std::vector<DIPROPRANGE> requests;};struct Api{void** table;};
+struct Device{void** table;bool keyboard=false;std::vector<DIPROPRANGE> requests;std::vector<unsigned> initialization;};struct Api{void** table;};
 static Device key,native;static Api api;static unsigned mode=0;
+static Device* target=&native;static unsigned enumeration_count=1,create_attempts=0;
 static ULONG WINAPI release(void*){return 0;}
 static HRESULT WINAPI simple(Device*){return S_OK;}
-static HRESULT WINAPI caps(Device*,LPDIDEVCAPS p){p->dwButtons=12;return S_OK;}
-static HRESULT WINAPI data(Device*,LPCDIDATAFORMAT){return S_OK;}
-static HRESULT WINAPI cooperate(Device*,HWND,DWORD){return S_OK;}
+static HRESULT WINAPI caps(Device* d,LPDIDEVCAPS p){if(d!=&key){d->initialization.push_back(3);d->initialization.push_back(p->dwSize);}p->dwButtons=12;return S_OK;}
+static HRESULT WINAPI data(Device* d,LPCDIDATAFORMAT f){if(d!=&key){auto& a=d->initialization;a.insert(a.end(),{11,f->dwSize,f->dwObjSize,f->dwFlags,f->dwDataSize,f->dwNumObjs});}return d!=&key && mode==4?E_FAIL:S_OK;}
+static HRESULT WINAPI cooperate(Device* d,HWND window,DWORD flags){if(d!=&key){d->initialization.push_back(13);d->initialization.push_back(reinterpret_cast<unsigned>(window));d->initialization.push_back(flags);}return d!=&key && mode==5?E_FAIL:S_OK;}
 static HRESULT WINAPI property(Device* d,REFGUID kind,LPCDIPROPHEADER header){
     if(reinterpret_cast<ULONG_PTR>(&kind)!=4u)return E_INVALIDARG;
     d->requests.push_back(*reinterpret_cast<const DIPROPRANGE*>(header));
@@ -20,13 +21,14 @@ static HRESULT WINAPI property(Device* d,REFGUID kind,LPCDIPROPHEADER header){
     return mode==1 && d->requests.size()==2?E_FAIL:S_OK;
 }
 static HRESULT WINAPI objects(Device* d,LPDIENUMDEVICEOBJECTSCALLBACKW callback,LPVOID context,DWORD flags){
+    if(d!=&key){d->initialization.push_back(4);d->initialization.push_back(flags);}
     if(flags!=DIDFT_AXIS)return E_INVALIDARG;
     for(unsigned i=0;i<(mode==2?0u:3u);++i){DIDEVICEOBJECTINSTANCEW object={};object.dwSize=sizeof object;
         object.dwType=DIDFT_ABSAXIS|DIDFT_MAKEINSTANCE(i);if(!callback(&object,context))break;}
     return S_OK;
 }
-static HRESULT WINAPI create(Api*,REFGUID id,LPDIRECTINPUTDEVICE8W* out,LPUNKNOWN){*out=reinterpret_cast<LPDIRECTINPUTDEVICE8W>(IsEqualGUID(id,GUID_SysKeyboard)?&key:&native);return S_OK;}
-static HRESULT WINAPI enumerate(Api*,DWORD,LPDIENUMDEVICESCALLBACKW callback,LPVOID context,DWORD){DIDEVICEINSTANCEW object={};object.dwSize=sizeof object;callback(&object,context);return S_OK;}
+static HRESULT WINAPI create(Api*,REFGUID id,LPDIRECTINPUTDEVICE8W* out,LPUNKNOWN){if(IsEqualGUID(id,GUID_SysKeyboard)){*out=reinterpret_cast<LPDIRECTINPUTDEVICE8W>(&key);return S_OK;}++create_attempts;if(mode==6)return E_FAIL;*out=reinterpret_cast<LPDIRECTINPUTDEVICE8W>(target);return S_OK;}
+static HRESULT WINAPI enumerate(Api*,DWORD,LPDIENUMDEVICESCALLBACKW callback,LPVOID context,DWORD){for(unsigned i=0;i<enumeration_count;++i){DIDEVICEINSTANCEW object={};object.dwSize=sizeof object;object.guidInstance.Data1=i;if(!callback(&object,context))break;}return S_OK;}
 static HRESULT WINAPI factory(HINSTANCE,DWORD,REFIID,LPVOID* out,LPUNKNOWN){*out=&api;return S_OK;}
 static HWND foreground(){return nullptr;}
 static DWORD WINAPI no_state(DWORD,XINPUT_STATE*){return ERROR_DEVICE_NOT_CONNECTED;}
@@ -62,4 +64,5 @@ int main(int argc,char** argv){
         ++paired;
     }
     std::printf("{\"passed\":true,\"paired_cases\":%u,\"full_DIPROPRANGE_requests_equal\":true,\"device_retained_after_axis_failure\":true,\"button_only_device_retained\":true,\"no_real_input_or_focus_access\":true,\"original_instruction_patches\":false,\"game_startup\":false}\n",paired);
+    return 0;
 }

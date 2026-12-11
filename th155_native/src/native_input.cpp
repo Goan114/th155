@@ -17,13 +17,15 @@ struct NativeInput::Impl {
     }
     static BOOL CALLBACK enumerate(const DIDEVICEINSTANCEW* info,void* context) {
         auto& self=*static_cast<Impl*>(context);IDirectInputDevice8W* device=nullptr;
-        if(FAILED(self.api->CreateDevice(info->guidInstance,&device,nullptr)))return DIENUM_CONTINUE;
+        if(FAILED(self.api->CreateDevice(info->guidInstance,&device,nullptr)))return DIENUM_STOP;
+        // Retail43c03f..43c064 sets format/cooperation before querying caps
+        // and axes, and continues even when either SDK setter rejects it.
+        device->SetDataFormat(&c_dfDIJoystick);
+        device->SetCooperativeLevel(self.window,DISCL_FOREGROUND|DISCL_EXCLUSIVE);
         DIDEVCAPS caps={};caps.dwSize=sizeof caps;device->GetCapabilities(&caps);
         // Retail43c0a6/43c320 sets each enumerated axis by object ID. Ending
         // that enumeration on a rejected property does not discard the device.
         device->EnumObjects(axis_range,device,DIDFT_AXIS);
-        if(FAILED(device->SetDataFormat(&c_dfDIJoystick)) ||
-           FAILED(device->SetCooperativeLevel(self.window,DISCL_FOREGROUND|DISCL_NONEXCLUSIVE))){device->Release();return DIENUM_CONTINUE;}
         Pad pad;pad.device=device;pad.buttons=caps.dwButtons>32?32:caps.dwButtons;
         if(native_is_xinput_product(info->guidProduct)){
             int first=0;for(const auto& old:self.pads)if(first<=old.xinput)first=old.xinput+1;
