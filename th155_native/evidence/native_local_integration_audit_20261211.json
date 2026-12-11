@@ -1,0 +1,35 @@
+{
+  "scope": "CPU and local replay API integration triage; not full local-system or full AI acceptance.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    {
+      "item": "Current original CPU scripts loaded and physically driven",
+      "passed": true,
+      "runtime_cases": "Enable difficulty0, apply difficulty3, disable CPU:3/3",
+      "source_bindings": "Common function/boss plus19 roster scripts:21/21 byte-exact",
+      "proof": "artifacts/cpu-integration-current/qualification.json",
+      "sha256": "0b71997403f81c22a9babb0426872f15d1fdb1ac1ede0568c43d1b97e3f01b1f"
+    },
+    {
+      "item": "Trace local replay helper to actual SDK implementation",
+      "passed": true,
+      "finding": "Missing InputRecorder.EnumFile now repaired; ordinary browser calls separate manbow.EnumFile.",
+      "proof": "evidence/native_replay_enum_entry_20261211.json",
+      "sha256": "608c42e6d90388fd2e5c2620b14af8a7a05fcea4898b41f38e1890161ee1b898"
+    }
+  ],
+  "remaining": [
+    "Complete original AI trajectories and all-roster conditions.",
+    "Non-null directory-filter original engine; original malformed-file error handling.",
+    "Other local subsystem boundaries not covered by this two-item triage."
+  ],
+  "footprint": {
+    "files": 16,
+    "bytes": 2353532,
+    "resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

@@ -1389,3 +1389,24 @@ cmd /c tools\build_native_replay_enum_oracle.cmd
 python tools/check_native_replay_enum.py --game D:/Touhou-project/Game/th155-1.21b --output artifacts/NEW-replay-enum
 python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/koishi-manual-bloom-recording/recorded.rep --output artifacts/NEW-enum-playback --behavior-trace --team-detail-trace
 ```
+
+
+## 当前正式构建的 CPU 接入核查
+
+`native_local_integration_audit_20261211.json`的两项接入核查2/2完成，不能扩展成全部本地
+系统完成。CPU一项重新验证当前构建：通过真实练习菜单开启CPU（难度0）、切到难度3、
+关闭CPU，3/3通过；各保留至少108更新尾窗口。开启后实际位置／动作变化，难度3的
+com_level=100并进入2010／3990等动作，关闭后cpuState为空且位置固定、motion0。
+3552次物理输入更新后正常返回标题，未写入战斗状态或恢复内存。
+
+同时绑定当前资源表，公共com_function、com_boss及19名角色_com共21份字节码均与
+原版有效PAK资源逐字节相同。生产安装器经CompileFile加载这些原脚本，因此在C++里
+没有找到AI类不代表缺少AI。该证据仍不接受完整原版AI轨迹、全角色AI条件分支、
+原版同Present或像素结果；历史六项CPU难度验收独立保留，不冒充当前完整回归。
+该组16文件、2353532字节，无完整资源副本及帧图像。
+
+```powershell
+# JSON计划：page2/player2=3 soak240；difficulty=3 soak300；player2=0 soak108
+python tools/check_native_practice_settings.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-cpu --case-plan artifacts/cpu-integration-current/case-plan.json --frames 6400 --timeout 180
+python tools/qualify_native_cpu_integration.py --game D:/Touhou-project/Game/th155-1.21b --producer artifacts/NEW-cpu --output artifacts/NEW-cpu/qualification.json
+```
