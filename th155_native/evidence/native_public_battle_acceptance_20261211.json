@@ -1,0 +1,20 @@
+{
+  "scope": "Public battle workstream accepted under the user-requested stopping rule; no further broad difference hunting.",
+  "accepted": true,
+  "completed": 1,
+  "total": 1,
+  "percentage": 100,
+  "acceptance_basis": "User: 公共战斗如果你查不到差异了那就算完成 继续做后面的",
+  "basis": "Existing production ProcGroup insertion-order fix and subsequent full replay/selected-branch pairs; latest production regression has zero differences for4184 actor rows and39748 typed team values.",
+  "universal_state_or_pixel_equivalence_proven": false,
+  "unverified_boundaries": "No exhaustive all-input collision/random/stop-order or every child-state proof; these do not block this workstream under the accepted rule.",
+  "next": "Replay/save failure paths and local sequential state cleanup; remaining character-specific conditions stay in the wider Goal.",
+  "references": {
+    "evidence/native_proc_group_add_order_20261211.json": "2c38d6f96d5fd9e9278a355b8a3b77aa6b94454828f650626ecf508890f5fc5a",
+    "evidence/native_replay_doremy_jyoon_proc_order_20261211.json": "f9051dd222a97a53de7a637704cfeed998fdf909d28f4795284d6e5a495fec56",
+    "evidence/native_replay_koishi_tenshi_scalar_20261211.json": "6a195ea38d5f64bab5d21d1b1939ba4b3458d63ee13f14554501fa76fede1352",
+    "evidence/native_replay_enum_entry_20261211.json": "608c42e6d90388fd2e5c2620b14af8a7a05fcea4898b41f38e1890161ee1b898"
+  },
+  "new_original_experiments_started": 0,
+  "deferred_selection": "artifacts/replay-scout-selection11/plan.json"
+}
