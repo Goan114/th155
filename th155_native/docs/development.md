@@ -1664,3 +1664,27 @@ retained_callback_while_inactive_samples，并增加退场记录。冻结发射�
 python tools/audit_native_mamizou_spellA_version.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --output artifacts/NEW-spellA-version-audit.json
 python tools/check_native_spellA_reset.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --producer artifacts/mamizou-spellA-independent-join --cancel-probe --output artifacts/NEW-spellA-cancel
 ```
+
+## 狸猫符卡 A：锤子抓取附近的缓冲输入
+
+`native_mamizou_spellA_hammer_buffer_20261211.json` 保存有界输入实验7/7。
+工具 `derive_native_replay_commands.py` 只修改明确时间段的录像按键字，压缩元数据
+逐字保留，对手输入与轨道长度不变，并保存派生标记、哈希及生成器。
+原版已配对的普通锤子录像作为输入来源；当前版本基线重新播放通过。
+
+4660..4667提前宣言成功进入3990；4880..4887发动的正对照确实进入4000、挂接
+回调，手下保持4。5056/5058/5060/5061/5062/5064六个发动起点均未进入符卡，
+5062实际进入304抓取。该有限缓冲方案未提供自然回调触发。提前宣言也改变了
+交互，5011已出现213受伤动作，因此不能把这些派生轨迹当作原版普通对照轨迹。
+4990宣言失败和4750宣言改变走位导致预期抓取落空的准备实验另行保留。
+
+全部通过自然标题/录像/战斗/返回路径运行，没有恢复战斗快照或改正常数值；
+尚未逐例新跑原版、没有同一Present或像素配对，没有游戏实现候选修改。
+该7/7仅为输入清单执行完成，狸猫自然受击路径仍10/11。用户要求的最新强制
+回调检查另见 `native_mamizou_spellA_forced_confirmation_20261211.json`：自然
+挂接后诊断调用GetDamageReset，4到3、生成一个子对象、重复不扣、标题清理通过。
+
+```powershell
+python tools/derive_native_replay_commands.py --source artifacts/sinmyoumaru-climax-recording/recorded.rep --output artifacts/NEW-hammer-buffer-input --side 0 --pulse 4660:4668:96 --pulse 5060:5068:96
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/NEW-hammer-buffer-input/derived.rep --mamizou-trace --original-terminal --output artifacts/NEW-hammer-buffer-run
+```

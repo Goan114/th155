@@ -61,7 +61,8 @@
     "Original Nitori SpellB natural replay completes3422 updates and return:571 paired states,740 actor/projectile samples, zero mismatches. Captured interval3112..3261 has150 consecutive original4019/take4 samples; matching native updates4790..4939 keep Mamizou in301/201 with IsFree false and no armed callback. Periodic and final damage are synchronous while/at capture exit. No free-gap SpellA trigger is supplied; arbitrary retarget/cancel routes remain unexcluded.",
     "All1000 corpus hashes checked;762 current-version files,11 matching master SpellA metadata recordings cold-scouted;3 files actually cast6times, no SpellA-origin resource-loss candidate. No new retail dynamic comparison.",
     "Legal forward+tag spell chain from a source human replay was exercised as derived physical inputs; native/GPU TSV exact, handler clears on bench, later actual damage does not consume a raccoon. Original change_reset hook explains result.",
-    "Official1.21 notes, matching local history.txt, add post-darkening startup invulnerability and fix retained resource-loss state across offensive possession. No current-version natural callback-trigger recipe found online."
+    "Official1.21 notes, matching local history.txt, add post-darkening startup invulnerability and fix retained resource-loss state across offensive possession. No current-version natural callback-trigger recipe found online.",
+    "Bounded predeclared hammer-buffer input search: one earlier legal cast positive control and six pulses around5060/5062 capture. All six remain unarmed and locked; no natural callback loss. Predeclaration changes earlier damage/movement, so these native derived runs do not substitute for new retail pairing."
   ],
   "next": "Audit current-version forced-damage reachability rather than repeat ordinary attacks/startup interruption or tested tag retention. Do not count existing diagnostic invocation as a natural hit.",
   "game_repair_candidates_attempted": 0,
@@ -81,5 +82,7 @@
   "corpus_screen": "native_mamizou_spellA_corpus_screen_20261211.json",
   "tag_cleanup": "native_mamizou_spellA_tag_cleanup_20261211.json",
   "version_audit": "native_mamizou_spellA_version_audit_20261211.json",
-  "web_research": "native_mamizou_spellA_web_research_20261211.json"
+  "web_research": "native_mamizou_spellA_web_research_20261211.json",
+  "hammer_buffered_native": "native_mamizou_spellA_hammer_buffer_20261211.json",
+  "forced_current_confirmation": "native_mamizou_spellA_forced_confirmation_20261211.json"
 }

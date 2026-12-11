@@ -1,0 +1,288 @@
+{
+  "scope": "Bounded native derived-input search for spell buffering around one actual hammer capture. Not a new retail dynamic comparison or universal unreachability proof.",
+  "stage": {
+    "completed": 7,
+    "total": 7,
+    "percentage": 100
+  },
+  "cases": [
+    {
+      "cast_pulse_start": 4880,
+      "declared": true,
+      "actual_spell_armed": true,
+      "captured_at5062": false,
+      "report": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/4880/native/report.json",
+        "sha256": "5f49505969bb4e30f11ea312faa409d6856478f88c5e5692983ca873ee936d0e"
+      },
+      "input_plan": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/4880/input/plan.json",
+        "sha256": "4ad54b15707165f7f4ff245b6fe075ad5415422fc3026b44eb74f4c873fe1bf7"
+      },
+      "trace": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/4880/native/mamizou.tsv",
+        "sha256": "61782d9fce740b5de9b805e2a6a15054707b27d3494f66986fca8441d38ee850"
+      },
+      "command": [
+        "C:\\Users\\ZHANGBaoHang\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "tools/check_native_production_replay.py",
+        "--assets",
+        "build/prepared-resources",
+        "--driver",
+        "bin/th155-input.exe",
+        "--fixture",
+        "profiles/default",
+        "--replay",
+        "artifacts\\mamizou-hammer-buffered-spell\\4880\\input\\derived.rep",
+        "--mamizou-trace",
+        "--original-terminal",
+        "--output",
+        "artifacts\\mamizou-hammer-buffered-spell\\4880\\native"
+      ]
+    },
+    {
+      "cast_pulse_start": 5056,
+      "declared": true,
+      "actual_spell_armed": false,
+      "captured_at5062": true,
+      "report": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5056/native/report.json",
+        "sha256": "60f090a908825bb47c04928f2a95995305b0c732485e93b68b04f582feea43da"
+      },
+      "input_plan": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5056/input/plan.json",
+        "sha256": "c69bd05b6a24c41fbfb99a6abc56a80680789aca743c968fb531dca72b3bc2a7"
+      },
+      "trace": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5056/native/mamizou.tsv",
+        "sha256": "b7605aaaa22b1a45e2c1226fb13805c9f7cf1122d364f1d6b897b0a3371afc8d"
+      },
+      "command": [
+        "C:\\Users\\ZHANGBaoHang\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "tools/check_native_production_replay.py",
+        "--assets",
+        "build/prepared-resources",
+        "--driver",
+        "bin/th155-input.exe",
+        "--fixture",
+        "profiles/default",
+        "--replay",
+        "artifacts\\mamizou-hammer-buffered-spell\\5056\\input\\derived.rep",
+        "--mamizou-trace",
+        "--original-terminal",
+        "--output",
+        "artifacts\\mamizou-hammer-buffered-spell\\5056\\native"
+      ]
+    },
+    {
+      "cast_pulse_start": 5058,
+      "declared": true,
+      "actual_spell_armed": false,
+      "captured_at5062": true,
+      "report": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5058/native/report.json",
+        "sha256": "0b294519702cce6c0c285e0c2681c5ff744247b1c35576e2030f9eb2f7f818ed"
+      },
+      "input_plan": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5058/input/plan.json",
+        "sha256": "3bbd8262fcd111d43ec935faeadac2a7ae7e680b3ab4745cb3441db197e6f1f5"
+      },
+      "trace": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5058/native/mamizou.tsv",
+        "sha256": "b7605aaaa22b1a45e2c1226fb13805c9f7cf1122d364f1d6b897b0a3371afc8d"
+      },
+      "command": [
+        "C:\\Users\\ZHANGBaoHang\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "tools/check_native_production_replay.py",
+        "--assets",
+        "build/prepared-resources",
+        "--driver",
+        "bin/th155-input.exe",
+        "--fixture",
+        "profiles/default",
+        "--replay",
+        "artifacts\\mamizou-hammer-buffered-spell\\5058\\input\\derived.rep",
+        "--mamizou-trace",
+        "--original-terminal",
+        "--output",
+        "artifacts\\mamizou-hammer-buffered-spell\\5058\\native"
+      ]
+    },
+    {
+      "cast_pulse_start": 5060,
+      "declared": true,
+      "actual_spell_armed": false,
+      "captured_at5062": true,
+      "report": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5060/native/report.json",
+        "sha256": "85c142d1705132954d16ea901b6fe3b2393f497058f1be43161e5ae32c83065e"
+      },
+      "input_plan": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5060/input/plan.json",
+        "sha256": "cdb5c9ec9e6ac1a8a133d761e2a840a76710b4dd293bc669f0b1768f05b65076"
+      },
+      "trace": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5060/native/mamizou.tsv",
+        "sha256": "b7605aaaa22b1a45e2c1226fb13805c9f7cf1122d364f1d6b897b0a3371afc8d"
+      },
+      "command": [
+        "C:\\Users\\ZHANGBaoHang\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "tools/check_native_production_replay.py",
+        "--assets",
+        "build/prepared-resources",
+        "--driver",
+        "bin/th155-input.exe",
+        "--fixture",
+        "profiles/default",
+        "--replay",
+        "artifacts\\mamizou-hammer-buffered-spell\\5060\\input\\derived.rep",
+        "--mamizou-trace",
+        "--original-terminal",
+        "--output",
+        "artifacts\\mamizou-hammer-buffered-spell\\5060\\native"
+      ]
+    },
+    {
+      "cast_pulse_start": 5061,
+      "declared": true,
+      "actual_spell_armed": false,
+      "captured_at5062": true,
+      "report": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5061/native/report.json",
+        "sha256": "224210d8d4493a2299f6dfd7feda69df5eea350d9d15758c8ba8612c8eb80198"
+      },
+      "input_plan": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5061/input/plan.json",
+        "sha256": "7f29b9456603c9b8ecbe138a950384a7999fa7d8b2cd60a46d21a3fc16601710"
+      },
+      "trace": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5061/native/mamizou.tsv",
+        "sha256": "b7605aaaa22b1a45e2c1226fb13805c9f7cf1122d364f1d6b897b0a3371afc8d"
+      },
+      "command": [
+        "C:\\Users\\ZHANGBaoHang\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "tools/check_native_production_replay.py",
+        "--assets",
+        "build/prepared-resources",
+        "--driver",
+        "bin/th155-input.exe",
+        "--fixture",
+        "profiles/default",
+        "--replay",
+        "artifacts\\mamizou-hammer-buffered-spell\\5061\\input\\derived.rep",
+        "--mamizou-trace",
+        "--original-terminal",
+        "--output",
+        "artifacts\\mamizou-hammer-buffered-spell\\5061\\native"
+      ]
+    },
+    {
+      "cast_pulse_start": 5062,
+      "declared": true,
+      "actual_spell_armed": false,
+      "captured_at5062": true,
+      "report": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5062/native/report.json",
+        "sha256": "76a5e29f0e4b172a66f5ec86bc5c682633926e7932e8171b84bbe00e3b3d832a"
+      },
+      "input_plan": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5062/input/plan.json",
+        "sha256": "ce58065a90b93a0ff16978340e57a60b24ef1947861a828bfe5d8508aeb71e56"
+      },
+      "trace": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5062/native/mamizou.tsv",
+        "sha256": "b7605aaaa22b1a45e2c1226fb13805c9f7cf1122d364f1d6b897b0a3371afc8d"
+      },
+      "command": [
+        "C:\\Users\\ZHANGBaoHang\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "tools/check_native_production_replay.py",
+        "--assets",
+        "build/prepared-resources",
+        "--driver",
+        "bin/th155-input.exe",
+        "--fixture",
+        "profiles/default",
+        "--replay",
+        "artifacts\\mamizou-hammer-buffered-spell\\5062\\input\\derived.rep",
+        "--mamizou-trace",
+        "--original-terminal",
+        "--output",
+        "artifacts\\mamizou-hammer-buffered-spell\\5062\\native"
+      ]
+    },
+    {
+      "cast_pulse_start": 5064,
+      "declared": true,
+      "actual_spell_armed": false,
+      "captured_at5062": true,
+      "report": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5064/native/report.json",
+        "sha256": "285ad591a4e05fcae358280365a79aecf29b91be513465238790cc2c628efeac"
+      },
+      "input_plan": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5064/input/plan.json",
+        "sha256": "a819b331c822f9dd6bdc970bda69304650228db6222cec4ad254dcf2966de400"
+      },
+      "trace": {
+        "path": "artifacts/mamizou-hammer-buffered-spell/5064/native/mamizou.tsv",
+        "sha256": "b7605aaaa22b1a45e2c1226fb13805c9f7cf1122d364f1d6b897b0a3371afc8d"
+      },
+      "command": [
+        "C:\\Users\\ZHANGBaoHang\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "tools/check_native_production_replay.py",
+        "--assets",
+        "build/prepared-resources",
+        "--driver",
+        "bin/th155-input.exe",
+        "--fixture",
+        "profiles/default",
+        "--replay",
+        "artifacts\\mamizou-hammer-buffered-spell\\5064\\input\\derived.rep",
+        "--mamizou-trace",
+        "--original-terminal",
+        "--output",
+        "artifacts\\mamizou-hammer-buffered-spell\\5064\\native"
+      ]
+    }
+  ],
+  "source": {
+    "path": "artifacts/sinmyoumaru-climax-recording/recorded.rep",
+    "sha256": "325600201fcd7f5f1447386e0227f5987ad9ca5351b3869828fee3816d3f5733"
+  },
+  "current_baseline": {
+    "path": "artifacts/mamizou-hammer-current-baseline/report.json",
+    "sha256": "f12f8679888c3b3abeec0a4371b9d60449159dd1a2bda93cba1467ed3b711dbe"
+  },
+  "previous_original_normal_capture_evidence": {
+    "path": "evidence/native_sinmyoumaru_hammer_capture_20261211.json",
+    "sha256": "a7f522662e68fc6d9899ddc684e1617e1e45eda63a1bed3a8282b3e9217981fb"
+  },
+  "derivation_tool": {
+    "path": "tools/derive_native_replay_commands.py",
+    "sha256": "b33701a85548e03d7092f906ff7fdbde8dffec521ac975640ab5943450682fac"
+  },
+  "findings": [
+    "Earlier declaration4660..4667 actually enters3990 before the incoming sequence.",
+    "Positive control4880..4887 actually enters4000 and binds handler in takes3..5; stock remains4.",
+    "Six pulses5056/5058/5060/5061/5062/5064 do not start SpellA; each reaches actual304 lock at5062 with no armed callback.",
+    "Predeclaration changes the interaction: damage motion213 appears at5011 before the212 hit5060. Do not assume this derived sequence is identical to the prior retail normal-control sequence.",
+    "Initial declaration4990 during the already-active enemy climax did not declare;4750 declared but changed movement and avoided the intended later lock. They are preserved as setup attempts, not accepted callback tests."
+  ],
+  "native_only": true,
+  "original_dynamic_compared": false,
+  "same_Present_compared": false,
+  "pixels_compared": false,
+  "callback_branch_accepted": false,
+  "game_fix_candidates": 0,
+  "hit_path_coverage": {
+    "completed": 10,
+    "total": 11,
+    "percentage": 90.9
+  },
+  "artifact_inventory": {
+    "directories": 8,
+    "files": 236,
+    "logical_bytes": 23255342,
+    "full_resource_bank_copies": 0
+  }
+}
