@@ -1,0 +1,109 @@
+{
+  "scope": "SE buffer runtime-operation HRESULT failures preserve original continuation and play-gate behavior",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Confirm original seek/play/volume results are ignored and native checks throw",
+    "Repair dispatcher, compare real VM events to original functions, rebuild and run silent real-device path"
+  ],
+  "base_commit": "9bf7d09",
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_entries": {
+    "play": "0x475c40",
+    "volume": "0x56a110",
+    "seek_call": "0x475c7c",
+    "play_call": "0x475caa",
+    "volume_calls": [
+      "0x56a15d",
+      "0x56a18c"
+    ]
+  },
+  "before": {
+    "evidence": "Source inspection, not an induced failure in the previous running game",
+    "source_sha256": "ea4fbba92c232b7c764ae9fa8ec7b49d9d12335835213f788e16180141cc59fa",
+    "finding": "Runtime SetCurrentPosition/Play/SetVolume return values passed to throwing check, preventing later operations and exiting window main on failure"
+  },
+  "component": {
+    "passed": true,
+    "steps": 8,
+    "failed_buffer_calls": 7,
+    "play_requests": 6,
+    "play_attempts": 3,
+    "seek_attempts": 4,
+    "volume_attempts": 2,
+    "native_VM_events": true,
+    "original_play_clock_matches": true,
+    "audio_device_used": false,
+    "instruction_patches": false,
+    "game_startup": false
+  },
+  "real_device": {
+    "device_active": true,
+    "players": 2,
+    "pcm_bytes": 1024,
+    "starts": 2,
+    "muted_device_probe": true,
+    "audible_output_compared": false
+  },
+  "normal_creation_upload_unchanged": true,
+  "play_gate_and_volume_conversion_unchanged": true,
+  "compiler": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 18.5309999999954,
+    "executables": {
+      "th155-input.exe": "e128f7d0a6b4b23a9481dee0a477ad969b0cac8b9efde643c83614d2d3f42ae0",
+      "th155-native.exe": "81a7d152fee4ff646bfc3fa5b2516846f6f5f89ca3f1942dbf80896cf088dcda"
+    }
+  },
+  "source_sha256": {
+    "src/native_audio.cpp": "3c1c45116f55b530e203ee488b0a75bd7d403e9e728dc2fbe3599b2f9fdd7225",
+    "src/native_sound_event.h": "646bcaa5d30dd4ea9534b867e8a128dd5d26cfae950bc7ad943ef23d0e25fc0e",
+    "src/native_audio_vm.cpp": "570ccd2955a36796727a25a078a82e6a0fc50a5f9f8bf7ee923ddb53bf0c5717"
+  },
+  "test_sources": {
+    "tests/native_sound_failure.cpp": "78b4c6982bc40ff791655b5b9a24d0fa4a8b745e27a76d83beb331ac8484f041",
+    "tests/native_audio_device.cpp": "47599b51d88f1ee9dc56d0256c34ee08f11a10e7b7984a1fc5eafdeb88f755fc",
+    "tools/build_native_sound_failure_test.cmd": "dcb7ffd158cba883f3f1a362c41d22a24fe604889bf53641a210133bd66412d0",
+    "tools/build_native_audio_test.cmd": "4bd1ba379835387a40cd8c4dd3b63509722c07ef78242d2561dfb6f48c579255"
+  },
+  "proofs": {
+    "artifacts\\sound-buffer-failure\\component.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts\\sound-buffer-failure\\component.stdout": "53c2af14e7a30585aa0c94fe8a897406211402d27c1c1521589427ada4e5d5ea",
+    "artifacts\\sound-buffer-failure\\device.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts\\sound-buffer-failure\\device.stdout": "61ce184e599ce374d0a818aa9f053e20a689442dfee2e7a1b3c7e76eae44f921",
+    "artifacts\\sound-buffer-failure\\original-se-operations.asm": "2807555be767ad8c7f3a4f517660f162e067d01b02c4d877d9b688712f1fcacd",
+    "artifacts\\sound-buffer-failure\\silence.tfwa": "b000d995f165fc8672d1af60bc0657be5f37e9e42731eacba3d60c046d712b15",
+    "artifacts\\sound-buffer-failure\\silence16.tfwa": "31acc9ca90f24c37f1db32ea0ef5f9bf8cfb78f6a0a3230832273413ecd8e98a"
+  },
+  "limits": [
+    "Private original functions execute against controlled COM buffers and a private original clock; no instruction patches, natural game or actual device faults.",
+    "Compared mutations are seek/play/volume. The original additional GetFormat query is supplied by the fixture and is not a native-query call-count equivalence claim.",
+    "Real VM Open uses synthetic eight-bit silence. Real device check uses synthetic sixteen-bit zero PCM at -10000 attenuation; no original PCM or game data was duplicated.",
+    "Counters represent attempted requests, not successful hardware operations. The real-device check proves device/buffer setup and continued dispatch, not successful seek/play/volume HRESULTs or audible mixing.",
+    "Music streaming, device creation/upload failure, loop/EOF and complete character/audio acceptance remain outside this repair.",
+    "No long replay, same-Present or pixel test."
+  ],
+  "triage_retained": {
+    "actor_shader_getter": "Retain original zero getter; transport use was not established by the inspected original actor-script list, no speculative render change.",
+    "stream_open_optional_argument": "Original opener bodies56a4d0/56a680 inspected, but no new runtime optional-argument acceptance claimed; wrapper unchanged."
+  },
+  "game_candidates": 1,
+  "failed_game_candidates": 0,
+  "commands": [
+    "cmd /c tools\\build_delivery.cmd --jobs 4",
+    "cmd /c tools\\build_native_sound_failure_test.cmd",
+    "build\\native\\sound-failure-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe artifacts\\sound-buffer-failure\\silence.tfwa",
+    "cmd /c tools\\build_native_audio_test.cmd",
+    "build\\native\\audio-device-test.exe artifacts\\sound-buffer-failure\\silence16.tfwa artifacts\\sound-buffer-failure\\silence16.tfwa"
+  ],
+  "footprint": {
+    "files": 7,
+    "bytes": 7113,
+    "full_resource_banks": 0,
+    "frame_images": 0
+  }
+}

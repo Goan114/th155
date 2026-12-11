@@ -279,3 +279,25 @@ build\native\window-device-test.exe build\prepared-resources
 单次离屏MENU更新验证请求计数1、fullscreen_requested0、vsync0、observed-1且
 applied=false；复用共享worker Lease，临时入口及原文件恢复证据在同一artifact目录。
 该检查不是自然菜单启动；本轮没有真实驱动拒绝、自然全屏切换或像素验收结论。
+
+SE缓冲运行时失败处理现2/2（100%），见 `native_sound_buffer_failure_20261211.json`。
+原版475c40在cue的SetCurrentPosition失败后仍执行播放节流及后续Play；56a110也
+忽略SetVolume返回值。原生此前三处check会抛异常并使窗口main退出3。现将SE事件
+派发抽入native_sound_event.h，保留VM的cue/start门控、调用顺序和计数，忽略这三种
+运行时HRESULT。资源创建、PCM上传及音乐线程的处理未改。
+原版函数与实际原生VM产生事件的8步组件对照通过：6次播放请求、3次Play尝试、
+4次seek尝试、2次volume尝试，其中7次操作返回E_FAIL/DSERR_BUFFERLOST，
+后续调用及原版播放clock均一致。原版额外GetFormat查询由夹具提供，不声称该只读
+查询的调用次数也匹配。另以16-bit零PCM和-10000音量运行真实DirectSound两路
+缓冲检查，设备/加载/继续派发通过；starts仍是调用尝试计数，不证明每项HRESULT
+成功或真实可听输出。没有自然对战声卡故障、混音/音乐或完整人物验收结论。
+VS2015 U3 190024210 x86生产重建通过，无原版数据复制、长录像或逐帧图像。
+本轮检查过的shader零getter保留；未据不完整的Open可选参数分析改BGM包装器。
+
+```powershell
+cmd /c tools\build_delivery.cmd --jobs 4
+cmd /c tools\build_native_sound_failure_test.cmd
+build\native\sound-failure-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe artifacts\sound-buffer-failure\silence.tfwa
+cmd /c tools\build_native_audio_test.cmd
+build\native\audio-device-test.exe artifacts\sound-buffer-failure\silence16.tfwa artifacts\sound-buffer-failure\silence16.tfwa
+```

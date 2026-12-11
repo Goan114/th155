@@ -1,6 +1,7 @@
 #define DIRECTSOUND_VERSION 0x0800
 #include "native_audio.h"
 #include "native_music.h"
+#include "native_sound_event.h"
 #include <dsound.h>
 #include <cstdio>
 #include <cstring>
@@ -39,14 +40,7 @@ struct NativeAudio::Impl {
             if(e.kind==AudioEvent::Load){open(e);continue;}
             if(e.kind==AudioEvent::Release){buffers.erase(e.handle);continue;}
             auto* sound=buffers.at(e.handle)->sound;
-            if(e.kind==AudioEvent::Volume) {
-                if(sound)check(sound->SetVolume(e.attenuation),"Set native SE volume");++counters.volume_updates;
-            } else {
-                ++counters.requests;
-                // Retail475c40 seeks before applying its two-tick Play gate.
-                if(e.cue){if(sound)check(sound->SetCurrentPosition(0),"Cue native SE");++counters.seeks;}
-                if(e.start){if(sound)check(sound->Play(0,0,0),"Play native SE");++counters.starts;}
-            }
+            native_sound_event(sound,e,counters);
         }
     }
 };
