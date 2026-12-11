@@ -1277,3 +1277,29 @@ python tools/qualify_native_koishi_queue.py --reinput --game D:/Touhou-project/G
 python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-koishi-skill-hit --case koishi-skill-hit --combat-frames 1800 --frames 4400
 python tools/qualify_native_koishi_queue.py --skill-hit --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --producer artifacts/koishi-skill-light-hit-control --recording artifacts/koishi-skill-hit-recording --live-gpu artifacts/koishi-skill-hit-live-gpu --native artifacts/koishi-skill-hit-native --original artifacts/koishi-skill-hit-original --output artifacts/NEW-koishi-skill-hit-check.json
 ```
+
+## 恋：玫瑰生成更新及主人受击后的组移除／弱引用
+
+`native_koishi_rose_owner_hurt_20261211.json`两项清单2/2通过，无游戏实现修改。
+同一份已验收的1202更新真实录像，增加roseF有界引用数组观察，复用原有正式GPU
+捕获；新观察器的全部顶层标量及六队列数组记录也与旧诊断逐字相同。
+
+原版SP_F_Init按0至360、步长15生成24个SPShot_F（6050／take0）。计数821的
+roseF按创建顺序出现24个引用，本例计数、flag2、cancelCount和所有坐标、动作、
+take/key均与原版逐更新一致。原版配对9168条子对象记录，其中3624条仍在组内。
+主人970首次受击，24个对象972全部移出组、roseF对应弱引用变null，但数组长度
+仍为24，之后再观察230更新。技能队列到973才清除，故两条清理路径不能互代。
+
+源码路径为SPShot_F状态188检查owner.IsDamage，转入func1／状态179，解除父子
+关系并进入状态180的ReleaseActor路径。本例的组移除与弱引用变空发生在受击后
+2更新，匹配原版。没有调用原版VM方法，也没有保留跨更新强引用。
+
+冻结诊断沿用VS2015 Update3 24210 x86／fp:strict；新增47文件、15066071字节，
+无资源副本或逐帧图像。组移除／弱引用null不等于已证明Squirrel或C++析构／GC
+时刻；分离后的零坐标和null字段是观察器占位，不能说游戏把对象坐标清零。
+本观察不包含alpha、旋转、缩放、自然自动开花、主动开花和其他花瓣对象内容。
+
+```powershell
+tools\build_script_state_audit.cmd --value-array autoCount --value-array preAutoCount --value-array attackType --value-array autoCancelLevel --value-array autoAttackTimes --value-array autoAttack --array-member roseF --array-field count --array-field flag2 --array-field cancelCount
+python tools/qualify_native_koishi_roses.py --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-rose-native --original artifacts/koishi-rose-original --baseline evidence/native_koishi_skill_hurt_queue_20261211.json --output artifacts/NEW-koishi-rose-check.json
+```

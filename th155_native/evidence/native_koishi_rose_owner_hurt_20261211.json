@@ -1,0 +1,79 @@
+{
+  "scope": "Qualify selected rose spawning/updates and owner-hurt group removal against retail.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checks": {
+    "complete_pair": true,
+    "same_recording": true,
+    "child_array_bound": true,
+    "value_arrays_bound": true,
+    "exact_child_fields": true,
+    "observer_transparency": true,
+    "same_resources": true,
+    "full_parent_child_keys": true,
+    "no_truncated_or_ambiguous_data": true
+  },
+  "items": [
+    {
+      "id": "spawn_and_continuous_updates",
+      "passed": true
+    },
+    {
+      "id": "owner_hurt_reference_and_group_removal",
+      "passed": true
+    }
+  ],
+  "first_spawn": 821,
+  "objects": 24,
+  "owner_hit": 970,
+  "group_and_weakref_removal": 972,
+  "skill_queue_clear": 973,
+  "observed_after_removal": 230,
+  "compared_child_rows": 9168,
+  "attached_child_rows": 3624,
+  "sources": {
+    "data/actor/koishi.nut": {
+      "sha256": "3721e97af5265c2459b66c30b6c5aa75b41f7d7aef112a96656acacd7e6a1a66",
+      "prepared": [
+        "actor-definition-158.bin"
+      ]
+    },
+    "data/actor/koishi_shot.nut": {
+      "sha256": "59a99d15f0cc3e5c51a930490f4d37eb89eeba0efda973d55c9deddaed276182",
+      "prepared": [
+        "actor-definition-162.bin"
+      ]
+    },
+    "data/actor/koishi_base.nut": {
+      "sha256": "525398e4ff29b9aaefcbf50569ba0229d4ef05e6917ef6e01dddc547b1bde7c4",
+      "prepared": [
+        "actor-definition-159.bin"
+      ]
+    }
+  },
+  "references": {
+    "artifacts\\koishi-rose-original\\qualification.json": "9146fed01c0189d81f6f3722a68c7a06ea2016c431a82b3d1405c58c2c06a3d2",
+    "artifacts\\koishi-rose-original\\full-array.json": "3a6091836d3d661ba207994c99757f864db239605cfa6f8deb061989fc978cdd",
+    "artifacts\\koishi-rose-original\\full-values.json": "52b6d6264b052730aaf066e67430cdd54f9614588088661a398099db63ca2e44",
+    "evidence\\native_koishi_skill_hurt_queue_20261211.json": "3ab0f24ce2b1c3cfacacc5bdb9edb0f64eabf222f2705f5ec48ea3a81898f5dd",
+    "artifacts\\koishi-skill-hit-original\\qualification.json": "0f44f247215d81d35995af81d49ed3611f3b9c8ef6e09464cfdbc834c98eff19"
+  },
+  "verifier_sha256": "78a45f12e046bd1e0ae743c9e4604b355c12aba94c328374a283bdb49a98f7d9",
+  "game_fix_candidates": 0,
+  "inventory": {
+    "files": 47,
+    "bytes": 15066071,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  },
+  "pixels": false,
+  "whole_character_complete": false,
+  "limits": [
+    "Local ordered reference ordinals identify tracked objects within each capture, not native addresses across processes.",
+    "Group removal and null roseF weak references do not prove native/Squirrel destructor or garbage-collection timing.",
+    "Attached motion/take/key, coordinates and selected count/flag2/cancelCount are paired; alpha, rotation, scale, other projectile and bloom paths remain separate.",
+    "Detached poses/fields are observer zero/null sentinels; no claim that released actors were assigned zero coordinates."
+  ]
+}
