@@ -956,3 +956,46 @@ python -X utf8 tools/check_retail_ui_pixel_capture.py --output artifacts/NEW-ori
 本次变更的MenuParticlePS固定头随源码保存于`shaders/`，正式构建优先包含该目录，
 避免导入旧Release后又使用旧shader。生成命令与哈希见`shaders/menu-particle.json`；
 日常构建不额外要求FXC，修改HLSL时才按该命令更新固定头（/O3 /Gis）。
+
+
+## 2026-12-12：神社待机整帧复核与部分修复
+
+Goal顺序与背景清单见`evidence/pixel_alignment_goal_20261212.json`：先神社4项，
+再ROUND 1的3项，最后33个其他背景，完成后停止。当前神社整帧尚未验收，0/4。
+部分修复及有限像素结果见`evidence/native_idle_ui_pixel_repairs_20261212.json`。
+
+使用明确派生的两个人类玩家、全零输入录像，经正常标题/录像浏览器进入神社，
+原版在battle.count1200→1201的同一Present保存状态和RGBA；必须state8且双方
+motion0。原生从冷进程逐帧更新并绘制1941次，61个数值字段及实际绘制进程状态
+一致，没有恢复战斗状态或注入捕获粒子。启动时钟是显式夹具，不冒充未控制的自然时序。
+初始派生录像保留了CPU模式，不能作为待机样本，已弃用而保留失败证据。
+类型标签随字段值在Present边界捕获，不能用初始整数类型解释后来变成float的相机目标。
+
+自然HUD此前的Number和status-slot Sprite仍连接旧提交列表，计时和双符卡缺失。
+现已接入NativeUI：Number包类型-8包含数值/位数/间隔/补零/过滤状态，并保留排序。
+左右符卡内部各4988像素、左右血条内部各8100像素RGBA零差；不扩成整项HUD验收。
+发现旧交付BlurVS已预偏移八组UV，固定BlurPS却仍只用UV0并再次偏移，现固定匹配
+当前源码的BlurPS。同时更新与当前C++接口匹配的HudPS、PresentPS固定头。
+普通构建优先`shaders/`，不会被旧Release的`generated/shaders/`覆盖；日常编译无需FXC。
+StageVS的旧指令列表可在原版EXE中找到相同候选，未盲目用/Gis重编替换它。
+
+整帧平均RGB每通道误差从约2.86降到0.538/255，仍有568148个RGB像素不同，
+Alpha差7061像素，passed=false如实保留。原版为Wine/Mesa，当前原生为Windows显卡；
+独立执行原版DXBC的Mesa光晕组件与原版实际捕获RGBA零差，Windows同组件仍有
+最大2个RGB单位差异。此组件证据不能冒充完整流程。Windows原版捕获失败、原生
+软件后端资源分配失败均保留，未因此修改正式PE地址空间标志或宣称跨后端全帧通过。
+本轮两个既有选人帧和标题花瓣回归3/3继续RGBA零差，仅属于原先状态/调度配对范围。
+
+复现（原始捕获仅本机保留；NEW输出必须不存在，复用原有worker）：
+
+```powershell
+python -X utf8 tools/prepare_idle_battle_replay.py --source validation/replay/phase1.rep --output artifacts/NEW-fixture
+cmd /c tools\build_retail_ui_pixel_capture.cmd
+python -X utf8 tools/check_retail_idle_battle_pixels.py --replay artifacts/NEW-fixture/idle.rep --output artifacts/NEW-original --prefix-draw 56 --prefix-draw 57 --prefix-draw 58 --prefix-draw 59 --prefix-draw 60
+cmd /c tools\build_delivery.cmd
+python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts/NEW-original/reference/idle --replay artifacts/NEW-fixture/idle.rep --output artifacts/NEW-native --layers
+```
+
+完整原生软件后端目前不能作为验收入口。`--settle`是冻结状态额外Present的诊断，
+`--large-address-diagnostic`只改私有EXE副本的PE标志，均不能冒充正式自然流程。
+没有新建完整资源树；本阶段文件数量和逻辑体积保存在证据中，未删除旧证据。

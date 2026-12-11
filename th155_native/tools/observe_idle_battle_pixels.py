@@ -1,0 +1,74 @@
+"""Navigate an owned neutral replay and capture one unchanged battle Present."""
+import argparse,hashlib,json,struct,subprocess,time,os
+from pathlib import Path
+from idle_observer import Battle,TABLE,ARRAY,INTEGER,BOOL
+
+def main():
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);p.add_argument('--game-root',type=Path,default=Path('/game'));a=p.parse_args();a.output.mkdir();g=None;actions=[]
+ def wait(test,seconds=90):
+  end=time.monotonic()+seconds;last=None
+  while time.monotonic()<end:
+   try:
+    value=test()
+    if value:return value
+   except (OSError,ValueError,KeyError,AssertionError) as e:last=repr(e)
+   time.sleep(.01)
+  raise TimeoutError(last)
+ def root():
+  nonlocal g
+  if g is None:g=Battle()
+  vm=g.pair(0x8dace4)[0];tag,obj=g.pair(vm+0x30);assert tag==TABLE;return g.fields(obj)
+ def fields(name):
+  r=root();return g.fields(r[name][1])
+ def scene():
+  loop=fields(b'loop');ptr,n=g.pair(loop[b'env_stack'][1]+0x18);top=g.pair(ptr+8*(n-1))if n else None
+  return next((k.decode()for k,v in fields(b'menu').items()if v[:2]==top),'vs'if root().get(b'vs',())[:2]==top else'other')
+ def cursor():
+  t=g.fields(fields(b'menu')[b'title'][1]);return g.integer(g.instance_fields(*t[b'cursor'][:2])[b'val'])
+ def press(key,test):
+  subprocess.run(['xdotool','windowfocus','--sync',window],check=True);subprocess.run(['xdotool','keydown',key],check=True)
+  try:wait(test,5)
+  finally:subprocess.run(['xdotool','keyup',key],check=True)
+  actions.append(key);time.sleep(.15)
+ wait(lambda:scene()=='title')
+ window=wait(lambda:subprocess.check_output(['xdotool','search','--onlyvisible','--name','Antinomy of Common Flowers'],text=True).splitlines())[0]
+ time.sleep(1)
+ for _ in range(12):
+  old=cursor()
+  if old==5:break
+  press('Down'if old<5 else'Up',lambda:cursor()!=old)
+ assert cursor()==5
+ press('z',lambda:scene()!='title');wait(lambda:scene()=='replay_select'and g.integer(fields(b'loop')[b'pause_count'][2])==0);time.sleep(.5)
+ press('z',lambda:scene()!='replay_select'or g.integer(fields(b'loop')[b'pause_count'][2])>0);wait(lambda:scene()=='vs'and b'team'in fields(b'battle'))
+ target=1200
+ battle=fields(b'battle');count=g.integer(battle[b'count'][2]);assert count<target,count
+ addresses=[]
+ def word(label,address,tag,path,type_address=None):addresses.append(dict(label=label,address=address,tag=tag,path=path,type_address=type_address))
+ def numeric(members,prefix,path,names):
+  for name in names:
+   node=members.get(name.encode())
+   if node and node[0]in [INTEGER,BOOL,0x05000004]:word(prefix+'/'+name,node[2]+4,node[0],path+[name],node[2])
+ numeric(battle,'battle',['battle'],['count','time','state','round','winner'])
+ ptr,n=g.pair(battle[b'team'][1]+0x18);assert n==2
+ for i in range(2):
+  team=g.instance_fields(*g.pair(ptr+8*i));numeric({k:g.pair(v)+(v,)for k,v in team.items()},'team/%d'%i,['battle','team',i],['life','regain_life','life_max','mp','mp_max','op','sp','sp_max','slave_ban','combo_count','combo_stun'])
+  tag,obj=g.pair(team[b'current']);actor=g.instance_fields(tag,obj);native=g.pair(obj+0x1c)[1];ctrl=g.pair(native+0x3c)[0]
+  for name,off in [('x',0xc),('y',0x10),('vx',0x2c),('vy',0x30),('direction',0x38)]:word('actor/%d/%s'%(i,name),native+off,0x05000004,['battle','team',i,'current',name])
+  for name,off in [('motion',0x1c),('take',0x20),('key',0x24),('frame_raw',0x134)]:word('actor/%d/%s'%(i,name),ctrl+off,INTEGER,['battle','team',i,'current',name])
+  numeric({k:g.pair(v)+(v,)for k,v in actor.items()},'actor/%d'%i,['battle','team',i,'current'],['hitStopTime','damageStopTime'])
+ if b'camera'in root():numeric(fields(b'camera'),'camera',['camera'],['width','height','center_x','center_y','target_x','target_y','target_zoom','zoom','left','top','right','bottom','offset_x','offset_y'])
+ assert len({v['label']for v in addresses})==len(addresses)
+ (a.game_root/'draw-capture-addresses.txt').write_text(''.join('%s %x\n'%(v['label'],v['address'])+('%s/@type %x\n'%(v['label'],v['type_address'])if v['type_address']else'')for v in addresses),'ascii')
+ out=a.output/'idle';out.mkdir();draw=out/'draw';draw.mkdir()
+ meta=dict(fields=addresses,actions=actions,discovery_count=count,replay_sha256=hashlib.sha256((a.game_root/'replay/phase1.rep').read_bytes()).hexdigest(),VM_writes=0,clock_overrides=False,gate_before_battle_count=target,original_shader_replaced=False)
+ (out/'metadata.json').write_text(json.dumps(meta,indent=2)+'\n')
+ capture_path=str(draw.resolve())if os.name=='nt'else'Z:'+str(draw).replace('/','\\')
+ (a.game_root/'draw-capture.request').write_text(capture_path+'\n%x %d\n'%(battle[b'count'][2]+4,target),'ascii')
+ wait(lambda:(draw/'complete.txt').exists(),120)
+ states={n:dict((k,int(v,16))for k,v in (line.split()for line in(draw/('state-'+n+'.txt')).read_text().splitlines()))for n in ['before','after']}
+ assert states['before']['battle/count']==target and states['after']['battle/count']==target+1,states
+ assert states['after']['battle/state']==8,states['after']
+ assert all(states['after']['actor/%d/motion'%i]==0 for i in [0,1]),'Both fighters must actually idle'
+ meta['framebuffer_sha256']=hashlib.sha256((draw/'framebuffer.bin').read_bytes()).hexdigest();meta['capture_complete']=True;meta['battle_counts']=[target,target+1]
+ (out/'metadata.json').write_text(json.dumps(meta,indent=2)+'\n');print(json.dumps(dict(capture_complete=True,fields=len(addresses),discovery_count=count)))
+if __name__=='__main__':main()

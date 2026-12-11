@@ -1,0 +1,499 @@
+{
+  "date": "2026-12-12",
+  "scope": "Partial repairs and honest full-frame results for shrine + HUD + two neutral fighters. Whole-scene pixel acceptance remains false.",
+  "goal": "evidence/pixel_alignment_goal_20261212.json",
+  "stage_progress": {
+    "whole_scene_criteria_passed": 0,
+    "total": 4,
+    "missing_timer_and_cards_repaired": 2,
+    "missing_draw_route_items": 2
+  },
+  "original_fixture": {
+    "derived_neutral_fixture": true,
+    "source": "validation\\replay\\phase1.rep",
+    "source_sha256": "1f19e885014c4d1679b925cdc76e0eaa1a7587892a9531f550590355d14ebb95",
+    "metadata_before": {
+      "min": 9,
+      "mode": [
+        0,
+        1
+      ],
+      "slave_name": [
+        "marisa",
+        "reimu"
+      ],
+      "player_name": [
+        "",
+        ""
+      ],
+      "slave_color": [
+        0,
+        1
+      ],
+      "master_color": [
+        0,
+        1
+      ],
+      "spell": [
+        0,
+        0
+      ],
+      "background_id": 40,
+      "game_mode": 0,
+      "hour": 3,
+      "master_name": [
+        "reimu",
+        "marisa"
+      ],
+      "day": 5,
+      "year": 2026,
+      "bgm_id": 116,
+      "difficulty": 1,
+      "sec": 27,
+      "fav": false,
+      "seed": 31935,
+      "month": 12
+    },
+    "metadata_after": {
+      "min": 9,
+      "mode": [
+        0,
+        0
+      ],
+      "slave_name": [
+        "marisa",
+        "reimu"
+      ],
+      "player_name": [
+        "",
+        ""
+      ],
+      "slave_color": [
+        0,
+        1
+      ],
+      "master_color": [
+        0,
+        1
+      ],
+      "spell": [
+        0,
+        0
+      ],
+      "background_id": 1,
+      "game_mode": 1,
+      "hour": 3,
+      "master_name": [
+        "reimu",
+        "marisa"
+      ],
+      "day": 5,
+      "year": 2026,
+      "bgm_id": 101,
+      "difficulty": 0,
+      "sec": 27,
+      "fav": false,
+      "seed": 31935,
+      "month": 12
+    },
+    "replay_sha256": "e26e4b9fff8199aa34c8b76b6efff6ae8974271ccaff5dd3164344fc7f18517f",
+    "input_words_per_side": 1800,
+    "all_inputs_neutral": true,
+    "actor_or_outcome_writes": false
+  },
+  "original_reference": "artifacts/idle-pixels-original07-layers/reference/idle",
+  "latest": {
+    "scope": "Cold replay to one original battle count, then compare every RGBA pixel.\n\nNo battle-state or captured-particle restoration. Explicit initial preferences,\nowned neutral replay, physical key tape and native startup clock are fixtures.\n",
+    "passed": false,
+    "regions": {
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 568148,
+        "rgba_different_pixels": 568983,
+        "max_rgb": 255,
+        "alpha_different_pixels": 7061,
+        "max_alpha": 255
+      },
+      "HUD_top": {
+        "pixels": 230400,
+        "rgb_different_pixels": 110754,
+        "rgba_different_pixels": 110869,
+        "max_rgb": 255,
+        "alpha_different_pixels": 1145,
+        "max_alpha": 255
+      },
+      "HUD_bottom": {
+        "pixels": 140800,
+        "rgb_different_pixels": 70204,
+        "rgba_different_pixels": 70204,
+        "max_rgb": 9,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "FPS_corner": {
+        "pixels": 640,
+        "rgb_different_pixels": 284,
+        "rgba_different_pixels": 284,
+        "max_rgb": 255,
+        "alpha_different_pixels": 179,
+        "max_alpha": 255
+      },
+      "background_center_visible": {
+        "pixels": 73800,
+        "rgb_different_pixels": 55001,
+        "rgba_different_pixels": 55010,
+        "max_rgb": 42,
+        "alpha_different_pixels": 118,
+        "max_alpha": 5
+      },
+      "left_actor_area": {
+        "pixels": 107500,
+        "rgb_different_pixels": 71332,
+        "rgba_different_pixels": 71354,
+        "max_rgb": 91,
+        "alpha_different_pixels": 142,
+        "max_alpha": 1
+      },
+      "right_actor_area": {
+        "pixels": 107500,
+        "rgb_different_pixels": 72507,
+        "rgba_different_pixels": 72548,
+        "max_rgb": 35,
+        "alpha_different_pixels": 721,
+        "max_alpha": 226
+      }
+    },
+    "state_fields": 61,
+    "state_differences": [],
+    "graphics": {
+      "audio": {
+        "players": 491,
+        "pcm_bytes": 51839948,
+        "requests": 15,
+        "starts": 15,
+        "seeks": 15,
+        "volume_updates": 1063,
+        "device_active": false
+      },
+      "window_mode_requests": 1,
+      "fullscreen_requested": 0,
+      "vsync": 1,
+      "fullscreen_observed": -1,
+      "display_mode_applied": false,
+      "battle_ended": false,
+      "updates": 1941,
+      "rendered_frames": 1941,
+      "menu_frames": 1941,
+      "logic_tick": 0,
+      "frames_with_missing_visuals": 0,
+      "last_missing_visual_channels": 0,
+      "first_missing_tick": 0,
+      "last_effect_draw_calls": 0,
+      "last_effect_vertices": 0,
+      "last_point_quads": 0,
+      "last_point_triangles": 0,
+      "last_trail_layers": 0,
+      "last_ring_meshes": 0,
+      "last_spark_vertices": 0,
+      "last_circle_meshes": 0,
+      "last_font_draw_calls": 0,
+      "last_font_vertices": 0,
+      "last_ui_sprite_draw_calls": 50,
+      "composite_layers": 0,
+      "stage_mesh_draw_calls": 57,
+      "dynamic_stage_material_draw_calls": 0,
+      "animated_stage_mesh_draw_calls": 0,
+      "dynamic_sprite_draw_calls": 0,
+      "effect_totals": {
+        "draw_calls": 8948,
+        "vertices": 46242,
+        "point_quads": 5445,
+        "point_triangles": 0,
+        "pat_multiply_draws": 0,
+        "pat_mask_draws": 0,
+        "trail_layers": 0,
+        "ring_meshes": 21,
+        "spark_vertices": 0,
+        "circle_meshes": 0,
+        "spiral_meshes": 0
+      }
+    },
+    "backend": "Windows D3D11",
+    "original_framebuffer_sha256": "c568cbfe223f6ae7b95601ed4fe799a0198c5dca0a4c02c466d870887fe5e2da",
+    "native_rgba_sha256": "f8174aa0578fd8507ff7bb3859e0551f681f7e7640ad40e7dcdf3dc8e9a84fa2",
+    "renderer_sha256": "bf88e9a477baa742b3f1b2f6c89bfe26815025aeb8a584762743c55ef37d2dcf",
+    "driver_sha256": "6963f914eb2a8ed8740a0ccf3c34d1d7a7713fea8495ff323f139e1688502da9",
+    "manifest_sha256": "a2ccbc9ed811fcfda1be871331eea193cf6fb8455a8ae93372053cb8378adafe",
+    "replay_sha256": "e26e4b9fff8199aa34c8b76b6efff6ae8974271ccaff5dd3164344fc7f18517f",
+    "physical_tape_sha256": "7566216a99f4318aec9328a78b2ff47dd6390894c85a979b8cba4eda89b1015a",
+    "physical_steps": 1941,
+    "private_files_restored": true,
+    "no_mid_battle_state_or_particle_restoration": true,
+    "initial_native_clock_controlled": true,
+    "original_full_flow_unmodified": true,
+    "all_pixels_including_FPS_and_alpha_compared": true,
+    "actor_fractional_animation_phase_compared": false,
+    "whole_game_acceptance": false,
+    "frozen_additional_presents": 0,
+    "natural_final_present": true,
+    "large_address_diagnostic_only": false,
+    "actual_rendered_executable_sha256": "bf88e9a477baa742b3f1b2f6c89bfe26815025aeb8a584762743c55ef37d2dcf",
+    "production_executable_unchanged": true
+  },
+  "visible_mean_absolute_RGB_before": 2.8568760850694446,
+  "visible_mean_absolute_RGB_after": 0.5380866608796296,
+  "ROI": {
+    "timer": {
+      "rect": [
+        608,
+        36,
+        672,
+        90
+      ],
+      "pixels": 3456,
+      "RGB_different": 428,
+      "RGBA_different": 428,
+      "maximum_RGBA": [
+        3,
+        3,
+        0,
+        0
+      ]
+    },
+    "left_card_interior": {
+      "rect": [
+        12,
+        620,
+        70,
+        706
+      ],
+      "pixels": 4988,
+      "RGB_different": 0,
+      "RGBA_different": 0,
+      "maximum_RGBA": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "right_card_interior": {
+      "rect": [
+        1210,
+        620,
+        1268,
+        706
+      ],
+      "pixels": 4988,
+      "RGB_different": 0,
+      "RGBA_different": 0,
+      "maximum_RGBA": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "left_hp_interior": {
+      "rect": [
+        125,
+        45,
+        530,
+        65
+      ],
+      "pixels": 8100,
+      "RGB_different": 0,
+      "RGBA_different": 0,
+      "maximum_RGBA": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "right_hp_interior": {
+      "rect": [
+        750,
+        45,
+        1155,
+        65
+      ],
+      "pixels": 8100,
+      "RGB_different": 0,
+      "RGBA_different": 0,
+      "maximum_RGBA": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "repairs": [
+    "Connect normal status-slot Sprite objects to NativeUI instead of the disconnected legacy HUD list.",
+    "Introduce a current Number render packet and preserve its glyph layout, filter, tint and slot ordering.",
+    "Pin BlurPS matching the existing eight-offset BlurVS; old release PS used only UV0 and applied offsets a second time.",
+    "Pin current destination-reading HudPS and parameterized PresentPS ABI."
+  ],
+  "shader_audits": {
+    "post": "artifacts/idle-post-shader-audit01/report.json",
+    "other": "artifacts/idle-other-shader-audit01/report.json",
+    "original_StageVS_candidate_file_offset": "0x3e9098",
+    "current_imported_StageVS_instruction_list_matches_original_candidate": true,
+    "StageVS_not_blindly_recompiled": true
+  },
+  "component_validation": {
+    "original_DXBC_Mesa_bloom_vs_actual_original_RGBA_differences": 0,
+    "original_DXBC_Windows_vs_Mesa_max_RGBA": [
+      2,
+      2,
+      2,
+      1
+    ],
+    "scope": "Captured stage input, 96 controlled component presents; no whole-flow claim."
+  },
+  "rejected_candidate": {
+    "name": "Change extraction from premultiplied to straight alpha",
+    "result": "No meaningful improvement; source and candidate header reverted. Failed evidence retained."
+  },
+  "regressions": [
+    {
+      "host_overrides": {},
+      "scope": "Isolate one selected original menu update and its rendering.\n\nExplicit component restoration: never count as cold natural UI acceptance.\nReuse the leased bank; create only two small temporary VM data files.\n",
+      "passed": true,
+      "RGB_exact": true,
+      "RGBA_exact": true,
+      "state_fields_compared": 706,
+      "script_fields_compared": 706,
+      "state_mismatches": 0,
+      "first_state_mismatches": [],
+      "different_rgb_pixels": 0,
+      "max_rgb": 0,
+      "different_alpha_pixels": 0,
+      "max_alpha": 0,
+      "graphics": {
+        "render_packet": true,
+        "updates": 0,
+        "history_frames": 0,
+        "rendered_frames": 1,
+        "logic_tick": 0,
+        "last_missing_visual_channels": 0,
+        "frames_with_missing_visuals": 0,
+        "last_effect_draw_calls": 0,
+        "last_effect_vertices": 0,
+        "last_circle_meshes": 0,
+        "last_font_draw_calls": 57,
+        "last_font_vertices": 3460,
+        "last_ui_sprite_draw_calls": 86,
+        "stage_mesh_draw_calls": 0,
+        "animated_stage_mesh_draw_calls": 0
+      },
+      "private_files_restored": true,
+      "controlled_state_restoration": true,
+      "natural_full_flow": false,
+      "metadata_sha256": "88ea35fd742e1b97b1dbf77d6ab00f88493b05c454d2369b00f5fb8e041f5673",
+      "packet_sha256": "70afe30b4db0e9575dd2039ea485d07a3e3187fa6c865ac9d58dfdbc25af8956",
+      "native_rgba_sha256": "8ec1e3749be94060ef5e330322c4ca49d96394da1353d85269f8c0209d12b01b",
+      "manifest_sha256": "a2ccbc9ed811fcfda1be871331eea193cf6fb8455a8ae93372053cb8378adafe",
+      "driver_sha256": "6963f914eb2a8ed8740a0ccf3c34d1d7a7713fea8495ff323f139e1688502da9",
+      "renderer_sha256": "bf88e9a477baa742b3f1b2f6c89bfe26815025aeb8a584762743c55ef37d2dcf",
+      "verifier_sha256": "279bfc091e9d44cb636261557a4990899dc0635c151deb77c490bf118f7c181a"
+    },
+    {
+      "host_overrides": {},
+      "scope": "Isolate one selected original menu update and its rendering.\n\nExplicit component restoration: never count as cold natural UI acceptance.\nReuse the leased bank; create only two small temporary VM data files.\n",
+      "passed": true,
+      "RGB_exact": true,
+      "RGBA_exact": true,
+      "state_fields_compared": 706,
+      "script_fields_compared": 706,
+      "state_mismatches": 0,
+      "first_state_mismatches": [],
+      "different_rgb_pixels": 0,
+      "max_rgb": 0,
+      "different_alpha_pixels": 0,
+      "max_alpha": 0,
+      "graphics": {
+        "render_packet": true,
+        "updates": 0,
+        "history_frames": 0,
+        "rendered_frames": 1,
+        "logic_tick": 0,
+        "last_missing_visual_channels": 0,
+        "frames_with_missing_visuals": 0,
+        "last_effect_draw_calls": 0,
+        "last_effect_vertices": 0,
+        "last_circle_meshes": 0,
+        "last_font_draw_calls": 57,
+        "last_font_vertices": 3460,
+        "last_ui_sprite_draw_calls": 86,
+        "stage_mesh_draw_calls": 0,
+        "animated_stage_mesh_draw_calls": 0
+      },
+      "private_files_restored": true,
+      "controlled_state_restoration": true,
+      "natural_full_flow": false,
+      "metadata_sha256": "8a62dda369c10556cb4924f9fcca327ee1706aeda33870de41b3e833326d748e",
+      "packet_sha256": "cf05f553d00ee59525181ac95b8dd664180932b408c86aeb212e09ae91ec95a1",
+      "native_rgba_sha256": "0c3c678171e3fa216b4a008ed7f7b5318f801b7a95061580be4a9c43240f6d76",
+      "manifest_sha256": "a2ccbc9ed811fcfda1be871331eea193cf6fb8455a8ae93372053cb8378adafe",
+      "driver_sha256": "6963f914eb2a8ed8740a0ccf3c34d1d7a7713fea8495ff323f139e1688502da9",
+      "renderer_sha256": "bf88e9a477baa742b3f1b2f6c89bfe26815025aeb8a584762743c55ef37d2dcf",
+      "verifier_sha256": "279bfc091e9d44cb636261557a4990899dc0635c151deb77c490bf118f7c181a"
+    },
+    {
+      "scope": "Render one unchanged packet against a bounded original backbuffer.\n\nThis compares rendering inputs, not natural startup or input-flow behavior.\n",
+      "RGB_exact": true,
+      "RGBA_exact": true,
+      "different_rgb_pixels": 0,
+      "max_rgb": 0,
+      "different_alpha_pixels": 0,
+      "max_alpha": 0,
+      "bounds": null,
+      "graphics": {
+        "render_packet": true,
+        "updates": 0,
+        "history_frames": 0,
+        "rendered_frames": 1,
+        "logic_tick": 0,
+        "last_missing_visual_channels": 0,
+        "frames_with_missing_visuals": 0,
+        "last_effect_draw_calls": 24,
+        "last_effect_vertices": 72,
+        "last_circle_meshes": 0,
+        "last_font_draw_calls": 1,
+        "last_font_vertices": 32,
+        "last_ui_sprite_draw_calls": 15,
+        "stage_mesh_draw_calls": 0,
+        "animated_stage_mesh_draw_calls": 0
+      },
+      "renderer_sha256": "bf88e9a477baa742b3f1b2f6c89bfe26815025aeb8a584762743c55ef37d2dcf",
+      "packet_sha256": "c13ecf452feea83570100656c356cdd4f12664fc7a622b2db0dc32fe46fefcf1",
+      "reference_sha256": "9f55db757912369bde6939bf468b566292a0733690a72b2f8396e6c52702a6b3",
+      "rgba_sha256": "829ad97e847df0b726fc5902c7e46be8404e2ef3f78e5bc28a5e3961ba3bbcfe",
+      "state_report_sha256": null,
+      "manifest_sha256": "a2ccbc9ed811fcfda1be871331eea193cf6fb8455a8ae93372053cb8378adafe",
+      "source_renderer_sha256": "c32414cd900417a41d842ec984ed8c192da5234bf1e3485d48aabb6b2aebb569",
+      "verifier_sha256": "7d0e1726598532cbf843b24a9d0cf560635090173fe7f7337418468ff7fd6ef1",
+      "original_state_substituted_in_this_check": false,
+      "natural_flow_accepted": false,
+      "all_visual_channels_present": true,
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Original reference uses Wine/Mesa; latest native uses Windows NVIDIA hardware. Remaining cross-backend error is not automatically an implementation bug.",
+    "Whole frame includes FPS and alpha; original repeated samples differ in 133 RGB pixels confined to the FPS corner.",
+    "ROUND 1 early sample has unpaired UI timing; not accepted.",
+    "Native fractional animation phase not directly observed yet.",
+    "Full native software rendering failed with resource allocation errors; diagnostic LAA copy also failed, and production PE flags were unchanged.",
+    "Windows original capture failed even before injection; no native-Windows original pixel result is claimed."
+  ],
+  "private_files_restored": true,
+  "new_full_resource_banks": 0,
+  "artifact_inventory": {
+    "directories": 37,
+    "files": 1199,
+    "logical_bytes": 186244269
+  }
+}

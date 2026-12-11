@@ -517,6 +517,10 @@ static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base
     if(captureCompact){
         fprintf(logFile,"draw=%u indexed=%u count=%u start=%u base=%d caller=%p",drawNumber,indexed,count,start,base,caller);
         Com<ID3D11Buffer> cb;c->VSGetConstantBuffers(0,1,&cb.p);char name[64];sprintf_s(name,"draw-%03u-vs0.bin",drawNumber);save_buffer(c,cb.p,name,80);
+        if(drawNumber<256 && uiPrefixReadback[drawNumber]){
+            for(unsigned slot=0;slot<2;++slot){Com<ID3D11Buffer> ps;c->PSGetConstantBuffers(slot,1,&ps.p);sprintf_s(name,"draw-%03u-ps%u.bin",drawNumber,slot);save_buffer(c,ps.p,name,128);}
+            return true;
+        }
         return false;
     }
     fprintf(logFile,"draw=%u indexed=%u count=%u start=%u base=%d caller=%p",drawNumber,indexed,count,start,base,caller);
@@ -687,7 +691,7 @@ static HRESULT STDMETHODCALLTYPE present_hook(IDXGISwapChain* chain,UINT interva
                 if((!captureCompact || GetFileAttributesA("draw-capture.ui-uv-active")!=INVALID_FILE_ATTRIBUTES) && !fopen_s(&probe,"draw-capture.ui-uv-probe","rb")){if(fscanf_s(probe,"%u %u %u",&uiUVDraw,&uiUVX,&uiUVY)!=3)uiUVDraw=~0u;fclose(probe);}
 #endif
                 memset(uiPrefixReadback,0,sizeof uiPrefixReadback);FILE* prefixes=nullptr;
-                if(!captureCompact && !fopen_s(&prefixes,"draw-capture.ui-prefixes","rb")){
+                if(!fopen_s(&prefixes,"draw-capture.ui-prefixes","rb")){
                     unsigned index=0;for(unsigned n=0;n<8 && fscanf_s(prefixes,"%u",&index)==1;++n)if(index<256)uiPrefixReadback[index]=true;
                     fclose(prefixes);
                 }
@@ -772,7 +776,8 @@ int main(int argc,char** argv) {
             }
             if(!context || !swap)return 13;
         }
-    }else process=OpenProcess(PROCESS_CREATE_THREAD|PROCESS_QUERY_INFORMATION|PROCESS_VM_OPERATION|PROCESS_VM_WRITE|PROCESS_VM_READ,FALSE,pid);
+    }else if(!strncmp(argv[1],"handle:",7))process=(HANDLE)(uintptr_t)_strtoui64(argv[1]+7,0,10);
+    else process=OpenProcess(PROCESS_CREATE_THREAD|PROCESS_QUERY_INFORMATION|PROCESS_VM_OPERATION|PROCESS_VM_WRITE|PROCESS_VM_READ,FALSE,pid);
     if(!process){fprintf(stderr,"OpenProcess %lu: %lu\n",pid,GetLastError());return 3;}
     char image[MAX_PATH];DWORD length=sizeof(image);
     if(!QueryFullProcessImageNameA(process,0,image,&length) || !strstr(image,"th155.exe")){CloseHandle(process);return 4;}
