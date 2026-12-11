@@ -1,0 +1,89 @@
+{
+  "scope": "Pair original/native startup directory dialogs, exits and positive startup.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percent": 100,
+  "pairs": [
+    {
+      "case": "ss",
+      "message_title_controls_equal": true,
+      "exit_code": 0,
+      "fixtures_preserved_and_restored": true
+    },
+    {
+      "case": "replay",
+      "message_title_controls_equal": true,
+      "exit_code": 0,
+      "fixtures_preserved_and_restored": true
+    },
+    {
+      "case": "macro",
+      "message_title_controls_equal": true,
+      "exit_code": 0,
+      "fixtures_preserved_and_restored": true
+    }
+  ],
+  "before": {
+    "exit_code": 3,
+    "modal": false,
+    "stderr": "Cannot create ss directory"
+  },
+  "current_driver_sha256": "da2d40a1703bc2ab461b3b6d8ed449a1216400bdc1dce9f572b570a4979d90ed",
+  "compiler": "VS2015 Update3 190024210 x86",
+  "floating_point": "strict; btGjkEpa2 only fast",
+  "message_cp932": "8ec08d7382c9954b977682c883668342838c834e8367838a82cc8dec90ac82c98eb8947382b582dc82b582bd",
+  "static_original": {
+    "base_script_sha256": "d835a125b268d6b956bf6080ebfd4dd704411acb41a76ac4cdf8a53b929da407",
+    "libact_sha256": "ca691f121d88674b550ff9ba0eae93bfe325825344c6e82b8f1e300e3e30708e",
+    "MessageBox_call": "0x10018dec",
+    "caption": "",
+    "type": "MB_OK"
+  },
+  "positive_directories": {
+    "ss": true,
+    "replay": true,
+    "macro": true
+  },
+  "screenshot_regression": true,
+  "layers": {
+    "interaction": "Three real OS modals acknowledged; same message/title/controls and normal exit.",
+    "state": "Win32 directory attributes, file preservation, exit codes; no VM mutation.",
+    "same_Present": "Not applicable to these OS modals; no game Present pairing claimed.",
+    "pixels": "Not compared."
+  },
+  "verifier_audit": [
+    "Initial timeout buffered away helper output; current helper output is streamed to evidence files.",
+    "A nonempty window-title search cannot exclude an empty-caption original dialog; matching uses Win32 dialog class.",
+    "Intermediate audit failed after collecting a real modal because xwininfo was absent; current diagnostics use installed xdotool.",
+    "Initial timeout cause is not fully established; successful original and current observations are the acceptance evidence."
+  ],
+  "limits": [
+    "Three same-name file conflicts, missing-all creation and existing directory screenshot regression; not every filesystem ACL/share failure.",
+    "Dialogs were compared under the same isolated Wine ACP1252; native Windows locale-specific OS layout and pixels are not qualified.",
+    "Screenshot full-number-space and screenshot-directory-deleted-after-start modal UI remain separate from startup errors."
+  ],
+  "proofs": {
+    "artifacts\\boot-directory-reference\\reference\\report.json": "afc39f90fc9751ceb86667a64beda1ac0d60d25d040d1ea9d36a94c09ee75a01",
+    "artifacts\\boot-directory-reference\\before\\report.json": "e517d867ee96e9b9140ad397230267a573918a6938ff803cd90c7f6392c8d21c",
+    "artifacts\\boot-directory-native\\current\\report.json": "f258ff99e02ce7c14adf62df42a46f6701e0a8d93cba1c019650241f005f0454",
+    "artifacts\\boot-directory-native\\build-report.json": "524a46bae4db8e7bc8360ddee31951b28fdf6e75ed52da1c23c77c87a3e44d85",
+    "artifacts\\boot-directory-positive-restored\\report.json": "c767301dfcab933c49e3b00e377e18172b3feaf2193c9933cfcb8d31c6ac9d44",
+    "artifacts\\boot-directory-screenshot-regression\\report.json": "98dcbafb653215a4ae51ce4b8c358070063a19e11fd45bb67580adbf03db8f69",
+    "artifacts\\boot-directory-reference\\plan.json": "a9c56d3552733361ce1bd443f02782444a0bc745d98ff4a6019fcf8a89efb43f",
+    "artifacts\\boot-directory-reference\\run.sh": "8c7e635a269d06b8ac8fe94ac7a83d83af8a58ab5e1df8936ce319c5a28827ba",
+    "artifacts\\boot-directory-reference\\frozen-tools\\observe_boot_directory_errors.py": "852b0b4efba58b2e5067ca1349f250f403483238505b40a7897d529b69ad901f",
+    "artifacts\\boot-directory-reference\\dialog-query.exe": "dd84a297b80eaf69b72a65b195cbefae5fa97465a0617940192ecd2fa1c3b592",
+    "artifacts\\boot-directory-native\\plan.json": "2f8e6a2f17244c0fa217ed9aba820535e2134a480b951e5b18429f3f2ffe9785",
+    "artifacts\\boot-directory-native\\run.sh": "760a36ff1ba8062576c3a86dbc674d9c02e20bf18194612d809da93529e61958",
+    "artifacts\\boot-directory-native\\frozen-tools\\observe_boot_directory_errors.py": "852b0b4efba58b2e5067ca1349f250f403483238505b40a7897d529b69ad901f",
+    "artifacts\\boot-directory-native\\dialog-query.exe": "dd84a297b80eaf69b72a65b195cbefae5fa97465a0617940192ecd2fa1c3b592"
+  },
+  "source_sha256": {
+    "F:\\CODE\\th155\\th155_native\\src\\native_boot_directories.h": "5b806465ed0e928644c1d424877b72e8d51d8d72e5653faf9b13159b0669d9d4",
+    "F:\\CODE\\th155\\th155_native\\src\\native_window.cpp": "06ad830b8946ef81282c131ed2b67e9e46dc190a7bd58a50e162dc445d0fbe09",
+    "F:\\CODE\\th155\\th155_native\\src\\native_screenshot.h": "387f0d7ed35243695ef8a4c2d0cf041485c5f9a4247a972b10fc4cc0c102c467",
+    "F:\\CODE\\th155\\th155_native\\tests\\native_dialog_query.cpp": "d6a42e21260f519791e9726f62a81ba3c5786f12436710073d4459cb79ed17a9"
+  },
+  "verifier_sha256": "5775d00aa3df79581286f56c550c71ecdfbe0273f7b07053d023b7f7a95163c3"
+}

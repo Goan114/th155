@@ -2004,3 +2004,31 @@ python tools/check_native_screenshot.py --assets build/prepared-resources --driv
 # 原版Print键实际运行及冻结只读工具：artifacts/snapshot-original/plan.json、run.sh。
 python tools/qualify_native_screenshot.py --game D:/Touhou-project/Game/th155-1.21b --native artifacts/snapshot-native-qualified --original artifacts/snapshot-original --component artifacts/snapshot-path-final --regression artifacts/snapshot-regression-koishi --output artifacts/NEW-snapshot-qualification.json
 ```
+
+## 启动必需目录错误流程
+
+`native_boot_directories_20261211.json` 阶段2/2：原版base脚本依次检查ss/replay/macro，
+缺失则建立、重查属性，失败则调用libact.MessageBox、ExitGame并关闭主窗口。
+当前窗口入口补齐三个目录和同名文件失败处理，复用截图目录的属性检查；纯render-packet
+诊断仍不创建运行目录。原版se_libact.dll的10018dec调用参数确认空标题和MB_OK，
+提示字节来自有效PAK的base脚本。已有ss失败不再写stderr/退出3，而是与原版一样
+弹窗确认后退出0；replay/macro失败在加载UI资源前同样处理。
+
+原版/当前EXE实际运行三例同名文件冲突，配对空标题、提示、控件和退出码，未注入
+或写游戏内存。验证工具仅在隔离Wine前缀中运行；它会确认一个OS模态框，不能在
+用户桌面上盲目运行。原版/当前测试处于同一ACP1252环境，原始CP932字节仍逐字核实；
+这不是日文Windows布局或弹窗像素验收。自然创建三个缺失目录、正常启动一更新及
+450更新截图回归另列证据；一次启动更新不能代替完整菜单流程。
+
+最初工具超时的根因尚未完全确定，未将它计作游戏候选修改失败。工具审计发现空标题
+搜索不能依赖非空标题正则、超时前的输出应直接落盘；中间审计因未安装xwininfo失败，
+已改用已有xdotool。最终验收使用成功捕获的三例原版和三例当前真实弹窗，不用超时猜测。
+只有一轮游戏候选修复；未触发三轮失败阈值。旧失败日志保留，不重复展开全录像回归。
+
+```powershell
+cmd /c tools\build_delivery.cmd --jobs 4
+cmd /c tools\build_native_dialog_query.cmd
+python tools/check_native_boot_directories.py --assets build/prepared-resources --driver bin/th155-native.exe --output artifacts/NEW-boot-directories
+# 原版及当前三例隔离运行入口/冻结工具见artifacts/boot-directory-reference和boot-directory-native。
+python tools/qualify_native_boot_directories.py --game D:/Touhou-project/Game/th155-1.21b --original artifacts/boot-directory-reference --native artifacts/boot-directory-native --positive artifacts/boot-directory-positive-restored --snapshot artifacts/boot-directory-screenshot-regression --output artifacts/NEW-boot-directories-pair.json
+```

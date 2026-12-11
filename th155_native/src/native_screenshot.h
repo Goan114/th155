@@ -5,15 +5,14 @@
 #include <direct.h>
 #include <cstdio>
 #include <string>
+#include "native_boot_directories.h"
 namespace th155 {
 enum class SnapshotPath {ready,no_directory,full};
 struct NativeScreenshot {
     unsigned held=0;
     bool press(bool down){if(down)return ++held==1;held=0;return false;}
     static bool prepare_directory(){
-        auto attributes=GetFileAttributesA("ss");
-        if(attributes==INVALID_FILE_ATTRIBUTES){_mkdir("ss");attributes=GetFileAttributesA("ss");}
-        return attributes!=INVALID_FILE_ATTRIBUTES && (attributes&FILE_ATTRIBUTE_DIRECTORY)!=0;
+        return NativeBootDirectories::prepare_directory("ss");
     }
     template<class Attributes> static SnapshotPath find_path(std::string& path,Attributes attributes){
         const auto directory=attributes("ss");

@@ -104,7 +104,10 @@ int run(int argc,char** argv) {
     }
     if(offscreen && !input.file && !physical.file && !frameLimit)frameLimit=1;
     if(_chdir(argv[1]))throw std::runtime_error("Cannot select native asset directory");
-    if(renderPacket.empty() && !th155::NativeScreenshot::prepare_directory())throw std::runtime_error("Cannot create ss directory");
+    if(renderPacket.empty() && !th155::NativeBootDirectories::prepare()){
+        MessageBoxA(nullptr,th155::NativeBootDirectories::error_message(),"",MB_OK);
+        return 0;
+    }
     th155::NativeScreenshot screenshots;
     SetProcessDPIAware();HWND window=nullptr;
     if(!offscreen) {
