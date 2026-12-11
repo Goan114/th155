@@ -301,3 +301,22 @@ build\native\sound-failure-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 cmd /c tools\build_native_audio_test.cmd
 build\native\audio-device-test.exe artifacts\sound-buffer-failure\silence16.tfwa artifacts\sound-buffer-failure\silence16.tfwa
 ```
+STORY动态命令审计现2/2（100%），见 `evidence/native_story_function_calls_20261211.json`。
+51份有效剧情.pl的预处理文件与原版逐字节相同；原版解析核心与生产解析器输出
+9,139行、40,497个单元格的完整行流相同，1,099条Function单元格均由当前原生
+Squirrel编译器编译成功。此前临时用标准CSV统计的1,082条不能作为正式计数。
+35种词法调用名未发现名称缺口，但未执行闭包，不证明接收对象或全部运行分支正确。
+原版解析器在私有映像中使用宿主内存、I/O及记录式VM写入钩子；不是自然启动、
+完整原版VM、人物或像素验收。本轮游戏源码未改，不扩大同类零差异录像矩阵。
+后续仅为未接入路径、具体差异及相关代码变更补必要验证；未测路径保留未验证状态。
+
+复现依赖：先构建生产对象，再运行以下命令。名称辅助扫描复用原有
+`artifacts/mamizou-spellA-original-wine/effective-callback-routes-final.json`的468项
+原版编译资源索引并逐项验证哈希；该历史实验索引不随本次新增文件打包。
+输出目录须为尚不存在的artifacts子目录。临时对话原文/行流在审计结束后回收，
+本次仅保留7个文件18,814字节，没有图片、整套资源副本或新录像。
+
+```powershell
+cmd /c tools\build_native_story_function_audit.cmd
+python tools/audit_native_story_function_calls.py --game D:\Touhou-project\Game\th155-1.21b --assets build/prepared-resources --output artifacts/story-function-calls-new
+```

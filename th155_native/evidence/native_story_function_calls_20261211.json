@@ -1,0 +1,574 @@
+{
+  "scope": "STORY Function source/production parser/current VM compiler audit; no command invocation",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Locate dynamic commands and compare effective inputs",
+    "Compare original parser core rows and compile Function cells in native VM"
+  ],
+  "base_commit": "bc8c0f7",
+  "report_sha256": "1fd74943e0c0c6d9bca72b454466e627c6c317fd5639ff88c1da96490712c562",
+  "report": {
+    "passed": true,
+    "scope": "Audit original STORY Function cells without replaying or invoking commands.",
+    "files": 51,
+    "byte_exact_files": 51,
+    "function_cells": 1099,
+    "call_tokens": 35,
+    "calls": {
+      "battle.Ban_Slave": {
+        "count": 1,
+        "first": {
+          "path": "data/event/script/yukari/stage2.pl",
+          "parsed_row": 20
+        }
+      },
+      "battle.Battle_Ready": {
+        "count": 51,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 117
+        }
+      },
+      "battle.Battle_Restart_Demo": {
+        "count": 13,
+        "first": {
+          "path": "data/event/script/reimu/stage4.pl",
+          "parsed_row": 125
+        }
+      },
+      "battle.BeginCamera": {
+        "count": 46,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 19
+        }
+      },
+      "battle.BeginCamera_Live": {
+        "count": 4,
+        "first": {
+          "path": "data/event/script/marisa/stage5.pl",
+          "parsed_row": 21
+        }
+      },
+      "battle.Continue": {
+        "count": 51,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 137
+        }
+      },
+      "battle.Enable_BossKo_StandUp": {
+        "count": 16,
+        "first": {
+          "path": "data/event/script/marisa/stage1.pl",
+          "parsed_row": 19
+        }
+      },
+      "battle.Enable_Boss_exp": {
+        "count": 1,
+        "first": {
+          "path": "data/event/script/yukari/stage1.pl",
+          "parsed_row": 3
+        }
+      },
+      "battle.Enable_win_demo": {
+        "count": 51,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 2
+        }
+      },
+      "battle.Go_Ending": {
+        "count": 11,
+        "first": {
+          "path": "data/event/script/reimu/stage4.pl",
+          "parsed_row": 131
+        }
+      },
+      "battle.Go_NextStage": {
+        "count": 40,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 163
+        }
+      },
+      "battle.Jyoon_Ban_ShionMode": {
+        "count": 1,
+        "first": {
+          "path": "data/event/script/yukari/stage2.pl",
+          "parsed_row": 19
+        }
+      },
+      "battle.Live_Start": {
+        "count": 4,
+        "first": {
+          "path": "data/event/script/marisa/stage5.pl",
+          "parsed_row": 218
+        }
+      },
+      "battle.Show_EnemyName": {
+        "count": 49,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 56
+        }
+      },
+      "battle.Show_EnemySlaveName": {
+        "count": 29,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 96
+        }
+      },
+      "battle.Show_StageTitle": {
+        "count": 50,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 28
+        }
+      },
+      "battle.gauge.SetCard": {
+        "count": 1,
+        "first": {
+          "path": "data/event/script/yukari/stage2.pl",
+          "parsed_row": 14
+        }
+      },
+      "current.EndtoFreeMove": {
+        "count": 2,
+        "first": {
+          "path": "data/event/script/yukari/stage2.pl",
+          "parsed_row": 185
+        }
+      },
+      "current.Master_Spell_3_DemoStart": {
+        "count": 1,
+        "first": {
+          "path": "data/event/script/yukari/stage1.pl",
+          "parsed_row": 201
+        }
+      },
+      "current.Set_BerserkAura": {
+        "count": 1,
+        "first": {
+          "path": "data/event/script/yukari/stage2.pl",
+          "parsed_row": 155
+        }
+      },
+      "current.StageIn_Dash": {
+        "count": 31,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 54
+        }
+      },
+      "current.StageIn_Fall": {
+        "count": 19,
+        "first": {
+          "path": "data/event/script/reimu/stage2.pl",
+          "parsed_row": 31
+        }
+      },
+      "current.StageIn_Special": {
+        "count": 6,
+        "first": {
+          "path": "data/event/script/reimu/stage4.pl",
+          "parsed_row": 49
+        }
+      },
+      "current.StageOut_SlideUpper": {
+        "count": 2,
+        "first": {
+          "path": "data/event/script/futo/stage3.pl",
+          "parsed_row": 165
+        }
+      },
+      "current.Story_ReimuShock": {
+        "count": 1,
+        "first": {
+          "path": "data/event/script/yukari/stage2.pl",
+          "parsed_row": 156
+        }
+      },
+      "current.TalkPosition": {
+        "count": 2,
+        "first": {
+          "path": "data/event/script/yukari/stage1.pl",
+          "parsed_row": 172
+        }
+      },
+      "current.Team_Change_Master": {
+        "count": 117,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 45
+        }
+      },
+      "current.Team_Change_Slave": {
+        "count": 172,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 36
+        }
+      },
+      "current.Team_SetFront_Slave": {
+        "count": 2,
+        "first": {
+          "path": "data/event/script/nitori/stage5.pl",
+          "parsed_row": 18
+        }
+      },
+      "current.Wait_Outside": {
+        "count": 56,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 18
+        }
+      },
+      "current.shion.Shion_StageIn": {
+        "count": 9,
+        "first": {
+          "path": "data/event/script/marisa/stage5.pl",
+          "parsed_row": 150
+        }
+      },
+      "graphics.FadeIn": {
+        "count": 51,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 21
+        }
+      },
+      "master.spellcard.Initialize": {
+        "count": 1,
+        "first": {
+          "path": "data/event/script/yukari/stage2.pl",
+          "parsed_row": 13
+        }
+      },
+      "sound.PlayBGM": {
+        "count": 104,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 22
+        }
+      },
+      "sound.StopBGM": {
+        "count": 103,
+        "first": {
+          "path": "data/event/script/reimu/stage1.pl",
+          "parsed_row": 109
+        }
+      }
+    },
+    "unresolved_call_tokens": [],
+    "commands": {
+      "SetDefaultBalloon": 51,
+      "Function": 1099,
+      "LoadImageDef": 201,
+      "DefineObject": 255,
+      "Return": 51,
+      "LoadAnimationLocal": 149,
+      "GoSub": 166,
+      "Sleep": 479,
+      "ImageDef": 1690,
+      "Show": 413,
+      "SetFocus": 1040,
+      "ClearBalloon": 939,
+      "Hide": 923,
+      "End": 166
+    },
+    "original_rows_equal": true,
+    "row_stream_sha256": "f6b474118859199fab6f42045b819da9aee1380e089bb3045eba2dd3edfeedc0",
+    "row_stream_bytes": 489636,
+    "input_sha256": "7314808c3b37d6ad9e5bd5b821d913032a6ed5f7b94b006d903d959c2a62163b",
+    "compiler": {
+      "passed": true,
+      "files": 51,
+      "compiled_Function_cells": 1099,
+      "closures_invoked": 0,
+      "game_startup": false
+    },
+    "sources": {
+      "data/event/script/reimu/stage1.pl": {
+        "file": "native-dialogue-0.pl",
+        "bytes": 10071,
+        "sha256": "652a213e35066997f7e92b170cd5952460671980f0bff66b0d628e147b7568d6"
+      },
+      "data/event/script/reimu/stage2.pl": {
+        "file": "native-dialogue-1.pl",
+        "bytes": 10779,
+        "sha256": "df0c65b5459f462373fd5fc98aae31cabe2def83642d333b7266278966b90631"
+      },
+      "data/event/script/reimu/stage3.pl": {
+        "file": "native-dialogue-2.pl",
+        "bytes": 8112,
+        "sha256": "5f16dbd4f3556b3bc7cf7695f9a8d36fcf3ad36205c97a8ef3ee1af1fd6129eb"
+      },
+      "data/event/script/reimu/stage4.pl": {
+        "file": "native-dialogue-3.pl",
+        "bytes": 8651,
+        "sha256": "e6942a6d62dcf4a96b3bd924fd53e8368e0d8b4bf45b2c7d387698a35527e7ea"
+      },
+      "data/event/script/marisa/stage1.pl": {
+        "file": "native-dialogue-4.pl",
+        "bytes": 9300,
+        "sha256": "9b76fbf8bfc0cbdc95f714344fe1463e0799fa5b1ec06b877494ab2f285e7545"
+      },
+      "data/event/script/marisa/stage2.pl": {
+        "file": "native-dialogue-5.pl",
+        "bytes": 9407,
+        "sha256": "d671713583209b375ee96ec6207416d36548100d20422b8ad455d244ded8c9ee"
+      },
+      "data/event/script/marisa/stage3.pl": {
+        "file": "native-dialogue-6.pl",
+        "bytes": 9805,
+        "sha256": "f58f4a0273b0479f8d6043c8fb161cd145b73362d31d30b9a5d8266436dcbf2b"
+      },
+      "data/event/script/marisa/stage4.pl": {
+        "file": "native-dialogue-7.pl",
+        "bytes": 9988,
+        "sha256": "521113e36fcd9970ced0a5694d8ecf798b14c996154e540644023c1bc5806793"
+      },
+      "data/event/script/marisa/stage5.pl": {
+        "file": "native-dialogue-8.pl",
+        "bytes": 17817,
+        "sha256": "11493daed601cbe68515c49140fa09e5972a8d88967be962ffcc77c74c958d6b"
+      },
+      "data/event/script/nitori/stage1.pl": {
+        "file": "native-dialogue-9.pl",
+        "bytes": 7708,
+        "sha256": "0fb6bd33b5f49ab90876e074384d5512627987014818c3849372bad67644b623"
+      },
+      "data/event/script/nitori/stage2.pl": {
+        "file": "native-dialogue-10.pl",
+        "bytes": 8909,
+        "sha256": "baca676cb91972b264b972cde0661c34a3f726e0d82df0088a2cb22cc3eb269a"
+      },
+      "data/event/script/nitori/stage3.pl": {
+        "file": "native-dialogue-11.pl",
+        "bytes": 10628,
+        "sha256": "acfc0a30fd41304203a5df922ab9e6eb3618d2602286d1085f0d8bb7e8f5f0e0"
+      },
+      "data/event/script/nitori/stage4.pl": {
+        "file": "native-dialogue-12.pl",
+        "bytes": 10760,
+        "sha256": "6cd2b94cc800e3fd9a7a0950d90150eee71c73cde01d409faf8b5b70c077d7de"
+      },
+      "data/event/script/nitori/stage5.pl": {
+        "file": "native-dialogue-13.pl",
+        "bytes": 11623,
+        "sha256": "b17b2033d17ef0467c36afba6c99d08e0b00db36f53a905494ad0408f9bcefbe"
+      },
+      "data/event/script/mamizou/stage1.pl": {
+        "file": "native-dialogue-14.pl",
+        "bytes": 7485,
+        "sha256": "33eeecf320c0c2f8595f0995a10a274f79649cac5aa55b16662a34c933d87e5a"
+      },
+      "data/event/script/mamizou/stage2.pl": {
+        "file": "native-dialogue-15.pl",
+        "bytes": 9195,
+        "sha256": "587f2ff4040c1e1d8b65d67779a3c6f80f8a6568d657d88016640fd04011a99a"
+      },
+      "data/event/script/mamizou/stage3.pl": {
+        "file": "native-dialogue-16.pl",
+        "bytes": 11127,
+        "sha256": "c069e791c6ac636664d4c9eb15aa736356b9d4e719ff8faa49f5bd5ba0375639"
+      },
+      "data/event/script/mamizou/stage4.pl": {
+        "file": "native-dialogue-17.pl",
+        "bytes": 13211,
+        "sha256": "72aa2d151eb22e169883a06e4021423671c0ff963e34e9ad5eee3ddd9bee8d7c"
+      },
+      "data/event/script/mamizou/stage5.pl": {
+        "file": "native-dialogue-18.pl",
+        "bytes": 13124,
+        "sha256": "6cff2673db3b3a467b673886f54759d901a6b58e04e035b4d4be645616610358"
+      },
+      "data/event/script/miko/stage1.pl": {
+        "file": "native-dialogue-19.pl",
+        "bytes": 9937,
+        "sha256": "1d39a09e88c4fb58240a7b5a905458f5bfab8443f67f70ef2b39e435bb286b75"
+      },
+      "data/event/script/miko/stage2.pl": {
+        "file": "native-dialogue-20.pl",
+        "bytes": 9476,
+        "sha256": "a2bcfcb13e5a912ee17848e8b4699f7b282ad3d94a3912472256ba7296ce914b"
+      },
+      "data/event/script/miko/stage3.pl": {
+        "file": "native-dialogue-21.pl",
+        "bytes": 11547,
+        "sha256": "07a4b06b391aa55dc928b39a75c49febc6675417488e863fa2ecdcbb9a6bdcfc"
+      },
+      "data/event/script/miko/stage4.pl": {
+        "file": "native-dialogue-22.pl",
+        "bytes": 13128,
+        "sha256": "0594b6039c261d1deebbfffbccece32c3a253be0417ca044b08fc24df345b23e"
+      },
+      "data/event/script/miko/stage5.pl": {
+        "file": "native-dialogue-23.pl",
+        "bytes": 13490,
+        "sha256": "df420d5ca21937fdf1cc970a16d8a4e7c49c50c380375d2a4c22d83d5e01458e"
+      },
+      "data/event/script/futo/stage1.pl": {
+        "file": "native-dialogue-24.pl",
+        "bytes": 8361,
+        "sha256": "8400eabb73e19f048821c946c0f0531319e62ea0737769df548f1c921feccdf6"
+      },
+      "data/event/script/futo/stage2.pl": {
+        "file": "native-dialogue-25.pl",
+        "bytes": 9303,
+        "sha256": "9d8854d7121e9e396879357e17d1ebf122cb844dc743137d91bbeb276d9ff86e"
+      },
+      "data/event/script/futo/stage3.pl": {
+        "file": "native-dialogue-26.pl",
+        "bytes": 10727,
+        "sha256": "eade137d5edbc38a478297c61809ff625f2e82b91033a5358199841031f4b8b0"
+      },
+      "data/event/script/futo/stage4.pl": {
+        "file": "native-dialogue-27.pl",
+        "bytes": 11234,
+        "sha256": "1a710d9737477ea5a34d757ed4a9f12dbabd5b5dfb25240fa4ceef8dc7e740b1"
+      },
+      "data/event/script/futo/stage5.pl": {
+        "file": "native-dialogue-28.pl",
+        "bytes": 10905,
+        "sha256": "1e534d901f07a7d5983e52c9b2451cfed40a708c2fef188ac5fc3b7b4e259576"
+      },
+      "data/event/script/udonge/stage1.pl": {
+        "file": "native-dialogue-29.pl",
+        "bytes": 9606,
+        "sha256": "7069e7071da7fae05152ec4573209fbd5ab29dd724ee47e16e335430315d3828"
+      },
+      "data/event/script/udonge/stage2.pl": {
+        "file": "native-dialogue-30.pl",
+        "bytes": 10798,
+        "sha256": "214988e8f08c725781c41338e93f8c85516fb91d6733e8fb11cdaa66bb49a85f"
+      },
+      "data/event/script/udonge/stage3.pl": {
+        "file": "native-dialogue-31.pl",
+        "bytes": 12202,
+        "sha256": "2f2be223983b1051b71be1b66a71e119bdc3caef1ae1e2f5b84c0f2453bae500"
+      },
+      "data/event/script/udonge/stage4.pl": {
+        "file": "native-dialogue-32.pl",
+        "bytes": 11897,
+        "sha256": "698a79c42bf2adbee67248619324d064a950ae517a7aaf4d336f544f6cb526ad"
+      },
+      "data/event/script/usami/stage1.pl": {
+        "file": "native-dialogue-33.pl",
+        "bytes": 7417,
+        "sha256": "8ead3bd3da6369df20ddf6ba6d8e88a78737151713aebeefc1667a0f4df14560"
+      },
+      "data/event/script/usami/stage2.pl": {
+        "file": "native-dialogue-34.pl",
+        "bytes": 7946,
+        "sha256": "3be810fcc7aec16dd9c9be8ce68201baa270cf39f80f12fa8e99b3f7acb144e7"
+      },
+      "data/event/script/usami/stage3.pl": {
+        "file": "native-dialogue-35.pl",
+        "bytes": 11386,
+        "sha256": "cf83cd670da15eed2a1e43f4aadf44ed2acc1ca4d964f299fb83c32b58f04012"
+      },
+      "data/event/script/usami/stage4.pl": {
+        "file": "native-dialogue-36.pl",
+        "bytes": 11167,
+        "sha256": "e2ea61f7a39fec49de93d5bccfdc0b3a9271c871dfa3eaee7b45cf73abfb88f9"
+      },
+      "data/event/script/usami/stage5.pl": {
+        "file": "native-dialogue-37.pl",
+        "bytes": 11164,
+        "sha256": "654e0c4896121d12767f700741b854d304055c883b23859bf52030c788fb07dd"
+      },
+      "data/event/script/tenshi/stage1.pl": {
+        "file": "native-dialogue-38.pl",
+        "bytes": 9453,
+        "sha256": "510bab4073e3eafb9b0a31addb242605c2d7d747f6b902f2ff7cec6de26eb2aa"
+      },
+      "data/event/script/tenshi/stage2.pl": {
+        "file": "native-dialogue-39.pl",
+        "bytes": 10953,
+        "sha256": "5c4bb4fdb31bdc15f78a3d97855ebe53990556ba6b6b25e578d4b0b46c93dffc"
+      },
+      "data/event/script/tenshi/stage3.pl": {
+        "file": "native-dialogue-40.pl",
+        "bytes": 11847,
+        "sha256": "303e74677337a5d55926894d95f343510aa97a23d1719a6b054341f0c7d52cc8"
+      },
+      "data/event/script/tenshi/stage4.pl": {
+        "file": "native-dialogue-41.pl",
+        "bytes": 10992,
+        "sha256": "399b052e5ac9e7b57f08f1ad09a338ad240f16faf8f4155e02f7e85d4a82e5da"
+      },
+      "data/event/script/tenshi/stage5.pl": {
+        "file": "native-dialogue-42.pl",
+        "bytes": 11766,
+        "sha256": "0713cb42cd31f01f69febbac70ea24710689a3bd1e267ac1a5b9abab179fa7a3"
+      },
+      "data/event/script/yukari/stage1.pl": {
+        "file": "native-dialogue-43.pl",
+        "bytes": 12760,
+        "sha256": "e5eb7c6a24924ffde75216149b8ba008eba6c70f349d71658971fb26c72905e1"
+      },
+      "data/event/script/yukari/stage2.pl": {
+        "file": "native-dialogue-44.pl",
+        "bytes": 17432,
+        "sha256": "e7584c20ae2ef96e5eb7e9d1ee6b79c396d6f4f16eee0d81db29b30a40bb04e9"
+      },
+      "data/event/script/jyoon/stage1.pl": {
+        "file": "native-dialogue-45.pl",
+        "bytes": 9021,
+        "sha256": "d82c9fbde0d874a7cad673eeeeb300ac7475163d73656f0d0ee23e462a46d0c6"
+      },
+      "data/event/script/jyoon/stage2.pl": {
+        "file": "native-dialogue-46.pl",
+        "bytes": 8588,
+        "sha256": "0082311275699b557a52bf9438fd5f079ff466b11f8990325f7b3a71de33f08d"
+      },
+      "data/event/script/jyoon/stage3.pl": {
+        "file": "native-dialogue-47.pl",
+        "bytes": 8160,
+        "sha256": "d64d6be8c2802f1f1a9c0e81f6d833ecedc32e64dabe1531aadaf48c37f835bf"
+      },
+      "data/event/script/jyoon/stage4.pl": {
+        "file": "native-dialogue-48.pl",
+        "bytes": 9063,
+        "sha256": "c22f7e29acffc5386dd4c0b4ec0910764375c5e8448500670edf973be8eba6c3"
+      },
+      "data/event/script/jyoon/stage5.pl": {
+        "file": "native-dialogue-49.pl",
+        "bytes": 14324,
+        "sha256": "8433c7d13e3d01579244cb2fb791ea540ed240f70ff227545834bd50ff0105c1"
+      },
+      "data/event/script/jyoon/stage6.pl": {
+        "file": "native-dialogue-50.pl",
+        "bytes": 12920,
+        "sha256": "d07f77b4b1d2befb9a72b86d0043276e78e0fde3067ee11bc0d3363f097b1474"
+      }
+    },
+    "manifest_sha256": "e963d2b3b42f12085f66085d9f16de951591f2d6c5d9bb6db360a8101c3f08a7",
+    "binaries": {
+      "original": "1434687724e8dafb830490d0c8f2ee1d958b17eb5a4e657ab4ab781ea63c1990",
+      "native": "3c4f95417d677352c40cee7cc92bada7df8447835663c74aa7e6b1d0b3b1b129",
+      "compile": "d27043909a8813cd3aabeb286214b36765b3b0ebd59c835037459c0fffeb3988"
+    },
+    "parser_source_sha256": "47ac0c7e30005cf0aa2cacc7aa3633cbc8509696c1778e26e49a4a64059a096e",
+    "verifier_sha256": "d1aff28724e2a63bc8ee9ba91807b702d6ff9c18ef341d56e4a63ba9210370eb",
+    "definition_inventory_sha256": "a50f3cb4be847f8aefffd9df4cb987f3fd41d357e75cf523d5df643a581f5aa8",
+    "production_code_changed": false,
+    "limits": [
+      "Original parser core/trim/row conversion uses host allocation/I/O and recording VM-write hooks in a private mapped image; original resource/language routing and full VM are not executed.",
+      "Function cells compile in the current native VM, but their closures are never invoked. No runtime receiver/class/branch acceptance is implied.",
+      "Call-token scan is a lexical aid, not an exhaustive call graph. Computed names/aliases and matching-name functions on different receivers are not proved.",
+      "This concerns STORY .pl commands, not skeletal stage TAK execution, complete characters, same-Present or pixels."
+    ]
+  },
+  "retained_artifacts": {
+    "files": 7,
+    "bytes": 18814
+  },
+  "policy": "Reuse accepted zero-difference coverage; add checks only for actual missing paths, known differences or relevant code changes. Untested paths remain unverified."
+}
