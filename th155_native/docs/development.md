@@ -1357,3 +1357,35 @@ flag2上限、空中、搭档、alpha／缩放／旋转、派生花瓣和完整�
 python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-koishi-manual-bloom --case koishi-skill-manual --combat-frames 1600 --frames 4400
 python tools/qualify_native_koishi_roses.py --manual-bloom --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-manual-bloom-native --original artifacts/koishi-manual-bloom-original --producer artifacts/koishi-manual-bloom-control --recording artifacts/koishi-manual-bloom-recording --live-gpu artifacts/koishi-manual-bloom-live-gpu --output artifacts/NEW-koishi-manual-bloom-check.json
 ```
+
+
+## 录像元数据枚举的 SDK 缺口
+
+`native_replay_enum_entry_20261211.json`记录一项独立接口修复1/1。
+原版replay模块function10的EnumFile(path,array)调用
+manbow.InputRecorder.EnumFile(path,null,GetReplayVersion(),array)，而本地类原先缺少
+该静态方法；旧host负向运行准确报缺少EnumFile，证据保留。
+
+注册位置47051f..470526对应原版471390。该函数只在目标为数组时枚举当前目录文件，
+读取有效录像头，将basename写入filename后追加，保留已有数组项，返回null。
+补入NativeReplayHost.EnumReplayHeaders并由InputRecorder静态入口委托；这与普通
+录像菜单既有的manbow.EnumFile目录树接口分开，不能据此说此前菜单无法播放。
+资源准备器新增replay_host源文件哈希，复用原有银行，仅替换一个脚本并保留旧版本。
+新manifest为9d7a805cb9ac9b73553c1927fe38823cf8a365c24bdf549ccab39635b9883567。
+
+组件7/7检查保留原版471390和472960的数组判断、路径拼接和追加控制流；文件遍历、
+头解码、内存和VM是宿主夹具。因此原版正则引擎、坏文件解析差异不在验收范围内。
+既有原版脚本实际委托本地静态入口也通过；没有用组件检查代替自然菜单验收。
+独立正式构建冷进程完成标题→录像菜单→1046更新播放→返回。复用原版Present证据，
+4184演员行、39748个队伍值全部匹配。没有新做像素或完整标量摘要验收。
+
+构建保持VS2015 Update3 190024210 x86、现有浮点选项。该组含保留的失败夹具共86文件，
+约1.85MB，无完整资源副本或逐帧图像。初次夹具缺少config/network是在运行游戏前修正，
+并非三轮游戏修复失败。
+
+```powershell
+cmd /c tools\build_delivery.cmd --jobs 4
+cmd /c tools\build_native_replay_enum_oracle.cmd
+python tools/check_native_replay_enum.py --game D:/Touhou-project/Game/th155-1.21b --output artifacts/NEW-replay-enum
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/koishi-manual-bloom-recording/recorded.rep --output artifacts/NEW-enum-playback --behavior-trace --team-detail-trace
+```

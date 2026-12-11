@@ -30,6 +30,9 @@ return function(initialCount,metadata=null) {
         function Load(path,version){userdata=NativeReplayHost.Load(handle,path,version);return userdata!=null;}
         function BeginPlay(slot){NativeReplayHost.BeginPlay(handle,slot);playing=true;}
         function IsFinished(slot){return NativeReplayHost.IsFinished(handle,slot);}
+        static function EnumFile(path,filter,version,result){
+            NativeReplayHost.EnumReplayHeaders(path,filter,version,result);
+        }
         static function LoadHeader(path,version,...){
             if(vargv.len()>1)throw "wrong number of parameters";
             if(vargv.len()==1 && typeof vargv[0]!="table")return false;

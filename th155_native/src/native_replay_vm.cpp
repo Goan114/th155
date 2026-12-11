@@ -11,6 +11,7 @@
 #include <new>
 #include <cstring>
 #include <windows.h>
+#include <regex>
 
 std::shared_ptr<th155::NativePlayerInput> native_player_input_handle(HSQUIRRELVM,SQInteger);
 
@@ -137,6 +138,31 @@ void enum_directory(HSQUIRRELVM vm,const std::wstring& path) {
     FindClose(search);
 }
 SQInteger enum_files(HSQUIRRELVM vm) {const SQChar* path;sq_getstring(vm,2,&path);enum_directory(vm,wide_path(path));return 1;}
+SQInteger enum_replay_headers(HSQUIRRELVM vm) {
+    // Retail471390 appends into the caller's array, with each header's
+    // filename set to its basename. It does not recurse or return a new tree.
+    if(sq_gettype(vm,5)!=OT_ARRAY)return 0;
+    const SQChar* path;sq_getstring(vm,2,&path);SQInteger version;sq_getinteger(vm,4,&version);
+    const SQChar* filter=nullptr;
+    if(sq_gettype(vm,3)==OT_STRING)sq_getstring(vm,3,&filter);
+    try {
+        std::wregex expression;if(filter)expression=std::wregex(wide_path(filter));
+        WIN32_FIND_DATAW entry;const auto directory=wide_path(path);
+        HANDLE search=FindFirstFileW((directory+L"/*").c_str(),&entry);
+        if(search==INVALID_HANDLE_VALUE)return 0;
+        do {
+            if(entry.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)continue;
+            if(filter && !std::regex_match(entry.cFileName,expression))continue;
+            const auto filename=ansi_path(entry.cFileName),full=std::string(path)+"/"+filename;
+            FILE* file=std::fopen(full.c_str(),"rb");if(!file)continue;
+            const SQInteger top=sq_gettop(vm);
+            try {replay_header(vm,file,unsigned(version));}
+            catch(const std::exception&){std::fclose(file);sq_settop(vm,top);continue;}
+            std::fclose(file);field(vm,"filename",filename);sq_arrayappend(vm,5);
+        }while(FindNextFileW(search,&entry));
+        FindClose(search);return 0;
+    }catch(const std::regex_error& e){return sq_throwerror(vm,e.what());}
+}
 SQInteger load_table(HSQUIRRELVM vm) {
     const SQInteger top=sq_gettop(vm);const SQChar* path;sq_getstring(vm,2,&path);
     FILE* file=std::fopen(path,"rb");if(!file){sq_pushbool(vm,SQFalse);return 1;}
@@ -297,6 +323,7 @@ void register_api(HSQUIRRELVM vm) {
     method(vm,"ResetDevice",reset_device,3,".ui");
     method(vm,"Append",append,4,".uii");method(vm,"Frames",frames,2,".u");method(vm,"Save",save,5,".usit");
     method(vm,"Header",header,3,".si");method(vm,"EnumFile",enum_files,2,".s");method(vm,"Load",load,4,".usi");
+    method(vm,"EnumReplayHeaders",enum_replay_headers,5,".s.i.");
     method(vm,"BeginPlay",begin_play,3,".ui");method(vm,"Next",next,2,".u");method(vm,"IsFinished",finished,3,".ui");
     method(vm,"Readable",readable,2,".s");method(vm,"CreateDirectory",mkdir,2,".s");sq_newslot(vm,-3,SQFalse);
     sq_pushstring(vm,"NativeTableHost",-1);sq_newtable(vm);

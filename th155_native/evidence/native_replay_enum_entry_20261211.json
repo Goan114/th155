@@ -1,0 +1,62 @@
+{
+  "scope": "Add the missing original replay.EnumFile SDK delegate; component pair plus current production natural replay regression.",
+  "passed": true,
+  "completed": 1,
+  "total": 1,
+  "percentage": 100,
+  "problem": "Original ce73305a.bin function10 delegates replay.EnumFile(path,array) to manbow.InputRecorder.EnumFile(path,null,1551210,array); the native class omitted the static method.",
+  "retail_contract": {
+    "registration": "47051f..470526",
+    "function": "471390",
+    "array_append": "472960",
+    "metadata_key": "filename",
+    "key_string": "845404",
+    "output": "Append header tables to supplied array; preserve existing entries; ignore non-array output; implicit null return; shallow current-directory iteration."
+  },
+  "implementation": [
+    "src/native_replay_vm.cpp: NativeReplayHost.EnumReplayHeaders",
+    "src/replay_host.nut: static InputRecorder.EnumFile",
+    "tools/prepare_resources.py: source host pin for reproducible resources"
+  ],
+  "checks": {
+    "hosted_component_7_of_7": true,
+    "pre_fix_missing_entry_rejected": true,
+    "production_natural_flow": true,
+    "retail_team_and_actor_values": true
+  },
+  "production_pair": {
+    "actor_rows": 4184,
+    "team_rows": 2092,
+    "typed_team_values": 39748,
+    "mismatch_rows": 0,
+    "reference": "Existing koishi-manual-bloom-original Present stream; no new original run or restored state."
+  },
+  "limits": [
+    "Component oracle keeps original471390 and472960, but uses host filesystem, memory, replay header decoding, VM and table writes.",
+    "No independent original regex-engine or malformed-header parser acceptance. Original active delegate passes null filter.",
+    "Natural playback exercises ordinary browser API, not the metadata helper; helper is separately exercised via the unchanged compiled replay script.",
+    "No new scalar digest, child lifecycle, same-Present image or pixel acceptance."
+  ],
+  "manifest_sha256": "9d7a805cb9ac9b73553c1927fe38823cf8a365c24bdf549ccab39635b9883567",
+  "executable_sha256": {
+    "th155-input.exe": "835dcfa94357a5b47463b0959d95b2e1f237b0743f7ce5cd78c9495aabf6cdd5",
+    "th155-native.exe": "9515edd9f3c653f9adcb763d27f242a21ed0c8ccb633d3141ce369bb4c227576"
+  },
+  "proofs": {
+    "artifacts/replay-enum-pinned-contract/report.json": "9580a4cf71787624c9b54462e7038ab29203b955637df832fcacd8a440be0b8d",
+    "artifacts/replay-enum-pre-fix-control/report.json": "f7a97a254b2396d5a8d6b9256a6f2966cf851434ee9c64ed089b6ebf9f9b1b27",
+    "artifacts/replay-enum-production-regression/report.json": "11b2ea1c0835680b4f81560c130f7a5cd1a7b3f5231003a15f0ee9dfcf8e9b71",
+    "artifacts/replay-enum-production-regression/retail-comparison.json": "388e26525a0f19c6cb49dcf66b7f627a73c1643dfe765892a664bb35a79d5f13",
+    "artifacts/replay-enum-production-regression/retail-comparison.actors.json": "149f8d80fc91855b6065a56dc645a2bee5abaa74ebd716339313b7483c4916f1",
+    "build/prepared-resources/preparation-report.json": "eabbb72df76c944af2c642542dba43748f9ae5368601c8a71b797b117d6edd13",
+    "artifacts/replay-enum-production-regression/build-report.json": "808c8d6100d1551e61b1d976be66db06c05f70b368cd92fcc1f1cfed35706ed1"
+  },
+  "footprint": {
+    "files": 86,
+    "bytes": 1850116,
+    "resource_banks_copied": 0,
+    "frame_images": 0
+  },
+  "failed_game_repair_candidates": 0,
+  "verifier_adjustment": "Initial fixture omitted config/network; failed report retained; fixed fixture before any game execution. CPU plan minimum soak was also corrected before process launch."
+}
