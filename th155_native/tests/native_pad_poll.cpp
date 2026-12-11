@@ -3,6 +3,7 @@
 #define DIRECTINPUT_VERSION 0x0800
 #include "retail_image.h"
 #include <dinput.h>
+#include "../src/native_xinput.h"
 #include <cstring>
 #include <string>
 #include <cstdio>
@@ -32,11 +33,20 @@ static HRESULT WINAPI enumerate(Api*,DWORD,LPDIENUMDEVICESCALLBACKW callback,LPV
 static HRESULT WINAPI factory(HINSTANCE,DWORD,REFIID,LPVOID* out,LPUNKNOWN){*out=&api;return S_OK;}
 static HWND foreground(){return owner;}
 static DWORD WINAPI absent_xinput(DWORD,void*){return ERROR_DEVICE_NOT_CONNECTED;}
+static DWORD WINAPI native_absent_xinput(DWORD,XINPUT_STATE*){return ERROR_DEVICE_NOT_CONNECTED;}
+static DWORD WINAPI native_absent_caps(DWORD,DWORD,XINPUT_CAPABILITIES*){return ERROR_DEVICE_NOT_CONNECTED;}
+namespace th155 {static bool fixture_product(const GUID&){return false;}}
+#define native_is_xinput_product fixture_product
+#define XInputGetState native_absent_xinput
+#define XInputGetCapabilities native_absent_caps
 #define DirectInput8Create factory
 #define GetForegroundWindow foreground
 #include "../src/native_input.cpp"
 #undef DirectInput8Create
 #undef GetForegroundWindow
+#undef native_is_xinput_product
+#undef XInputGetState
+#undef XInputGetCapabilities
 static_assert(_MSC_FULL_VER==190024210 && sizeof(void*)==4,"Original compiler required");
 int main(int argc,char** argv){
     if(argc!=2 || !map_retail(argv[1]))return 2;

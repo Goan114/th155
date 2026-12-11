@@ -1,0 +1,236 @@
+{
+  "scope": "Integrate original XInput9_1_0 controller classification/slot routing/state conversion into NativeInput",
+  "passed": true,
+  "stage": {
+    "completed": 2,
+    "total": 3,
+    "percentage": 66.66666666666667,
+    "checklist": [
+      {
+        "item": "Normal DirectInput state conversion",
+        "status": "passed",
+        "proof": "native_directinput_pad_poll_20261211.json"
+      },
+      {
+        "item": "XInput routing",
+        "status": "passed-controlled-components"
+      },
+      {
+        "item": "System integration and necessary regressions",
+        "status": "pending"
+      }
+    ]
+  },
+  "base_commit": "a6e0796",
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_entries": {
+    "mapped_slots": "0x43b993..0x43bb16",
+    "slot_selection": "0x43c18d..0x43c20c",
+    "PnP_classifier": "0x43c390",
+    "discovery_zero_state": "0x43be8c..0x43becf"
+  },
+  "negative_control": {
+    "source_commit": "a6e0796",
+    "source_sha256": "aa9b44b1511bb023f8182c5fc7424a3ef7e4e0a43e9f05663f5c07280e8623e3",
+    "test_wrapper_sha256": "2b0b6819abc83c39ebf74113f39d9d33647bcbf84fc14bd0a343f4e81d666862",
+    "binary_sha256": "422df243a04ad26461f1f6801eacba1a74d592370aebab3463f9fdee7dc31439",
+    "exitcode": 3,
+    "stderr": "XInput route differs step0 original_axis0=-1000 native_axis0=0 native_DI_reads=1 native_XInput_queries=0"
+  },
+  "mapped_route_component": {
+    "passed": true,
+    "mapped_single_slot_steps": 8,
+    "mapped_two_slot_steps": 1,
+    "full_64_byte_states_equal": true,
+    "XInput_query_order_equal": true,
+    "disconnect_and_reconnect": true,
+    "native_new_slot_zero_then_sampled": true,
+    "normal_DI_reads_for_XInput": 0,
+    "normal_DI_polls_for_XInput": 0,
+    "PnP_identifier_cases": 3,
+    "WMI_provider_replaced": true,
+    "original_instruction_patches": false,
+    "XInput_IAT_provider_replaced": true,
+    "no_real_input_or_focus_access": true,
+    "game_startup": false
+  },
+  "classifier_component": {
+    "passed": true,
+    "paired_cases": 11,
+    "classification_results_equal": true,
+    "COM_parameters_checked": true,
+    "CoUninitialize_counts_equal": true,
+    "real_WMI_or_input_access": false,
+    "original_CRT_helper_instruction_hooks": 2,
+    "original_import_providers_replaced": true,
+    "original_classifier_body_unchanged": true,
+    "game_startup": false
+  },
+  "pad_regression": {
+    "passed": true,
+    "paired_steps": 72,
+    "equal_64_byte_states": 72,
+    "equal_poll_acquire_read_sequences": 72,
+    "axis_mismatches": 0,
+    "POV_mismatches": 0,
+    "button_byte_mismatches": 0,
+    "native_data_format_bytes": 80,
+    "original_calibration_successes": 60,
+    "no_real_device_or_focus_access": true,
+    "original_instruction_patches": false,
+    "XInput_IAT_provider_replaced": true,
+    "game_startup": false
+  },
+  "keyboard_regression": {
+    "passed": true,
+    "paired_steps": 6,
+    "equal_keyboard_buffers": 6,
+    "equal_read_acquire_sequences": 6,
+    "initial_acquire": true,
+    "native_foreground_guard": true,
+    "no_real_input_or_focus_access": true,
+    "original_instruction_patches": false,
+    "game_startup": false,
+    "mask_mismatch_steps": [],
+    "sequence_mismatch_steps": []
+  },
+  "production": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.48399999999674,
+    "executables": {
+      "th155-input.exe": "ee8771e2a5c08a3f8f7a3ff500de42c18d9bdafe668f47a83c9bb5c6f211615b",
+      "th155-native.exe": "7d69e7a901143bb0725542ecf935f9a7d94f7664d58ee6f910eb47644471a98d"
+    }
+  },
+  "source_sha256": {
+    "src/native_xinput.h": "c15df6068e3fe98e52a01693dd6d217781b0ba957c2cdc9aecaaae6b9a50b551",
+    "src/native_input.cpp": "16d4ccacab91145450b6401a715096d8aaee1d0850ccdfc881738fbb6074e1d3",
+    "tests/native_xinput_poll.cpp": "fb3e769109f74766314eca97763c8844bce749fcd31d5a0090e230deb3019531",
+    "tests/native_xinput_classification.cpp": "2ca7b3bcfc33be29f050a61f71493a212e63cc4eec1746861fcf9e23a703c4f9",
+    "tests/native_pad_poll.cpp": "b719695e60460f633ae981fb209e7906d46e5fa04eda75bc338eb9999c6eaebd",
+    "tests/native_keyboard_poll.cpp": "35d0e09ca2fbdca72c05d4e5ab9cbf3c22e6fb7c698cc84379cfd586c113107d",
+    "tools/build_native_xinput_poll_test.cmd": "d5c786e840d2dee20d8085107b801aac4b14b5dad37934bd3c1efd4d411c655e",
+    "tools/build_native_xinput_classification_test.cmd": "7432147c00a606c1ae3c5187032a7ba771c9919e563dcebb20f765ca58b9c510"
+  },
+  "binary_sha256": {
+    "build/native/xinput-poll-test.exe": "4ce6e549f8cdd22f1e7ca2321bfc02ca64477eab4ca58db599077e4128f4a458",
+    "build/native/xinput-classification-test.exe": "db17e5e6cd0eddac0393104a50bcda9c6dc1b36d29ce46510aba912b88ef4d14",
+    "build/native/pad-poll-test.exe": "abb9eaedeefd3c5bbaa5807109f54c4ff0948fc522d67047f6495742dcb7b11b",
+    "build/native/keyboard-poll-test.exe": "af5ac3efde07e78b9d90916bc7905a43b7cc41d0bcb37baf071d9e5af1572885"
+  },
+  "manifest_sha256": "ad90b433aee51da22990f241e2d30ff68b2f5df7efa28450bedc2bddb0f93402",
+  "dependencies": [
+    "Windows SDK Xinput9_1_0.lib / built-in XINPUT9_1_0.dll, matching original import",
+    "ole32.lib and oleaut32.lib for WMI PnP classification"
+  ],
+  "verifier_audit": {
+    "classifier_fixture_compile_failure": "Fixture names init/connect collided with local initialization/WinSock declaration; renamed fixture functions. No game runtime failure.",
+    "implementation_adjustment_before_classifier_run": "Static audit identified ignored CoSetProxyBlanket HRESULT and zero VID/PID fallback in original. New classifier follows both; eleven paired controlled cases passed.",
+    "same_difference_three_failed_game_candidates": false
+  },
+  "artifacts": {
+    "after.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "after.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after.stdout": {
+      "bytes": 457,
+      "sha256": "c2b7f29304e0ca8950a910367b165f2f8fe1258e3239c57f6952435d879363ff"
+    },
+    "before.exitcode": {
+      "bytes": 3,
+      "sha256": "24ba1e99dc06b19351323aae0d7370243d586475a634b7f6ff7927fbc72cfaed"
+    },
+    "before.stderr": {
+      "bytes": 106,
+      "sha256": "294abfed07921979b9733a9c73f4da6cab4679cf00d664ba09a7c76dd35d81f7"
+    },
+    "before.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build-before.cmd": {
+      "bytes": 330,
+      "sha256": "a481c0964affe391f95533c2361d4ee86626f31abfbf5ec80b2a601f866e74fb"
+    },
+    "classification.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "classification.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "classification.stdout": {
+      "bytes": 316,
+      "sha256": "485f4cca9053a728e681992a262f2730b766c89cadd7d30114f3eb3a076c0346"
+    },
+    "current.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "current.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "current.stdout": {
+      "bytes": 457,
+      "sha256": "c2b7f29304e0ca8950a910367b165f2f8fe1258e3239c57f6952435d879363ff"
+    },
+    "keyboard-regression.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "keyboard-regression.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "keyboard-regression.stdout": {
+      "bytes": 297,
+      "sha256": "b7adbd043594ebc8505dfd92c6ad7a96da200ecd4cb9e3b730ba6962586d6cee"
+    },
+    "original-xinput.txt": {
+      "bytes": 25644,
+      "sha256": "f9f0540df40d4bee6ad9d25fb867d80da569cab6557afb119e8343035e85e786"
+    },
+    "pad-regression.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "pad-regression.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "pad-regression.stdout": {
+      "bytes": 364,
+      "sha256": "fb5c0c6e784d914423fe89e67184f3f098ec8563d8a1c2bda0db2b575b659c10"
+    }
+  },
+  "retained_artifact_files": 20,
+  "retained_artifact_bytes": 27989,
+  "limits": [
+    "Actual NativeInput compiled with synthetic factory, foreground, XInput and product-classification providers; no real hardware input/focus or WMI access in these components.",
+    "Original43b930 mapped-slot branch executes with private arrays and XInput IAT provider. Eight one-slot snapshots and one two-slot snapshot compare complete64-byte records/query order. No original instruction patches in this route test.",
+    "Native-only discovery is checked zero-on-append then sampled next update. Second original slot is explicitly configured for the next mapped-slot comparison; original dynamic allocation/discovery path is not executed and no natural hotplug claim is made.",
+    "Classifier test executes original43c390 with COM/OLE import providers and two host CRT helper instruction hooks (wcsstr6fb173,swscanf43d410). Main classifier body is unchanged; native classifier uses the same synthetic COM providers.",
+    "Classifier results, critical COM parameters and CoUninitialize counts compared for11 modes. All allocation/free ordering, actual Windows WMI service behavior, device enumeration order and original temporary BSTR lifetime are not claimed equal.",
+    "DirectInput per-axis range setup and original system-device update/selection wiring remain for final controller integration item. No full natural UI/device or all-controller completion claim."
+  ],
+  "commands": [
+    "cmd /c tools\\build_native_xinput_poll_test.cmd",
+    "build\\native\\xinput-poll-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_native_xinput_classification_test.cmd",
+    "build\\native\\xinput-classification-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_native_pad_poll_test.cmd",
+    "build\\native\\pad-poll-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_native_keyboard_poll_test.cmd",
+    "build\\native\\keyboard-poll-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ]
+}

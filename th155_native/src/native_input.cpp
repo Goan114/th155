@@ -3,11 +3,13 @@
 #include <dinput.h>
 #include <stdexcept>
 #include <cstring>
+#include "native_xinput.h"
 namespace th155 {
 struct NativeInput::Impl {
     HWND window;IDirectInput8W* api=nullptr;IDirectInputDevice8W* keyboard=nullptr;
-    struct Pad {IDirectInputDevice8W* device=nullptr;LONG center[6]={};unsigned samples=0,buttons=0;};
+    struct Pad {IDirectInputDevice8W* device=nullptr;LONG center[6]={};unsigned samples=0,buttons=0;int xinput=-1;};
     std::vector<Pad> pads;NativeRawInput state;
+    DWORD packets[4]={~0u,~0u,~0u,~0u};
     static BOOL CALLBACK enumerate(const DIDEVICEINSTANCEW* info,void* context) {
         auto& self=*static_cast<Impl*>(context);IDirectInputDevice8W* device=nullptr;
         if(FAILED(self.api->CreateDevice(info->guidInstance,&device,nullptr)))return DIENUM_CONTINUE;
@@ -18,6 +20,16 @@ struct NativeInput::Impl {
         range.lMin=-1000;range.lMax=1000;
         if(FAILED(device->SetProperty(DIPROP_RANGE,&range.diph))){device->Release();return DIENUM_CONTINUE;}
         Pad pad;pad.device=device;pad.buttons=caps.dwButtons>32?32:caps.dwButtons;
+        if(native_is_xinput_product(info->guidProduct)){
+            int first=0;for(const auto& old:self.pads)if(first<=old.xinput)first=old.xinput+1;
+            for(int slot=first;slot<4;++slot){
+                XINPUT_CAPABILITIES capability;
+                if(XInputGetCapabilities(slot,0,&capability)!=ERROR_SUCCESS)continue;
+                pad.xinput=slot;pad.buttons=16;XINPUT_STATE raw;
+                if(XInputGetState(slot,&raw)==ERROR_SUCCESS)self.packets[slot]=raw.dwPacketNumber;
+                break;
+            }
+        }
         self.pads.push_back(pad);return DIENUM_CONTINUE;
     }
     explicit Impl(HWND w):window(w) {
@@ -28,7 +40,7 @@ struct NativeInput::Impl {
         keyboard->Acquire(); // Retail43b84a acquires once during initialization.
         api->EnumDevices(DI8DEVCLASS_GAMECTRL,enumerate,this,DIEDFL_ATTACHEDONLY);state.pads.resize(pads.size());state.active=true;
     }
-    ~Impl(){for(auto& pad:pads){pad.device->Unacquire();pad.device->Release();}if(keyboard){keyboard->Unacquire();keyboard->Release();}if(api)api->Release();}
+    ~Impl(){for(auto& pad:pads)if(pad.device){pad.device->Unacquire();pad.device->Release();}if(keyboard){keyboard->Unacquire();keyboard->Release();}if(api)api->Release();}
     const NativeRawInput& poll() {
         if(GetForegroundWindow()!=window){
             std::memset(state.keys,0,sizeof state.keys);for(auto& pad:state.pads)std::memset(&pad,0,sizeof pad);return state;
@@ -40,6 +52,12 @@ struct NativeInput::Impl {
         }else if(state.keys[0x38] || state.keys[0xb8])state.keys[0x1c]=0;
         for(unsigned i=0;i<pads.size();++i) {
             auto& source=pads[i];auto* device=source.device;auto& pad=state.pads[i];
+            if(source.xinput>=0){
+                XINPUT_STATE raw;
+                if(XInputGetState(source.xinput,&raw)==ERROR_SUCCESS){native_xinput_state(raw,pad);packets[source.xinput]=raw.dwPacketNumber;}
+                else std::memset(&pad,0,sizeof pad);
+                continue;
+            }
             if(FAILED(device->Poll()))device->Acquire();
             DIJOYSTATE raw;
             // Retail43bb54 accepts S_OK only; failed reads never calibrate.
@@ -52,6 +70,13 @@ struct NativeInput::Impl {
             else{pad.axis[6]=pov>18000?-1:pov-1<=17998?1:0;
                 pad.axis[7]=pov-9000>18000?-1:pov-9001<=17998?1:0;}
             std::memset(pad.buttons,0,sizeof pad.buttons);std::memcpy(pad.buttons,raw.rgbButtons,source.buttons);
+        }
+        // Retail43bce0 discovers unmapped slots every update. Newly appended
+        // devices start with zero state; sampling begins on the next update.
+        for(unsigned slot=0;slot<4;++slot)if(packets[slot]==~0u){
+            XINPUT_STATE raw;if(XInputGetState(slot,&raw)!=ERROR_SUCCESS)continue;
+            Pad pad;pad.xinput=int(slot);pad.buttons=16;pads.push_back(pad);
+            state.pads.emplace_back();packets[slot]=raw.dwPacketNumber;
         }
         return state;
     }

@@ -431,3 +431,25 @@ device-wide轴范围设置尚待复查，不能由本项称原版逐轴属性枚
 cmd /c tools\build_native_pad_poll_test.cmd
 build\native\pad-poll-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
 ```
+2026-12-11 手柄三项清单现2/3（66.7%），见
+`evidence/native_xinput_routing_20261211.json`。新增匹配原版的XInput9_1_0路径：
+WMI PnP标识识别对应DirectInput产品、按可用槽位路由、六轴/扳机/方向与十按钮
+转换、断开清零且保留编号、发现新槽位时先追加零状态下一更新采样。原版代理
+安全设置失败后仍枚举、VID/PID缺失默认零的分支亦保留。不是强制所有手柄走DI。
+旧源码在同一受控XInput输入下仍读DI、轴值0而原版-1000；新源码8个单槽状态及
+1个双槽状态完整64字节和查询顺序一致，XInput项无DI读取/Poll。WMI分类器11个
+受控正常/失败场景的结果、关键COM参数及CoUninitialize次数均与原版一致。
+普通DI72/72、键盘6/6回归及VS2015 U3 190024210 x86生产构建通过。新增依赖是
+SDK的Xinput9_1_0、ole32及oleaut32库；XINPUT9_1_0.dll与原版导入相同。
+轮询原版不改指令；分类组件在私有映像替换COM/OLE导入并钩住两处CRT文本助手，
+分类器主体保持不变。组件未访问真实WMI、手柄或焦点。新槽发现的原版动态分配
+路径没有执行；第二个原版槽位显式配置后才比较映射状态，不宣称原版自然热插拔。
+最终“系统接入与必要回归”仍待办，包括逐轴属性初始化和原版系统设备/菜单接线；
+不能由此宣称真实设备、自然UI或整个Goal完成。
+
+```powershell
+cmd /c tools\build_native_xinput_poll_test.cmd
+build\native\xinput-poll-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+cmd /c tools\build_native_xinput_classification_test.cmd
+build\native\xinput-classification-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+```
