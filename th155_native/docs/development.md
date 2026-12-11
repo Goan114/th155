@@ -1564,3 +1564,12 @@ python tools/check_native_spellA_reset.py --assets build/prepared-resources --dr
 python tools/check_native_spellA_reset.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --producer artifacts/NEW-spellA-input --output artifacts/NEW-spellA-reset --reset
 python tools/check_native_spellA_reset.py --assets build/prepared-resources --driver bin/th155-native.exe --gpu --fixture profiles/default --producer artifacts/NEW-spellA-input --output artifacts/NEW-spellA-reset-gpu --reset
 ```
+
+
+输入组件原版对照可独立复现；该测试只映射只读原版镜像并运行选定输入例程，
+不启动游戏或恢复战斗状态。构建入口强制VS2015U3 190024210、x86、/fp:strict：
+
+```powershell
+cmd /c tools\build_native_player_input_oracle.cmd
+build/native/player-input-oracle.exe D:/Touhou-project/Game/th155-1.21b/th155.exe
+```
