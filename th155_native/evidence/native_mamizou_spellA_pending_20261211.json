@@ -57,9 +57,10 @@
     "Ordinary stance positive control now actually locks Mamizou in301 while Marisa is1802, then lowers life9449 to8472. Original complete972-update replay returns and matches162 paired team and165 actor samples, plus frozen GPU states/events. Generic grab is implemented; protected-window whiff is not a universal missing-grab artifact.",
     "Kasen actual occult catch/forced-damage positive control matches171 original samples. Native protected SpellA trial launches its occult shot during the armed window without stock loss; full original pairing of that protected input remains pending. This trial found a real missing result portrait registry and its natural repair is separately accepted.",
     "Original protected Kasen replay completes2822 updates/return:471 paired team samples and674 actor/projectile samples match.43 armed-window projectile samples have hitResult0 and takes0..3, with return without capture. Ordinary ShotCounter is inapplicable because original Kasen2509 take attackLV is0 in all4 takes; its guard exits before changing cancelCount. No actual SpellA callback firing is claimed.",
-    "Current independent-device control reaches protected SpellA. Diagnostic public GetDamageReset executes the real bound handler:4->3, one5996 child, cleared handler, same-frame repeat idempotent; exact native/GPU states and title cleanup. This closes the missing-integration suspicion but is not a naturally landed attack and does not close item11."
+    "Current independent-device control reaches protected SpellA. Diagnostic public GetDamageReset executes the real bound handler:4->3, one5996 child, cleared handler, same-frame repeat idempotent; exact native/GPU states and title cleanup. This closes the missing-integration suspicion but is not a naturally landed attack and does not close item11.",
+    "Original Nitori SpellB natural replay completes3422 updates and return:571 paired states,740 actor/projectile samples, zero mismatches. Captured interval3112..3261 has150 consecutive original4019/take4 samples; matching native updates4790..4939 keep Mamizou in301/201 with IsFree false and no armed callback. Periodic and final damage are synchronous while/at capture exit. No free-gap SpellA trigger is supplied; arbitrary retarget/cancel routes remain unexcluded."
   ],
-  "next": "Normal Sinmyoumaru hammer hit is now paired with the full original: hit5060, latch5061, owner capture5062; target motion212/212/304 is never free in this interval. Do not treat the late child call as an ordinary recovery-gap witness. Buffered cancels, target changes and other forced routes remain unexcluded; SpellA callback remains pending while other actual character conditions proceed.",
+  "next": "Do not repeat this ordinary Nitori capture as a free-gap trigger. Actual retarget/cancel routes or a different forced-damage entry remain unexcluded.",
   "game_repair_candidates_attempted": 0,
   "branch_completed": false,
   "original_generic_grab_replay": "native_mamizou_spellA_original_replay_20261211.json",
@@ -72,5 +73,6 @@
   "additional_player_bit_audit": "native_forced_grab_player_gates_20261211.json",
   "normal_hammer_control": "native_sinmyoumaru_hammer_capture_20261211.json",
   "controller_three_failure_audit": "artifacts/sinmyoumaru-climax-controller-audit/report.json",
-  "diagnostic_reset_integration": "native_mamizou_spellA_reset_integration_20261211.json"
+  "diagnostic_reset_integration": "native_mamizou_spellA_reset_integration_20261211.json",
+  "Nitori_capture_original": "native_nitori_spellB_capture_20261211.json"
 }

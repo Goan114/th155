@@ -1573,3 +1573,36 @@ python tools/check_native_spellA_reset.py --assets build/prepared-resources --dr
 cmd /c tools\build_native_player_input_oracle.cmd
 build/native/player-input-oracle.exe D:/Touhou-project/Game/th155-1.21b/th155.exe
 ```
+
+
+## 河童第二符卡：延迟抓取伤害的原版正对照
+
+`native_nitori_spellB_capture_20261211.json` 记录新的物理双设备输入。狸猫对河童，
+河童在选人页选择第二张符卡；通过正常攻击积累SP，宣言、发动4010，再保持
+中立。4019弹体实际抓中狸猫并产生周期伤害与收尾，不写演员状态或正常数值。
+当前无窗口及GPU流程5232更新完全匹配，正确归档实际保存接口返回的录像。
+
+原版用现有只读EXE/PAK共享输入、私有配置和存档，从自然标题进入录像菜单，
+完整播放3422更新并返回。571个双方状态采样、740个狸猫事件/弹体采样无差异；
+坐标仍按六位有效数字比较，不声明浮点位、同一Present或像素一致。原版观察
+没有注入、VM调用或进程写入。观察器保留7次瞬态读取错误，所需150个连续
+抓取更新及571个六帧采样点齐全。
+
+原版战斗计数3112..3261、原生物理更新4790..4939，共150更新中，弹体take4
+计数0..149，狸猫一直为301/201受控姿态，原生IsFree始终false，受击回调未挂接。
+原版脚本202先检查玩家命中位1并抓取；203每30计数同步调用抓取和强制伤害；
+退出时同步调用206的收尾伤害后释放。此普通抓取样本没有可先发动狸猫符卡A
+的自由窗口，不能再把它当作该窗口的候选正例；任意改换目标/取消路径仍未排除。
+定向验证1/1，不代表河童全部行为完成；狸猫回调清单继续10/11。
+
+两处验证器补正不涉及游戏实现：新录像元数据的期望对手应为nitori；
+原版SpellShot_B_Hit208也是4019/take3，但属于没有hitResult/cancelCount的自由
+特效，不能把它误当作真正弹体。弹体配对保留take/count/hit/cancel四项字段。
+未修改正常游戏代码或资源。本阶段新增70个证据文件，约24.1MiB，完整资源副本0。
+
+```powershell
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --output artifacts/NEW-nitori-capture --case nitori-capture --combat-frames 7000 --frames 10500 --save-frame 5100
+python tools/check_native_mamizou_duel.py --assets build/prepared-resources --driver bin/th155-native.exe --gpu --fixture profiles/default --output artifacts/NEW-nitori-capture-gpu --producer artifacts/NEW-nitori-capture
+# 原版只读挂载、启动命令及冻结观察脚本：artifacts/mamizou-nitori-capture-original/plan.json、run.sh、frozen-tools/
+python tools/qualify_retail_mamizou_spellA.py --case nitori-capture --original artifacts/mamizou-nitori-capture-original/reference --producer artifacts/mamizou-nitori-capture-recording --recording artifacts/mamizou-nitori-capture-recording --gpu artifacts/mamizou-nitori-capture-gpu --output artifacts/NEW-nitori-pair.json
+```

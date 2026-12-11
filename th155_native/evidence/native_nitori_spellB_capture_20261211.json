@@ -1,0 +1,215 @@
+{
+  "passed": true,
+  "scope": "One natural Nitori SpellB capture/periodic damage/finish control paired with retail. No protected SpellA hit acceptance.",
+  "stage": {
+    "completed": 1,
+    "total": 1,
+    "percentage": 100
+  },
+  "original_replay_updates": 3422,
+  "state_pairs": 571,
+  "event_pairs": 740,
+  "projectile_pairs": 740,
+  "mismatches": 0,
+  "capture": {
+    "physical_updates": [
+      4790,
+      4939
+    ],
+    "original_battle_updates": [
+      3112,
+      3261
+    ],
+    "consecutive_updates": 150,
+    "object_counts": [
+      0,
+      149
+    ],
+    "target_motions": [
+      201,
+      301
+    ],
+    "native_free_samples": 0,
+    "original_capture_samples": 150,
+    "callback_armed": false
+  },
+  "checks": {
+    "original_natural_playback_and_return": true,
+    "unchanged_recording": true,
+    "exact_producer_bound": true,
+    "original_EXE_pinned": true,
+    "same_prepared_tuple": true,
+    "two_actual_tracks": true,
+    "bounded_original_complete": true,
+    "observed_states_match": true,
+    "original_read_only": true,
+    "native_no_actor_or_outcome_writes": true,
+    "actual_capture_and_late_damage": true,
+    "captured_window_has_no_free_sample": true,
+    "captured_handler_not_armed": true,
+    "frozen_gpu_states_and_events": true
+  },
+  "sources": {
+    "data/actor/nitori.nut": {
+      "sha256": "c63ac05f297b58a7cdf0d9aa621939440316e86056742618a10a23167d635885",
+      "prepared": [
+        "actor-definition-146.bin"
+      ]
+    },
+    "data/actor/nitori_shot.nut": {
+      "sha256": "7638dea640c1a69ae4f31a0be8c4a65df39413b5a387abddc33b78ade605e1e9",
+      "prepared": [
+        "actor-definition-150.bin"
+      ]
+    }
+  },
+  "source_contract": {
+    "player_hit_gate_words": [
+      [
+        1,
+        2,
+        2,
+        0,
+        0
+      ],
+      [
+        2,
+        22,
+        1,
+        1,
+        0
+      ]
+    ],
+    "periodic_damage_gate_words": [
+      [
+        6,
+        9,
+        1,
+        0,
+        0
+      ],
+      [
+        30,
+        2,
+        2,
+        0,
+        0
+      ],
+      [
+        2,
+        21,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        2,
+        2,
+        0,
+        0
+      ],
+      [
+        2,
+        15,
+        1,
+        1,
+        0
+      ],
+      [
+        28,
+        30,
+        1,
+        0,
+        0
+      ]
+    ],
+    "free_effect_motion_words": [
+      [
+        1,
+        8,
+        2,
+        0,
+        3
+      ],
+      [
+        4019,
+        2,
+        4,
+        0,
+        0
+      ],
+      [
+        3,
+        2,
+        5,
+        0,
+        0
+      ],
+      [
+        2,
+        6,
+        255,
+        3,
+        3
+      ]
+    ],
+    "entry": "202 requires hitResult&1, calls DamageGrab_Common, then installs203.",
+    "periodic": "203 calls DamageGrab_Common and synchronous KnockBackTarget when count%30==1.",
+    "finish": "203 calls func[3]/206 synchronously on exit;206 immediately calls KnockBackTarget before release.",
+    "free_effect": "Original SpellShot_B_Hit208 uses4019/take3, without hitResult/cancelCount; these free-effect observations must not be compared as the real projectile."
+  },
+  "references": [
+    {
+      "path": "artifacts\\mamizou-nitori-capture-original\\paired.json",
+      "sha256": "389a8e1261a1fe3ca908e1a9f4b3b98feb882f3c9c150cf537b6cac30fcb9b28"
+    },
+    {
+      "path": "artifacts\\mamizou-nitori-capture-original\\reference\\report.json",
+      "sha256": "0d77a8fe778efa47fd3f6b02c2fd7f2cab38bb8b95d0ed24d7242165c2dde030"
+    },
+    {
+      "path": "artifacts\\mamizou-nitori-capture-recording\\report.json",
+      "sha256": "7d397ec8eefe63d6933f8da14f23e80f1e830f38904e1b20e4cbe13bf1ce0c6e"
+    },
+    {
+      "path": "artifacts\\mamizou-nitori-capture-gpu\\report.json",
+      "sha256": "b64ec1c425e257f1ee25ec1017bd97bf63d141bcb3d5e26dd7062b016f19129a"
+    },
+    {
+      "path": "artifacts\\mamizou-nitori-capture-original\\plan.json",
+      "sha256": "d84569a5b6681d049c3bb4beabe945144f75bf634207cd09472f3383e4084ad0"
+    }
+  ],
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "drivers": {
+    "th155-input.exe": "883666d538ab5307d01cb34f3490f883b9448ee2fa457ce1d9ffa1ab459825d1",
+    "th155-native.exe": "49794b500708c1558688de6cc1b861e3f8de283b99202772a6bc0f6ed2dcf525"
+  },
+  "rootless_checked": true,
+  "image_id": "cc7f941f1a2d12883d46456106bdf5ce7de7dd3b05e5b223cf046190eaba1d95",
+  "VM_calls": 0,
+  "process_writes": 0,
+  "injection": false,
+  "same_Present": false,
+  "pixels": false,
+  "native_game_changes": false,
+  "game_repair_candidates": 0,
+  "verifier_fixes": [
+    "New case needs Nitori in saved replay metadata expectation; prior failed report retained.",
+    "Original free effect and real shot share4019;compare actual shot take/count/hit/cancel fields, using source208 to identify the free effect."
+  ],
+  "polling_errors_retained": 7,
+  "inventory": {
+    "files": 70,
+    "logical_bytes": 25290623,
+    "full_resource_tree_copies": 0
+  },
+  "whole_character_complete": false,
+  "Mamizou_callback_stage": {
+    "completed": 10,
+    "total": 11,
+    "accepted": false
+  },
+  "next": "Do not repeat this ordinary Nitori capture as a free-gap trigger. Actual retarget/cancel routes or a different forced-damage entry remain unexcluded."
+}

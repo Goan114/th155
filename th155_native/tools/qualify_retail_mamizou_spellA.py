@@ -11,7 +11,7 @@ def read(path):return json.loads(path.read_text('utf8'))
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ['original','producer','recording','output']:p.add_argument('--'+name,type=Path,required=True)
-    p.add_argument('--case',choices=['spellA','grab-control','kasen-occult','kasen-spellA'],default='spellA');p.add_argument('--gpu',type=Path)
+    p.add_argument('--case',choices=['spellA','grab-control','kasen-occult','kasen-spellA','nitori-capture'],default='spellA');p.add_argument('--gpu',type=Path)
     a=p.parse_args();r=read(a.original/'report.json');n=read(a.producer/'report.json');plan=read(a.producer/'plan.json');export=read(a.recording/'report.json')
     original=[json.loads(line)for line in(a.original/'samples.jsonl').read_text().splitlines()]
     save_frame=read(a.recording/'plan.json')['recording_save_frame'];assert save_frame>0
@@ -46,6 +46,12 @@ def main():
                 expected=sorted(o['take']for o in native['kasen_shots'])
                 object_pairs+=1
                 if value!=expected:mismatches.append(dict(count=count,team=1,field='Kasen2509 live takes',original=value,native=expected))
+            if a.case=='nitori-capture':
+                value=sorted((o['take'],o['count'],o['hitResult'],o['cancelCount'])for o in row.get('objects',[])if o['motion']==4019 and 'hitResult'in o and 'cancelCount'in o)
+                obj=native.get('nitori',{}).get('object')
+                expected=[(obj['take'],obj['count'],obj['hitResult'],obj['cancel'])]if obj else[]
+                object_pairs+=1
+                if value!=expected:mismatches.append(dict(count=count,team=1,field='Nitori4019 take/count/hit/cancel',original=value,native=expected))
     armed=[s for s in original if s['teams'][0]['motion']==4000 and s['teams'][0]['event_getAttack_nonnull']]
     grab=[s for s in armed if s['teams'][1]['motion']==1800]
     metadata,tracks=read_tracks((a.recording/'recorded.rep').read_bytes())
@@ -54,7 +60,7 @@ def main():
         exact_producer_bound=sha(a.producer/'plan.json')==n['plan_sha256']and sha(a.producer/'physical.bin')==n['physical_sha256']==export['physical_sha256'],
         original_EXE_pinned=r['initial_files']['th155.exe']==read(ROOT/'evidence/version.json')['files']['th155.exe']['sha256'],
         same_prepared_tuple=plan['manifest_sha256']==sha(ROOT/'build/prepared-resources/manifest.json'),
-        two_actual_tracks=metadata['master_name']==['mamizou','kasen'if a.case.startswith('kasen-')else'marisa']and len(tracks)==2 and len(tracks[0])==len(tracks[1])>0,
+        two_actual_tracks=metadata['master_name']==['mamizou','nitori'if a.case=='nitori-capture'else'kasen'if a.case.startswith('kasen-')else'marisa']and len(tracks)==2 and len(tracks[0])==len(tracks[1])>0,
         bounded_original_complete=r['maxcount']==len(tracks[0])and state_pairs>=len(tracks[0])//6-4 and event_pairs>=state_pairs,
         observed_states_match=not mismatches,
         original_read_only=r['VM_calls']==r['process_writes']==0 and not r['injection'],
@@ -69,6 +75,15 @@ def main():
             checks['Kasen_return_without_capture']=any(o['take']in[2,3]for s in shots for o in s['objects'])and all(s['teams'][1]['motion']!=2501 for s in armed)
             assert a.gpu is not None
             gpu=read(a.gpu/'report.json');checks['frozen_gpu_states_and_events']=gpu['passed']and gpu['checks']['frozen_states_exact']and gpu['checks']['frozen_events_exact']and gpu['physical_sha256']==n['physical_sha256']
+    elif a.case=='nitori-capture':
+        grab=[s for s in original if s['teams'][0]['motion']==301 and any(o['motion']==4019 and o['take']==4 for o in s.get('objects',[]))]
+        captures=[s for s in original if any(o['motion']==4019 and o['take']==4 for o in s.get('objects',[]))]
+        native_capture=[e for e in events if e.get('nitori',{}).get('object')and e['nitori']['object']['take']==4]
+        checks['actual_capture_and_late_damage']=bool(grab)and any(s['count']>grab[-1]['count']and s['teams'][0]['life']<grab[0]['teams'][0]['life']for s in original)
+        checks['captured_window_has_no_free_sample']=len(native_capture)==150 and [e['nitori']['object']['count']for e in native_capture]==list(range(150))and [e['frame']for e in native_capture]==list(range(native_capture[0]['frame'],native_capture[0]['frame']+150))and all(not e['free']for e in native_capture)and bool(captures)and all(s['teams'][0]['motion']in [201,301]for s in captures)
+        checks['captured_handler_not_armed']=bool(captures)and all(s['teams'][0]['raccoon']==4 and not s['teams'][0]['event_getAttack_nonnull']for s in captures)
+        assert a.gpu is not None
+        gpu=read(a.gpu/'report.json');checks['frozen_gpu_states_and_events']=gpu['passed']and gpu['checks']['frozen_states_exact']and gpu['checks']['frozen_events_exact']and gpu['physical_sha256']==n['physical_sha256']
     else:
         grab=[s for s in original if s['teams'][0]['motion']==301 and s['teams'][1]['motion']==(2501 if a.case=='kasen-occult'else 1802)]
         checks['actual_grab_lock']=bool(grab)
@@ -93,6 +108,7 @@ def main():
     if a.case=='grab-control':report['limits'][1]='Ordinary stance generic grab/throw positive control only; special scripted grabs remain unverified.'
     if a.case=='kasen-occult':report['limits'][1]='Kasen occult catch/forced damage positive control; original object internals and the protected SpellA interaction are not covered.'
     if a.case=='kasen-spellA':report['limits'][1]='Kasen occult projectile whiff/return under SpellA; projectile live/take snapshots match. Other special capture routes remain unverified.'
+    if a.case=='nitori-capture':report['limits'][1]='One Nitori SpellB capture and delayed damage control; target stays in301/201 during the observed captured window. No protected SpellA landing or general retarget impossibility is proved.'
     write(a.output,report);print(json.dumps({k:report[k]for k in ['passed','state_pairs','event_pairs','armed_samples','grab_samples']}))
     return 0 if report['passed']else 1
 

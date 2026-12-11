@@ -7,7 +7,7 @@ from native_replay_workspace import Lease
 from native_ui_replay_fixture import fresh_output
 
 OBSERVER=r'''
-::DuelProbe <- {frame=0,last="",chosen=null,watched=[],seen={},portraits=0,kasen_object=null};
+::DuelProbe <- {frame=0,last="",chosen=null,watched=[],seen={},portraits=0,kasen_object=null,nitori_object=null};
 local resourceFile=dofile;
 ::dofile=function(path,environment=null){local value=environment==null?resourceFile.call(this,path):resourceFile.call(this,path,environment);
  if(path.find("/result-portrait-")==0){++DuelProbe.portraits;print("DUEL_PORTRAIT "+json({frame=DuelProbe.frame,path=path})+"\n");}
@@ -31,7 +31,7 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
    if(v.motion==2509)kasenShots.append({serial=v.serial,take=v.take});}
   event.stock <- "raccoon"in a?a.raccoon:null;event.revive <- "revive"in a?a.revive:null;event.motion <- a.motion;
   event.handler <- "DamageLostRaccoon"in a && a.event_getAttack==a.DamageLostRaccoon;
-  event.damage <- a.IsDamage();event.take <- a.keyTake;event.hurt <- NativeActorHost.Snapshot(a).hurt_shapes;event.flagState <- a.flagState;
+  event.free <- a.IsFree();event.damage <- a.IsDamage();event.take <- a.keyTake;event.hurt <- NativeActorHost.Snapshot(a).hurt_shapes;event.flagState <- a.flagState;
   event.invinGrab <- a.invinGrab;event.centerStop <- a.centerStop;
   event.children <- children;event.targets <- [];
   event.kasen_shots <- kasenShots;
@@ -40,6 +40,13 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
   local object=DuelProbe.kasen_object;
   event.kasen_object <- object?{motion=object.motion,take=object.keyTake,hitResult=object.hitResult,cancelCount=object.cancelCount,life=object.life,count=object.count,captured=object.flag3!=null}:null;
   if(battle.team[1].master_name=="kasen")event.kasen_owner <- {motion=q.motion,damage=q.IsDamage(),life=q.team.life};
+  if(battle.team[1].master_name=="nitori"){
+   if(q.motion==4010 && q.flag5)DuelProbe.nitori_object=q.flag5.weakref();
+   local object=DuelProbe.nitori_object;
+   event.nitori <- {motion=q.motion,spell=q.spellcard.id,life=q.team.life,sp=q.team.sp,
+    object=object?{motion=object.motion,take=object.keyTake,count=object.count,hitResult=object.hitResult,
+     cancel=object.cancelCount,target_mamizou=object.target==a,holds= a.damageTarget==object}:null};
+  }
   if(battle.team[1].master_name=="futo"){local plates=[];foreach(d in q.dish)if(d){local n=NativeActorHost.Snapshot(d);plates.append({id=n.id,motion=d.motion,take=d.keyTake});}
    local shots=[];foreach(v in NativeActorHost.LiveActors())if(v.motion==2508 || v.motion==2509)shots.append({id=v.serial,motion=v.motion,take=v.take});
    event.futo <- {broken=q.brokenDish,level=q.dishLevel,plates=plates,shots=shots,invin=q.invin,invinObject=q.invinObject,mp=q.team.mp,op_stop=q.team.op_stop};}
@@ -65,6 +72,7 @@ local advance=AdvanceLocalBattle,serialize=FontRenderPacket;
   if(DuelProbe.frame%6==0){row={frame=DuelProbe.frame,scene=scene,state=battle.state,count=battle.count,
    round=battle.round,win=clone battle.win,stock=event.stock,revive=event.revive,handler=event.handler,targets=targets,teams=[]};
    row.kasen_object <- event.kasen_object;
+   if("nitori"in event)row.nitori <- event.nitori;
    if("futo"in event)row.futo <- event.futo;
    if("udonge"in event)row.udonge <- event.udonge;
    if("sinmyoumaru"in event)row.sinmyoumaru <- event.sinmyoumaru;
@@ -162,6 +170,22 @@ class Policy:
         expected='marisa'if self.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit','koishi-skill-auto','koishi-skill-manual']else'mamizou'
         if row['teams'][0]['master']!=expected:raise ValueError('Physical selection did not choose '+expected)
         p,q=row['teams'];pkeys=pads=0
+        if self.case=='nitori-capture':
+            if q['master']!='nitori':raise ValueError('Physical selection did not choose Nitori')
+            obj=row.get('nitori',{}).get('object')
+            if q['motion']==4010:self.phase='observe'
+            if self.phase=='observe':
+                if obj and obj['take']==4 and p['motion']in [201,301]and self.success_at is None:self.success_at=frame
+                if self.success_at is not None and frame-self.success_at>=360:self.returning=True
+                return 0,0
+            if q['sp']<q['sp_max']and not q['spell_active']and q['motion']!=4010:
+                dx=p['x']+p['direction']*85-q['x']
+                return (16 if abs(dx)<100 and frame%24<12 else 0),(2 if dx>18 else 1 if dx< -18 else 0)
+            if not q['spell_active']and q['motion']!=4010 and q['free']and frame-self.last_pulse>120:
+                self.last_pulse=frame;self.until=frame+12;self.phase='declare'
+            elif q['spell_active']and q['motion']!=4010 and q['free']and frame-self.last_pulse>120:
+                self.last_pulse=frame;self.until=frame+12;self.phase='cast'
+            return 0,96 if frame<self.until else 0
         if self.case=='koishi-skill-manual':
             if q['master']!='koishi':raise ValueError('Physical selection did not choose Koishi')
             k=row['koishi']
@@ -656,7 +680,7 @@ class Policy:
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ['assets','driver','fixture','output']:p.add_argument('--'+n,type=Path,required=True)
-    p.add_argument('--case',choices=['aliens','spellA','grab-control','kasen-occult','kasen-spellA','kasen-owner-hit','futo-dish','futo-occult','mokou-health','hijiri-chant','hijiri-interrupt','udonge-san','sinmyoumaru-climax','doremy-mukon','doremy-levels','doremy-owner-hit','kokoro-emotion','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit','koishi-skill-auto','koishi-skill-manual'],default='aliens');p.add_argument('--producer',type=Path)
+    p.add_argument('--case',choices=['aliens','spellA','grab-control','nitori-capture','kasen-occult','kasen-spellA','kasen-owner-hit','futo-dish','futo-occult','mokou-health','hijiri-chant','hijiri-interrupt','udonge-san','sinmyoumaru-climax','doremy-mukon','doremy-levels','doremy-owner-hit','kokoro-emotion','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit','koishi-skill-auto','koishi-skill-manual'],default='aliens');p.add_argument('--producer',type=Path)
     p.add_argument('--targets',default='A,B,C',help='Alien families that stop the physical controller after observed resource loss.')
     p.add_argument('--spell-attack',choices=['charged','grab'],default='charged')
     p.add_argument('--save-frame',type=int,default=0,help='Save the actual live recorder at this physical update; no actor state loaded.')
@@ -701,6 +725,10 @@ def main():
         arrows=['left','down','up','down','up']if a.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit','koishi-skill-auto','koishi-skill-manual']else['down','down','down','down','right']
         opening=make_inputs('vs_player',arrows,0)+[bytes(256)]*240
         pad_navigation={}
+        if a.case=='nitori-capture':
+            moves=[i for i,k in enumerate(opening)if i>640 and any(k[j]for j in[200,203,205,208])]
+            confirms=[i for i,k in enumerate(opening)if i>moves[-1]and k[44]]
+            pad_navigation=dict(zip(moves[:2],[1,8]));pad_navigation[confirms[1]+12]=8
         if a.case=='kasen-owner-hit':
             moves=[i for i,k in enumerate(opening)if i>640 and any(k[j]for j in[200,203,205,208])]
             pad_navigation=dict(zip(moves[:3],[8]*3))
@@ -825,6 +853,11 @@ def main():
         rows=[e['koishi']for e in events if 'koishi'in e]
         checks['actual_same_type_cancels']=any(x['kind'][0]==6 and x['count'][0]>1 and not y['present'][0]and y['kind'][0]==0 and x['times']==y['times']for x,y in zip(rows,rows[1:]))
         checks['actual_different_type_replaces']=any(x['kind'][0]==6 and y['kind'][0]==2 and x['present'][0]and y['present'][0]and y['count'][0]==300 and y['pre'][0]==120 for x,y in zip(rows,rows[1:]))
+    if a.case=='nitori-capture':
+        rows=[s for s in states if s['scene']=='battle']
+        checks['nitori_second_spell_selected']=bool(rows)and all(s['nitori']['spell']==1 for s in rows)
+        checks['actual_nitori_spell']=any(s['teams'][1]['motion']==4010 for s in rows)
+        checks['actual_capture']=any(s['nitori']['object']and s['nitori']['object']['take']==4 and s['teams'][0]['motion']in [201,301]for s in rows)
     if a.case=='koishi-skill-hit':
         rows=[e['koishi']for e in events if 'koishi'in e]
         armed=next((r for r in rows if r['present'][2]and r['kind'][2]==150),None)
@@ -873,7 +906,7 @@ def main():
             metadata,tracks=read_tracks((out/'recorded.rep').read_bytes())
             recording=dict(sha256=sha(out/'recorded.rep'),metadata=metadata,frames=[len(t)for t in tracks],original_save_path=saved_files[0]['path'])
             checks['two_real_tracks_saved']=len(tracks)==2 and len(tracks[0])==len(tracks[1])>0
-            checks['recording_metadata_matches_selected']=metadata['master_name']==['marisa'if a.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit','koishi-skill-auto','koishi-skill-manual']else'mamizou','jyoon'if a.case.startswith('jyoon-')else'koishi'if a.case.startswith('koishi-')else'kokoro'if a.case=='kokoro-emotion'else'doremy'if a.case.startswith('doremy-')else'sinmyoumaru'if a.case=='sinmyoumaru-climax'else'udonge'if a.case=='udonge-san'else'futo'if a.case.startswith('futo-')else'hijiri'if a.case.startswith('hijiri-')else'mokou'if a.case=='mokou-health'else'kasen'if a.case.startswith('kasen-')else'marisa']
+            checks['recording_metadata_matches_selected']=metadata['master_name']==['marisa'if a.case in['kasen-owner-hit','doremy-owner-hit','jyoon-occult','jyoon-timeout','jyoon-owner-hit','jyoon-air-swap','koishi-auto','koishi-reinput','koishi-skill-hit','koishi-skill-auto','koishi-skill-manual']else'mamizou','nitori'if a.case=='nitori-capture'else'jyoon'if a.case.startswith('jyoon-')else'koishi'if a.case.startswith('koishi-')else'kokoro'if a.case=='kokoro-emotion'else'doremy'if a.case.startswith('doremy-')else'sinmyoumaru'if a.case=='sinmyoumaru-climax'else'udonge'if a.case=='udonge-san'else'futo'if a.case.startswith('futo-')else'hijiri'if a.case.startswith('hijiri-')else'mokou'if a.case=='mokou-health'else'kasen'if a.case.startswith('kasen-')else'marisa']
             first=next(s for s in states if s['scene']=='battle')
             checks['recording_covers_requested_update']=all(len(t)==a.save_frame-first['frame']+first['count']for t in tracks)
         if previous_replay is not None:(bank/'replay/phase1.rep').write_bytes(previous_replay)
