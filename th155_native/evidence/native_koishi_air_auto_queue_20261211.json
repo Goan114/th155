@@ -1,0 +1,143 @@
+{
+  "scope": "Slot0 air front queue across air tag, return, re-ascent and an actual air automatic callback.",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Actual production headless/GPU/control air callback",
+    "Complete original pairing of queue, bench and range-wait boundaries"
+  ],
+  "original_updates": 1652,
+  "current_actor_pairs": 3304,
+  "queue_pairs": 1652,
+  "array_values_paired": 29736,
+  "bench_interval": [
+    812,
+    1182
+  ],
+  "bench_updates": 371,
+  "frozen_timer_values": [
+    300,
+    68
+  ],
+  "returned": 1183,
+  "range_ready": 1250,
+  "range_wait_updates": 25,
+  "triggered": 1275,
+  "automatic_motion": 1231,
+  "automatic_y": 320.874817,
+  "last_remaining_timer_before_trigger": 276,
+  "missing_critical_counts": [],
+  "missing_bench_counts": [],
+  "unsampled_replay_counts": [],
+  "unpaired_preupdate_actor_samples": 2,
+  "polling_errors": [
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')",
+    "ValueError('expected SQInstance')"
+  ],
+  "differences": [],
+  "checks": {
+    "full_original_flow": true,
+    "native_GPU_equal": true,
+    "unobserved_control_equal": true,
+    "actual_armed_bench": true,
+    "whole_bench_queue_frozen": true,
+    "return_retains_queue": true,
+    "actual_post_return_resume": true,
+    "substantial_pairs": true,
+    "whole_bench_sampled": true,
+    "exact_critical_boundaries": true,
+    "no_differences": true,
+    "air_registration": true,
+    "actual_air_tag": true,
+    "exact_air_registration": true,
+    "air_callback_after_return": true,
+    "later_air_auto_executes": true,
+    "waits_for_air_target_range": true,
+    "whole_range_wait_sampled": true
+  },
+  "sources": {
+    "data/actor/koishi_init.nut": {
+      "sha256": "ee401b3d5b6a85ca558e8ed3168041510e1cf75af71ef78f4c202a3eb8c177ae",
+      "prepared": [
+        "actor-definition-157.bin"
+      ]
+    },
+    "data/actor/koishi_base.nut": {
+      "sha256": "525398e4ff29b9aaefcbf50569ba0229d4ef05e6917ef6e01dddc547b1bde7c4",
+      "prepared": [
+        "actor-definition-159.bin"
+      ]
+    },
+    "data/actor/koishi.nut": {
+      "sha256": "3721e97af5265c2459b66c30b6c5aa75b41f7d7aef112a96656acacd7e6a1a66",
+      "prepared": [
+        "actor-definition-158.bin"
+      ]
+    }
+  },
+  "input_recipe": {
+    "base": "artifacts/koishi-air-tag-input/derived.rep",
+    "edits": [
+      "P1 up4 at1208..1213 only"
+    ],
+    "metadata_bytes_unchanged": true,
+    "opponent_track_unchanged": true,
+    "actor_or_outcome_writes": false,
+    "replay_sha256": "6ff2caf406a590fdd69525128545332a880030d78f7a0732b4e98ffc65812af7"
+  },
+  "verifier_audit": {
+    "ground_callback_rejected_as_air": true,
+    "failed_negative_checks": [
+      "air_callback_after_return",
+      "waits_for_air_target_range",
+      "whole_range_wait_sampled"
+    ],
+    "fix": "Absent range-wait interval in the ground negative witness previously raised StopIteration; now explicitly rejects the witness. Game code unchanged."
+  },
+  "proofs": {
+    "artifacts\\koishi-air-auto-native\\qualification-final.json": "e3b43ff91c824a05dce3b9cac44958a57e0d3c29690daa9f44f443754f5647ac",
+    "artifacts\\koishi-air-auto-native\\negative-ground-as-air.json": "f5511c2f4592a4c12a8584737e56bc78b41b56cf030980e768c2c5803a5c7bc3",
+    "artifacts\\koishi-air-auto-native\\ground-callback-qualifier-regression.json": "d88369e2de1de13484ce2722f6cabf782b4799409e1b4a9f4119252335a8b0eb",
+    "artifacts\\koishi-air-auto-native\\report.json": "a06af532b76107c233aad6ba3d31be52fca9787b229fbac8fee0446fe6ff9c92",
+    "artifacts\\koishi-air-auto-gpu\\report.json": "ce19d40e80b4188e3fe52a6c2c2f0dbc2f1a8d22c710c47e7488fa842d42a4f5",
+    "artifacts\\koishi-air-auto-control\\report.json": "0f85bc6cb4d2c67857711ab7fbf55d7a4ea0acf2e1ef0b7580674bd0e8240372",
+    "artifacts\\koishi-air-auto-original\\plan.json": "0733282d4f3685f473d387798cb499706004a1f0af20fea5b3bf421b55296ddf",
+    "artifacts\\koishi-air-auto-original\\reference\\report.json": "26a395c40746d74c1fc76ab8d18984f93799370d47784f26695eee45e97f3acd",
+    "artifacts\\koishi-air-auto-original\\reference\\samples.jsonl": "f1df07b9dc24bfc1f456b41194dfc7a0fc8c639f7bd5a57e79c177f9058d8447",
+    "artifacts\\koishi-air-auto-input\\plan.json": "509e8a03ff1f8c882257335bf558418c4e70c9e151c9af646a63eec63ab24cb1"
+  },
+  "source_hashes": {
+    "tools\\qualify_native_koishi_partner_queue.py": "4a4d0ea843e84650939a1a904b6e42185088771167a5ccec89d2da119f1611d0",
+    "tools\\native_koishi_replay_trace.py": "e2d6f9a21f5e56918a337427cc7fda5a4579e3d2bb24da40d88c2f8a63b70253",
+    "tools\\observe_retail_spellA_replay.py": "36184ae40d77f69a0642bc39d3b79e9c344764398f7c416110d0b028d59d943f"
+  },
+  "executables": {
+    "th155-input.exe": "f46f83e712bd041c78d4638b620eb7417c44ff858552201dbad8e932f52b6d9c",
+    "th155-native.exe": "da2d40a1703bc2ab461b3b6d8ed449a1216400bdc1dce9f572b570a4979d90ed"
+  },
+  "manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "production_game_code_changed": false,
+  "game_repair_candidates": 0,
+  "original_VM_calls": 0,
+  "original_process_writes": 0,
+  "injection": false,
+  "toolchain": "Existing c113c43 production VS2015 Update3 190024210 x86; no rebuild needed for observation tools.",
+  "same_Present": false,
+  "pixels": false,
+  "whole_character_complete": false,
+  "limits": [
+    "Selected slot0 air front-type6, ordinary air B3 tag and air callback after return; offensive possession and other queues remain separate.",
+    "autoAttack entries are compared by presence, not opaque closure identity. No full projectile or destructor claim."
+  ],
+  "artifact_inventory": {
+    "files": 81,
+    "logical_bytes": 9402209,
+    "full_resource_copies": 0,
+    "frame_images": 0
+  }
+}

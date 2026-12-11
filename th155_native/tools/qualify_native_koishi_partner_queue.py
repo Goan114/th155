@@ -13,7 +13,9 @@ def main():
  p=argparse.ArgumentParser(description=__doc__)
  for name in ['game','assets','native','gpu','control','original','replay','output']:p.add_argument('--'+name,type=Path,required=True)
  p.add_argument('--air',action='store_true',help='Require air registration/tag-out and ground callback after returning, rather than the ground expiry witness.')
+ p.add_argument('--air-auto',action='store_true',help='With --air, require the post-return callback to execute while airborne instead of on the ground.')
  a=p.parse_args();n=read(a.native/'report.json');g=read(a.gpu/'report.json');u=read(a.control/'report.json');o=read(a.original/'reference/report.json')
+ assert not a.air_auto or a.air,'--air-auto requires --air'
  root=Path(__file__).resolve().parents[1];version=read(root/'evidence/version.json')['files']
  assert all(r['passed']for r in [n,g,u,o])and o['returned_browser_or_title']
  assert all(o['initial_files'][name]==version[name]['sha256']for name in ['th155.exe','th155.pak','th155b.pak'])
@@ -93,18 +95,27 @@ def main():
   assert koishi.functions[276][0]==b'Atk_HighFront_Air_SetB'
   assert koishi.functions[278][1]==[b'centerStop',b'Atk_HighFrontAuto_Init',b'Atk_HighFrontAuto_Air_Init']
   branch='air front queue, actual air tag, frozen bench, ground callback after return'
+  if a.air_auto:
+   del checks['ground_callback_after_return']
+   checks['air_callback_after_return']=queues[expired]['motion']=='1231'and actors[(expired,1,0)]['y']<360 and int(queues[expired-1]['autoCount0'])>0
+   checks['later_air_auto_executes']=checks.pop('later_ground_auto_executes')
+   ready=next((k for k in sorted(queues)if k>returned and queues[k]['autoAttack0']=='1'and queues[k]['preAutoCount0']=='0'),None)
+   checks['waits_for_air_target_range']=ready is not None and ready<expired and all(queues[k]['autoAttack0']=='1'and queues[k]['preAutoCount0']=='0'for k in range(ready,expired))
+   checks['whole_range_wait_sampled']=ready is not None and not(set(range(ready,expired+1))-seen)
+   branch='air front queue, actual air tag, frozen bench, air callback after return'
  result=dict(scope=__doc__,passed=all(checks.values()),checks=checks,completed=2*int(all(checks.values())),total=2,
   branch=branch,
   actor_pairs=actor_pairs,queue_pairs=queue_pairs,array_values_paired=word_pairs,bench_interval=[start,end],bench_updates=len(bench),
   unpaired_preupdate_actor_samples=initial_actor_samples,
   frozen_timer_values=[int(queues[start]['autoCount0']),int(queues[start]['preAutoCount0'])],returned=returned,
   expired=expired if not a.air else None,triggered=expired if a.air else None,
+  range_ready=ready if a.air_auto else None,range_wait_updates=expired-ready if a.air_auto and ready is not None else None,
   missing_critical_counts=missing_critical,missing_bench_counts=missing_bench,differences=differences,original_polling_errors=o['polling_errors'],
   unsampled_replay_counts=sorted(set(range(1,n['track_frames'][0]+1))-seen),
   original_report_sha256=sha(a.original/'reference/report.json'),original_samples_sha256=sha(a.original/'reference/samples.jsonl'),
   replay_sha256=sha(a.replay),sources=sources,verifier_sha256=sha(Path(__file__)),production_game_code_changed=False,
   same_Present=False,pixels=False,whole_character_complete=False,
-  limits=[('Selected slot0 air front-type6, ordinary air B3 tag and ground callback after return; offensive possession and auto-attack while still airborne remain separate.'if a.air else'Selected slot0 ground front-type6 and ordinary B3 tag only; other queues, offensive possession and air cases remain separate.'),
+  limits=[('Selected slot0 air front-type6, ordinary air B3 tag and air callback after return; offensive possession and other queues remain separate.'if a.air_auto else'Selected slot0 air front-type6, ordinary air B3 tag and ground callback after return; offensive possession and auto-attack while still airborne remain separate.'if a.air else'Selected slot0 ground front-type6 and ordinary B3 tag only; other queues, offensive possession and air cases remain separate.'),
    'autoAttack entries are compared by presence, not opaque closure identity. No full projectile or destructor claim.'])
  with a.output.open('x',encoding='utf8')as f:f.write(json.dumps(result,indent=2)+'\n')
  print(json.dumps({k:v for k,v in result.items()if k not in ['differences','sources']}));return 0 if result['passed']else 1

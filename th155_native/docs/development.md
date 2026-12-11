@@ -2056,3 +2056,22 @@ python tools/check_native_production_replay.py --assets build/prepared-resources
 # GPU改为bin/th155-native.exe并加--gpu；对照去掉--koishi-trace。
 python tools/qualify_native_koishi_partner_queue.py --air --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-air-tag-native --gpu artifacts/koishi-air-tag-gpu --control artifacts/koishi-air-tag-control --original artifacts/koishi-air-tag-original --replay artifacts/koishi-air-tag-input/derived.rep --output artifacts/NEW-koishi-air-tag-pair.json
 ```
+
+## 恋恋换回后再次上升的空中自动回调
+
+`native_koishi_air_auto_queue_20261211.json` 2/2。在上一派生录像仅增加P1
+1208..1213上方向4，不写角色/资源/计时器。原版与当前同在1250预延迟归零，
+1250..1274队列保持，1275以1231在y320.874817发动；前一更新autoCount仍276，
+故此处是等待范围后自动发动的空中回调，不是300计时耗尽或上一例的地面1230。
+371更新待机和25更新范围等待全部采到，原版1..1652无漏采，3304条当前角色和
+29736数组值无差异。count0两个人物仍不强行配对；5次初始化读取竞争已披露。
+
+当前无窗口/GPU/去队列观察器对照一致，旧地面回调资格复算通过。新增--air-auto
+明确要求空中动作与位置，并用旧地面记录验证不能冒充本分支；该反例最初暴露
+检查器对不存在等待区间的StopIteration，已改明确拒绝。没有游戏修复候选，
+没有重编译或新增资源bank，也没有原版/当前同Present或像素比较。
+
+```powershell
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/koishi-air-auto-input/derived.rep --koishi-trace --behavior-trace --team-detail-trace --original-terminal --output artifacts/NEW-koishi-air-auto
+python tools/qualify_native_koishi_partner_queue.py --air --air-auto --game D:/Touhou-project/Game/th155-1.21b --assets build/prepared-resources --native artifacts/koishi-air-auto-native --gpu artifacts/koishi-air-auto-gpu --control artifacts/koishi-air-auto-control --original artifacts/koishi-air-auto-original --replay artifacts/koishi-air-auto-input/derived.rep --output artifacts/NEW-koishi-air-auto-pair.json
+```
