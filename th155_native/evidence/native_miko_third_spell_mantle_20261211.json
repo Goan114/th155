@@ -1,0 +1,219 @@
+{
+  "passed": true,
+  "scope": "Current third-card Miko mantle consumption in three normal-input cases.\n\nCold native/frozen GPU flow plus selected stable-polled original state fields.\nNo restored battle state, numeric overrides, complete-character or pixel claim.\n",
+  "source_checks": {
+    "current_card": true,
+    "original_function": true,
+    "two_actual_motions": true,
+    "original_clears_time": true,
+    "original_clears_mantle": true
+  },
+  "completed": 3,
+  "total": 3,
+  "cases": [
+    {
+      "target": 0,
+      "passed": true,
+      "checks": {
+        "native_flow": true,
+        "GPU_flow": true,
+        "frozen_states_events": true,
+        "actual_selected_card": true,
+        "natural_meter": true,
+        "native_variant": true,
+        "native_clears_mantle": true,
+        "requested_precondition": true,
+        "original_variant": true,
+        "original_clears_mantle": true,
+        "selected_fields_equal": true,
+        "original_full_return": true,
+        "original_reads_only": true,
+        "actual_recording_bound": true,
+        "original_tuple": true,
+        "profiles_match": true,
+        "source_observer_bound": true,
+        "private_files_restored": true,
+        "generation_bound": true
+      },
+      "live_updates": 5112,
+      "recorded_updates": 3174,
+      "native_first_cast_count": 2988,
+      "original_matched_counts": 221,
+      "scalar_values_compared": 6188,
+      "original_cast_samples": 25,
+      "mismatch_count": 0,
+      "first_mismatches": [],
+      "rounds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "target": 1,
+      "passed": true,
+      "checks": {
+        "native_flow": true,
+        "GPU_flow": true,
+        "frozen_states_events": true,
+        "actual_selected_card": true,
+        "natural_meter": true,
+        "native_variant": true,
+        "native_clears_mantle": true,
+        "requested_precondition": true,
+        "original_variant": true,
+        "original_clears_mantle": true,
+        "selected_fields_equal": true,
+        "original_full_return": true,
+        "original_reads_only": true,
+        "actual_recording_bound": true,
+        "original_tuple": true,
+        "profiles_match": true,
+        "source_observer_bound": true,
+        "private_files_restored": true,
+        "generation_bound": true
+      },
+      "live_updates": 4230,
+      "recorded_updates": 2292,
+      "native_first_cast_count": 2106,
+      "original_matched_counts": 209,
+      "scalar_values_compared": 5852,
+      "original_cast_samples": 26,
+      "mismatch_count": 0,
+      "first_mismatches": [],
+      "rounds": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": 2,
+      "passed": true,
+      "checks": {
+        "native_flow": true,
+        "GPU_flow": true,
+        "frozen_states_events": true,
+        "actual_selected_card": true,
+        "natural_meter": true,
+        "native_variant": true,
+        "native_clears_mantle": true,
+        "requested_precondition": true,
+        "original_variant": true,
+        "original_clears_mantle": true,
+        "selected_fields_equal": true,
+        "original_full_return": true,
+        "original_reads_only": true,
+        "actual_recording_bound": true,
+        "original_tuple": true,
+        "profiles_match": true,
+        "source_observer_bound": true,
+        "private_files_restored": true,
+        "generation_bound": true
+      },
+      "live_updates": 4230,
+      "recorded_updates": 2292,
+      "native_first_cast_count": 2106,
+      "original_matched_counts": 222,
+      "scalar_values_compared": 6216,
+      "original_cast_samples": 27,
+      "mismatch_count": 0,
+      "first_mismatches": [],
+      "rounds": [
+        0,
+        1
+      ]
+    }
+  ],
+  "source_pins": {
+    "spell_table": "4c6ffb2e39c0b4d51a879e0e967e1bf0c688ac458c2fe6a9d3c6666920c749d2",
+    "miko_script": "2563dc00441176120caf679fd1400e8b14816df9b064d656956c6050a366fc7b"
+  },
+  "proofs": {
+    "artifacts/miko-spell-choice0-native/plan.json": "d73e82cd01df8273c9b53201d846e3ade7973b7449f7d234ad26bee45dc64d9a",
+    "artifacts/miko-spell-choice0-native/report.json": "c29997b9dd8aded64d49bb5837a86f43eb985ec214256f4fca8a0b686d9dbf59",
+    "artifacts/miko-spell-choice0-native/states.json": "fbba528721b0fbd7ba20e51140de3c65480043e28beb1cccab6505af881adff5",
+    "artifacts/miko-spell-choice0-native/events.json": "35233dcf575273ca8d4ab64b91bfdf65753624ff055eb5d97984c4feba345dc3",
+    "artifacts/miko-spell-choice0-native/worker-restored.json": "cad938e57f9dc9090d9059f6bf8a9029f82c5fbc4277f98869756fc3cf7b27f5",
+    "artifacts/miko-spell-choice0-gpu/plan.json": "b084d972640410fcd2a43be69edd7e8a622959bd41603b6062960a285c4c0dcb",
+    "artifacts/miko-spell-choice0-gpu/report.json": "1b34b00dbd1480cf7686a9ddd601a92d1cdff603815fff9a985d4242aa17fd8a",
+    "artifacts/miko-spell-choice0-gpu/states.json": "fbba528721b0fbd7ba20e51140de3c65480043e28beb1cccab6505af881adff5",
+    "artifacts/miko-spell-choice0-gpu/events.json": "35233dcf575273ca8d4ab64b91bfdf65753624ff055eb5d97984c4feba345dc3",
+    "artifacts/miko-spell-choice0-gpu/recorded.rep": "e01c22be74c8c5b7c614fc878c9c6d50007b2f9e3ecbc8c52ee8f385885d68aa",
+    "artifacts/miko-spell-choice0-gpu/worker-restored.json": "cad938e57f9dc9090d9059f6bf8a9029f82c5fbc4277f98869756fc3cf7b27f5",
+    "artifacts/miko-spell-choice0-original/plan.json": "38f035c80062603ae3f2ccc802a156bae08c475307dc41e7d5e7d38d0454ff87",
+    "artifacts/miko-spell-choice0-original/reference/report.json": "780982e7f3b6386566a6bca65e4967fe98d26abed168979f40938d883e2b817e",
+    "artifacts/miko-spell-choice0-original/reference/samples.jsonl": "d05618690157149708eda5e0439ac3b0db48a4faa49b87ea5423445e5b50b1ea",
+    "artifacts/miko-spell-choice0-original/worker-restored.json": "28288eb77c8b73abd9a06b5c755b212e2a4e1ddf2024460af7ab9e04dbbf10d5",
+    "artifacts/miko-spell-choice1-pilot/plan.json": "5096df380325837927b42e39d2cb9eeede3c2e423ff22ee2ff1dd02400e3c57f",
+    "artifacts/miko-spell-choice1-pilot/report.json": "bf5882d4685aaee50ba6bc653a27849dc193eac112539a537dda7e542ba17c2e",
+    "artifacts/miko-spell-choice1-pilot/states.json": "03dfbfefce398bf426375446244092d23afefa10c843a91af359a5705e529050",
+    "artifacts/miko-spell-choice1-pilot/events.json": "2858a0166c8b75afc614d9a70a54f9ca9eb155f660bdb33e70e8ccad58e170f9",
+    "artifacts/miko-spell-choice1-pilot/worker-restored.json": "cad938e57f9dc9090d9059f6bf8a9029f82c5fbc4277f98869756fc3cf7b27f5",
+    "artifacts/miko-spell-choice1-gpu/plan.json": "9e6c110805dc403e9a95efe0bdf89f8f8e03cf43a7dcb8b4462161e976369799",
+    "artifacts/miko-spell-choice1-gpu/report.json": "126fe92408e066f824465d25b80cda74019c3ef3e59f67e6c2aa9e633f964be9",
+    "artifacts/miko-spell-choice1-gpu/states.json": "03dfbfefce398bf426375446244092d23afefa10c843a91af359a5705e529050",
+    "artifacts/miko-spell-choice1-gpu/events.json": "2858a0166c8b75afc614d9a70a54f9ca9eb155f660bdb33e70e8ccad58e170f9",
+    "artifacts/miko-spell-choice1-gpu/recorded.rep": "18a73ad802ed8928e44884f8546a944e9a5dbf19d762025cfdb4e99fbf5282cd",
+    "artifacts/miko-spell-choice1-gpu/worker-restored.json": "cad938e57f9dc9090d9059f6bf8a9029f82c5fbc4277f98869756fc3cf7b27f5",
+    "artifacts/miko-spell-choice1-original/plan.json": "a789a1ffc0e254627cf23119f56974e54afc32a2e54c2a22198bcbc9b9b78de0",
+    "artifacts/miko-spell-choice1-original/reference/report.json": "87db89335d9267537b10f8fb99f0ab112340efd8d3e24af94d9720da7fb60e24",
+    "artifacts/miko-spell-choice1-original/reference/samples.jsonl": "cf6550db295371f83a31a30d8ca48ed97904e5788fd985eda235ff7599cf9278",
+    "artifacts/miko-spell-choice1-original/worker-restored.json": "28288eb77c8b73abd9a06b5c755b212e2a4e1ddf2024460af7ab9e04dbbf10d5",
+    "artifacts/miko-spell-choice2-native/plan.json": "f97e28efeb6b84e6f604b4ddc177d2dc4628d977a19bf66852e58fcff8fe26d3",
+    "artifacts/miko-spell-choice2-native/report.json": "42fa3db527b0b34169abd874ee59cbe1abd25a48da37820bd3b032422178d51b",
+    "artifacts/miko-spell-choice2-native/states.json": "3f70ee0d121361569a10bbd3e6cc3656b20e125550281e2fdbb1acf8f8ffbc38",
+    "artifacts/miko-spell-choice2-native/events.json": "33ab521761c94ac5dd47fa7b69a81e4b6902e224f063d7e0a39a6844d1dfbf72",
+    "artifacts/miko-spell-choice2-native/worker-restored.json": "cad938e57f9dc9090d9059f6bf8a9029f82c5fbc4277f98869756fc3cf7b27f5",
+    "artifacts/miko-spell-choice2-gpu/plan.json": "c321ae43be3d5b3bb47c17db5753845549e07edf0dbeb505ea1e23973469d79e",
+    "artifacts/miko-spell-choice2-gpu/report.json": "c68bb999541109005cb823ecec5bf9aa435e9156a4007ccb38f89a3037d3422b",
+    "artifacts/miko-spell-choice2-gpu/states.json": "3f70ee0d121361569a10bbd3e6cc3656b20e125550281e2fdbb1acf8f8ffbc38",
+    "artifacts/miko-spell-choice2-gpu/events.json": "33ab521761c94ac5dd47fa7b69a81e4b6902e224f063d7e0a39a6844d1dfbf72",
+    "artifacts/miko-spell-choice2-gpu/recorded.rep": "e4c22c972fb62ffab68fbb4c52fcae023530ec1c471b83792cec257a21c33cec",
+    "artifacts/miko-spell-choice2-gpu/worker-restored.json": "cad938e57f9dc9090d9059f6bf8a9029f82c5fbc4277f98869756fc3cf7b27f5",
+    "artifacts/miko-spell-choice2-original/plan.json": "39021daef0fb910dc0f0d201ab0bbaaab91dcd55e45af2af9ea72c89a7d80672",
+    "artifacts/miko-spell-choice2-original/reference/report.json": "8fb59def45cdba5ccdd3da37c5814331e35b250f63629bd4df0bd20d1ff86aa7",
+    "artifacts/miko-spell-choice2-original/reference/samples.jsonl": "83c67ae63ed0f04f393c7781fe07ab16c1315161d6779e5f9159b0ce3ca350e1",
+    "artifacts/miko-spell-choice2-original/worker-restored.json": "28288eb77c8b73abd9a06b5c755b212e2a4e1ddf2024460af7ab9e04dbbf10d5"
+  },
+  "verifier_sha256": "86d565553b6f72abca7defad437634235996a6dfd4d88b74afe1ae5395fb8d1b",
+  "production_game_code_changed": false,
+  "limits": [
+    "All SP and damage arise from normal inputs; no numeric overrides. The no-mantle case includes a natural round transition before casting.",
+    "Native production GPU matches frozen live states/events, not original pixels.",
+    "Original stable asynchronous polling checks captured counts only; actor x/y compared at six significant digits, as native Squirrel tostring telemetry is serialized. Other listed numeric values are compared directly, not claimed as all typed VM slots.",
+    "No same-Present, all-frame/all-field or full-character acceptance; third-card motion/consumption and cleanup only."
+  ],
+  "stage": {
+    "completed": 3,
+    "total": 3,
+    "percentage": 100,
+    "checklist": [
+      "Pin current selectable third-card source/consumption branch",
+      "Normal-input native three variants and frozen production GPU flow",
+      "Original complete replay return and selected state pairing"
+    ]
+  },
+  "verifier_audit": {
+    "game_candidates": 0,
+    "failed_game_candidates": 0,
+    "three_failure_threshold_reached": false,
+    "issues": []
+  },
+  "commands": [
+    "python tools\\check_native_mamizou_duel.py --assets build\\prepared-resources --driver bin\\th155-input.exe --fixture profiles\\default --case miko-spell --targets 1 --output artifacts\\<new-live>",
+    "Use --targets 0/2 for the other separate cold cases; no numeric overrides.",
+    "python tools\\check_retail_readonly_replay.py --replay <recorded.rep> --output artifacts\\<new-original> --container th155-main-<unique> --timeout 120 --stable-snapshots --observe-miko --sample-phase 0",
+    "python tools\\qualify_native_miko_spell.py --output artifacts\\<new-qualification>.json"
+  ],
+  "source_hashes": {
+    "tools/check_native_mamizou_duel.py": "55da65b430c926e2b0d99de2314a62043907fc9721abc2f42500a4d56a88a1b8",
+    "tools/check_retail_readonly_replay.py": "28c1db75ab488ef264031a92403d18e4f7ec52b9dc5e2ab7f6f421116382037a",
+    "tools/qualify_native_miko_spell.py": "86d565553b6f72abca7defad437634235996a6dfd4d88b74afe1ae5395fb8d1b"
+  },
+  "footprint": {
+    "files": 164,
+    "bytes": 23923194,
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

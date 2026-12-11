@@ -34,6 +34,7 @@ def main():
  p.add_argument('--fixture',type=Path,default=ROOT/'profiles/default');p.add_argument('--timeout',type=int,default=300)
  p.add_argument('--stable-snapshots',action='store_true')
  p.add_argument('--observe-miko',action='store_true')
+ p.add_argument('--sample-phase',type=int,choices=range(6),default=2)
  p.add_argument('--container',required=True);p.add_argument('--podman',type=Path,default=Path(r'C:\Users\ZHANGBaoHang\AppData\Local\Programs\Podman\podman.exe'))
  a=p.parse_args();out=a.output.resolve();assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
  (out/'runner.py').write_bytes(Path(__file__).read_bytes())
@@ -56,7 +57,7 @@ def main():
  assert all(h==pins[n]['sha256']for n,h in originals.items())
  script=RUN_TEMPLATE
  old='--timeout 240 --observe-motion 4019';assert script.count(old)==1
- script=script.replace(old,'--timeout '+str(a.timeout)+' --observe-team-resources'+(' --stable-snapshots'if a.stable_snapshots else'')+(' --observe-miko'if a.observe_miko else''))
+ script=script.replace(old,'--timeout '+str(a.timeout)+' --observe-team-resources --sample-phase '+str(a.sample_phase)+(' --stable-snapshots'if a.stable_snapshots else'')+(' --observe-miko'if a.observe_miko else''))
  (out/'run.sh').write_bytes(script.replace('\r\n','\n').encode())
  command=[str(a.podman),'run','--rm','--detach','--name',a.container,'--network=none','--workdir','/game',
   '-v',str(bank)+':/game:rw','-v',str(out)+':/results:rw']
@@ -64,7 +65,7 @@ def main():
  command+=['cc7f941f1a2d','sh','/results/run.sh']
  plan=dict(scope=__doc__,command=command,replay_sha256=sha(a.replay),original_files=originals,
   fixture_sha256={n:sha(fixture/n)for n in ['system.dat','score.dat']},frozen_tools={n.name:sha(n)for n in frozen.iterdir()},run_sha256=sha(out/'run.sh'),
-  rootless=True,network='none',injection=False,process_writes=0,VM_calls=0,full_resource_copies=0,stable_snapshots=a.stable_snapshots,verifier_sha256=sha(Path(__file__)))
+  rootless=True,network='none',injection=False,process_writes=0,VM_calls=0,full_resource_copies=0,stable_snapshots=a.stable_snapshots,sample_phase=a.sample_phase,verifier_sha256=sha(Path(__file__)))
  write(out/'plan.json',plan);started=False
  try:
   for n in ['system.dat','score.dat','config.ini','replay/phase1.rep']:
