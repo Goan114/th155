@@ -54,7 +54,9 @@ struct NativeMusic::Impl {
     }
     void volume(Stream& s,float value) {
         const int db=attenuation(value*s.parent);
-        if(db!=s.last_attenuation){if(s.sound)check(s.sound->SetVolume(db));s.last_attenuation=db;}
+        // Retail56aa10 ignores SetVolume; a failed runtime mutation does not
+        // terminate playback or poison the streaming worker.
+        if(db!=s.last_attenuation){if(s.sound)s.sound->SetVolume(db);s.last_attenuation=db;}
     }
     void update(Stream& s,ULONGLONG now) {
         if(s.playing && s.sound) {
@@ -70,7 +72,7 @@ struct NativeMusic::Impl {
         if(s.fade_ms) {
             const float fraction=std::min(1.0f,float(now-s.fade_start)/s.fade_ms);
             volume(s,s.fade_gain*(1.0f-fraction));
-            if(fraction>=1){s.gain=0;s.fade_ms=0;s.playing=false;s.playback->playing=0;if(s.sound)check(s.sound->Stop());}
+            if(fraction>=1){s.gain=0;s.fade_ms=0;s.playing=false;s.playback->playing=0;if(s.sound)s.sound->Stop();}
         }
     }
     void run() {
@@ -109,8 +111,10 @@ struct NativeMusic::Impl {
             const float current=s.fade_ms?s.fade_gain*(1.0f-std::min(1.0f,float(GetTickCount64()-s.fade_start)/s.fade_ms)):s.gain;
             volume(s,e.start?s.gain:current);
         }
-        if(e.kind==AudioEvent::MusicPlay){s.playing=true;s.playback->playing=1;if(s.sound)check(s.sound->Play(0,0,DSBPLAY_LOOPING));}
-        if(e.kind==AudioEvent::MusicStop){s.playing=false;s.playback->playing=0;if(s.sound)check(s.sound->Stop());}
+        // Streaming player56a8a0/56a8c0 likewise leaves these HRESULTs to the
+        // device. Creation, uploads and cursor queries retain their own checks.
+        if(e.kind==AudioEvent::MusicPlay){s.playing=true;s.playback->playing=1;if(s.sound)s.sound->Play(0,0,DSBPLAY_LOOPING);}
+        if(e.kind==AudioEvent::MusicStop){s.playing=false;s.playback->playing=0;if(s.sound)s.sound->Stop();}
         if(e.kind==AudioEvent::MusicFade){s.fade_ms=e.duration;s.fade_start=GetTickCount64();s.fade_gain=s.gain;}
     }
 };

@@ -320,3 +320,23 @@ Squirrel编译器编译成功。此前临时用标准CSV统计的1,082条不能�
 cmd /c tools\build_native_story_function_audit.cmd
 python tools/audit_native_story_function_calls.py --game D:\Touhou-project\Game\th155-1.21b --assets build/prepared-resources --output artifacts/story-function-calls-new
 ```
+2026-12-11 BGM运行时操作失败处理现2/2（100%），见
+`evidence/native_music_buffer_failure_20261211.json`。流式播放器原版56a8a0/56a8c0
+忽略Play/Stop结果，56aa10忽略SetVolume，后台完成56b1e9同样忽略Stop结果。
+原生此前这些check会抛异常或令后台线程记录永久failure；现保留后续操作。
+修正流式对象夹具布局后，旧实现负控制退出6，新实现8步组件对照通过，其中
+6次返回E_FAIL/DSERR_BUFFERLOST；覆盖渐隐完成停止以及最终释放。原版只在
+私有映像执行短函数，COM缓冲是受控记录器，不修改原版指令或磁盘。
+两次夹具崩溃及审计记录保留；仅一次游戏候选修改，没有三轮失败游戏修改。
+真实静音设备的循环、暂停/恢复和后台渐隐现有回归通过，VS2015 U3 190024210
+x86生产重建通过。创建、上传及游标查询失败处理未改。缓冲游标在失败组件中
+保持静止，因此不推及真实停止失败后的环形缓冲进度、混音或声卡故障自然流程；
+请求侧playing诊断及原有音量缓存也不作为设备成功证据。不新增长录像/图像。
+
+```powershell
+cmd /c tools\build_native_music_failure_test.cmd
+build\native\music-failure-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe
+cmd /c tools\build_native_music_test.cmd
+build\native\music-device-test.exe
+cmd /c tools\build_delivery.cmd --jobs 4
+```

@@ -1,0 +1,184 @@
+{
+  "scope": "BGM runtime Play/Stop/SetVolume HRESULT refusal preserves original continuation",
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "checklist": [
+    "Confirm original streaming buffer mutations ignore HRESULT and reproduce native exception",
+    "Repair runtime mutations, compare actual consumer, build production and check muted device lifecycle"
+  ],
+  "base_commit": "3ad741e",
+  "original_exe_sha256": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+  "original_entries": {
+    "play": "0x56a8a0",
+    "stop": "0x56a8c0",
+    "volume": "0x56aa10",
+    "background_stop_call": "0x56b1e9"
+  },
+  "before": {
+    "exitcode": 6,
+    "stderr": "native music DirectSound operation failed",
+    "binary_sha256": "bad907c0e251484b7e5951edc7d44de58c45b8643e3c5b1200046dcdd8ab8dce",
+    "source_sha256": "e8b6782a0d64b6b0e7063c6f364ecc07919370808ec0deb3c364b8db3a554c4c"
+  },
+  "component": {
+    "passed": true,
+    "steps": 8,
+    "failed_mutations": 6,
+    "releases": 1,
+    "real_native_music_consumer": true,
+    "buffer_cursor_stationary": true,
+    "audio_device_used": false,
+    "instruction_patches": false,
+    "game_startup": false
+  },
+  "device": {
+    "passed": true,
+    "device_muted": true,
+    "loop_pcm_frames_checked": 4000,
+    "one_shot_eof_zero_padded": true,
+    "offscreen_released_fade_clip": true,
+    "refills_before_pause": 3,
+    "refills_while_paused": 3,
+    "refills_after_resume": 5,
+    "observed_loops": 18,
+    "released_background_fade_completed": true,
+    "retail_mix_pcm_equal": false
+  },
+  "production": {
+    "compiler": "VS2015 Update3 190024210 x86",
+    "floating_point": "strict; btGjkEpa2 only fast",
+    "translation_units": 165,
+    "seconds": 16.5940000000046,
+    "executables": {
+      "th155-input.exe": "2e2ef35c25848496c14c5230db618de60840eaf27a57e1ccb3d9c3d001e031ec",
+      "th155-native.exe": "4813282ec13f1a57689e6796e826f4f77d047cd28445b805dd465bc38e873226"
+    }
+  },
+  "production_source_sha256": "0ffa11faa593e70476d13f36ccaed9b4047c09f2feb2efa0082e531e96f65fb7",
+  "test_source_sha256": "8aa094d611448d520bcef3372815c3e0fed43adc9b1eab01bac6ffd5ea93547f",
+  "component_binary_sha256": "9b56a258f5b35e90b357bfafe46956261835861998b144ebb05695039ce0102b",
+  "device_binary_sha256": "cb6c7bd289f5394a103f8dea6af7f403a6dc32b6c955a00bcae630ca72439438",
+  "verifier_audit": {
+    "game_repair_candidates": 1,
+    "faulty_fixture_runs": 2,
+    "invalid_runs": [
+      "after",
+      "after-v2"
+    ],
+    "cause": "SE one-level buffer layout and SE volume entry were invalid for streaming play/stop. Corrected fixture uses stream -> buffer owner -> COM buffer and streaming volume 56aa10.",
+    "superseded_before": "before used the old fixture; authoritative negative control is before-corrected with the corrected streaming fixture.",
+    "three_candidate_threshold_reached": false
+  },
+  "artifacts": {
+    "after-final.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "after-final.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after-final.stdout": {
+      "bytes": 202,
+      "sha256": "87b88b0742480cbe3038e54f35639d9c71a63652a4d85cb10d855af7a266eac5"
+    },
+    "after-v2.exitcode": {
+      "bytes": 13,
+      "sha256": "0065eb2859d3d8935a9b67baade22b7fec608935486ce046841c2b5ab8133241"
+    },
+    "after-v2.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after-v2.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after-v3.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "after-v3.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after-v3.stdout": {
+      "bytes": 202,
+      "sha256": "5bd70c0b9d2fea1c4b7d319d62ee01ba517971b2e161dabfc85aa74d03398bc9"
+    },
+    "after.exitcode": {
+      "bytes": 13,
+      "sha256": "0065eb2859d3d8935a9b67baade22b7fec608935486ce046841c2b5ab8133241"
+    },
+    "after.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "before-build.cmd": {
+      "bytes": 320,
+      "sha256": "96dd610965bf17210fa163354d75d33f3a6f2a9f971c99d1d21f9e6bdb568d43"
+    },
+    "before-corrected.exitcode": {
+      "bytes": 3,
+      "sha256": "92961e9752250efa971147344b22295db32d7b75e940e0971e5fb34f21d0bc67"
+    },
+    "before-corrected.stderr": {
+      "bytes": 43,
+      "sha256": "d8e9f6e9932575035bd6521613e033e248ebd817f76bb0429d4404316f485b47"
+    },
+    "before-corrected.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "before.exitcode": {
+      "bytes": 3,
+      "sha256": "92961e9752250efa971147344b22295db32d7b75e940e0971e5fb34f21d0bc67"
+    },
+    "before.stderr": {
+      "bytes": 43,
+      "sha256": "d8e9f6e9932575035bd6521613e033e248ebd817f76bb0429d4404316f485b47"
+    },
+    "before.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "device.exitcode": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "device.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "device.stdout": {
+      "bytes": 302,
+      "sha256": "088c8c2fec51719a7a92cccc1e925b615960856bc8056a5b861c6f530d51af1a"
+    },
+    "original-operations.txt": {
+      "bytes": 6698,
+      "sha256": "310545eb6275bdb5c8d49f2b0d7be73cb43321266b677ab77e969aa6507a455d"
+    }
+  },
+  "retained_artifact_files": 23,
+  "retained_artifact_bytes": 7851,
+  "limits": [
+    "Private mapped original functions with COM recording buffers; no original instruction patches, original disk writes, or natural game startup.",
+    "The COM cursor is stationary. This proves mutation calls/continuation and release, not successful hardware playback, actual failed-stop ring progress, mix, clock equality, or all device failures.",
+    "Background completion uses original static Stop call-site evidence and actual native completion code; original asynchronous background task is not executed.",
+    "Creation, PCM upload and cursor query failure handling is unchanged. Existing device regression is muted native playback with synthetic PCM, not original PCM/mix comparison.",
+    "Existing last-attenuation cache and request-side playing diagnostics are unchanged; successful calls and general device semantics are not inferred from them."
+  ],
+  "commands": [
+    "cmd /c tools\\build_native_music_failure_test.cmd",
+    "build\\native\\music-failure-test.exe D:\\Touhou-project\\Game\\th155-1.21b\\th155.exe",
+    "cmd /c tools\\build_native_music_test.cmd",
+    "build\\native\\music-device-test.exe",
+    "cmd /c tools\\build_delivery.cmd --jobs 4"
+  ]
+}
