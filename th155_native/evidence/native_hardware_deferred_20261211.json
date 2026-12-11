@@ -1,0 +1,37 @@
+{
+  "status": "deferred_by_user",
+  "date": "2026-12-11",
+  "reason": "User answered 先跳过 to physical-controller/audio disconnect-reconnect assistance.",
+  "scope": "Real Windows hardware/driver disconnect-reconnect acceptance, separate from synthetic SDK and muted real DirectSound baseline components.",
+  "completed": 0,
+  "total": 4,
+  "checklist": [
+    {
+      "item": "Confirm actual connected controller/audio endpoint types, beyond PnP inventory",
+      "status": "not_accepted"
+    },
+    {
+      "item": "Actual driver run with real input/audio output continuity",
+      "status": "not_accepted"
+    },
+    {
+      "item": "Physical disconnect/reconnect and endpoint switching",
+      "status": "not_accepted"
+    },
+    {
+      "item": "Recovered-device natural menu/battle/return flow",
+      "status": "not_accepted"
+    }
+  ],
+  "preliminary_inventory": [
+    "Realtek High Definition Audio(SST)",
+    "NVIDIA High Definition Audio",
+    "Nahimic virtual audio devices",
+    "Xbox Synthetic Gamepad Bus (presence is not evidence of a physical controller)"
+  ],
+  "system_devices_disabled": false,
+  "system_default_endpoint_changed": false,
+  "device_driver_installed": false,
+  "physical_unplug_observed": false,
+  "game_completion_implied": false
+}

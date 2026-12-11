@@ -697,3 +697,8 @@ Lock和设备创建处理未由本证据更改。十五步中七次E_FAIL/DSERR_
 cmd /c tools\build_native_music_cursor_test.cmd
 build\native\music-cursor-test.exe D:\Touhou-project\Game\th155-1.21b\th155.exe --unlock-failures
 ```
+
+2026-12-11 真实Windows设备拔插/默认音频切换验收按用户“先跳过”暂缓，见
+`evidence/native_hardware_deferred_20261211.json`。只有PnP初步盘点，不把Xbox
+虚拟总线当已连接实物手柄；未禁用设备、改系统默认输出或安装驱动。模拟SDK
+及静音真实DirectSound组件通过不替代这批实物验收，四项接受数仍为0/4。
