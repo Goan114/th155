@@ -22,6 +22,7 @@ def main():
     p.add_argument('--observe-koishi',action='store_true',help='Read actual master queue triplets, including while benched.')
     p.add_argument('--observe-team-resources',action='store_true',help='Read the nineteen typed team resource/stop/combo/spell fields.')
     p.add_argument('--stable-snapshots',action='store_true',help='Require identical independent snapshots2ms apart at the same count; reject observed mid-update changes.')
+    p.add_argument('--observe-miko',action='store_true',help='Read current Miko mantle choice/style/time and aura-list length.')
     p.add_argument('--allow-single-track',action='store_true',help='Owned one-track browser boundary case; not a valid two-player replay claim.')
     p.add_argument('--sample-phase',type=int,choices=range(6),default=2);a=p.parse_args()
     a.output.mkdir();g=None;samples=[];actions=[];phases=[];errors=[];began=time.monotonic()
@@ -92,6 +93,10 @@ def main():
             for k in [b'chant',b'raccoon',b'revive',b'invin',b'invinObject',b'invinGrab',b'centerStop',b'hitResult',b'hitStopTime',b'damageStopTime']:
                 if k in f:actor[k.decode()]=scalar(g,f[k])
             if b'event_getAttack'in f:actor['event_getAttack_nonnull']=g.pair(f[b'event_getAttack'])[0]!=0x01000001
+            if a.observe_miko and b'styleTime'in f:
+                ak,ao=g.pair(f[b'styleAura']);assert ak==ARRAY
+                actor['miko']=dict(style=scalar(g,f[b'style']),time=scalar(g,f[b'styleTime']),auras=g.pair(ao+0x18)[1],
+                    choice=scalar(g,f[b'flag3'])if motion in[2501,2502]else-1,hand=scalar(g,f[b'flag5'])if motion in[2501,2502]else 0)
             actor['life']=scalar(g,t[b'life']);actor['sp']=scalar(g,t[b'sp'])
             if a.observe_team_resources:
                 names=['life','regain_life','mp','op','sp','sp_max','sp_max2','op_stop','op_stop_max','slave_ban','sp_stop','combo_count','combo_stun','damage_life','mp_stop','sp2_enable','spell_active','spell_time','spell_use_count']
@@ -183,7 +188,7 @@ def main():
                         if count!=last:
                             last=count
                             object_end=had_objects and not row.get('objects');had_objects=bool(row.get('objects'))
-                            if count%6==a.sample_phase or row['teams'][0]['motion']==4000 or row['teams'][1]['motion']==1800 or row.get('objects')or object_end or a.observe_koishi:
+                            if count%6==a.sample_phase or row['teams'][0]['motion']==4000 or row['teams'][1]['motion']==1800 or row.get('objects')or object_end or a.observe_koishi or(a.observe_miko and row['teams'][1]['motion']in[2500,2501,2502]):
                                 samples.append(row);log.write(json.dumps(row)+'\n');log.flush()
                     if time.monotonic()-lastsave>5:
                         report.update(maxcount=maximum,samples=len(samples),last=row);save();lastsave=time.monotonic()

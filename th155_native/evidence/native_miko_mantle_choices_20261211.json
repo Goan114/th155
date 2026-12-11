@@ -1,0 +1,192 @@
+{
+  "passed": true,
+  "completed": 2,
+  "total": 2,
+  "percentage": 100,
+  "scope": "Miko normal occult capture choices1/2, persistent1000 timer sentinel, aura lifecycle and return; not complete Miko.",
+  "qualification": {
+    "passed": true,
+    "completed": 2,
+    "total": 2,
+    "cases": [
+      {
+        "choice": 1,
+        "passed": true,
+        "checks": {
+          "native_complete": true,
+          "GPU_complete": true,
+          "frozen_states_events": true,
+          "same_inputs": true,
+          "export_from_production": true,
+          "original_complete": true,
+          "original_reads_only": true,
+          "original_source_bound": true,
+          "exact_same_recording": true,
+          "profiles_match": true,
+          "original_tuple": true,
+          "selected_Miko_fields_match": true,
+          "original_selected_style_seen": true,
+          "native_held_at_least180_updates": true,
+          "independent_devices": true,
+          "workers_restored": true,
+          "current_generation": true
+        },
+        "live_updates": 2994,
+        "native_field_change_frame": 2549,
+        "original_paired_samples": 166,
+        "original_chosen_samples": 61,
+        "first_mismatches": []
+      },
+      {
+        "choice": 2,
+        "passed": true,
+        "checks": {
+          "native_complete": true,
+          "GPU_complete": true,
+          "frozen_states_events": true,
+          "same_inputs": true,
+          "export_from_production": true,
+          "original_complete": true,
+          "original_reads_only": true,
+          "original_source_bound": true,
+          "exact_same_recording": true,
+          "profiles_match": true,
+          "original_tuple": true,
+          "selected_Miko_fields_match": true,
+          "original_selected_style_seen": true,
+          "native_held_at_least180_updates": true,
+          "independent_devices": true,
+          "workers_restored": true,
+          "current_generation": true
+        },
+        "live_updates": 2994,
+        "native_field_change_frame": 2549,
+        "original_paired_samples": 198,
+        "original_chosen_samples": 63,
+        "first_mismatches": []
+      }
+    ],
+    "scope": "Two normal-input Miko mantle choices: cold native, frozen GPU and original.\n\nAccept selected mantle state/lifetime and cleanup only, not all Miko or pixels.\n",
+    "proofs": {
+      "artifacts/miko-mantle-choice1/plan.json": "378be45b106fd18678665ba3484b9100e86a26624decf5756a596480d691d31e",
+      "artifacts/miko-mantle-choice1/report.json": "06526e4bd27d13ea78f58b0db707da3fa8d759772998686a5a876001da7db5eb",
+      "artifacts/miko-mantle-choice1/states.json": "172500e2a3d220a6ff4545c60d13de94a07af26aa66fdc453f4f1f7b03971b1b",
+      "artifacts/miko-mantle-choice1/events.json": "5e8866fc8d5e14702ea10ad04c37e505b75d9efe7ac3b44d153d8df00b8ddbee",
+      "artifacts/miko-mantle-choice1/worker-restored.json": "cad938e57f9dc9090d9059f6bf8a9029f82c5fbc4277f98869756fc3cf7b27f5",
+      "artifacts/miko-mantle-choice1-gpu/plan.json": "6e8264634313181c06eb4aa4fe037048bd875f5a570861f4b6a6e3ddda5f78c5",
+      "artifacts/miko-mantle-choice1-gpu/report.json": "c4f8262a21b22122245d15db627e57ddbc16bed78aadd8a5a021fbff6b1e6900",
+      "artifacts/miko-mantle-choice1-gpu/states.json": "172500e2a3d220a6ff4545c60d13de94a07af26aa66fdc453f4f1f7b03971b1b",
+      "artifacts/miko-mantle-choice1-gpu/events.json": "5e8866fc8d5e14702ea10ad04c37e505b75d9efe7ac3b44d153d8df00b8ddbee",
+      "artifacts/miko-mantle-choice1-gpu/recorded.rep": "c3a6a7b351c331bf1599a2b6f16abb6599fdd0ef71a51d4b50a92ed08458ecce",
+      "artifacts/miko-mantle-choice1-gpu/worker-restored.json": "cad938e57f9dc9090d9059f6bf8a9029f82c5fbc4277f98869756fc3cf7b27f5",
+      "artifacts/miko-mantle-choice1-original/plan.json": "751c0bf8b650390f7ea4cceb3b1691391e1cd4ed38507935adb72a9f2e325b6e",
+      "artifacts/miko-mantle-choice1-original/reference/report.json": "946b6ed7504472dcfc168b192ae13a5d57f8545019b0fd689fbf3b21b0276bf8",
+      "artifacts/miko-mantle-choice1-original/reference/samples.jsonl": "a55e748b7387cd4eb4d9792bde57074a1703a57abc26720eafada417da3ae247",
+      "artifacts/miko-mantle-choice1-original/worker-restored.json": "28288eb77c8b73abd9a06b5c755b212e2a4e1ddf2024460af7ab9e04dbbf10d5",
+      "artifacts/miko-mantle-choice2/plan.json": "6948a899f7080033515265eb2e0f3be1331c3ea8fef4ca60b1196ae40584de8d",
+      "artifacts/miko-mantle-choice2/report.json": "a54ad29cc17e43987671b2dc5c508d1c2452c5550cf605528cfd4cdc492b3915",
+      "artifacts/miko-mantle-choice2/states.json": "4f3698a8bfcf5b7f74567e28410408ebab37895039044c5b1f4ba020a8e38d14",
+      "artifacts/miko-mantle-choice2/events.json": "bfb6ea73f472e7354ae2b6f66cb0b77d10338b06e603f9fe2c187c60e8fa328b",
+      "artifacts/miko-mantle-choice2/worker-restored.json": "cad938e57f9dc9090d9059f6bf8a9029f82c5fbc4277f98869756fc3cf7b27f5",
+      "artifacts/miko-mantle-choice2-gpu/plan.json": "c3cb0c8c867ab16385b20fe5fa120a2bc51242372788b8ef28dd1e52c9cdecc5",
+      "artifacts/miko-mantle-choice2-gpu/report.json": "6c256999e9e555076ccf3bde38370af968f8c5cd04cef5ae76d4d5500dfe19c5",
+      "artifacts/miko-mantle-choice2-gpu/states.json": "4f3698a8bfcf5b7f74567e28410408ebab37895039044c5b1f4ba020a8e38d14",
+      "artifacts/miko-mantle-choice2-gpu/events.json": "bfb6ea73f472e7354ae2b6f66cb0b77d10338b06e603f9fe2c187c60e8fa328b",
+      "artifacts/miko-mantle-choice2-gpu/recorded.rep": "1cdebf30e9ac20ef7ef42fa2fbd5a4678d79bd7dcaa3d0497e7a4496f4ab12c7",
+      "artifacts/miko-mantle-choice2-gpu/worker-restored.json": "cad938e57f9dc9090d9059f6bf8a9029f82c5fbc4277f98869756fc3cf7b27f5",
+      "artifacts/miko-mantle-choice2-original/plan.json": "2fd6c357c887b719b47ae091119a4c36cb5a318a97aea1f206f2886d9ec0853f",
+      "artifacts/miko-mantle-choice2-original/reference/report.json": "ef181800e46e38cdf7e5642a8f0deaef8d4a63a0b8af2501868a4fc9147ea2c5",
+      "artifacts/miko-mantle-choice2-original/reference/samples.jsonl": "8044052e60cca1769709e96d4b5c1453a87fa4c1d609c697b5f13f3b6f60214b",
+      "artifacts/miko-mantle-choice2-original/worker-restored.json": "28288eb77c8b73abd9a06b5c755b212e2a4e1ddf2024460af7ab9e04dbbf10d5"
+    },
+    "verifier_sha256": "85e3719b6214d4ae69fb86a067c7d2a1e6679fc19f3abd33b3684bca179fefcf",
+    "production_game_code_changed": false,
+    "limits": [
+      "Normal VS with Mamizou/Marisa vs Miko/Reimu and independent synthetic keyboard/pad packets, no actor/outcome writes.",
+      "Frozen production GPU run preserves all observed states/events and has no missing visuals; no original pixel comparison.",
+      "Original replay is externally polled with stable snapshot filtering, selected style/time/aura/choice/hand fields only; no same-Present or all-frame guarantee.",
+      "Ordinary selection initializes styleTime1000; automatic expiration at1000 is not an original behavior. Timed values below1000, last-word consumption, partner changes and all Miko attacks remain separate."
+    ]
+  },
+  "source_contract": {
+    "SetMantType": {
+      "1": {
+        "style": 1,
+        "motion": 9902
+      },
+      "2": {
+        "style": 2,
+        "motion": 9900
+      },
+      "other": {
+        "style": 0,
+        "motion": 9901
+      }
+    },
+    "ordinary_choice_function": 237,
+    "ordinary_choice_sets_styleTime": 1000,
+    "Update_Normal_function": 2,
+    "automatic_countdown_condition": "0<styleTime<1000;1000 is a sentinel, not an automatic timer expiry target."
+  },
+  "source_pins": {
+    "data/actor/miko_init.nut": {
+      "sha256": "affe5524c44821f8f596f0b671f1e0ee122b0b2d5c14bf510bb3ec8e98c6f4d4",
+      "prepared": [
+        "actor-definition-133.bin"
+      ]
+    },
+    "data/actor/miko_base.nut": {
+      "sha256": "1f26950a4c62fe1862f49a2275f1a5b8a4d90b5f1f7f09f2f9000c5a789d59a4",
+      "prepared": [
+        "actor-definition-135.bin"
+      ]
+    },
+    "data/actor/miko.nut": {
+      "sha256": "2563dc00441176120caf679fd1400e8b14816df9b064d656956c6050a366fc7b",
+      "prepared": [
+        "actor-definition-134.bin"
+      ]
+    },
+    "data/actor/miko_shot.nut": {
+      "sha256": "b3972b35f49b7ea19914e84d97706126bd88148bed22173bb0d8aad5d67dddf6",
+      "prepared": [
+        "actor-definition-138.bin"
+      ]
+    }
+  },
+  "verifier_audit": {
+    "game_implementation_candidates": 0,
+    "failed_game_candidates": 0,
+    "three_failed_game_candidates": false,
+    "issues": [
+      "First pilot wrongly waited for1000 to expire. Effective468 compiled-resource literal audit and Update_Normal condition showed this is not the ordinary contract; initial failed report preserved, runtime not changed.",
+      "Second pilot requested two outcomes in one match and used reversed target-input polarity; recorded one actual style2 outcome, retained failed report. Final separate cold matches explicitly select target1/2 with correct observed polarity.",
+      "Initial qualifier measured180-update hold from change-only events and failed despite matching original fields. Corrected to regular six-update state snapshots; failed qualification retained.",
+      "Original launcher is now standalone: removed dependency on old artifact run.sh. Inline shell template compared byte-equivalent after newline normalization; frozen runners for completed captures retained."
+    ]
+  },
+  "proofs": {
+    "artifacts/miko-mantle-qualification.json": "0d9607d4598a668858f4b6b973ea3f2b732837f2a0ee822c8cc0593889552516",
+    "artifacts/miko-mantle-qualification-final.json": "f02eb1379ceb9df7bf5fc86c4523cd5782d8287b106c4b12d0bb2fdf5bfaa367",
+    "artifacts/miko-mantle-pilot/source-audit.json": "9e72fe94fa37c8a1e95f8952271eba947f57269d42823d9b562e5cb16d3e82ed"
+  },
+  "source_hashes": {
+    "tools/check_native_mamizou_duel.py": "6efed8dcaa8881f9b52f19be517870d29428757f3c4a1f83ceb39a610f11c648",
+    "tools/check_retail_readonly_replay.py": "64e47ae7610c0ed3c6f96be345ecfca2de7eeadff7b6417cba03ea4a31164caa",
+    "tools/observe_retail_spellA_replay.py": "fcb4481102b871b357ad87065aadd707024ecb97ff0691d65c88f08edc6359cf",
+    "tools/qualify_native_miko_mantle.py": "85e3719b6214d4ae69fb86a067c7d2a1e6679fc19f3abd33b3684bca179fefcf"
+  },
+  "production_game_code_changed": false,
+  "commands": [
+    "python tools\\check_native_mamizou_duel.py --assets build\\prepared-resources --driver bin\\th155-input.exe --fixture profiles\\default --case miko-mantle --targets 1 --output artifacts\\<new-choice1>",
+    "Repeat with --targets 2 in a separate cold match. Preserve/restore private bank files around the existing live generator, as recorded in the case worker-restored reports.",
+    "python tools\\check_retail_readonly_replay.py --replay <recorded.rep> --output artifacts\\<new-original> --container th155-main-<unique> --timeout 90 --stable-snapshots --observe-miko",
+    "python tools\\qualify_native_miko_mantle.py --output artifacts\\<new-qualification>.json"
+  ],
+  "footprint": {
+    "files": 137,
+    "bytes": 26849126,
+    "full_resource_banks_copied": 0,
+    "frame_images": 0
+  }
+}

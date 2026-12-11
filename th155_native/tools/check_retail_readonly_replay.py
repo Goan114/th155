@@ -6,6 +6,25 @@ writes, clock replacement or screenshots. Physical input only navigates menus.
 import argparse,hashlib,json,msvcrt,shutil,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+RUN_TEMPLATE=r'''#!/bin/sh
+set -eu
+exec >/results/runtime.log 2>&1
+export DISPLAY=:71 WINEARCH=win32 WINEPREFIX=/tmp/th155-main-reference WINEDEBUG=-all LP_NUM_THREADS=4 PYTHONDONTWRITEBYTECODE=1
+Xvfb :71 -screen 0 1320x800x24 >/results/x11.log 2>&1 &
+printf 'pcm.!default { type null }\n' >/tmp/th155-main-asound.conf
+export ALSA_CONFIG_PATH=/tmp/th155-main-asound.conf
+wineboot -i >/results/wineboot.log 2>&1
+wine reg add 'HKCU\Software\Wine\Drivers' /v Audio /d alsa /f >/dev/null
+wineserver -w
+wine ./th155.exe >/results/game.log 2>&1 &
+game_pid=$!
+status=0
+python3 /results/frozen-tools/observe_retail_spellA_replay.py /results/reference --timeout 240 --observe-motion 4019 >/results/observer-stdout.txt 2>/results/observer-stderr.txt || status=$?
+echo "$status" >/results/observer-exit.txt
+wineserver -k
+wait "$game_pid" || true
+exit "$status"
+'''
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def write(p,v):p.write_bytes((json.dumps(v,indent=2)+'\n').encode())
 
@@ -14,8 +33,10 @@ def main():
  p.add_argument('--replay',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
  p.add_argument('--fixture',type=Path,default=ROOT/'profiles/default');p.add_argument('--timeout',type=int,default=300)
  p.add_argument('--stable-snapshots',action='store_true')
+ p.add_argument('--observe-miko',action='store_true')
  p.add_argument('--container',required=True);p.add_argument('--podman',type=Path,default=Path(r'C:\Users\ZHANGBaoHang\AppData\Local\Programs\Podman\podman.exe'))
  a=p.parse_args();out=a.output.resolve();assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
+ (out/'runner.py').write_bytes(Path(__file__).read_bytes())
  assert a.container.startswith('th155-main-')and all(c.isalnum()or c=='-'for c in a.container)
  worker=ROOT/'sandbox/retail-worker';bank=worker/'game';shared=ROOT/'sandbox/binaries';fixture=a.fixture.resolve()
  lock=(worker/'lease.lock').open('a+b');lock.seek(0,2)
@@ -33,9 +54,9 @@ def main():
  pins=json.loads((ROOT/'evidence/version.json').read_text())['files']
  originals={n:sha(shared/n)for n in ['th155.exe','th155.pak','th155b.pak']}
  assert all(h==pins[n]['sha256']for n,h in originals.items())
- script=(ROOT/'artifacts/mamizou-nitori-capture-original/run.sh').read_text()
+ script=RUN_TEMPLATE
  old='--timeout 240 --observe-motion 4019';assert script.count(old)==1
- script=script.replace(old,'--timeout '+str(a.timeout)+' --observe-team-resources'+(' --stable-snapshots'if a.stable_snapshots else''))
+ script=script.replace(old,'--timeout '+str(a.timeout)+' --observe-team-resources'+(' --stable-snapshots'if a.stable_snapshots else'')+(' --observe-miko'if a.observe_miko else''))
  (out/'run.sh').write_bytes(script.replace('\r\n','\n').encode())
  command=[str(a.podman),'run','--rm','--detach','--name',a.container,'--network=none','--workdir','/game',
   '-v',str(bank)+':/game:rw','-v',str(out)+':/results:rw']
