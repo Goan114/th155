@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "scope": "Exact source gates for one Futo occult on-player-hit branch; not universal character coverage.",
+  "sources": {
+    "data/actor/futo.nut": {
+      "sha256": "2ce6d1d5c2cdec1946b0bdb82e030c073a961814d404908cb0e9d9ed59f0215f",
+      "prepared": [
+        "actor-definition-122.bin"
+      ]
+    },
+    "data/actor/futo_shot.nut": {
+      "sha256": "ed6c4a17bd5044a3b75d26689a552994987f4501c581ca68cd14961db0481b67",
+      "prepared": [
+        "actor-definition-126.bin"
+      ]
+    },
+    "data/actor/script/actor_create.nut": {
+      "sha256": "3f9a87e21d3cb698b8869684086676bb6c975a31945caa4b63b2b943dcdddec1",
+      "prepared": [
+        "actor-definition-23.bin",
+        "c0562d7e.bin"
+      ]
+    }
+  },
+  "initializer": {
+    "function": 83,
+    "guard": "owner.brokenDish ==9",
+    "sets_flag1": true
+  },
+  "callback": {
+    "function": 86,
+    "gate": "flag1 && (hitResult &1)",
+    "camera_shake": 10,
+    "shot_hit_stop": 19,
+    "one_shot_clears_flag1": true,
+    "effect": 640,
+    "effect_parameter_table": {
+      "count": 30,
+      "priority": 520
+    }
+  },
+  "notes": [
+    "The table count30 is passed to EF_SpeedLine, not assigned to the ball count.",
+    "Player collision/guard setup must be observed; ordinary guarded hits use a different bit and do not pass this gate."
+  ],
+  "original_game_written": false,
+  "production_game_modified": false
+}

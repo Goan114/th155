@@ -17,6 +17,7 @@ def sha(path):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);p.add_argument('--timeout',type=int,default=150)
     p.add_argument('--observe-motion',type=int,action='append',default=[])
+    p.add_argument('--observe-camera',action='store_true',help='Read camera shake with the sampled battle state.')
     p.add_argument('--sample-phase',type=int,choices=range(6),default=2);a=p.parse_args()
     a.output.mkdir();g=None;samples=[];actions=[];phases=[];errors=[];began=time.monotonic()
     report=dict(passed=False,scope=__doc__,VM_calls=0,process_writes=0,injection=False,same_Present=False,pixels=False,actions=actions,phases=phases)
@@ -93,9 +94,14 @@ def main():
                     kind,obj=g.pair(target+0x74);assert g.pair(obj+0x1c)[1]==target
                     attrs=g.instance_fields(kind,obj);x,y=struct.unpack('<2f',g.read(target+0xc,8))
                     data=dict(address=target,motion=m,take=take,x=x,y=y)
-                    for key in[b'hitResult',b'count',b'life',b'cancelCount']:
-                        if key in attrs:data[key.decode()]=scalar(g,attrs[key])
+                    for key in[b'hitResult',b'count',b'life',b'cancelCount',b'hitStopTime',b'flag1',b'actorType']:
+                        if key in attrs:
+                            # The one-shot Futo hit callback clears flag1 to
+                            # null. Preserve that value instead of discarding
+                            # every post-hit sample through scalar's type gate.
+                            data[key.decode()]=None if key==b'flag1'and g.pair(attrs[key])[0]==0x01000001 else scalar(g,attrs[key])
                     objects.append(data)
+        if a.observe_camera:row['camera_shake']=scalar(g,fields(b'camera')[b'shake_radius'][2])
         if g.integer(b[b'count'][2])!=count:return None
         row.update(count=count,state=g.integer(b[b'state'][2]),round=g.integer(b[b'round'][2]),teams=teams)
         if a.observe_motion:row['objects']=objects

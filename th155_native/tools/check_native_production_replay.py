@@ -65,6 +65,7 @@ def main():
         parser.add_argument('--'+name, type=Path, required=True)
     parser.add_argument('--original-completion',type=Path,help='Pinned original replay/trace/terminal evidence;default requires actual EOF.')
     parser.add_argument('--mamizou-trace',action='store_true',help='Read-only callback candidate scouting; not branch acceptance.')
+    parser.add_argument('--futo-trace',action='store_true',help='Read-only occult-ball hit and camera observations.')
     parser.add_argument('--behavior-trace',action='store_true',help='Emit read-only semantic state keyed by actual device cursor.')
     parser.add_argument('--team-trace',action='store_true',help='Also observe typed life/regain/MP/OP/SP/maxima; requires --behavior-trace.')
     parser.add_argument('--team-detail-trace',action='store_true',help='Include team stop counters, combo, slave ban and spell state; implies --team-trace.')
@@ -245,6 +246,10 @@ if(REPLAY_SCRIPT_STATE_AUDIT && !("NativeScriptStateAudit"in getroottable()))thr
         from native_mamizou_replay_trace import SCRIPT as MAMIZOU_SCRIPT
         observation+=MAMIZOU_SCRIPT
         (args.output/'mamizou-helper.py').write_bytes((ROOT/'tools/native_mamizou_replay_trace.py').read_bytes())
+    if args.futo_trace:
+        from native_futo_replay_trace import SCRIPT as FUTO_SCRIPT
+        observation+=FUTO_SCRIPT
+        (args.output/'futo-helper.py').write_bytes((ROOT/'tools/native_futo_replay_trace.py').read_bytes())
     observation=b'::REPLAY_SCRIPT_STATE_AUDIT <- '+str(args.script_state_audit).lower().encode()+b';\n'+observation
     entry = clock+(args.assets/'battle_host.nut').read_bytes()+observation
     (bank/'battle_host.nut').write_bytes(entry)
@@ -308,6 +313,11 @@ if(REPLAY_SCRIPT_STATE_AUDIT && !("NativeScriptStateAudit"in getroottable()))thr
         report['mamizou_trace']=collect_mamizou(args.output,text)
         report['mamizou_helper_sha256']=sha(args.output/'mamizou-helper.py')
         report['passed']=report['passed']and report['mamizou_trace']['rows']>0
+    if args.futo_trace:
+        from native_futo_replay_trace import collect as collect_futo
+        report['futo_trace']=collect_futo(args.output,text)
+        report['futo_helper_sha256']=sha(args.output/'futo-helper.py')
+        report['passed']=report['passed']and report['futo_trace']['rows']>0
     assert report['replay_sha256']==report['loaded_replay_sha256']
     assert report['production_session_sha256']==report['used_session_sha256']
     (args.output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n','utf8')

@@ -1726,3 +1726,36 @@ python tools/check_v140.py D:/Touhou-project/Game/th155-1.21b/th155.exe --origin
 # 本轮精确命令保存在 artifacts/audio-lifecycle-current/command.json 和两个流程report.json。
 python tools/qualify_native_audio_lifecycle.py --mixed artifacts/audio-lifecycle-current/sequence --repeated artifacts/audio-lifecycle-current/repeated-roster --devices artifacts/native-audio-current-devices --output artifacts/NEW-audio-qualification.json
 ```
+
+## 布都灵异技：九枚碎盘后的实际玩家命中
+
+本项两步验收：实际命中并完成重建版/GPU对照，再完成原版同录像运行配对。
+现已2/2通过，完整配对见 `native_futo_occult_hit_original_20261211.json`。原版
+自然播放5390更新并返回，2024个人物采样、139个球采样和全部19个特殊停顿更新
+零差异，所比较的浮点字段按binary32恢复后相同。原版命令观察2508/2509攻击
+动作，后续2507淡出没有纳入这次对象配对；不能把它算作整个布都已完成。
+重建版证据见 `native_futo_occult_hit_native_20261211.json`，原始条件字节核对见
+`native_futo_occult_hit_source_20261211.json`。两轨输入均明确标记为派生录像：
+目标3000..5189向右、5190后中立；布都3788..5173不再出盘，后续正常发动。
+九枚碎盘由实际盘子碰撞累积，未写演员计数、伤害或命中结果。持续按后方向
+只会形成防御，普通命中正对照必须松开方向。
+
+5210球已记录玩家命中位1且flag1为true；5211原始回调使震屏幅度10、球停顿19，
+flag1清为null。随后停顿逐项19到1；同一球后续命中位仍为1而不重复执行该分支。
+该回调创建640/EF_SpeedLine，参数表count30、priority520；count30不是球的计数。
+262行球状态在无窗口/GPU逐字相同，完整四演员轨迹也与不装观察器的对照逐字
+相同。GPU无缺失绘制通道，但没有同一Present或像素一致声明。
+
+观察器审计已保存：okltBall是整数；相同PAT编号还可能是烟雾，不能据此认球。
+现在在原始SetShot所用的Actor2D.CreateActor2D返回时识别parameter.init，原参数、
+调用顺序和返回值不变，只保存弱引用。安装须等真实ActorDefinition加载完成，
+启动时的manager还是占位类型。原版读取端先后修复camera槽地址类型和flag1=null
+的处理；完整返回不等于关键字段采集齐全。失败捕获保留，没有为此修改游戏实现。
+本阶段包含失败审计共31个目录、442文件约74.8MiB；无整套资源副本、逐帧截图。
+
+```powershell
+python tools/check_native_production_replay.py --assets build/prepared-resources --driver bin/th155-input.exe --fixture profiles/default --replay artifacts/futo-occult-hit-nine-stable-input/derived.rep --futo-trace --behavior-trace --original-terminal --output artifacts/NEW-futo-hit
+# GPU用 bin/th155-native.exe --gpu；无观察器对照去掉 --futo-trace。
+# 原版隔离启动、只读挂载和冻结观察器保存在 artifacts/futo-occult-hit-original-null-fixed/。
+python tools/qualify_native_futo_occult_hit.py --native artifacts/futo-occult-hit-nine-stable-native --gpu artifacts/futo-occult-hit-nine-stable-gpu --control artifacts/futo-occult-hit-nine-unobserved --original artifacts/futo-occult-hit-original-null-fixed/reference --replay artifacts/futo-occult-hit-nine-stable-input/derived.rep --output artifacts/NEW-futo-hit-pair.json
+```

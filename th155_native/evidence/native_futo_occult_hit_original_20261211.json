@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "scope": "Futo nine-plate occult actual player-hit branch: native/GPU and natural retail replay pairing, not whole character.",
+  "stage": {
+    "completed": 2,
+    "total": 2,
+    "percentage": 100
+  },
+  "actor_pairs": 2024,
+  "ball_pairs": 139,
+  "special_hit_stop_pairs": 19,
+  "differences": [],
+  "float_comparison": "binary32 recovery from nine-significant-digit native telemetry",
+  "observed_ball_motions": [
+    2508,
+    2509
+  ],
+  "fade_motion2507_compared": false,
+  "original_full_replay_updates": 5390,
+  "original_returned": true,
+  "proofs": {
+    "artifacts\\futo-occult-hit-original-null-fixed\\paired-final.json": "77170d8fcfeb61385ae1a12ac69cddb845b947f3afc1a0fdce810df5cf370d8a",
+    "artifacts\\futo-occult-hit-original-null-fixed\\plan.json": "58d868a5de5438c9c4e59f3c5fdef5a8c53e65bfa1b1c893644eed3b9c2f0e19",
+    "artifacts\\futo-occult-hit-original-null-fixed\\reference\\report.json": "6fe669998398e44c93aad29f25f06e63da3fa91a6b2c61c42de18f06c08fd41a",
+    "artifacts\\futo-occult-hit-original-null-fixed\\reference\\samples.jsonl": "abb7ae40bc864dbebd364cedb65b802017f36643eae259ff1dc2804420bcb98b",
+    "evidence\\native_futo_occult_hit_native_20261211.json": "d81d7a27fe3e1efaf9665678a685457dc4952d5cab1aa381264f408a3273ec95",
+    "evidence\\native_futo_occult_hit_source_20261211.json": "6321dedb81310f2b94e57c4bdc6c6b4d349d14c7db08a71059a21a7cde762c15"
+  },
+  "commands": {
+    "retail_plan": "artifacts\\futo-occult-hit-original-null-fixed\\plan.json",
+    "qualifier": "tools/qualify_native_futo_occult_hit.py"
+  },
+  "current_manifest_sha256": "87e7d08dd3f8d6b1dd8b145988135d5d0f1d780c7d55ee81e56528820780be2a",
+  "production_binaries_changed": false,
+  "normal_numbers_changed": false,
+  "game_fix_candidates": 0,
+  "input_kind": "Derived two-track commands; metadata unchanged, no restored battle state or actor/outcome writes.",
+  "limitations": [
+    "One specifically selected on-hit route. Not every Futo attack or ball combination.",
+    "No same-Present or pixel claim.",
+    "Later2507 fade was not included in the original motion capture.",
+    "First two retail captures and native observer setup failures are preserved. The second retail game returned but null-flag rejection made its post-hit samples inadequate."
+  ],
+  "artifact_inventory": {
+    "directories": 31,
+    "files": 442,
+    "logical_bytes": 78397380,
+    "full_resource_bank_copies": 0
+  }
+}
