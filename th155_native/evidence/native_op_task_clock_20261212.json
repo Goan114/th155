@@ -1,0 +1,284 @@
+{
+  "scope": "OP clock and initial task registration only. Update numbers start at 1. No guarantee of identical allocator-dependent schedules across launches.",
+  "change": "Remove eager menu.help registration. The original help script adds its task on Set/Reset and deletes it in In/Out. No fixed delay or forced task keys in production.",
+  "manifest_sha256": "e2b1989de7256b964fe90a10a7971008185f9421f01a9a599a388b8ba37e2fa9",
+  "menu_sha256": "c93b26da119cc8ea64ebe3ad93fa1cd4276fbed0f1e048e6799f533f84dc8cf7",
+  "help_script_sha256": "14e748647f6cb1107521794c4016ee94f17d7edac6e3529a545c06886a3a75b4",
+  "initial_async_tasks": {
+    "updates": [
+      1,
+      15,
+      45
+    ],
+    "original": [
+      2,
+      4,
+      13
+    ],
+    "before": [
+      3,
+      5,
+      14
+    ],
+    "after": [
+      2,
+      4,
+      13
+    ],
+    "observed_original_owners": [
+      "cursor",
+      "effect",
+      "op"
+    ],
+    "original_private_restored": true
+  },
+  "diagnostic": {
+    "scope": "Diagnostic VM pairs 15 tostring identity labels only in AddTask/DeleteTask. Actual scripts register and remove tasks. No forced visit counts. Recorded script clock returns supplied in order.",
+    "cases": [
+      {
+        "reference": "ui-petal-rng-original01",
+        "clock_roles": {
+          "0": 204,
+          "2": 1,
+          "1": 461
+        },
+        "op_reads": 461,
+        "op_visits_per_present": {
+          "1": 461,
+          "0": 1
+        },
+        "matched_deletions": 9,
+        "reference_sha256": {
+          "script-clock.bin": "f850ba77a1500c22426387ea331fbcd0d2a38c5df1566d8b118b42ba94b16ee9",
+          "script-roles.txt": "efa47e81a9a5049f7344de8ab847dda3ae1ae5536bda8a4c42e24af4d016c327",
+          "present-timeline.bin": "f02f3c24e226df1a70bc948de9c593cb0813ebfe9ad6e558de956f8e2211e335",
+          "task-layouts.bin": "8288c10924590d23cd513aac8257ebd2088c383a581b8d4b8bc8d66385399cf3"
+        },
+        "verified": {
+          "frames": 506,
+          "exit": 0,
+          "all_updates": true,
+          "private_files_restored": true,
+          "initial_seed": 2107,
+          "clock_values": 666,
+          "clocks_consumed": 666,
+          "clock_request_count_mismatch_frames": 0,
+          "clock_schedule_mismatches": 0,
+          "clock_reads_complete": true,
+          "op_present_values_compared": 462,
+          "op_present_value_mismatches": 0,
+          "phase_mismatches": 0,
+          "cursor_rotation_mismatches": 0,
+          "same_present_ready": true,
+          "natural_task_order": true,
+          "op_callback_schedule_replayed": false,
+          "cursor_callback_schedule_replayed": false,
+          "serial_effects": false,
+          "driver_sha256": "f25a3e8a8a103712a8278263cd0bbe259d6d23fbadcdb35f82f473e6d093e0c7",
+          "verifier_sha256": "200c8c046ccd772d3af9e26f5857494ed412847b87470312ef4a40de67e0e19d"
+        },
+        "probe_sha256": "5614c0748781c42fc8048a44fe660c39723f20a912de0706f6a281fd26d75dfb"
+      },
+      {
+        "reference": "ui-tail-petal36",
+        "clock_roles": {
+          "0": 1018,
+          "2": 1,
+          "1": 414
+        },
+        "op_reads": 414,
+        "op_visits_per_present": {
+          "1": 414
+        },
+        "matched_deletions": 9,
+        "reference_sha256": {
+          "script-clock.bin": "1b89a01027e7041c10a0bbd90e59daf29492edf51261ee60985c826f972b1902",
+          "script-roles.txt": "da22ea6f9922445ad6e754de87a1db9261ccb0dc46d608e2d0fe09b9bee92fa7",
+          "present-timeline.bin": "8283a7ab103070d10da43486c69b4bef2c027a17c12bad7f745d714a9ed9c39a",
+          "task-layouts.bin": "39c956e529f4671964f7b2d58448cba23f60331a6789879d3253f0fdf43d9433"
+        },
+        "verified": {
+          "frames": 458,
+          "exit": 0,
+          "all_updates": true,
+          "private_files_restored": true,
+          "initial_seed": 2470,
+          "clock_values": 1433,
+          "clocks_consumed": 1433,
+          "clock_request_count_mismatch_frames": 0,
+          "clock_schedule_mismatches": 0,
+          "clock_reads_complete": true,
+          "op_present_values_compared": 414,
+          "op_present_value_mismatches": 0,
+          "phase_mismatches": 0,
+          "cursor_rotation_mismatches": 0,
+          "same_present_ready": true,
+          "natural_task_order": true,
+          "op_callback_schedule_replayed": false,
+          "cursor_callback_schedule_replayed": false,
+          "serial_effects": false,
+          "driver_sha256": "f25a3e8a8a103712a8278263cd0bbe259d6d23fbadcdb35f82f473e6d093e0c7",
+          "verifier_sha256": "200c8c046ccd772d3af9e26f5857494ed412847b87470312ef4a40de67e0e19d"
+        },
+        "probe_sha256": "5614c0748781c42fc8048a44fe660c39723f20a912de0706f6a281fd26d75dfb"
+      }
+    ],
+    "single_deletion_checks": 22,
+    "original_skip": "At update 67 in ui-petal-rng-original01 the async table shrank 32 to 16, moving OP from slot 23 to 7 behind the iterator. ui-tail-petal36 read OP on that update."
+  },
+  "production_clock": {
+    "reference": "ui-petal-rng-original01",
+    "conditions": "Cold process, original initial seed, effective inputs and clock tape. No callback or task key overrides. Cursor differs so this is only OP acceptance.",
+    "frames": 506,
+    "exit": 0,
+    "all_updates": true,
+    "private_files_restored": true,
+    "initial_seed": 2107,
+    "clock_values": 666,
+    "clocks_consumed": 666,
+    "clock_request_count_mismatch_frames": 0,
+    "clock_schedule_mismatches": 0,
+    "clock_reads_complete": true,
+    "op_present_values_compared": 462,
+    "op_present_value_mismatches": 0,
+    "phase_mismatches": 0,
+    "cursor_rotation_mismatches": 449,
+    "same_present_ready": false,
+    "natural_task_order": true,
+    "op_callback_schedule_replayed": false,
+    "cursor_callback_schedule_replayed": false,
+    "serial_effects": false,
+    "driver_sha256": "f1884d58d941be1ee19e37d313799ea497e357789e06783fac464083973ce955",
+    "verifier_sha256": "200c8c046ccd772d3af9e26f5857494ed412847b87470312ef4a40de67e0e19d"
+  },
+  "earlier_observations": {
+    "previous_release": {
+      "ordinal_mismatches": 12,
+      "exit": 0,
+      "clock_request_frames_observed": 506,
+      "clock_request_count_mismatch_frames": 4,
+      "first_clock_request_count_differences": [
+        {
+          "frame": 45,
+          "original": 2,
+          "native": 1
+        },
+        {
+          "frame": 55,
+          "original": 1,
+          "native": 2
+        },
+        {
+          "frame": 67,
+          "original": 0,
+          "native": 1
+        },
+        {
+          "frame": 69,
+          "original": 1,
+          "native": 0
+        }
+      ],
+      "clock_requests_past_tape": 0
+    },
+    "post_fix_before_comment_edit": {
+      "ordinal_mismatches": 439,
+      "exit": 3,
+      "clock_request_frames_observed": 506,
+      "clock_request_count_mismatch_frames": 1,
+      "first_clock_request_count_differences": [
+        {
+          "frame": 67,
+          "original": 0,
+          "native": 1
+        }
+      ],
+      "clock_requests_past_tape": 1
+    },
+    "short_other_reference": {
+      "exit": 3,
+      "frames": 59,
+      "clock_schedule_mismatches": 14,
+      "first_clock_request_count_differences": [
+        {
+          "frame": 45,
+          "original": 1,
+          "native": 2
+        }
+      ],
+      "clock_requests_past_tape": 1
+    },
+    "note": "A missing or extra call offsets the remaining ordinal comparisons. Tape exhaustion is a verifier failure, not a production crash."
+  },
+  "menu_regression": {
+    "reference": "ui-tail-dispatch16",
+    "conditions": "Paired visits and serial effects, through key-config only.",
+    "cases": [
+      {
+        "name": "loading-early",
+        "changed_rgb_pixels": 0,
+        "changed_alpha_pixels": 0,
+        "packet_sha256": "5cdd7ace86bf1c5cb85779f6178fe0a16198ad803f22e3d88dbb744fa584304f",
+        "native_sha256": "d3c6725193563afa99ea847d64f5de4cd89af528294a250eddfe9d2ed17dc5d9",
+        "original_sha256": "eeaedae1f308ab962df388ab6456c90d176ffeb108c6b3c1be61c21427bdf71c"
+      },
+      {
+        "name": "loading-op",
+        "changed_rgb_pixels": 0,
+        "changed_alpha_pixels": 0,
+        "packet_sha256": "52fb9c31bb5acdcc92ab0f34f67973ace7a5004f7a092c6ec3e40c0ddce3eb8e",
+        "native_sha256": "ad42588ca527684d5b55600e91f00fa370a5db5a9f66c684531835a4a42c1c07",
+        "original_sha256": "f7ef407b8d69747f637c4344f7411434df397b0efae3c0f3bd69908bf4b32867"
+      },
+      {
+        "name": "title",
+        "changed_rgb_pixels": 0,
+        "changed_alpha_pixels": 0,
+        "packet_sha256": "8c80184413c6236e952d97ed544ad542f00073d2d8dff080f1d0fd9614dd296c",
+        "native_sha256": "5361a8bf28d036703898b0dc9b26a744ad7b6564c39556eabd5b098b39bffb0e",
+        "original_sha256": "eae5515ae6883e0125aac59e6a7545e016e39c2a8e27d1dd1510f0eb3b169cf2"
+      },
+      {
+        "name": "config",
+        "changed_rgb_pixels": 0,
+        "changed_alpha_pixels": 0,
+        "packet_sha256": "fd4a1b0cc96132504b7b63054fa6ac6fcc2514d64ae854f8581d693b485216a8",
+        "native_sha256": "aab5045efd2ea36028936e995b1292acba5dfcbd72d99b93bfedd743b9c143ab",
+        "original_sha256": "358e2bfc59c106d8fdaf50b33d09ef8bc53831c8b4c3890c755bb51eb0dceede"
+      },
+      {
+        "name": "key-config",
+        "changed_rgb_pixels": 0,
+        "changed_alpha_pixels": 0,
+        "packet_sha256": "111bc9c9a96d456f5c3821a8ec580015967f23751df061d7e12df792c43bc73a",
+        "native_sha256": "5442d87d4afd18cc03e53b1ae913035e58f297e48fb24faa18a35d233cb0f40f",
+        "original_sha256": "49122809e6bc044189a2b64bd558e8aacf0861f685cedada334316b3f7c03d4a"
+      }
+    ],
+    "passed": true,
+    "selection_excluded": "Three cold attempts at the longer flow had an earlier selection rotation; no new matching selection pixel claim.",
+    "rotation_audit": [
+      {
+        "native": "3eb04672",
+        "reference": "3eb14ac4",
+        "ready": true
+      },
+      {
+        "native": "3eb04672",
+        "reference": "3eb14ac4",
+        "ready": true
+      },
+      {
+        "native": "3eb04672",
+        "reference": "3eb14ac4",
+        "ready": true
+      }
+    ]
+  },
+  "storage": {
+    "path": "artifacts/op-clock-review01",
+    "files": 257,
+    "bytes": 15529167,
+    "full_resource_copies": 0
+  }
+}

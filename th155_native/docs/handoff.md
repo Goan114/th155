@@ -1086,3 +1086,26 @@ python -X utf8 tools/compare_native_ui_pixel_sequence.py --original artifacts/NE
 独立自然任务检查省略所有 serial 和 replay 参数。需要只检查标题时，原版用
 `--ui-trace --rng-trace`，原生用 `--through rng-title`。完整时序未通过时禁止用单个
 packet 的像素结果替代全程验收。现有证据中的未配对结果已保留。
+
+
+## 2026-12-12 OP 任务注册与时钟复核
+
+原版帮助栏通过 Set/Reset 自行注册，在 In/Out 中退出。已移除 menu_host.nut
+提前注册的帮助栏任务。第 1、15、45 次更新的异步任务数从 3、5、14 改为
+原版的 2、4、13。既有资源库只需通过准备工具更新这一份脚本和清单。
+
+正式输入程序使用原版初始种子、按键及脚本时钟返回值，按自身顺序执行任务。
+最后一次 506 更新样本中，666 次读取所在帧和 462 个 OP 状态均一致，光标旋转
+仍有 449 次不同，全流程严格检查未通过。另一次启动在第 67 次更新多读一次，
+其后 439 个按序号配对的读数错位。工具现另报每个更新的请求数差异，保留严格判定。
+不同原版启动也有漏访或当帧正常访问的区别。不要固定补一帧延迟。
+
+在已构建正式版的 v140 x86 环境中，可用两份带 task-layouts.bin 的既有样本复核。
+专用临时 VM 只在 AddTask/DeleteTask 格式化时配对键名，正常执行遍历和删除。
+两份样本共 2,099 次读取所在帧、876 个 OP 状态全部匹配。这项诊断不进入正式版。
+启动至按键配置配对回归 5/5。本轮未重新验收选人和返回渐变，三次扩展流程的选人
+旋转均比参考早一次更新。详见 evidence/native_op_task_clock_20261212.json。
+
+```powershell
+cmd /c "call tools\v140_x86.cmd && python -X utf8 tests/check_native_op_task_keys.py --original artifacts/ui-petal-rng-original01 artifacts/ui-tail-petal36 --output artifacts/NEW-op-keys"
+```

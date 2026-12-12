@@ -102,6 +102,19 @@ def main():
    wait(ready_title);time.sleep(.6);capture('rng-title','cold RNG history through first title cursor movement',True)
   else:
    wait(op_running);capture('op-first-updates','natural initial OP callbacks and task layouts',False)
+  # Join the Present layouts to live script owners without running VM code.
+  def task_owners():
+   ids={};loop=fields(b'loop')
+   for name,entry in [(b'effect',root().get(b'effect')),(b'help',fields(b'menu').get(b'help')),
+                      (b'cursor',fields(b'menu').get(b'cursor')),(b'op',page(b'title').get(b'op'))]:
+    if entry:ids[entry[1]]=name.decode()
+   result=[]
+   for group in (b'task',b'task_async'):
+    for key,(kind,value,_) in g.fields(loop[group][1]).items():
+     names=sorted(k.decode('ascii','replace')for k in g.fields(value))if kind==TABLE else []
+     result.append(dict(group=group.decode(),key=key.decode(),owner=ids.get(value),fields=names))
+   return result
+  (out/'task-owners.json').write_text(json.dumps(wait(task_owners,5),indent=2))
   seeds=[l.split()for l in Path('/results/ui-present.tsv').read_text().splitlines()if l.startswith('SEED ')]
   report=dict(capture_complete=True,scope='Bounded cold initial OP timing audit',cases=cases,actions=[],initial_effect_seed=int(seeds[0][1]),initial_pool_count=int(seeds[0][2]),process_paused_for_address_discovery=int(os.environ.get('TH155_UI_SELECT_COUNT','0'))>0 or int(os.environ.get('TH155_UI_SELECT_ROT_WORD','0'))>0,clock_state_or_RNG_overrides=Path('/game/draw-capture.serial-effects').exists(),VM_calls=0,Present_hook=True)
   (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report));return

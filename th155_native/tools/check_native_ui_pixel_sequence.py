@@ -7,12 +7,24 @@ for diagnosis only. --replay-cursor-order pairs task order on target changes.
 No mid-session state/particle restoration or captured render rows are used.
 """
 import argparse,hashlib,json,struct,subprocess,re,os
+from collections import Counter
 from pathlib import Path
 from native_replay_workspace import Lease,PRIVATE
 from check_native_table import decode,data_only
 from read_present_timeline import decode as read_timeline
 ROOT=Path(__file__).resolve().parents[1]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def clock_request_counts(clocks,calls,completed):
+ # One extra request shifts every later ordinal in a sequential clock tape.
+ # Count requests separately, including an attempted read past the tape.
+ # Do not treat the remaining reference tail as missed after an early exit.
+ expected=Counter(r[0]+1 for r in clocks)
+ actual=Counter(frame for index,frame in calls)
+ stop=max(completed,max(actual,default=0))
+ differences=[dict(frame=i,original=expected[i],native=actual[i])for i in range(1,stop+1)if expected[i]!=actual[i]]
+ return dict(clock_request_frames_observed=stop,clock_request_count_mismatch_frames=len(differences),
+             first_clock_request_count_differences=differences[:12],clock_requests_past_tape=max(0,len(calls)-len(clocks)))
+
 def cursor_order(timeline,visits):
  # A target can be changed on either side of the cursor's task during
  # scene transitions. Infer only the ordering bit, never assign a field.
@@ -143,6 +155,7 @@ if(REPLAYOP || REPLAYCURSOR){local effectStep=NativeMenuEffects.advance;NativeMe
   if int(state[1])!=int(ref[1]):phase_diff.append([int(state[0]),int(state[1]),int(ref[1])])
  report=dict(host_overrides={host.name:sha(host)for host in a.host_override},scope=__doc__,exit=r.returncode,all_updates=len(states)==frames,private_files_restored=restored,frames=frames,initial_seed=seed,clock_values=len(clocks),clocks_consumed=int(states[-1][-1])if states else None,cases={name:dict(frame=frame,packet_sha256=sha(out/(name+'.packet'))if(out/(name+'.packet')).exists()else None)for frame,name in cases.items()},phase_mismatches=len(phase_diff),first_phase_mismatches=phase_diff[:12],no_state_restoration=True,manifest_sha256=sha(assets/'manifest.json'),driver_sha256=sha(a.driver),driver=str(a.driver),verifier_sha256=sha(Path(__file__)))
  clock_calls=[list(map(int,l.split()[1:]))for l in text.splitlines()if l.startswith('UI_CLOCK ')]
+ report.update(clock_request_counts(clocks,clock_calls,len(states)))
  clock_diff=[dict(read=i,original_frame=ref[0]+1,native_frame=got[1],original_role=ref[2])for i,(ref,got)in enumerate(zip(clocks,clock_calls))if ref[0]+1!=got[1]]
  report.update(op_callback_schedule_replayed=a.replay_op_visits,cursor_callback_schedule_replayed=a.replay_cursor_visits,natural_task_order=not(a.replay_op_visits or a.replay_cursor_visits),clock_schedule_mismatches=len(clock_diff),first_clock_schedule_mismatches=clock_diff[:12],clock_reads_complete=len(clock_calls)==len(clocks),tail_after_last_capture_excluded=True)
  initialized=next(row[0]+1 for row in clocks if row[2]==2)

@@ -18,6 +18,7 @@ STAGE_PACKAGE_HASHES={
 }
 PREVIOUS_SELECT_HOST='d3cd75716126249687b9df7762f05e329eb412a4e1ec36c1160adec9c374fdd4'
 SOURCE_HOST_HASHES={
+ 'menu_host.nut':'c93b26da119cc8ea64ebe3ad93fa1cd4276fbed0f1e048e6799f533f84dc8cf7',
  'stage3d_host.nut':'3bf006a9a14eb03e16d3ac8d54a72cc55a78162f2d9e73a90c2df8023d96e349',
  'audio_host.nut':'1b9646c91d8a2c1765b792c0b65acf908255efd0d87b0c6d43a62e99412efbdf',
  'player_input_host.nut':'117cad6ac53e430938b352a5670e552d705b0978bb7ad22b0f43066b2abcf714',

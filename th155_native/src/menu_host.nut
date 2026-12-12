@@ -122,4 +122,5 @@ loadfile(files.scripts["data/system/music_room/music_room.nut"]).call(::menu.mus
 ::menu.music_room.EndAnime <- loadfile("/menu-EndAnime.bin");
 ::menu.replay_select <- {};
 loadfile(files.scripts["data/system/replay_select/replay_select.nut"]).call(::menu.replay_select);
-::loop.AddTask(::menu.help);
+// The original help script registers on Set/Reset and removes itself in In/Out.
+// Eager registration changes the async task table during boot and the OP.
