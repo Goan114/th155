@@ -1,0 +1,309 @@
+{
+  "scope": "Same 12 primary replay checkpoints as battle_flow_pixels_20261212.json, including 4 samples from battle_composite_material_20261212.json. Extra wide cases and the derived tag replay excluded.",
+  "native_sha256": "5cca2c386ac21302ad6c9dc1dbed4c340d137801c2261d20efdd017ab3cdbe08",
+  "replay_sha256": "159178e2c7fd1f5011616053d69ce394500a6ed4f7f9cb71e0b3d69446b9b835",
+  "manifest_sha256": "e2b1989de7256b964fe90a10a7971008185f9421f01a9a599a388b8ba37e2fa9",
+  "baseline_native_sha256": "39d689679ad14234afff1c6ccd25ce9d94ec0a5129419066008e83a5b894a2fc",
+  "exact_before": 0,
+  "exact_after": 6,
+  "samples": [
+    {
+      "counts": [
+        140,
+        141
+      ],
+      "fps": 28,
+      "matched_fields": 47,
+      "before_rgba": 20159,
+      "after_rgba": 0,
+      "rgb": 0,
+      "max_rgb": 0,
+      "native": "b6bf58396e18cbd300186a9862065e7a058dbbb2509e137042b4eb79a155a3e5",
+      "original": "b6bf58396e18cbd300186a9862065e7a058dbbb2509e137042b4eb79a155a3e5"
+    },
+    {
+      "counts": [
+        520,
+        521
+      ],
+      "fps": 27,
+      "matched_fields": 47,
+      "before_rgba": 47951,
+      "after_rgba": 38121,
+      "rgb": 14184,
+      "max_rgb": 173,
+      "native": "547cd455df1199f153a27d46eaeffe7f9b4ee4bab4dfeb31838289ea76c771fe",
+      "original": "3774eb500b978b9f8b4171d033726642d2df5f47e3dd6f5e7d446ce65fdc8658",
+      "opaque": {
+        "pixels": 133189,
+        "rgb": 0,
+        "rgba": 0
+      },
+      "translucent": {
+        "pixels": 12865,
+        "rgb": 0,
+        "rgba": 0
+      },
+      "probe_disagreement": 0
+    },
+    {
+      "counts": [
+        968,
+        969
+      ],
+      "fps": 34,
+      "matched_fields": 47,
+      "before_rgba": 7726,
+      "after_rgba": 4337,
+      "rgb": 2745,
+      "max_rgb": 152,
+      "native": "ddc0f3772cffc7c5a4a41616675fc32664aca59e68c2725f10978e0358ccb865",
+      "original": "75811b7809e8389dd73a3e6b17ef6624e4ff7b69f6c8011f8569100acd192df3",
+      "opaque": {
+        "pixels": 133002,
+        "rgb": 0,
+        "rgba": 0
+      },
+      "translucent": {
+        "pixels": 12715,
+        "rgb": 54,
+        "rgba": 54
+      },
+      "probe_disagreement": 0
+    },
+    {
+      "counts": [
+        1680,
+        1681
+      ],
+      "fps": 24,
+      "matched_fields": 47,
+      "before_rgba": 597019,
+      "after_rgba": 613695,
+      "rgb": 374720,
+      "max_rgb": 219,
+      "native": "3f872b2a07c946f8846103ae3b31bda4837e076a6c4f0ec5cc013f1f4db83e21",
+      "original": "4d81c7facbedac1db6bcbdd1d900ae3c6c2f996a1c9f5154f29e681a12395a93",
+      "opaque": {
+        "pixels": 103133,
+        "rgb": 0,
+        "rgba": 0
+      },
+      "translucent": {
+        "pixels": 76066,
+        "rgb": 38511,
+        "rgba": 38511
+      },
+      "probe_disagreement": 0
+    },
+    {
+      "counts": [
+        1910,
+        1911
+      ],
+      "fps": 38,
+      "matched_fields": 47,
+      "before_rgba": 30383,
+      "after_rgba": 0,
+      "rgb": 0,
+      "max_rgb": 0,
+      "native": "734ba0911605c2658dc0c3a5bda786fff64302ac2b851898c6daf0d31fc0de8e",
+      "original": "734ba0911605c2658dc0c3a5bda786fff64302ac2b851898c6daf0d31fc0de8e"
+    },
+    {
+      "counts": [
+        2150,
+        2151
+      ],
+      "fps": 35,
+      "matched_fields": 47,
+      "before_rgba": 29488,
+      "after_rgba": 0,
+      "rgb": 0,
+      "max_rgb": 0,
+      "native": "6d0994a8e6542219ce3b4ffee5350d6340909fffd0a6f9bfd6f9aed1b7ad1b04",
+      "original": "6d0994a8e6542219ce3b4ffee5350d6340909fffd0a6f9bfd6f9aed1b7ad1b04"
+    },
+    {
+      "counts": [
+        2260,
+        2261
+      ],
+      "fps": 31,
+      "matched_fields": 47,
+      "before_rgba": 20517,
+      "after_rgba": 0,
+      "rgb": 0,
+      "max_rgb": 0,
+      "native": "dbddce78025af18aac55cf1b106df39be5301b8f4eb842236a75f86d5f9cb082",
+      "original": "dbddce78025af18aac55cf1b106df39be5301b8f4eb842236a75f86d5f9cb082"
+    },
+    {
+      "counts": [
+        3310,
+        3311
+      ],
+      "fps": 30,
+      "matched_fields": 47,
+      "before_rgba": 49842,
+      "after_rgba": 34340,
+      "rgb": 12434,
+      "max_rgb": 140,
+      "native": "83c4695a311a7f5d838309de54dab9a100015ae34d3c5d0d1c0e693ef03f1d1c",
+      "original": "2a8f51b63ee1cd68a6a86880841914ae23d8cd3ae8149f862dc4b5440c6ac574",
+      "opaque": {
+        "pixels": 137452,
+        "rgb": 0,
+        "rgba": 0
+      },
+      "translucent": {
+        "pixels": 14488,
+        "rgb": 0,
+        "rgba": 0
+      },
+      "probe_disagreement": 0
+    },
+    {
+      "counts": [
+        3780,
+        3781
+      ],
+      "fps": 15,
+      "matched_fields": 47,
+      "before_rgba": 76413,
+      "after_rgba": 121383,
+      "rgb": 31319,
+      "max_rgb": 121,
+      "native": "8795012ddbebe248591a1b4d554619282051d46034e394a078cdd462416ce75f",
+      "original": "aa3ca7774afd7495def6eb1da15d6d9dbd61bfc03786714cfe855e262f139d0b",
+      "opaque": {
+        "pixels": 137501,
+        "rgb": 0,
+        "rgba": 0
+      },
+      "translucent": {
+        "pixels": 14606,
+        "rgb": 1280,
+        "rgba": 1280
+      },
+      "probe_disagreement": 0
+    },
+    {
+      "counts": [
+        3965,
+        3966
+      ],
+      "fps": 24,
+      "matched_fields": 47,
+      "before_rgba": 444939,
+      "after_rgba": 441593,
+      "rgb": 169037,
+      "max_rgb": 250,
+      "native": "c6802435473433bdf97171d17068a9d2790c1f3f21bb354fadce21d410687667",
+      "original": "04702508b9b435d368a181d230e9ed601f1cf709c0758f4ea8539234b03b1e9c",
+      "opaque": {
+        "pixels": 98182,
+        "rgb": 0,
+        "rgba": 0
+      },
+      "translucent": {
+        "pixels": 92416,
+        "rgb": 22796,
+        "rgba": 22796
+      },
+      "probe_disagreement": 0
+    },
+    {
+      "counts": [
+        4070,
+        4071
+      ],
+      "fps": 32,
+      "matched_fields": 47,
+      "before_rgba": 24872,
+      "after_rgba": 0,
+      "rgb": 0,
+      "max_rgb": 0,
+      "native": "1474de7f95c2816b859d4ee3c4980ede48259ba864157cd98219e19777444859",
+      "original": "1474de7f95c2816b859d4ee3c4980ede48259ba864157cd98219e19777444859",
+      "opaque": {
+        "pixels": 0,
+        "rgb": 0,
+        "rgba": 0
+      },
+      "translucent": {
+        "pixels": 0,
+        "rgb": 0,
+        "rgba": 0
+      },
+      "probe_disagreement": 0
+    },
+    {
+      "counts": [
+        4380,
+        4381
+      ],
+      "fps": 35,
+      "matched_fields": 47,
+      "before_rgba": 26890,
+      "after_rgba": 0,
+      "rgb": 0,
+      "max_rgb": 0,
+      "native": "48a97cf4f94a67cbdddd51a77734a75e7f2d5d37ba142c66ead3c4531256eebb",
+      "original": "48a97cf4f94a67cbdddd51a77734a75e7f2d5d37ba142c66ead3c4531256eebb",
+      "opaque": {
+        "pixels": 76890,
+        "rgb": 0,
+        "rgba": 0
+      },
+      "translucent": {
+        "pixels": 22842,
+        "rgb": 0,
+        "rgba": 0
+      },
+      "probe_disagreement": 0
+    }
+  ],
+  "additional_8_command": "python tools/check_native_battle_flow_pixels.py --reference artifacts/hud-flow01-ref/reference --replay artifacts/first-difference-01-terminal/minimal-assets/replay/phase1.rep --output artifacts/material-close-native --counts 520 968 1680 3310 3780 3965 4070 4380 --extra-reference artifacts/hud-flowend-ref/reference --probe-status",
+  "additional_8_stats": {
+    "updates": 5121,
+    "rendered_frames": 5121,
+    "frames_with_missing_visuals": 0
+  },
+  "repeat_520": {
+    "command": "python tools/check_native_battle_flow_pixels.py --reference artifacts/hud-flow01-ref/reference --replay artifacts/first-difference-01-terminal/minimal-assets/replay/phase1.rep --output artifacts/material-520repeat-native --counts 520",
+    "roi_xyxy_exclusive": [
+      1060,
+      245,
+      1100,
+      380
+    ],
+    "point_xy": [
+      1082,
+      300
+    ],
+    "observations": [
+      {
+        "rgba_sha256": "547cd455df1199f153a27d46eaeffe7f9b4ee4bab4dfeb31838289ea76c771fe",
+        "sample_rgb": [
+          136,
+          90,
+          122
+        ],
+        "rgb_changed": 544,
+        "max_rgb": 16
+      },
+      {
+        "rgba_sha256": "e89ce59c27489dc90b0e50a12de2da88359a040701a3159aef7b929dd06fdb38",
+        "sample_rgb": [
+          127,
+          89,
+          122
+        ],
+        "rgb_changed": 0,
+        "max_rgb": 0
+      }
+    ],
+    "scope": "Normal frame before probe vs cold rerun without probe. Region does not reproduce. No conclusion about the RNG source."
+  }
+}
