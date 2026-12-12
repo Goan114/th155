@@ -1663,12 +1663,12 @@ struct NativeRenderer::Impl {
                 }
                 if(!copiedAnimation && fullImage && std::equal(matrix,matrix+16,native_ui_projection)) {
                     context->PSSetSamplers(0,1,&uiSpriteSampler.p);
-                    const bool blackFade=texture.opaqueClient && p[16].value>0 && p[16].value<1 &&
-                        p[13].value==0 && p[14].value==0 && p[15].value==0;
+                    // A tinted full-screen Sprite still samples the border.
+                    // A constant overlay loses fractional coverage at its edge.
                     const bool alphaImage=!texture.opaqueClient && p[13].value==1 && p[14].value==1 &&
                         p[15].value==1 && p[16].value==1;
-                    if(menuMode && !stencilFlag && material==1 && (blackFade || alphaImage)) {
-                        menu_overlay(0,0,0,float(p[16].value),true,alphaImage?texture_view(image->second):nullptr);
+                    if(menuMode && !stencilFlag && material==1 && alphaImage) {
+                        menu_overlay(0,0,0,float(p[16].value),true,texture_view(image->second));
                         select(frame,1280,720,true);
                         ++fontStats.sprite_draw_calls;
                         continue;

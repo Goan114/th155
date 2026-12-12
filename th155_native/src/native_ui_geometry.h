@@ -28,7 +28,9 @@ inline unsigned native_ui_triangles(const NativeUiVertex quad[4],NativeUiTriangl
         NativeUiVertex polygon[10],next[10];unsigned n=3;
         for(unsigned i=0;i<3;++i)polygon[i]=quad[indices[triangle][i]];
         for(unsigned plane=0;plane<(clip?4u:0u);++plane) {
-            const float sign=plane%2?1.f:-1.f;unsigned size=0;
+            // The reference backend flips Y. Clip the lower edge before the
+            // upper edge when a rotating quad intersects both of them.
+            const float sign=(plane==1 || plane==2)?1.f:-1.f;unsigned size=0;
             for(unsigned i=0;i<n;++i) {
                 const auto& a=polygon[i];const auto& b=polygon[(i+1)%n];
                 const float da=(plane<2?a.x:a.y)*sign+1.f,db=(plane<2?b.x:b.y)*sign+1.f;

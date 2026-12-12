@@ -1,0 +1,201 @@
+{
+  "scope": "Two paired cold UI traces. Original observed during normal key navigation with serial effects. Native diagnostic input driver, then production Windows D3D11 renderer on the emitted packets. Controlled schedule, no saved state, no forced animation pose. Exact sampled Presents only.",
+  "reason": "Clip the bottom before the top for Y-flipped UI geometry. At (89,422) the old V was 0.6432453394 and the original was 0.6432453990. The previous single red-channel difference is gone. Keep the border-sampled path for black tinted Sprites (title bottom row).",
+  "geometry": {
+    "triangles": 102,
+    "exact_input_triangles": 102,
+    "exact_coefficient_triangles": 102,
+    "original_sha256": "8dbd300c64846615addb24750a077179706f918fa4acece1802109c686c7ec6d",
+    "native_sha256": "7efe83c83267bea006b48fdf40b0a68cc45dd5259f35dea451bf64109c93e7cd"
+  },
+  "runs": [
+    {
+      "source": "sel-sync02",
+      "seed": 2537,
+      "frames": 1094,
+      "driver": "c37acc46fcba63ee9a500719e795fecbae2def02e4c2562023afb16fce033eeb",
+      "exe": "c77ab7db06fb8d5f35608755118850313f94ce3c692e97f572df1ad0b2eb4047",
+      "manifest": "e3e59400f7a6f498e67b16d6fd8b4331e21834eee740663e932063eaf6fcbb3c",
+      "rng": {
+        "equal": true,
+        "first_mismatch_index": null,
+        "steps": 1094,
+        "retail_draws": 4611,
+        "native_draws": 4611,
+        "fields": [
+          "step",
+          "generator",
+          "index",
+          "low",
+          "high"
+        ],
+        "retail_sha256": "58020d6e5c1aa1c6705c48c5115954101906842c809ab5fd213c16f8464e4432",
+        "native_sha256": "58020d6e5c1aa1c6705c48c5115954101906842c809ab5fd213c16f8464e4432",
+        "mismatch_steps": 0,
+        "first": []
+      },
+      "clocks": 1283,
+      "same_present_ready": true,
+      "select_steps": 230,
+      "select_first_visits": {
+        "828": 0
+      },
+      "select_mismatches": 0,
+      "menu_steps": null,
+      "menu_mismatches": null,
+      "passed": true,
+      "samples": [
+        {
+          "name": "loading-early",
+          "frame": 2,
+          "rgba": "d3c6725193563afa99ea847d64f5de4cd89af528294a250eddfe9d2ed17dc5d9",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "loading-op",
+          "frame": 47,
+          "rgba": "771fa16b358e3195e00973cb8baa582a84f3c38d9ab2218742169515211b9889",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "title",
+          "frame": 354,
+          "rgba": "19c35da1823cd35227f332027288afa0e7cb030750aa1a2af7a3005d588abf9e",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "config",
+          "frame": 567,
+          "rgba": "88c891cdb4e090a35c977f61e45d013b4d0d80d1cb309b53df80ae3966bfde1b",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "key-config",
+          "frame": 694,
+          "rgba": "ce52d49ca7e0dd205870456c70819421afde0b15dd64d32f206bedf7464a240b",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "select-master",
+          "frame": 1024,
+          "rgba": "c7295ac8402767946f4bc38f558fe30b5713a4cb53f4ed5add56a2944936568b",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "select-return-transition",
+          "frame": 1045,
+          "rgba": "007b8760d2d3e712dceb60acc3c2f99067da402db6c0ae5b86ba82f3d95e7d94",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "title-return",
+          "frame": 1094,
+          "rgba": "a6e96c041711babe425fbabd799136b105ed3eebd19fd2634c792441f291c61e",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        }
+      ]
+    },
+    {
+      "source": "sel-sync03",
+      "seed": 2316,
+      "frames": 730,
+      "driver": "c37acc46fcba63ee9a500719e795fecbae2def02e4c2562023afb16fce033eeb",
+      "exe": "c77ab7db06fb8d5f35608755118850313f94ce3c692e97f572df1ad0b2eb4047",
+      "manifest": "e3e59400f7a6f498e67b16d6fd8b4331e21834eee740663e932063eaf6fcbb3c",
+      "rng": {
+        "equal": true,
+        "first_mismatch_index": null,
+        "steps": 730,
+        "retail_draws": 1566,
+        "native_draws": 1566,
+        "fields": [
+          "step",
+          "generator",
+          "index",
+          "low",
+          "high"
+        ],
+        "retail_sha256": "2f0420a25385d5a5e829503239ef438ab782c2ca490db79f6b1e1d9a09430a7f",
+        "native_sha256": "2f0420a25385d5a5e829503239ef438ab782c2ca490db79f6b1e1d9a09430a7f",
+        "mismatch_steps": 0,
+        "first": []
+      },
+      "clocks": 1359,
+      "same_present_ready": true,
+      "select_steps": 263,
+      "select_first_visits": {
+        "431": 0
+      },
+      "select_mismatches": 0,
+      "menu_steps": null,
+      "menu_mismatches": null,
+      "passed": true,
+      "samples": [
+        {
+          "name": "loading-early",
+          "frame": 2,
+          "rgba": "d3c6725193563afa99ea847d64f5de4cd89af528294a250eddfe9d2ed17dc5d9",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "loading-op",
+          "frame": 47,
+          "rgba": "771fa16b358e3195e00973cb8baa582a84f3c38d9ab2218742169515211b9889",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "title",
+          "frame": 371,
+          "rgba": "e3d1477e7824e1eac6f197cfb26444403ac3c8d14a589f431c5aeb704812d186",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "select-arrive",
+          "frame": 467,
+          "rgba": "3453ba33779fd0c3a56dbe8d27ae2ebe0e9446b07b6e5b4bcf9aee97f9d43c0b",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "select-animating",
+          "frame": 502,
+          "rgba": "891bc14279344b7dfb65f33a0cd64dc391dbf8992062d110aad8a9b8d99d4215",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "select-master",
+          "frame": 659,
+          "rgba": "f2b637cd362f1f28ddf57e0bd9fb4a29f5c828281628c8defbb041653cae9a89",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "select-return-transition",
+          "frame": 682,
+          "rgba": "d86a5fe953be12eb41540b308ed9b2c1c51df1099eca9c541d428074996ee032",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        },
+        {
+          "name": "title-return",
+          "frame": 730,
+          "rgba": "25ea6d58fd5092cfbcdc49ee7feaeb5540c66f2b34ebea1cd955fae5463be873",
+          "rgb_diff": 0,
+          "alpha_diff": 0
+        }
+      ]
+    }
+  ]
+}
