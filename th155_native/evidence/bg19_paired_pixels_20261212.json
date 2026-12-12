@@ -1,0 +1,72 @@
+{
+  "stage": 19,
+  "scope": "Cold physical menu and neutral replay with only background metadata changed. Paired battle count and observed FPS source. Full natural frame includes HUD, actors and FPS. Separate background target readback, no battle restoration. Wine/Mesa only, not all states or Windows drivers.",
+  "script_sha256": "c5b8c18fb040ba7af8d01f0aa922c44f16ab19d20e218f7452610b588eff1c70",
+  "samples": [
+    {
+      "counts": [
+        1200,
+        1201
+      ],
+      "reference": "artifacts/bg-pass07/bg19-c1200-original/reference/idle",
+      "native": "artifacts/bg-pass07/bg19-c1200-native/report.json",
+      "report_sha256": "0ec85c60ba4134af9593dedac1d642a84a26a5faf140bd4ce6f0c08e0d9e8fec",
+      "renderer": "25bada2648337abbe1ff433f5c142e9f5f5d40ec5381d1ebd77977d27cdbe199",
+      "manifest": "5325c0254f639154ee5e78654d68890a9b500b46a276bf4baf6c1daba1040d05",
+      "replay": "4132700d726765d94b8b193887b5810a22fe536cb2a69afa5f187e203c31feb0",
+      "physical_steps": 1941,
+      "fps": 47,
+      "fields": 63,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    },
+    {
+      "counts": [
+        1237,
+        1238
+      ],
+      "reference": "artifacts/bg-pass07/bg19-c1237-original/reference/idle",
+      "native": "artifacts/bg-pass07/bg19-c1237-native/report.json",
+      "report_sha256": "2e334eab36f75de97b9268e9aa0fa0135001bffe5c146895821e9f29e0c7c078",
+      "renderer": "25bada2648337abbe1ff433f5c142e9f5f5d40ec5381d1ebd77977d27cdbe199",
+      "manifest": "5325c0254f639154ee5e78654d68890a9b500b46a276bf4baf6c1daba1040d05",
+      "replay": "4132700d726765d94b8b193887b5810a22fe536cb2a69afa5f187e203c31feb0",
+      "physical_steps": 1978,
+      "fps": 45,
+      "fields": 63,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    }
+  ],
+  "command": "python -X utf8 tools/check_background_pixel_coverage.py --plan evidence/background_pixel_coverage_plan_20261212.json --fixture-root artifacts/background-pixel-fixtures01 --stage 19 --output artifacts/bg19-new"
+}
