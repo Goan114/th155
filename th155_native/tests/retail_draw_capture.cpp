@@ -572,7 +572,24 @@ static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base
                     if(desc.Width==1280 && desc.Height==720 && desc.Format==DXGI_FORMAT_B8G8R8A8_UNORM){backgroundRead=backgroundDraw=true;fprintf(logFile," background_readback=1");return true;}}}
         }
         if(drawNumber<256 && uiPrefixReadback[drawNumber]){
-            if(captureBackground && !indexed && (unsigned(caller)==0x5543cd || unsigned(caller)==0x43704e) && count==4){
+            if(!captureBackground && !indexed && unsigned(caller)==0x43704e && count==4){
+                Com<ID3D11BlendState> blend;float factors[4];UINT mask;c->OMGetBlendState(&blend.p,factors,&mask);
+                D3D11_BLEND_DESC desc={};if(blend.p)blend->GetDesc(&desc);
+                auto& rt=desc.RenderTarget[0];
+                fprintf(logFile," blend=%u,%u,%u,%u,%u,%u,%u",rt.BlendEnable,rt.SrcBlend,rt.DestBlend,rt.BlendOp,rt.SrcBlendAlpha,rt.DestBlendAlpha,rt.BlendOpAlpha);
+                D3D11_VIEWPORT vp={};UINT size=1;c->RSGetViewports(&size,&vp);
+                fprintf(logFile," viewport=%.9g,%.9g,%.9g,%.9g",vp.TopLeftX,vp.TopLeftY,vp.Width,vp.Height);
+                sprintf_s(name,"draw-%03u-matrix.bin",drawNumber);save_buffer(c,cb.p,name,128);
+                for(unsigned k=0;k<3;++k){
+                    Com<ID3D11SamplerState> samp;c->PSGetSamplers(k,1,&samp.p);
+                    D3D11_SAMPLER_DESC sd={};if(samp.p)samp->GetDesc(&sd);
+                    fprintf(logFile," s%u=%u,%u",k,unsigned(sd.Filter),unsigned(sd.AddressU));
+                    Com<ID3D11ShaderResourceView> srv;c->PSGetShaderResources(k,1,&srv.p);
+                    if(srv.p){Com<ID3D11Resource> res;srv->GetResource(&res.p);
+                        sprintf_s(name,"draw-%03u-t%u.bin",drawNumber,k);save_texture(c,res.p,name);}
+                }
+            }
+            if(!indexed && (unsigned(caller)==0x5543cd || unsigned(caller)==0x43704e) && count==4){
                 Com<ID3D11Buffer> vertex;UINT stride,offset;c->IAGetVertexBuffers(0,1,&vertex.p,&stride,&offset);
                 fprintf(logFile," stride=%u offset=%u",stride,offset);
                 if(vertex.p && stride && stride<=128 && offset+(start+count)*stride<=65536){
