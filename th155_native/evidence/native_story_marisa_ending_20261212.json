@@ -1,0 +1,179 @@
+{
+  "scope": "Marisa Easy stage five from stage selection with the delivered score profile and default system profile. Physical input through the final fight, ending and active roll. Not a first-stage-to-end run or verification of the entire roll.",
+  "conditions": "Cold isolated processes, same inputs and script clock, serial effects, paired task schedule. 1280x720 RGBA same-Present samples in WineD3D. No assertion about unpaired async timing, every rendered pixel between samples or other backends.",
+  "commands": [
+    "cmd /c tools\\build_delivery.cmd --jobs 8",
+    "cmd /c tools\\build_ui_rng_trace.cmd",
+    "python -X utf8 tools/check_retail_ui_pixel_capture.py --output artifacts/story-last03-ref --observer observe_ui_pixel_sequence.py --ui-trace --full-flow-rng --serial-effects --route story-ending",
+    "python -X utf8 tools/check_native_ui_pixel_sequence.py --original artifacts/story-last03-ref --output artifacts/story-last04-nat --serial-effects --replay-op-visits --replay-cursor-visits --replay-cursor-order --driver build/native/ui-rng-trace/input-trace.exe --replay-select-order --replay-story-order",
+    "python -X utf8 tools/compare_native_practice_pixels.py --original artifacts/story-last03-ref --native artifacts/story-last04-nat --output artifacts/story-last04-wine"
+  ],
+  "trace": {
+    "exit": 0,
+    "all_updates": true,
+    "private_files_restored": true,
+    "frames": 12341,
+    "initial_seed": 2757,
+    "clock_values": 9308,
+    "clocks_consumed": 9308,
+    "phase_mismatches": 0,
+    "no_state_restoration": true,
+    "manifest_sha256": "f2e1062a2eccd604485f03028b3572cc144b98cb71688d6a469fd23fc464dd88",
+    "driver_sha256": "e24091fdc5339083cd0b6c19bd1678a5c14769b1c722fbac221c2544a1d7e63a",
+    "verifier_sha256": "4989a8f1d77a168d92ee083b4326e7df357ed78cc6558af1d6a9920b09109bbe",
+    "clock_request_frames_observed": 12341,
+    "clock_request_count_mismatch_frames": 0,
+    "clock_requests_past_tape": 0,
+    "op_callback_schedule_replayed": true,
+    "cursor_callback_schedule_replayed": true,
+    "select_first_visits": {},
+    "story_first_visits": {
+      "461": 0
+    },
+    "practice_first_visits": {},
+    "natural_task_order": false,
+    "clock_schedule_mismatches": 0,
+    "clock_reads_complete": true,
+    "tail_after_last_capture_excluded": true,
+    "op_present_values_compared": 12297,
+    "op_present_value_mismatches": 0,
+    "cursor_rotation_mismatches": 0,
+    "select_poses": {},
+    "reference_serial_effects": true,
+    "through": null,
+    "serial_effects": true,
+    "cursor_order_replayed": true,
+    "cursor_after_target": [
+      353,
+      361,
+      409
+    ],
+    "cursor_trajectory": {
+      "cursor_x": {
+        "mismatches": 0,
+        "first": []
+      },
+      "cursor_y": {
+        "mismatches": 0,
+        "first": []
+      },
+      "cursor_scale": {
+        "mismatches": 0,
+        "first": []
+      }
+    },
+    "capture_cursor_mismatches": {},
+    "select_steps": 0,
+    "select_mismatches": 0,
+    "select_trace_observed": true,
+    "physical_sha256": "1bc3874f935148003ec6eca66c05018a4420d56e62494e67d5b1270d21fc6ef4",
+    "entry_sha256": "ec06b87904133bc488e17ad5b9892e76fed6bdf558753528f778de1d5ef433a6",
+    "rng": {
+      "equal": true,
+      "first_mismatch_index": null,
+      "steps": 12341,
+      "retail_draws": 112249,
+      "native_draws": 112249,
+      "fields": [
+        "step",
+        "generator",
+        "index",
+        "low",
+        "high"
+      ],
+      "retail_sha256": "65fd766bbbddd95b58d649fb19487508a4eb83865ce042bd930f77e764123a2b",
+      "native_sha256": "65fd766bbbddd95b58d649fb19487508a4eb83865ce042bd930f77e764123a2b",
+      "mismatch_steps": 0,
+      "first": []
+    },
+    "score_sha256": "f04a1ffe3c48f43cf9bc5917ad79846133889c709739fe722f751a9c07cc8171",
+    "ending_steps": 1409,
+    "ending_mismatches": 0,
+    "ending_fields": [
+      "frame",
+      "count",
+      "staffroll_current",
+      "talk_active"
+    ],
+    "story_steps": 10133,
+    "story_mismatches": 0,
+    "story_fields": [
+      "frame",
+      "count",
+      "stage",
+      "state",
+      "contact",
+      "talk_active"
+    ],
+    "escape_step": null,
+    "fps_steps": 12341,
+    "logic": {
+      "steps": 12341,
+      "source": "native CRT state after each update",
+      "mismatches": 0,
+      "first": [],
+      "seeds": [
+        [
+          15,
+          26083434
+        ],
+        [
+          800,
+          13526
+        ]
+      ],
+      "state_sha256": "934bf4d3952fd56e9da3012eeff010c487a6f2fe87be94e6f05590ad28e9096a"
+    },
+    "same_present_ready": true
+  },
+  "dense": {
+    "scope": "Render a paired local match, practice or story session continuously, including the live stage under menus.",
+    "backend": "wine",
+    "manifest_sha256": "f2e1062a2eccd604485f03028b3572cc144b98cb71688d6a469fd23fc464dd88",
+    "frames": 12341,
+    "exe_sha256": "82c8150dad40fd01e7cb9d3f7816b4821dcef9b20f2cdbff68cb59a1228f4396",
+    "physical_sha256": "1bc3874f935148003ec6eca66c05018a4420d56e62494e67d5b1270d21fc6ef4",
+    "script_sha256": "d1f2b9610d0be1b8b469e410bdb8606783cdc3eaf64efb275e338d52ea03450d",
+    "verifier_sha256": "e5e5790599d719683fb37f77d9cdf60083d47ca500b7751022fb160c0315623b",
+    "samples": [
+      {
+        "name": "story-ending",
+        "step": 11240,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "f2da8917a41e4300d769f64893a5f5ff329618783e97bf535b1d77d84f74c538",
+        "native_sha256": "5c00be0a125aab89b442839903069118cfd3d4fadc38e72ce7ac68f89f3f4c21",
+        "reference_rgba_sha256": "5c00be0a125aab89b442839903069118cfd3d4fadc38e72ce7ac68f89f3f4c21"
+      },
+      {
+        "name": "story-credits",
+        "step": 12341,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "3fab32c7d296da74c39f4353cc3dd45b1e71f2adaee49525ac3e262fff887d95",
+        "native_sha256": "42a358b619abdfc17b7240f5c9e07d84bba7200a5b237d93d67819e4159812fb",
+        "reference_rgba_sha256": "42a358b619abdfc17b7240f5c9e07d84bba7200a5b237d93d67819e4159812fb"
+      }
+    ],
+    "private_files_restored": true,
+    "rendered_frames": 12341,
+    "same_state_trace": true,
+    "missing": 0,
+    "passed": true
+  },
+  "analysis": {
+    "route_audit": "native_staffroll_routes_20261212.json",
+    "first_roll_step": 12116,
+    "first_ending_step": 10933
+  }
+}
