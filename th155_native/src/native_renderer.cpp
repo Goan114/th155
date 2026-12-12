@@ -659,6 +659,9 @@ struct NativeRenderer::Impl {
         context->VSSetShader(spriteVS.p,nullptr,0);context->PSSetShader(menuParticlePS.p,nullptr,0);context->OMSetBlendState(nullptr,nullptr,0xffffffff);
         context->VSSetConstantBuffers(0,1,&drawBuffer.p);context->PSSetConstantBuffers(0,1,&drawBuffer.p);
         DrawConstants constants={};constants.matrix[0]=constants.matrix[5]=constants.matrix[10]=constants.matrix[15]=1;
+        // Apply the same nearest-even filter weights as other UI sprites
+        // when the cursor emits a textured alpha-blended particle.
+        constants.options[0]=1;
         for(unsigned k=0;k<4;++k)constants.color[k]=float((vertices[0].color>>(8*k))&255)/255.f;
         for(unsigned t=0;t<count;++t) {
             Vertex stream[3];for(unsigned j=0;j<3;++j) {

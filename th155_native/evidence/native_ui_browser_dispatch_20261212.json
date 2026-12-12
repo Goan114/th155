@@ -1,0 +1,113 @@
+{
+  "source": "menu-sync01",
+  "seed": 2871,
+  "frames": 1124,
+  "driver": "c37acc46fcba63ee9a500719e795fecbae2def02e4c2562023afb16fce033eeb",
+  "exe": "aab0ce39fdc358746be601cca566a14d97cdd839cc3d9f3fda81fbd5271cebd6",
+  "manifest": "e3e59400f7a6f498e67b16d6fd8b4331e21834eee740663e932063eaf6fcbb3c",
+  "rng": {
+    "equal": true,
+    "first_mismatch_index": null,
+    "steps": 1124,
+    "retail_draws": 4922,
+    "native_draws": 4922,
+    "fields": [
+      "step",
+      "generator",
+      "index",
+      "low",
+      "high"
+    ],
+    "retail_sha256": "9546d761f0b55df9b22879ecb38ec59df43a2361a992b9758a34b21e15e0e8a7",
+    "native_sha256": "9546d761f0b55df9b22879ecb38ec59df43a2361a992b9758a34b21e15e0e8a7",
+    "mismatch_steps": 0,
+    "first": []
+  },
+  "clocks": 1439,
+  "same_present_ready": true,
+  "select_steps": 0,
+  "select_first_visits": {},
+  "select_mismatches": 0,
+  "menu_steps": 412,
+  "menu_mismatches": 0,
+  "passed": true,
+  "samples": [
+    {
+      "name": "loading-early",
+      "frame": 2,
+      "rgba": "d3c6725193563afa99ea847d64f5de4cd89af528294a250eddfe9d2ed17dc5d9",
+      "rgb_diff": 0,
+      "alpha_diff": 0
+    },
+    {
+      "name": "loading-op",
+      "frame": 161,
+      "rgba": "ad42588ca527684d5b55600e91f00fa370a5db5a9f66c684531835a4a42c1c07",
+      "rgb_diff": 0,
+      "alpha_diff": 0
+    },
+    {
+      "name": "title",
+      "frame": 413,
+      "rgba": "9583b0318bcfc2d696b0402008cf50b63ce6691aa9655e5d3a11ba9931cb3a93",
+      "rgb_diff": 0,
+      "alpha_diff": 0
+    },
+    {
+      "name": "music-enter",
+      "frame": 625,
+      "rgba": "35e9ee95ddab6b81d9d45e72e49c6ee495de00be6f949920f357003198034485",
+      "rgb_diff": 0,
+      "alpha_diff": 0
+    },
+    {
+      "name": "music-play",
+      "frame": 722,
+      "rgba": "6d8485ac90a4d14eabfa0b89f8d2b2eafd7626e216e8dfd8b44d2b1dc94b5a85",
+      "rgb_diff": 0,
+      "alpha_diff": 0
+    },
+    {
+      "name": "music-return",
+      "frame": 793,
+      "rgba": "927b3f97e2b09a9981ca281733566a544e1980f23386df47448019c0fc2c94fc",
+      "rgb_diff": 0,
+      "alpha_diff": 0
+    },
+    {
+      "name": "replay-list",
+      "frame": 939,
+      "rgba": "20ab7324a97dce7cf3e8922b3684a7f72964bb7b2357c631acbbd8e25a594050",
+      "rgb_diff": 0,
+      "alpha_diff": 0
+    },
+    {
+      "name": "replay-confirm",
+      "frame": 993,
+      "rgba": "9f21b6f9a1857c130acc77e37d415dd29fa6eda91aff3948d70176ca11549de7",
+      "rgb_diff": 0,
+      "alpha_diff": 0
+    },
+    {
+      "name": "replay-cancel",
+      "frame": 1053,
+      "rgba": "4a67d1a9fc02fe9b5715b30454d08e271badc128d3f6b94cab930703337ef7c7",
+      "rgb_diff": 0,
+      "alpha_diff": 0
+    },
+    {
+      "name": "title-return",
+      "frame": 1124,
+      "rgba": "6b2329595bfac2b6cc1b7113517421d33164d0557c8d09d01a822a3f4b5e8db5",
+      "rgb_diff": 0,
+      "alpha_diff": 0
+    }
+  ],
+  "scope": "Controlled cold boot via music room and replay delete confirmation, cancelled. Serialized effects, captured initial seed, effective input and external clock. Diagnostic input driver plus production D3D11 packets. No replay deleted, no target values injected.",
+  "change": "Use nearest-even filter weights for UI particles. At (519,289) the confirmation cursor trail previously differed by 1 in RGB. Title bottom edge tested after prior Sprite border fix.",
+  "fixture_sha256": "951474a346c6f81c99a6c844ebbd84a76843b04d1b6140e6f5e52a3fed1af5f5",
+  "regression": [
+    true,
+    true
+  ]
+}
