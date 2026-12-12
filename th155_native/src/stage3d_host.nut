@@ -41,8 +41,8 @@ if("sequences"in data){
         foreach(model in models)if(model.slot!=null)active.append(model);
         if(!active.len())return ",1,0";
         active.sort(function(a,b){
-            local aa=a.slot==::graphics.slot.background3d_add,bb=b.slot==::graphics.slot.background3d_add;
-            return aa!=bb?(aa?1:-1):a.priority<b.priority?-1:a.priority>b.priority?1:0;
+            local aa=a.layer,bb=b.layer;
+            return aa!=bb?(aa<bb?-1:1):a.priority<b.priority?-1:a.priority>b.priority?1:0;
         });
         local materialRows=[],orderRows=[],matrixRows=[];
         foreach(instance,m in active){
@@ -55,7 +55,7 @@ if("sequences"in data){
         local animated=matrixRows.len()!=0,extended=animated || materialRows.len() || orderRows.len();
         local text=format(",%d,%d",animated?6:extended?5:4,active.len());
         foreach(m in active) {
-            text+=format(",%d,%d,%d,%d,%d",m.asset.id,m.motion,m.take,m.sorted?1:0,m.slot==::graphics.slot.background3d_add?1:0);
+            text+=format(",%d,%d,%d,%d,%d",m.asset.id,m.motion,m.take,m.sorted?1:0,m.slot==::graphics.slot.background3d_add?1:m.slot==::graphics.slot.background3d_1?2:0);
             foreach(value in m.matrix)text+=format(",%.9g",value);
         }
         local f=filter==null?null:filter.ref(),t=target==null?null:target.ref();
@@ -76,10 +76,10 @@ class StageAnimationSet {
     function Load(id,path,tak){entries[id] <- {asset=data.models[path],file=tak==null?null:takeFiles[tak]};return true;}
 }
 class StageController {
-    set=null;asset=null;motion=0;take=0;matrix=null;slot=null;priority=0;sorted=false;updates=0;materials=null;meshOrder=null;takeState=null;speed=100;
+    set=null;asset=null;motion=0;take=0;matrix=null;slot=null;layer=0;priority=0;sorted=false;updates=0;materials=null;meshOrder=null;takeState=null;speed=100;
     constructor(){materials={};matrix=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];}
     function SetAnimationSet(value){set=value;}
-    function SetMotion(id,t){local entry=set.entries[id];asset=entry.asset;motion=id;take=t;materials.clear();meshOrder=null;sorted=false;
+    function SetMotion(id,t){local entry=set.entries[id];asset=entry.asset;motion=id;take=t;materials.clear();meshOrder=::NativeStageHost.MeshNodeOrder(asset.id);sorted=false;
         takeState=entry.file==null ? null : ::NativeStageHost.CreateTake(asset.id,entry.file,t);}
     function SetWorldTransform(value){matrix=clone value.raw;}
     function Update(){++updates;if(takeState!=null)::NativeStageHost.AdvanceTake(takeState,speed,matrix);}
@@ -87,10 +87,11 @@ class StageController {
         // The original render node has one connection;bg46 reconnects live
         // controllers after DisconnectRenderSlot without constructing new ones.
         for(local i=models.len()-1;i>=0;--i)if(models[i]==this)models.remove(i);
+        layer=value==::graphics.slot.background3d_add?2:value==::graphics.slot.background3d_1?1:0;
         slot=value;priority=order;models.append(this.weakref());
     }
     function DisconnectRenderSlot(){slot=null;}
-    function SortVertexNodeByName(){sorted=true;}
+    function SortVertexNodeByName(){meshOrder=null;sorted=true;}
     function SortVertexNodeByMatrix(value){meshOrder=::NativeStageHost.MeshOrder(asset.mesh_sort,value.raw);}
     function SortVertexNodeByMatrixAndName(value){meshOrder=::NativeStageHost.MeshOrderNamed(asset.id,asset.mesh_sort,matrix,value.raw);}
     function SetMaterialByName(name,controller){

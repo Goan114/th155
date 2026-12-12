@@ -529,6 +529,19 @@ static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base
         D3D11_SAMPLER_DESC sampling={};if(sampler.p)sampler->GetDesc(&sampling);
         fprintf(logFile," sampler0=%u,%u,%u,%u,%u",unsigned(sampling.Filter),unsigned(sampling.AddressU),unsigned(sampling.AddressV),unsigned(sampling.AddressW),unsigned(sampling.ComparisonFunc));
         Com<ID3D11Buffer> cb;c->VSGetConstantBuffers(0,1,&cb.p);char name[64];sprintf_s(name,"draw-%03u-vs0.bin",drawNumber);save_buffer(c,cb.p,name,80);
+        if(captureBackground && indexed && (unsigned(caller)==0x55ef0f || unsigned(caller)==0x55f515)){
+            Com<ID3D11DepthStencilState> depth;UINT ref;c->OMGetDepthStencilState(&depth.p,&ref);
+            D3D11_DEPTH_STENCIL_DESC ds={};if(depth.p)depth->GetDesc(&ds);
+            Com<ID3D11RasterizerState> raster;c->RSGetState(&raster.p);
+            D3D11_RASTERIZER_DESC rs={};if(raster.p)raster->GetDesc(&rs);
+            Com<ID3D11BlendState> blend;float factors[4];UINT mask;c->OMGetBlendState(&blend.p,factors,&mask);
+            D3D11_BLEND_DESC bd={};if(blend.p)blend->GetDesc(&bd);
+            auto& rt=bd.RenderTarget[0];
+            fprintf(logFile," depth=%u,%u,%u cull=%u,%u blend=%u,%u,%u,%u",ds.DepthEnable,ds.DepthWriteMask,ds.DepthFunc,
+                    unsigned(rs.CullMode),rs.FrontCounterClockwise,rt.BlendEnable,rt.SrcBlend,rt.DestBlend,rt.BlendOp);
+            if(unsigned(caller)==0x55f515 && drawNumber<256 && uiPrefixReadback[drawNumber]){
+                Com<ID3D11Buffer> palette;c->VSGetConstantBuffers(1,1,&palette.p);sprintf_s(name,"draw-%03u-vs1.bin",drawNumber);save_buffer(c,palette.p,name,256);}
+        }
         if(captureBackground && unsigned(caller)==0x45f430){
             Com<ID3D11RenderTargetView> view;c->OMGetRenderTargets(1,&view.p,0);
             if(view.p){Com<ID3D11Resource> resource;view->GetResource(&resource.p);Com<ID3D11Texture2D> target;

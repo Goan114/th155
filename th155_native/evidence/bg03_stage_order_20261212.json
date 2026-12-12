@@ -1,0 +1,96 @@
+{
+  "scope": "Partial repair only, sky and cloud drawing. Wine/Mesa paired replay with observed FPS, no state restoration. Remaining moving ship pixel differences are tracked separately.",
+  "original": "artifacts/background-bg03-c1237-original01-layers/reference/idle/draw",
+  "draws_sha256": "a30b7daa4dd1ff4ef8063711c1b765373ad7c6b0ec005e17760f4f74140457c6",
+  "original_mesh_indices": [
+    7302,
+    768,
+    1224,
+    414,
+    138,
+    6,
+    6,
+    6,
+    6,
+    6
+  ],
+  "native_initial_indices": [
+    7302,
+    768,
+    6,
+    6,
+    6,
+    6,
+    6,
+    414,
+    138,
+    1224
+  ],
+  "transforms_at_1237": {
+    "compared": 10,
+    "differing": 0,
+    "skinned_binding": "Transposed VS slot 1 palette, not slot 0 tint and stale contents.",
+    "entries": [
+      0,
+      1
+    ]
+  },
+  "renderer": "Process regular 3D geometry in node sequence unless explicitly sorted. Slot background3d_1 follows regular geometry with depth testing and culling disabled. Priorities apply within a slot.",
+  "integration": "Update stage3d_host.nut and C++ VM and renderer together. MeshNodeOrder returns visual-package indices or null for identity. Instance flag 2 selects overlay while 0 and 1 retain opaque and additive behavior.",
+  "before": {
+    "path": "artifacts/bg-pass01/bg03-c1200-native/report.json",
+    "sha256": "7de5ba6fdf8a4a02af528a159a9d0424475b5d043fed6a827aff80147d69f233",
+    "renderer": "9a3093a91ef6277c3e919d13468a9b9ddb25655efbd9aa19257eb36bdd5db30c",
+    "fields": 63,
+    "differences": [],
+    "manifest": "ebbd65a520c7f1d66dcad6f31b8b5dc8ccae504eafea5212f3de6ad0e962a52b",
+    "full": {
+      "pixels": 921600,
+      "rgb_different_pixels": 518725,
+      "rgba_different_pixels": 518725,
+      "max_rgb": 255,
+      "alpha_different_pixels": 0,
+      "max_alpha": 0
+    },
+    "background": 634224,
+    "passed": false
+  },
+  "after": [
+    {
+      "path": "artifacts/bg-pass02/bg03-c1200-native/report.json",
+      "sha256": "51e0ae952690df6f7eb338799df82cf60f209ab1c0da2be3c600cb22e0711d3f",
+      "renderer": "6709cc48e26734fcd7f15ba3562b342fa65a9df56560051cb226dfc426c744a4",
+      "fields": 63,
+      "differences": [],
+      "manifest": "b2fd58de3acfa868727969568a3d96507685ccc4cfb3348cd87e864c11c51abf",
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 441,
+        "rgba_different_pixels": 441,
+        "max_rgb": 72,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": 539,
+      "passed": false
+    },
+    {
+      "path": "artifacts/background-bg03-c1237-native02/report.json",
+      "sha256": "1b91073843d2155224c7339b0b702ece49b5b89ff1dc7822661f4443262e03b8",
+      "renderer": "6709cc48e26734fcd7f15ba3562b342fa65a9df56560051cb226dfc426c744a4",
+      "fields": 63,
+      "differences": [],
+      "manifest": "b2fd58de3acfa868727969568a3d96507685ccc4cfb3348cd87e864c11c51abf",
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 406,
+        "rgba_different_pixels": 406,
+        "max_rgb": 137,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": 515,
+      "passed": false
+    }
+  ]
+}

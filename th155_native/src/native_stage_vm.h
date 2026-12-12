@@ -9,6 +9,19 @@
 namespace NativeStageVM {
 inline SQInteger material_key(HSQUIRRELVM vm){const SQChar* name;sq_getstring(vm,2,&name);sq_pushinteger(vm,SQInteger(th155::native_stage_material_key(name)));return 1;}
 inline void floats(HSQUIRRELVM vm,SQInteger at,float* data,unsigned count){for(unsigned i=0;i<count;++i){sq_pushinteger(vm,i);sq_get(vm,at);sq_getfloat(vm,-1,data+i);sq_pop(vm,1);}}
+// Visual packages use name order for stable material and pose indices.
+// A controller without an explicit sort visits its model in node order.
+inline SQInteger mesh_node_order(HSQUIRRELVM vm){try{
+    SQInteger id;sq_getinteger(vm,2,&id);auto context=NativeStageTakeVM::cache(vm);
+    if(context->models.empty())context->models=th155::native_stage_model_load("stage-model-bindings.bin");
+    const auto& meshes=context->models.at(unsigned(id)).meshes;
+    auto earlier=[](const th155::NativeStageModel::Mesh& a,const th155::NativeStageModel::Mesh& b){return a.node<b.node;};
+    if(std::is_sorted(meshes.begin(),meshes.end(),earlier)){sq_pushnull(vm);return 1;}
+    std::vector<unsigned> order;
+    for(unsigned i=0;i<meshes.size();++i)order.push_back(i);
+    std::sort(order.begin(),order.end(),[&](unsigned a,unsigned b){return earlier(meshes[a],meshes[b]);});
+    sq_newarray(vm,0);for(auto i:order){sq_pushinteger(vm,i);sq_arrayappend(vm,-2);}return 1;
+}catch(const std::exception& e){return sq_throwerror(vm,e.what());}}
 inline SQInteger mesh_order(HSQUIRRELVM vm){
     float sort[16];floats(vm,3,sort,16);struct Row{float x,y,z;unsigned index;};std::vector<Row> rows;
     const auto count=sq_getsize(vm,2);
@@ -33,6 +46,7 @@ inline void register_api(HSQUIRRELVM vm){
     sq_pushstring(vm,"MaterialKey",-1);sq_newclosure(vm,material_key,0);sq_setparamscheck(vm,2,".s");sq_newslot(vm,-3,SQFalse);
     sq_pushstring(vm,"MeshOrder",-1);sq_newclosure(vm,mesh_order,0);sq_setparamscheck(vm,3,".aa");sq_newslot(vm,-3,SQFalse);
     NativeStageTakeVM::register_api(vm);
+    sq_pushstring(vm,"MeshNodeOrder",-1);sq_newclosure(vm,mesh_node_order,0);sq_setparamscheck(vm,2,".i");sq_newslot(vm,-3,SQFalse);
     sq_pushstring(vm,"MeshOrderNamed",-1);sq_newclosure(vm,mesh_order_named,0);sq_setparamscheck(vm,5,".iaaa");sq_newslot(vm,-3,SQFalse);
     sq_newslot(vm,-3,SQFalse);
 }

@@ -100,7 +100,7 @@ struct Vertex {float x,y,z,w,u,v;};
 struct Layer {unsigned texture;float values[10];unsigned color,blend;float skew[2];};
 struct Batch {unsigned first,count,texture;};
 struct Mesh {float matrix[16],local[16];Com<ID3D11Buffer> vertices,indices;std::vector<Batch> batches;};
-struct StageInstance {unsigned asset;bool additive;float world[16];std::map<unsigned,unsigned> materials;std::vector<unsigned> meshOrder;std::map<unsigned,std::array<float,16>> animated;};
+struct StageInstance {unsigned asset;bool additive,overlay;float world[16];std::map<unsigned,unsigned> materials;std::vector<unsigned> meshOrder;std::map<unsigned,std::array<float,16>> animated;};
 struct Texture {
     unsigned width,height;DXGI_FORMAT format;bool opaqueClient;Com<ID3D11ShaderResourceView> view;
     std::string package;long packageOffset=0;unsigned packageBytes=0;
@@ -791,7 +791,13 @@ struct NativeRenderer::Impl {
         std::memcpy(stageProjection,projection,sizeof projection);
         if(stageBridge && !stageModelVisible){unbind();return;}
         if(multiStage) {
+            bool overlay=false;
             for(const auto& instance:stageInstances){
+                if(instance.overlay!=overlay){
+                    overlay=instance.overlay;
+                    context->RSSetState(overlay?unculled.p:cull.p);
+                    context->OMSetDepthStencilState(overlay?depthOff.p:depthOn.p,0);
+                }
                 const auto range=stageRanges.at(instance.asset);
                 context->OMSetBlendState(blend[instance.additive?1:0].p,nullptr,0xffffffff);
                 for(unsigned offset=0;offset<range.second-range.first;++offset){const auto ordinal=instance.meshOrder.empty()?offset:instance.meshOrder.at(offset);const unsigned i=range.first+ordinal;
@@ -891,7 +897,7 @@ struct NativeRenderer::Impl {
             if(extended)state.insert(state.end(),fade.begin()+post+9,fade.begin()+stageFields);
             if(state!=stageInstancePacket){
                 stageDirty=true;stageInstancePacket=std::move(state);stageInstances.clear();
-                for(unsigned i=0;i<instances;++i){const size_t at=11+21*i;StageInstance instance={};instance.asset=unsigned(fade[at]);instance.additive=fade[at+4]!=0;
+                for(unsigned i=0;i<instances;++i){const size_t at=11+21*i;StageInstance instance={};instance.asset=unsigned(fade[at]);instance.additive=fade[at+4]==1;instance.overlay=fade[at+4]==2;
                     stageRanges.at(instance.asset);for(unsigned k=0;k<16;++k)instance.world[k]=float(fade[at+5+k]);stageInstances.push_back(instance);}
                 if(extended){size_t at=post+9;const unsigned count=unsigned(fade[at++]);
                     for(unsigned i=0;i<count;++i){auto& instance=stageInstances.at(unsigned(fade[at]));const auto mesh=unsigned(fade[at+1]);const auto range=stageRanges.at(instance.asset);
