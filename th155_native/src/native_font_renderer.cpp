@@ -28,9 +28,12 @@ struct NativeFontRenderer::Impl {
     Com<ID3D11Buffer> triangleVertices,samplingConstants;
     Com<ID3D11Texture2D> previous;Com<ID3D11ShaderResourceView> previousView;
     D3D11_TEXTURE2D_DESC previousDesc={};
+    bool useDriverUiSampling=false;
     std::map<unsigned,ID3D11ShaderResourceView*> fonts;unsigned capacity=0;
     ~Impl(){for(auto& f:fonts)f.second->Release();context->Release();device->Release();}
     void initialize(ID3D11Device* d,ID3D11DeviceContext* c) {
+        // Preserve original indexed glyph interpolation on WineD3D.
+        useDriverUiSampling=GetModuleHandleW(L"wined3d.dll")!=nullptr;
         device=d;context=c;device->AddRef();context->AddRef();
         check(device->CreateVertexShader(NativeFontVS,sizeof NativeFontVS,nullptr,&vs.p),"Create font VS");
         check(device->CreateVertexShader(NativeFontGradVS,sizeof NativeFontGradVS,nullptr,&gradVS.p),"Create gradient font VS");
@@ -138,7 +141,7 @@ struct NativeFontRenderer::Impl {
         if(!count)return;
         if(count%4 || count>65536)throw std::runtime_error("Unsupported font vertex count");
         auto font=fonts.find(id);if(font==fonts.end())throw std::runtime_error("Unloaded font atlas");
-        if(interpolated(font->second,data,count,draw))return;
+        if(!useDriverUiSampling && interpolated(font->second,data,count,draw))return;
         if(count>capacity) {
             if(vertices.p){vertices.p->Release();vertices.p=nullptr;}if(indices.p){indices.p->Release();indices.p=nullptr;}
             capacity=256;while(capacity<count)capacity*=2;

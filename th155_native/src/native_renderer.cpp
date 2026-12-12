@@ -220,6 +220,7 @@ struct NativeRenderer::Impl {
     unsigned missing=0;
     bool stageDirty=true;double previousEye[6]={};
     bool drawingHud=false,menuMode=false;
+    bool useDriverUiSampling=false;
     int hudFilter=1;
     float bloomWeights[8];
     bool stageBindingAvailable=false,stageBridge=false,stageModelVisible=true,canonicalStage=true;
@@ -266,6 +267,9 @@ struct NativeRenderer::Impl {
             check(factory->MakeWindowAssociation(window,DXGI_MWA_NO_ALT_ENTER),"Set native window key ownership");
             check(swap->GetBuffer(0,__uuidof(ID3D11Texture2D),reinterpret_cast<void**>(&backbuffer.p)),"Get swap buffer");
         } else check(D3D11CreateDevice(nullptr,driver,nullptr,0,nullptr,0,D3D11_SDK_VERSION,&device.p,nullptr,&context.p),"Create offscreen device");
+        // WineD3D already matches the reference sampler and UNORM blend.
+        // Its SM4 mad can round twice in the manual interpolation path.
+        useDriverUiSampling=GetModuleHandleW(L"wined3d.dll")!=nullptr;
         check(device->CreateVertexShader(NativeSpriteVS,sizeof NativeSpriteVS,nullptr,&spriteVS.p),"Create sprite VS");
         check(device->CreateVertexShader(NativeRigidStageVS,sizeof NativeRigidStageVS,nullptr,&rigidStageVS.p),"Create rigid stage VS");
         check(device->CreateVertexShader(NativeStageVS,sizeof NativeStageVS,nullptr,&stageVS.p),"Create stage VS");
@@ -1017,6 +1021,13 @@ struct NativeRenderer::Impl {
             const float span=(image.width-.5f)*du;
             constants.options[1]=1.f-span;
             context->PSSetConstantBuffers(0,1,&drawBuffer.p);
+        }
+        if(useDriverUiSampling && (explicitPS==uiInterpolatedPS.p || explicitPS==menuParticlePS.p)) {
+            // Sprite uses border addressing. PAT layers retain their wrap sampler.
+            if(explicitPS==uiInterpolatedPS.p)context->PSSetSamplers(0,1,&uiSpriteSampler.p);
+            context->PSSetShader(spritePS.p,nullptr,0);
+            explicitPS=nullptr;
+            if(explicitBlend==uiAddBlend.p)explicitBlend=uiBlend[1].p;
         }
         if(explicitPS==uiInterpolatedPS.p || explicitPS==menuParticlePS.p || explicitPS==backgroundPS.p) {
             NativeUiVertex projected[4];NativeUiTriangle triangles[14];
