@@ -32,6 +32,8 @@ static HRESULT ui_uv_probe(ID3D11DeviceContext* c,UINT count,UINT start,unsigned
     return S_OK;
 }
 static void record_ui_uv_probe(ID3D11DeviceContext* c,UINT count,UINT start) {
+    Com<ID3D11ShaderResourceView> source;c->PSGetShaderResources(0,1,&source.p);
+    if(source.p){Com<ID3D11Resource> resource;source->GetResource(&resource.p);char name[64];sprintf_s(name,"draw-%03u-uv-source.bin",drawNumber);save_texture(c,resource.p,name);}
     unsigned values[11]={drawNumber,uiUVX,uiUVY,0,0,0,0,0,0,0,0};
     values[3]=unsigned(ui_uv_probe(c,count,start,values+4));char name[64];sprintf_s(name,"draw-%03u-uv-probe.bin",drawNumber);save(name,values,sizeof values);fprintf(logFile," ui_uv_probe_hr=%08x",values[3]);
     Com<ID3D11Buffer> cb;c->VSGetConstantBuffers(0,1,&cb.p);sprintf_s(name,"draw-%03u-uv-vs0.bin",drawNumber);save_buffer(c,cb.p,name,80);

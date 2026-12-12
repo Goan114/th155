@@ -1,0 +1,398 @@
+{
+  "scope": "Finite paired cold neutral samples per original stage: one static sample; two separated samples for automatic update/TAK/PAT paths. Explicit Switch branch additionally requires a separate paired branch experiment.",
+  "rows": [
+    {
+      "stage_id": 2,
+      "script": "data/script/background/bg02.nut",
+      "script_sha256": "8ac9dff120e802803757240dfcb3dfe665d84b076b44f808a74f80f205a57a5a",
+      "automatic_dynamic": true,
+      "takes": [
+        "data/background/bg02/bg02.tak"
+      ],
+      "counts": [
+        1200,
+        1237
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 3,
+      "script": "data/script/background/bg03.nut",
+      "script_sha256": "63ccc8d079e3238964dd8cb2e55400b1d6e50ba177657767bb7775a3b3593b25",
+      "automatic_dynamic": true,
+      "takes": [
+        "data/background/bg03/fune.tak"
+      ],
+      "counts": [
+        1200,
+        1237
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 4,
+      "script": "data/script/background/bg04.nut",
+      "script_sha256": "dd22a74265b260107e703a3a08c7edd6edc33035cc075455777ea05a5d4bd9ce",
+      "automatic_dynamic": true,
+      "takes": [],
+      "counts": [
+        1200,
+        1237
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 5,
+      "script": "data/script/background/bg05.nut",
+      "script_sha256": "f36b7879e3b7c8a4a9efbb01553fb2aed4b9ae18256423a86a20aa615ce5d8aa",
+      "automatic_dynamic": true,
+      "takes": [],
+      "counts": [
+        1200,
+        1237
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 6,
+      "script": "data/script/background/bg06.nut",
+      "script_sha256": "6f06db3e993b292d05ccc724c645b22aaf8d6dfccdab33f23939f673e55a0d51",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 7,
+      "script": "data/script/background/bg07.nut",
+      "script_sha256": "68608ca3c2f2d996689a83510609b9887ca1d48ca4e07ec9bfbd37008f6f4b44",
+      "automatic_dynamic": true,
+      "takes": [],
+      "counts": [
+        1200,
+        1237
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 8,
+      "script": "data/script/background/bg08.nut",
+      "script_sha256": "fa9bcf346096e445b00dbbe515a2412fd4a830613b5757fcb1b9023cf6323deb",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 9,
+      "script": "data/script/background/bg09.nut",
+      "script_sha256": "a14fe53809c920fc36fd16d57c539b5953c258c3848418437c09bdc5ea3f50ab",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 10,
+      "script": "data/script/background/bg10.nut",
+      "script_sha256": "7a98828170842361e44ab1c53661d822131ad2417401f840fa606f797627878c",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 11,
+      "script": "data/script/background/bg11.nut",
+      "script_sha256": "0e5415df708127939e383bbccbc728a3cc2af8c1e6613ee7ee7ec506ff7d5a8d",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 12,
+      "script": "data/script/background/bg12.nut",
+      "script_sha256": "5d1a4579bec6804c6317c5a35b0eaada2d4b2e97bcdb1fc5646f9e9cd41ed1b0",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 15,
+      "script": "data/script/background/bg15.nut",
+      "script_sha256": "93a36906e3df8cc39f39a4b12eb2f41f101004aeb5bccb0d52b783ea01408de4",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 16,
+      "script": "data/script/background/bg16.nut",
+      "script_sha256": "34fb25f3b851d6720046ff13076a48273f94ce1cb2d4f67a896b0fbfb1c902ac",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 17,
+      "script": "data/script/background/bg17.nut",
+      "script_sha256": "80b5b60c2d0ddb4794edc852162509d02dbb689164122d544deb48c38eeaf192",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 19,
+      "script": "data/script/background/bg19.nut",
+      "script_sha256": "c5b8c18fb040ba7af8d01f0aa922c44f16ab19d20e218f7452610b588eff1c70",
+      "automatic_dynamic": true,
+      "takes": [
+        "data/background/bg19/fune.tak"
+      ],
+      "counts": [
+        1200,
+        1237
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 20,
+      "script": "data/script/background/bg20.nut",
+      "script_sha256": "a2ec08292f6e0b119fc67834b607a0c7fcfd38611432b8d087d5defbb01a0cf5",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 21,
+      "script": "data/script/background/bg21.nut",
+      "script_sha256": "3f1d8a8ae231c8ef2e13ffc6e7edc17e62d5a34e30ba5a25fcead4e6ee12518d",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 22,
+      "script": "data/script/background/bg22.nut",
+      "script_sha256": "87ffa2017812e041d0cb7b64118f8e22e18ad98a3b7072b7b23a3835af805dcf",
+      "automatic_dynamic": true,
+      "takes": [],
+      "counts": [
+        1200,
+        1237
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 23,
+      "script": "data/script/background/bg23.nut",
+      "script_sha256": "3496400f429d6a87021fd4a71ae70382679952e1090a13298800ad54499baa2f",
+      "automatic_dynamic": true,
+      "takes": [],
+      "counts": [
+        1200,
+        1237
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 24,
+      "script": "data/script/background/bg24.nut",
+      "script_sha256": "34c5b1d349c84fd694ae3873146ee52c7ae26dde721add12012237e2484b7673",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 25,
+      "script": "data/script/background/bg25.nut",
+      "script_sha256": "b78c87e40ecf16e9eafb22fd15ff1fe1ec0adf9c503844c9e193f2f4b0355349",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 26,
+      "script": "data/script/background/bg26.nut",
+      "script_sha256": "df95ef828bb64adcc58afeca62d110cd16f9e8817da5acb6be0b2e9a56ff21eb",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 27,
+      "script": "data/script/background/bg27.nut",
+      "script_sha256": "2b71497b3ea34b0a44988e7a467a94a0765f746af0592f882a54686777be934a",
+      "automatic_dynamic": true,
+      "takes": [],
+      "counts": [
+        1200,
+        1237
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 28,
+      "script": "data/script/background/bg28.nut",
+      "script_sha256": "7a078ff2d5d3fb4564c60c8c760fd2b4c3b3135b885de969c7f7487461c72e45",
+      "automatic_dynamic": true,
+      "takes": [
+        "data/background/bg28/building.tak"
+      ],
+      "counts": [
+        1200,
+        1237
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 30,
+      "script": "data/script/background/bg30.nut",
+      "script_sha256": "b8e2809092d238e84e79a78e335a344c38a3f9bee7b3d164542d8655c3e07578",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 31,
+      "script": "data/script/background/bg31.nut",
+      "script_sha256": "d3ca80e43ed1615f39c1548c32ae8adcb3b7a58589f3e1fd7440802bbf6932ab",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 40,
+      "script": "data/script/background/bg40.nut",
+      "script_sha256": "dffd7a6df7ca9fc406431be1fda0b7a9baf81e61ff6d67983f64ff8f4e014b3f",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 41,
+      "script": "data/script/background/bg41.nut",
+      "script_sha256": "2294bcbbb3dae29a13187b3f730196b0fe4f1ae290b6dabfe711f01158128333",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 42,
+      "script": "data/script/background/bg42.nut",
+      "script_sha256": "42b75763019f8bbb2649c1540076d81714bbe6a6df466ec64bedd7c1a2684d7f",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 43,
+      "script": "data/script/background/bg43.nut",
+      "script_sha256": "3db2c2b8afa3b3b98f21b469674eee4218d1dc11b530182e9ac4e946a9485383",
+      "automatic_dynamic": true,
+      "takes": [],
+      "counts": [
+        1200,
+        1237
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 44,
+      "script": "data/script/background/bg44.nut",
+      "script_sha256": "d4613f90a14c95792ace73921d0864790e25e7afc4fbf63118f65ee5e1a0f1c1",
+      "automatic_dynamic": false,
+      "takes": [],
+      "counts": [
+        1200
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 45,
+      "script": "data/script/background/bg45.nut",
+      "script_sha256": "0c65ad6425f4b2a3cf5c791788fea42067faab02732192ce62ecd8ef492cdd08",
+      "automatic_dynamic": true,
+      "takes": [
+        "data/background/bg45/bg02.tak"
+      ],
+      "counts": [
+        1200,
+        1237
+      ],
+      "manual_branches": []
+    },
+    {
+      "stage_id": 46,
+      "script": "data/script/background/bg46.nut",
+      "script_sha256": "e16750361c315c133f130b8355f2f692c4ce7f786a26004d67a56b24a107d6a3",
+      "automatic_dynamic": true,
+      "takes": [],
+      "counts": [
+        1200,
+        1237
+      ],
+      "manual_branches": [
+        "Switch"
+      ],
+      "inherited_script": "data/script/background/bg43.nut"
+    }
+  ],
+  "total_stages": 33,
+  "whole_game_acceptance": false,
+  "automatic_dynamic_stages": 13,
+  "automatic_samples": 46
+}

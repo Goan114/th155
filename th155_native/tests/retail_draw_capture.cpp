@@ -33,6 +33,9 @@ static bool uiPrefixReadback[256];
 static std::map<ID3D11Resource*,unsigned> textures;
 static bool capturing;
 static bool captureCompact;
+static bool captureBackground,backgroundDraw;
+static unsigned mesaSetupDraw=~0u;
+static FILE* packedConstants;
 static bool captureDefaultTextures;
 static unsigned presentTraceCount;
 struct RandomTrace {unsigned thread,caller,generator,index,cursor,low,high;};
@@ -120,6 +123,10 @@ static char controlOutput[MAX_PATH];
 #endif
 
 static void save(const char* name,const void* bytes,size_t size) {
+    if(packedConstants){unsigned index=0;char expected[64];
+        if(sscanf_s(name,"draw-%u",&index)==1){sprintf_s(expected,"draw-%03u-vs0.bin",index);
+            if(!strcmp(name,expected)){unsigned header[]={index,unsigned(size)};fwrite(header,4,2,packedConstants);fwrite(bytes,1,size,packedConstants);return;}}
+    }
     FILE* f=0;std::string path=output+"/"+name;
     if(!fopen_s(&f,path.c_str(),"wb")){fwrite(bytes,1,size,f);fclose(f);}
 }
@@ -481,7 +488,7 @@ static void save_texture(ID3D11DeviceContext* c,ID3D11Resource* r,const char* na
     if(d.Format==DXGI_FORMAT_R8G8B8A8_UNORM || d.Format==DXGI_FORMAT_B8G8R8A8_UNORM)pitch=d.Width*4;
     if(d.Format==DXGI_FORMAT_B5G5R5A1_UNORM)pitch=d.Width*2;
     if(d.Format==DXGI_FORMAT_BC1_UNORM){pitch=((d.Width+3)/4)*8;rows=(d.Height+3)/4;}
-    if(d.Format==DXGI_FORMAT_BC3_UNORM){pitch=((d.Width+3)/4)*16;rows=(d.Height+3)/4;}
+    if(d.Format==DXGI_FORMAT_BC2_UNORM || d.Format==DXGI_FORMAT_BC3_UNORM){pitch=((d.Width+3)/4)*16;rows=(d.Height+3)/4;}
     if(!pitch || pitch*rows>32*1024*1024)return;
     D3D11_TEXTURE2D_DESC stagingDesc=d;stagingDesc.Usage=D3D11_USAGE_STAGING;stagingDesc.BindFlags=stagingDesc.MiscFlags=0;
     stagingDesc.CPUAccessFlags=D3D11_CPU_ACCESS_READ;
@@ -510,14 +517,33 @@ static bool point_texture(ID3D11ShaderResourceView* view) {
     return false;
 }
 static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base,bool indexed,void* caller) {
+    if(mesaSetupDraw!=~0u)mesa_setup_flag(drawNumber==mesaSetupDraw?1:0);
     if(drawNumber==0)save_effect_state();
 #ifdef TH155_UI_PRESENT_TRACE
     if(captureCompact && drawNumber==uiUVDraw && !indexed)record_ui_uv_probe(c,count,start);
 #endif
     if(captureCompact){
+        backgroundDraw=false;
         fprintf(logFile,"draw=%u indexed=%u count=%u start=%u base=%d caller=%p",drawNumber,indexed,count,start,base,caller);
+        Com<ID3D11SamplerState> sampler;c->PSGetSamplers(0,1,&sampler.p);
+        D3D11_SAMPLER_DESC sampling={};if(sampler.p)sampler->GetDesc(&sampling);
+        fprintf(logFile," sampler0=%u,%u,%u,%u,%u",unsigned(sampling.Filter),unsigned(sampling.AddressU),unsigned(sampling.AddressV),unsigned(sampling.AddressW),unsigned(sampling.ComparisonFunc));
         Com<ID3D11Buffer> cb;c->VSGetConstantBuffers(0,1,&cb.p);char name[64];sprintf_s(name,"draw-%03u-vs0.bin",drawNumber);save_buffer(c,cb.p,name,80);
+        if(captureBackground && unsigned(caller)==0x45f430){
+            Com<ID3D11RenderTargetView> view;c->OMGetRenderTargets(1,&view.p,0);
+            if(view.p){Com<ID3D11Resource> resource;view->GetResource(&resource.p);Com<ID3D11Texture2D> target;
+                if(SUCCEEDED(resource->QueryInterface(__uuidof(ID3D11Texture2D),(void**)&target.p))){D3D11_TEXTURE2D_DESC desc;target->GetDesc(&desc);
+                    if(desc.Width==1280 && desc.Height==720 && desc.Format==DXGI_FORMAT_B8G8R8A8_UNORM){backgroundDraw=true;fprintf(logFile," background_readback=1");return true;}}}
+        }
         if(drawNumber<256 && uiPrefixReadback[drawNumber]){
+            if(indexed && captureBackground && unsigned(caller)==0x55ef0f && GetFileAttributesA("draw-capture.mesh-source")!=INVALID_FILE_ATTRIBUTES){
+                Com<ID3D11ShaderResourceView> source;c->PSGetShaderResources(0,1,&source.p);
+                if(source.p){Com<ID3D11Resource> resource;source->GetResource(&resource.p);
+                    sprintf_s(name,"draw-%03u-source.bin",drawNumber);save_texture(c,resource.p,name);}
+                Com<ID3D11Buffer> vertex;UINT stride,offset;c->IAGetVertexBuffers(0,1,&vertex.p,&stride,&offset);
+                fprintf(logFile," stride=%u offset=%u",stride,offset);
+                if(vertex.p){sprintf_s(name,"draw-%03u-vertices.bin",drawNumber);save_buffer(c,vertex.p,name,4096);}
+            }
             for(unsigned slot=0;slot<2;++slot){Com<ID3D11Buffer> ps;c->PSGetConstantBuffers(slot,1,&ps.p);sprintf_s(name,"draw-%03u-ps%u.bin",drawNumber,slot);save_buffer(c,ps.p,name,128);}
             return true;
         }
@@ -606,7 +632,7 @@ static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base
 }
 static void after(ID3D11DeviceContext* c,bool point) {
     if(point){Com<ID3D11RenderTargetView> rtv;c->OMGetRenderTargets(1,&rtv.p,0);
-        if(rtv.p){Com<ID3D11Resource> r;rtv->GetResource(&r.p);char name[64];sprintf_s(name,"draw-%03u-after.bin",drawNumber);save_texture(c,r.p,name);}}
+        if(rtv.p){Com<ID3D11Resource> r;rtv->GetResource(&r.p);char name[64];if(backgroundDraw)strcpy_s(name,"background.bin");else sprintf_s(name,"draw-%03u-after.bin",drawNumber);save_texture(c,r.p,name);}}
     fputc('\n',logFile);++drawNumber;
 }
 static void STDMETHODCALLTYPE indexed_hook(ID3D11DeviceContext* c,UINT count,UINT start,INT base) {
@@ -625,10 +651,12 @@ static void STDMETHODCALLTYPE draw_hook(ID3D11DeviceContext* c,UINT count,UINT s
 }
 #ifdef TH155_UI_PRESENT_TRACE
 #include "retail_ui_present_trace.h"
+#include "retail_round_present_trace.h"
 #endif
 static HRESULT STDMETHODCALLTYPE present_hook(IDXGISwapChain* chain,UINT interval,UINT flags) {
 #ifdef TH155_UI_PRESENT_TRACE
     UiPresentTrace::sample();
+    RoundPresentTrace::sample();
 #endif
 #ifdef TH155_BLOOM_TRACE
     BloomTrace::present();
@@ -670,6 +698,7 @@ static HRESULT STDMETHODCALLTYPE present_hook(IDXGISwapChain* chain,UINT interva
             save_texture(context.p,backbuffer.p,"framebuffer.bin");fputc('\n',logFile);
         }
         fprintf(logFile,"end draws=%u textures=%u\n",drawNumber,resourceNumber);fclose(logFile);logFile=0;
+        if(packedConstants){fclose(packedConstants);packedConstants=nullptr;}
         mesa_setup_flag(0);
         save_present_trace();save("complete.txt","complete\n",9);}
     else {FILE* request=0;
@@ -683,9 +712,12 @@ static HRESULT STDMETHODCALLTYPE present_hook(IDXGISwapChain* chain,UINT interva
                 DeleteFileA("draw-capture.request");}
             path[strcspn(path,"\r\n")]=0;output=path;CreateDirectoryA(path,0);std::string log=output+"/draws.txt";
             if(!fopen_s(&logFile,log.c_str(),"wb")){textures.clear();drawNumber=resourceNumber=fontDraws=particleDraws=0;
+                if(GetFileAttributesA("draw-capture.packed-constants")!=INVALID_FILE_ATTRIBUTES){std::string path=output+"/draw-constants.bin";if(!fopen_s(&packedConstants,path.c_str(),"wb"))fwrite("TH155CBC",1,8,packedConstants);}
                 captureFullscreen=GetFileAttributesA("draw-capture.fullscreen")!=INVALID_FILE_ATTRIBUTES;
                 captureParticles=GetFileAttributesA("draw-capture.particles")!=INVALID_FILE_ATTRIBUTES;
                 captureCompact=GetFileAttributesA("draw-capture.compact")!=INVALID_FILE_ATTRIBUTES;
+                captureBackground=GetFileAttributesA("draw-capture.background")!=INVALID_FILE_ATTRIBUTES;backgroundDraw=false;
+                mesaSetupDraw=~0u;FILE* mesaDraw=nullptr;if(!fopen_s(&mesaDraw,"draw-capture.mesa-draw","rb")){fscanf_s(mesaDraw,"%u",&mesaSetupDraw);fclose(mesaDraw);}
 #ifdef TH155_UI_PRESENT_TRACE
                 uiUVDraw=~0u;FILE* probe=nullptr;
                 if((!captureCompact || GetFileAttributesA("draw-capture.ui-uv-active")!=INVALID_FILE_ATTRIBUTES) && !fopen_s(&probe,"draw-capture.ui-uv-probe","rb")){if(fscanf_s(probe,"%u %u %u",&uiUVDraw,&uiUVX,&uiUVY)!=3)uiUVDraw=~0u;fclose(probe);}

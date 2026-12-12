@@ -11,7 +11,7 @@ def main():
  shaders=out/'shaders';shaders.mkdir(exist_ok=True)
  subprocess.run([str(fxc),'/nologo','/O3','/Gis','/T','ps_4_0','/E','MenuParticlePS','/Vn','NativeMenuParticlePS','/Fh',str(shaders/'render_menu_particle_ps.h'),'src/native_render.hlsl'],cwd=ROOT,check=True)
  obj=out/'renderer.obj'
- command=['cl','/nologo','/c','/O2','/EHsc','/MT','/DNDEBUG','/fp:strict','/FImath.h','/Ireference/SQUIRREL3/include','/Ireference/bullet-2.83.7/src','/Ireference/bullet-dynamics-2.83.7/src','/Ireference/zlib-1.2.8','/Isrc','/Ibuild/native/ui-render-candidate/shaders','/Igenerated/shaders','src/native_renderer.cpp','/Fo'+str(obj)]
+ command=['cl','/nologo','/c','/O2','/EHsc','/MT','/DNDEBUG','/fp:strict','/FImath.h','/Ireference/SQUIRREL3/include','/Ireference/bullet-2.83.7/src','/Ireference/bullet-dynamics-2.83.7/src','/Ireference/zlib-1.2.8','/Isrc','/Ibuild/native/ui-render-candidate/shaders','/Ishaders','/Igenerated/shaders','src/native_renderer.cpp','/Fo'+str(obj)]
  if args.gpu_input_trace:command.insert(1,'/DTH155_TEST_UI_GPU_INPUT_TRACE')
  subprocess.run(command,cwd=ROOT,check=True)
  objects=[Path(line.strip().strip('"'))for line in(ROOT/'build/delivery/objects.rsp').read_text('utf8').splitlines()if line.strip()]

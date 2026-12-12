@@ -17,7 +17,7 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for n in ['reference','replay','output']:p.add_argument('--'+n,type=lambda v:Path(v).resolve(),required=True)
- p.add_argument('--wine',action='store_true');p.add_argument('--warp',action='store_true');p.add_argument('--monitor-only',action='store_true');p.add_argument('--pair-fps-source',action='store_true');p.add_argument('--large-address-diagnostic',action='store_true');p.add_argument('--layers',action='store_true');p.add_argument('--settle',type=int,default=0);a=p.parse_args();out=a.output;assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
+ p.add_argument('--compact',action='store_true');p.add_argument('--wine',action='store_true');p.add_argument('--warp',action='store_true');p.add_argument('--monitor-only',action='store_true');p.add_argument('--pair-fps-source',action='store_true');p.add_argument('--large-address-diagnostic',action='store_true');p.add_argument('--layers',action='store_true');p.add_argument('--settle',type=int,default=0);a=p.parse_args();out=a.output;assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
  meta=json.loads((a.reference/'metadata.json').read_text('utf8'));assert meta['capture_complete']and meta['battle_counts'][1]==meta['battle_counts'][0]+1 and sha(a.replay)==meta['replay_sha256']
  expected=dict((k,int(v,16))for k,v in(line.split()for line in(a.reference/'draw/state-after.txt').read_text().splitlines()));target=expected['battle/count']
  fps_input=-1
@@ -49,6 +49,19 @@ def main():
 };
 '''
  observer=observer.replace(b'IDLE_TARGET',str(target).encode()).replace(b'IDLE_FPS_INPUT',str(fps_input).encode())
+ if meta.get('case')=='round1':
+  observer+=br'''
+local roundNext=AdvanceLocalBattle;
+::AdvanceLocalBattle=function(l,r,f){local packet=roundNext(l,r,f);
+ if("count"in battle && "team"in battle && battle.team.len()==2 && battle.count<=500){
+  local signature="";
+  foreach(a in NativeActorHost.LiveActors())if(a.render_connected && (a.motion==1000 || a.motion==1001))
+   signature+=format(" %d/%d/%d/%d",a.motion,a.take,a.key,a.frame_raw);
+  print(format("ROUND %d%s\n",battle.count,signature));
+ }
+ return packet;
+};
+'''
  base=b'::Now<-1000;NativeWindowHost.TimeMS<-function(){return Now;};NativeWindowHost.SleepMS<-function(ms){Now+=ms;};\n'+(ROOT/'build/prepared-resources/battle_host.nut').read_bytes()
  work=ROOT/'sandbox/replay-worker';bank=work/'assets';names=PRIVATE|{'replay/phase1.rep'};saved={n:(bank/n).read_bytes()if(bank/n).exists()else None for n in names}
  lease=Lease(work,ROOT/'build/prepared-resources')
@@ -75,7 +88,14 @@ def main():
    for layer in ['stage','background','bloom','constants']:command+=['--capture-'+layer,str(out/(layer+('.bin'if layer=='constants'else'.rgba')))]
   if a.wine:
    from check_native_frame import render_in_wine
-   temporary=out/'wine';temporary.mkdir();run=render_in_wine(command,temporary,bank)
+   if a.compact:
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix='wine-',dir=out)as scratch:
+     run=render_in_wine(command,Path(scratch),bank)
+     for log in ['wineboot.log','xvfb.log']:
+      if (Path(scratch)/log).exists():(out/log).write_bytes((Path(scratch)/log).read_bytes())
+   else:
+    temporary=out/'wine';temporary.mkdir();run=render_in_wine(command,temporary,bank)
   else:run=subprocess.run(command,capture_output=True,timeout=120)
   (out/'render-stderr.txt').write_bytes(run.stderr);(out/'render-stdout.txt').write_bytes(run.stdout);run.check_returncode();graphics=json.loads(run.stdout)
   rendered_text=run.stderr.decode('cp932',errors='replace');rendered_values=dict(re.findall(r'IDLE_FIELD (\S+) (\S+)',rendered_text))
@@ -90,10 +110,19 @@ def main():
  original=np.frombuffer(raw,np.uint8,offset=44).reshape(720,1280,4)[:,:,[2,1,0,3]];native=np.frombuffer((out/'frame.rgba').read_bytes(),np.uint8).reshape(original.shape);delta=np.abs(original.astype('i2')-native.astype('i2'))
  def metrics(d):return dict(pixels=int(d.shape[0]*d.shape[1]),rgb_different_pixels=int(d[:,:,:3].any(2).sum()),rgba_different_pixels=int(d.any(2).sum()),max_rgb=int(d[:,:,:3].max()),alpha_different_pixels=int(np.count_nonzero(d[:,:,3])),max_alpha=int(d[:,:,3].max()))
  regions={'full':metrics(delta),'HUD_top':metrics(delta[:180]),'HUD_bottom':metrics(delta[610:]),'FPS_corner':metrics(delta[:20,1248:]),'background_center_visible':metrics(delta[180:590,550:730]),'left_actor_area':metrics(delta[180:610,300:550]),'right_actor_area':metrics(delta[180:610,730:980])}
- for name,img in [('original',original),('native',native),('difference-x8',np.minimum(delta[:,:,:3]*8,255).astype('u1'))]:Image.fromarray(img).save(out/(name+'.png'))
- Image.fromarray(np.concatenate([original[:,:,:3],native[:,:,:3]],axis=1)).resize((1280,360)).save(out/'comparison.png')
+ if not a.compact or delta.any():
+  for name,img in [('original',original),('native',native),('difference-x8',np.minimum(delta[:,:,:3]*8,255).astype('u1'))]:Image.fromarray(img).save(out/(name+'.png'))
+  Image.fromarray(np.concatenate([original[:,:,:3],native[:,:,:3]],axis=1)).resize((1280,360)).save(out/'comparison.png')
  report=dict(scope=__doc__,passed=not diff and not delta.any()and graphics['last_missing_visual_channels']==0,regions=regions,state_fields=len(values),state_differences=diff,graphics=graphics,backend='Wine/Mesa reference backend'if a.wine else'Windows D3D11',original_framebuffer_sha256=sha(a.reference/'draw/framebuffer.bin'),native_rgba_sha256=sha(out/'frame.rgba'),renderer_sha256=sha(ROOT/'bin/th155-native.exe'),driver_sha256=sha(ROOT/'bin/th155-input.exe'),manifest_sha256=sha(ROOT/'build/prepared-resources/manifest.json'),replay_sha256=sha(a.replay),physical_tape_sha256=sha(tape),physical_steps=step,private_files_restored=restored,no_mid_battle_state_or_particle_restoration=True,initial_native_clock_controlled=True,original_full_flow_unmodified=True,all_pixels_including_FPS_and_alpha_compared=True,actor_fractional_animation_phase_compared=False,whole_game_acceptance=False)
  report['frozen_additional_presents']=a.settle;report['natural_final_present']=a.settle==0
+ if a.layers and (a.reference/'draw/background.bin').is_file():
+  bgraw=(a.reference/'draw/background.bin').read_bytes();bgdesc=struct.unpack_from('<11I',bgraw);assert bgdesc[:5]==(1280,720,1,1,87)
+  bg_original=np.frombuffer(bgraw,np.uint8,offset=44).reshape(720,1280,4)[:,:,[2,1,0,3]]
+  bg_native=np.frombuffer((out/'background.rgba').read_bytes(),np.uint8).reshape(bg_original.shape)
+  report['background_layer']=metrics(np.abs(bg_original.astype('i2')-bg_native.astype('i2')))
+  report['background_layer']['native_readback']='Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.'
+  report['background_layer']['original_readback']='Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD.'
+  if report['background_layer']['rgba_different_pixels']:report['passed']=False
  report['FPS_source_input_controlled']=a.pair_fps_source;report['FPS_source_input_value']=fps_input if a.pair_fps_source else None;report['displayed_number_object_or_packet_replaced']=False
  if a.warp:report['backend']='Windows D3D11 WARP'
  report['large_address_diagnostic_only']=a.large_address_diagnostic;report['actual_rendered_executable_sha256']=sha(Path(command[0]));report['production_executable_unchanged']=True
