@@ -1,0 +1,77 @@
+{
+  "stage": 28,
+  "scope": "Cold physical menu and neutral replay with only background metadata changed. Paired battle count and observed FPS source. Full natural frame includes HUD, actors and FPS. Separate background target readback, no battle restoration. Wine/Mesa only, not all states or Windows drivers.",
+  "script_sha256": "7a078ff2d5d3fb4564c60c8c760fd2b4c3b3135b885de969c7f7487461c72e45",
+  "samples": [
+    {
+      "counts": [
+        1200,
+        1201
+      ],
+      "reference": "artifacts/background-bg28-c1200-original01/reference/idle",
+      "native": "artifacts/bg-pass19/bg28-c1200-native/report.json",
+      "report_sha256": "93dd4ad3d677f232c2b5aeb62dc0f27433ea3fc23cb99abb9893e315c7ceb56d",
+      "renderer": "35362057a494ec69e7ccae8c719d7e5aac44543a106910f3e6f1c14157714b84",
+      "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+      "replay": "c5ad70547254dcc7f95a3b131076c53241059113c2f42e005531512d572ab220",
+      "physical_steps": 1941,
+      "fps": 20,
+      "fields": 63,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    },
+    {
+      "counts": [
+        1237,
+        1238
+      ],
+      "reference": "artifacts/background-bg28-c1237-original01/reference/idle",
+      "native": "artifacts/bg-pass19/bg28-c1237-native/report.json",
+      "report_sha256": "cf2e44358a3a2c561a278c77d73e5ea810e4944a0965e3ea0d93cd930a9f5b81",
+      "renderer": "35362057a494ec69e7ccae8c719d7e5aac44543a106910f3e6f1c14157714b84",
+      "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+      "replay": "c5ad70547254dcc7f95a3b131076c53241059113c2f42e005531512d572ab220",
+      "physical_steps": 1978,
+      "fps": 25,
+      "fields": 63,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    }
+  ],
+  "command": "python -X utf8 tools/check_background_pixel_coverage.py --plan evidence/background_pixel_coverage_plan_20261212.json --fixture-root artifacts/background-pixel-fixtures01 --stage 28 --output artifacts/bg28-new",
+  "previous": "artifacts/bg-pass16/bg28-c1200-native/report.json",
+  "diagnostic": "artifacts/background-bg28-c1200-original02-layers/reference/idle/draw",
+  "observed": "Seven building and light palette draws matched the original. Four building BC1 maps have six stored mip levels. Top-only sampling led to 457964 differing background pixels and 365455 full frame.",
+  "repair": "Keep the complete DDS payload for compressed stage textures. Resolve the subresource pitches and lengths once at lazy upload, retaining single-level V02 compatibility.",
+  "integration": "Re-run prepare_resources.py on the existing bank and refresh workers. Only stage-extra-53.bin changed. Verified 13470/13470 entries. No repeated resource directory."
+}

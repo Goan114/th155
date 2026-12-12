@@ -9,7 +9,8 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 RETIRED='replay-battle-entry.nut'
-BC2_STAGE_HASHES={
+STAGE_PACKAGE_HASHES={
+ 'stage-extra-53.bin':'4ec4f84a49397975235dfe6c5a4e5a582923c36adafe12a8f4b40e213bd5f6f6',
  'stage-extra-19.bin':'0118f49e82d9d0cc9b910bc10af764770776dd0e922ca81a15ac20fa8b15b214',
  'stage-extra-20.bin':'c6467c9cdcdeca64eaff6fa47274e45c19a8ec89cdbeb6975d7841e8158e4d7e',
  'stage-extra-35.bin':'b1eaf6a5e708e501283362b38b4fd882c99b26690679e1cc5f82778208ada91a',
@@ -35,7 +36,7 @@ def get_base_plan():return json.loads(zlib.decompress(base64.b85decode(PLAN_B85)
 
 def get_plan():
  from prepare_native_result_portraits import PATCH_HASHES
- plan=get_base_plan();plan['manifest'].update(PATCH_HASHES);plan['manifest'].update(SOURCE_HOST_HASHES);plan['manifest'].update(BC2_STAGE_HASHES);return plan
+ plan=get_base_plan();plan['manifest'].update(PATCH_HASHES);plan['manifest'].update(SOURCE_HOST_HASHES);plan['manifest'].update(STAGE_PACKAGE_HASHES);return plan
 
 def main():
  p=argparse.ArgumentParser(description=__doc__)
@@ -85,7 +86,7 @@ def main():
   if digest(game/n)!=plan['version'][n]['sha256']:p.error('Unsupported original version: '+n)
  print('Original EXE/PAK version pins verified; source stays read-only.',flush=True)
  ffmpeg=a.ffmpeg or shutil.which('ffmpeg')
- restore_base=any(observed.get(n)not in{h,expected[n]}for n,h in base_expected.items()if n not in SOURCE_HOST_HASHES and n not in BC2_STAGE_HASHES)
+ restore_base=any(observed.get(n)not in{h,expected[n]}for n,h in base_expected.items()if n not in SOURCE_HOST_HASHES and n not in STAGE_PACKAGE_HASHES)
  if restore_base:
   try:import PIL
   except ImportError:p.error('Install Pillow: python -m pip install -r requirements-resource-tools.txt')
@@ -101,7 +102,7 @@ def main():
    temporary=out/(n+'.prepare.tmp');temporary.write_bytes(raw);temporary.replace(out/n)
  # Migrate only the affected geometry packages on previously prepared banks.
  # An existing hard-linked worker must retain its bytes until explicitly refreshed.
- outdated={n for n,h in BC2_STAGE_HASHES.items()if observed.get(n)!=h}
+ outdated={n for n,h in STAGE_PACKAGE_HASHES.items()if observed.get(n)!=h}
  if outdated:
   from actor_sprites import GameResources
   from native_visuals import write_visuals
@@ -114,14 +115,14 @@ def main():
    scene=background(resources,native=True,model=path,root_matrix=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1])
    temporary=out/(n+'.prepare.tmp')
    write_visuals([],scene,temporary,supplemental=True)
-   if digest(temporary)!=BC2_STAGE_HASHES[n]:raise ValueError('Stage package differs from its resource pin: '+n)
+   if digest(temporary)!=STAGE_PACKAGE_HASHES[n]:raise ValueError('Stage package differs from its resource pin: '+n)
    temporary.replace(out/n)
  if restore_base:
   with tempfile.TemporaryDirectory(prefix='th155-prepare-',dir=out.parent)as temporary:
    work=Path(temporary);ref=work/'reference';ref.mkdir();recipes=work/'recipe_reference';recipes.mkdir()
    for n,s in plan['metadata'].items():(ref/n).write_bytes(s.encode('utf8'))
    (recipes/'logic3534-simple-background-preparation.json').write_text(plan['simple'],'utf8')
-   for n,d in [('resource-manifest.json',{**base_plan['manifest'],**SOURCE_HOST_HASHES,**BC2_STAGE_HASHES}),('required-extras.json',plan['extras']),('raw-source-map.json',plan['raw'])]:(work/n).write_text(json.dumps(d),'utf8')
+   for n,d in [('resource-manifest.json',{**base_plan['manifest'],**SOURCE_HOST_HASHES,**STAGE_PACKAGE_HASHES}),('required-extras.json',plan['extras']),('raw-source-map.json',plan['raw'])]:(work/n).write_text(json.dumps(d),'utf8')
    child_env=dict(os.environ,TH155_PREP_WORK=str(work),TH155_PREP_OUT=str(out),TH155_PREP_GAME=str(game),TH155_FFMPEG=str(ffmpeg))
    for i,stage in enumerate(STAGES,1):
     print(f'[{i}/{len(STAGES)}] {stage}',flush=True)

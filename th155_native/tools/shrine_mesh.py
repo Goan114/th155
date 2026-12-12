@@ -142,8 +142,11 @@ def background(resources, native=False, model="data/background/bg01/bg01.msh", r
                     if native and payload[:4]==b'DDS ' and payload[84:88] in (b'DXT1',b'DXT3',b'DXT5'):
                         height,width=struct.unpack_from('<II',payload,12)
                         format,block={b'DXT1':(71,8),b'DXT3':(74,16),b'DXT5':(77,16)}[payload[84:88]]
-                        pixels=payload[128:128+((width+3)//4)*((height+3)//4)*block]
-                        if len(pixels)!=((width+3)//4)*((height+3)//4)*block:
+                        levels=max(1,struct.unpack_from('<I',payload,28)[0])
+                        if levels>max(width,height).bit_length():raise ValueError('invalid stage DDS level count')
+                        size=sum(((max(1,width>>i)+3)//4)*((max(1,height>>i)+3)//4)*block for i in range(levels))
+                        pixels=payload[128:128+size]
+                        if len(pixels)!=size:
                             raise ValueError('truncated native stage DDS')
                         texture_ids[name]=len(textures)
                         textures.append(dict(width=width,height=height,format=format,pixels=encoded(pixels),

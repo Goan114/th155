@@ -504,9 +504,22 @@ struct NativeRenderer::Impl {
         desc.MipLevels=desc.ArraySize=desc.SampleDesc.Count=1;desc.Format=texture.format;
         desc.Usage=D3D11_USAGE_IMMUTABLE;desc.BindFlags=D3D11_BIND_SHADER_RESOURCE;
         const bool compressed=texture.format==DXGI_FORMAT_BC1_UNORM || texture.format==DXGI_FORMAT_BC2_UNORM || texture.format==DXGI_FORMAT_BC3_UNORM;
-        const unsigned pitch=compressed?((texture.width+3)/4)*(texture.format==DXGI_FORMAT_BC1_UNORM?8:16):texture.width*(texture.format==DXGI_FORMAT_B5G5R5A1_UNORM?2:4);
-        D3D11_SUBRESOURCE_DATA data={pixels.data(),pitch,0};Com<ID3D11Texture2D> resource;
-        check(device->CreateTexture2D(&desc,&data,&resource.p),"Upload native texture");
+        // The V02 byte count includes the entire packed DDS chain. Legacy
+        // packages ending at level zero are still single-level resources.
+        D3D11_SUBRESOURCE_DATA data[D3D11_REQ_MIP_LEVELS]={};
+        unsigned w=texture.width,h=texture.height;
+        size_t offset=0;desc.MipLevels=0;
+        for(;;){
+            const unsigned pitch=compressed?((w+3)/4)*(texture.format==DXGI_FORMAT_BC1_UNORM?8:16):w*(texture.format==DXGI_FORMAT_B5G5R5A1_UNORM?2:4);
+            data[desc.MipLevels++]={pixels.data()+offset,pitch,0};
+            offset+=size_t(pitch)*(compressed?(h+3)/4:h);
+            if(offset==pixels.size())break;
+            if(!compressed || offset>pixels.size() || (w==1 && h==1) || desc.MipLevels==D3D11_REQ_MIP_LEVELS)
+                throw std::runtime_error("Invalid prepared texture level size");
+            w=w>1?w/2:1;h=h>1?h/2:1;
+        }
+        Com<ID3D11Texture2D> resource;
+        check(device->CreateTexture2D(&desc,data,&resource.p),"Upload native texture");
         check(device->CreateShaderResourceView(resource.p,nullptr,&texture.view.p),"Create native texture view");
         return texture.view.p;
     }
