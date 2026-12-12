@@ -141,6 +141,7 @@ def main():
     parser.add_argument('--step-offset', type=int, default=740, help='From cold input trace. Verified on every readback.')
     parser.add_argument('--probe-status', action='store_true', help='Separate diagnostic overlay mask after each normal capture')
     parser.add_argument('--extra-reference', type=Path, help='Second original run of the identical replay for additional counts')
+    parser.add_argument('--windows', action='store_true', help='Render on local Windows D3D11 hardware. Record the reference backend separately.')
     parser.add_argument('--sparse', dest='dense', action='store_false',
                         help='Diagnostic only. Skipped draws invalidate temporal bloom.')
     parser.add_argument('--pair-effects', action='store_true', help='Use recorded startup inputs and paired serial dispatch')
@@ -180,6 +181,10 @@ def main():
     report = dict(replay_sha256=replay_hash, manifest_sha256=sha(assets / 'manifest.json'),
                   native_sha256=sha(exe), physical_sha256=sha(tape), entry_sha256=sha(out / 'entry.nut'),
                   dense=args.dense, samples=[])
+    report['backend'] = 'no rendering' if args.rng_only else ('Windows D3D11' if args.windows else 'Wine/Mesa')
+    origin = args.reference.parent / 'plan.json'
+    reference = json.loads(origin.read_bytes()) if origin.is_file() else {}
+    report['reference_backend'] = reference.get('backend', 'Wine/Mesa' if any('podman' in str(v).lower() for v in reference.get('command', [])) else 'unknown')
     if args.pair_effects:
         report['effect_inputs'] = info
     with tempfile.TemporaryDirectory(dir=out) as tmp:
@@ -211,7 +216,8 @@ def main():
                 (out / 'rng.json').write_text(json.dumps(info, indent=2) + '\n')
                 print(rng)
                 return int(not rng['equal'])
-            result = render_in_wine(command, tmp, bank)
+            result = (subprocess.run(command, capture_output=True, timeout=900) if args.windows
+                      else render_in_wine(command, tmp, bank))
             (out / 'stderr.txt').write_bytes(result.stderr)
             result.check_returncode()
             stats = json.loads(result.stdout.splitlines()[-1])
@@ -224,6 +230,8 @@ def main():
                     (bank / name).unlink(missing_ok=True)
                 else:
                     (bank / name).write_bytes(data)
+            assert all(((bank / n).read_bytes() if (bank / n).exists() else None) == b for n, b in saved.items())
+            report['private_files_restored'] = True
             lease.close()
         trace = result.stderr.decode('cp932', errors='replace')
         observed = re.findall(r'FLOW_STEP (\d+) (\d+)', trace)
@@ -236,7 +244,7 @@ def main():
                 print('opaque', row['status']['opaque'], 'probe mismatch', row['status']['opaque_not_reproduced'])
             print(ref.name, row['differences'], *(row[k]['rgb'] for k in ['full', 'top', 'bottom', 'middle']))
     (out / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
-    return int(not args.dense or any(
+    return int(not args.dense or report['renderer']['frames_with_missing_visuals'] or any(
         r['differences'] or r['full']['rgba'] or (r['status'] and r['status']['opaque_not_reproduced'])
         for r in report['samples']))
 
