@@ -1,0 +1,463 @@
+{
+  "scope": "Reimu stage one through post-fight conversation, next stage title card and active combat. No damage adjustment or game-state restoration.",
+  "conditions": "Cold isolated processes, same inputs and script clock, serial effects, paired task schedule. 1280x720 RGBA same-Present samples in WineD3D. No assertion about unpaired async timing, every rendered pixel between samples or other backends.",
+  "commands": [
+    "cmd /c tools\\build_delivery.cmd --jobs 8",
+    "cmd /c tools\\build_ui_rng_trace.cmd",
+    "python -X utf8 tools/check_retail_ui_pixel_capture.py --output artifacts/story-track01-ref --observer observe_ui_pixel_sequence.py --ui-trace --full-flow-rng --serial-effects --route story-next-stage",
+    "python -X utf8 tools/check_native_ui_pixel_sequence.py --original artifacts/story-track01-ref --output artifacts/story-track10-nat --serial-effects --replay-op-visits --replay-cursor-visits --replay-cursor-order --driver build/native/ui-rng-trace/input-trace.exe --replay-select-order --replay-story-order --postfight-load reimu 2 --postfight-load marisa 3 --next-gauge-first-visit 0",
+    "python -X utf8 tools/compare_native_practice_pixels.py --original artifacts/story-track01-ref --native artifacts/story-track10-nat --output artifacts/story-track10-wine"
+  ],
+  "trace": {
+    "exit": 0,
+    "all_updates": true,
+    "private_files_restored": true,
+    "frames": 7959,
+    "initial_seed": 3083,
+    "clock_values": 485,
+    "clocks_consumed": 485,
+    "phase_mismatches": 0,
+    "no_state_restoration": true,
+    "manifest_sha256": "f2e1062a2eccd604485f03028b3572cc144b98cb71688d6a469fd23fc464dd88",
+    "driver_sha256": "e24091fdc5339083cd0b6c19bd1678a5c14769b1c722fbac221c2544a1d7e63a",
+    "verifier_sha256": "8e31e20707c6e3078a6c00081c15417b6a09337767a14ea0f1859fabd432f1a6",
+    "clock_request_frames_observed": 7959,
+    "clock_request_count_mismatch_frames": 0,
+    "clock_requests_past_tape": 0,
+    "op_callback_schedule_replayed": true,
+    "cursor_callback_schedule_replayed": true,
+    "select_first_visits": {},
+    "story_first_visits": {
+      "553": 0
+    },
+    "practice_first_visits": {},
+    "natural_task_order": false,
+    "clock_schedule_mismatches": 0,
+    "clock_reads_complete": true,
+    "tail_after_last_capture_excluded": true,
+    "op_present_values_compared": 7915,
+    "op_present_value_mismatches": 0,
+    "cursor_rotation_mismatches": 0,
+    "select_poses": {},
+    "reference_serial_effects": true,
+    "through": null,
+    "serial_effects": true,
+    "cursor_order_replayed": true,
+    "cursor_after_target": [
+      444,
+      452
+    ],
+    "cursor_trajectory": {
+      "cursor_x": {
+        "mismatches": 0,
+        "first": []
+      },
+      "cursor_y": {
+        "mismatches": 0,
+        "first": []
+      },
+      "cursor_scale": {
+        "mismatches": 0,
+        "first": []
+      }
+    },
+    "capture_cursor_mismatches": {},
+    "select_steps": 0,
+    "select_mismatches": 0,
+    "select_trace_observed": true,
+    "physical_sha256": "0cad12a0107bb59995a0be361f3172e689ec3cb3ee40667895594e8796fed425",
+    "entry_sha256": "d70a72b59364ec1abd6c5f0eaffe4c5f6014bd00d27642751e17c6a9ed9c3634",
+    "rng": {
+      "equal": true,
+      "first_mismatch_index": null,
+      "steps": 7959,
+      "retail_draws": 58973,
+      "native_draws": 58973,
+      "fields": [
+        "step",
+        "generator",
+        "index",
+        "low",
+        "high"
+      ],
+      "retail_sha256": "9966f82e9112c2d095e27a5c5cf2f5812e33954ea7f357fc1388145c89dc8ebe",
+      "native_sha256": "9966f82e9112c2d095e27a5c5cf2f5812e33954ea7f357fc1388145c89dc8ebe",
+      "mismatch_steps": 0,
+      "first": []
+    },
+    "score_sha256": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5",
+    "story_steps": 7164,
+    "story_mismatches": 0,
+    "story_fields": [
+      "frame",
+      "count",
+      "stage",
+      "state",
+      "contact",
+      "talk_active"
+    ],
+    "next_gauge_first_visit": 0,
+    "gauge_trace": [
+      [
+        "7849",
+        "120"
+      ],
+      [
+        "7959",
+        "MENU|[[-5,1000,4893,0,0,1,1,0,0,1,1,-300,0,1,1,1,1,143,0,0,0,0,0,0,113,0,0,[[1,0,0,0,0,1,0,0,0,0,1,0,-300,0,0,1],0,0,0,[],[1,1,1,1]]],[-5,1000,4894,0,0,1,1,0,0,1,1,-300,0,1,1,1,1,144,0,0,0,0,0,0,113,0,0,[[1,0,0,0,0,1,0,0,0,0,1,0,-300,0,0,1],0,0,0,[],[1,1,1,1]]],[-5,1000,4895,0,0,1,1,0,0,-1,1,1580,0,1,1,1,1,145,0,0,0,0,0,0,113,0,0,[[-1,0,0,0,0,1,0,0,0,0,1,0,1580,0,0,1],0,0,0,[],[1,1,1,1]]],[-5,1000,4896,0,0,1,1,0,0,-1,1,1580,0,1,1,1,1,146,0,0,0,0,0,0,113,0,0,[[-1,0,0,0,0,1,0,0,0,0,1,0,1580,0,0,1],0,0,0,[],[1"
+      ]
+    ],
+    "postfight_request_step": 7127,
+    "postfight_extra_updates": {
+      "reimu": 2,
+      "marisa": 3
+    },
+    "escape_step": null,
+    "fps_steps": 7959,
+    "logic": {
+      "steps": 7959,
+      "source": "native CRT state after each update",
+      "mismatches": 0,
+      "first": [],
+      "seeds": [
+        [
+          15,
+          24954543
+        ],
+        [
+          796,
+          29827
+        ],
+        [
+          7352,
+          29827
+        ]
+      ],
+      "state_sha256": "d2a920031db7ed3e247d3044697b63713a668ce5f44d5eca1d8871e437be0e75"
+    },
+    "same_present_ready": true
+  },
+  "dense": {
+    "scope": "Render a paired local match, practice or story session continuously, including the live stage under menus.",
+    "backend": "wine",
+    "manifest_sha256": "f2e1062a2eccd604485f03028b3572cc144b98cb71688d6a469fd23fc464dd88",
+    "frames": 7959,
+    "exe_sha256": "7de3c96e27cdf84b7d9580b3f91d412401bb26f392dc9cf1447dd0700a81f6eb",
+    "physical_sha256": "0cad12a0107bb59995a0be361f3172e689ec3cb3ee40667895594e8796fed425",
+    "script_sha256": "d353fed462f2236a49594842a60178f61652957ad4d12a3bd3da12d0027f8f1d",
+    "verifier_sha256": "f90efa8af8e4c4d66cf965e8855369b3587df2c5d00c2475faaa630028cb2b6b",
+    "samples": [
+      {
+        "name": "story-difficulty",
+        "step": 518,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "75df80495aa4cd5ea85455213070d30f9ad19f813ae8179773b20bf2c3040ae8",
+        "native_sha256": "cae469ea8ec0ab1fb202052b72516ae643c0d109d1dadef4806841658179982f",
+        "reference_rgba_sha256": "cae469ea8ec0ab1fb202052b72516ae643c0d109d1dadef4806841658179982f"
+      },
+      {
+        "name": "story-route",
+        "step": 630,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "bb81c9f0244440be18d4fc0c29c86804d6bd5a762ea3fc3d2f59ede39bd640aa",
+        "native_sha256": "71db814ba7a479df19833bedc2ce6cab381e453f28c5edd58b7337043657c740",
+        "reference_rgba_sha256": "71db814ba7a479df19833bedc2ce6cab381e453f28c5edd58b7337043657c740"
+      },
+      {
+        "name": "story-stage",
+        "step": 695,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "374caa3d01fb6335d6b1a5def1090905f0d9e0864d54c9245ed14dc4371230c9",
+        "native_sha256": "8a42e7482e4d3aaa5b96f280d9b86d0835b95ab00ea5b2bf00c62cec91ffe7f4",
+        "reference_rgba_sha256": "8a42e7482e4d3aaa5b96f280d9b86d0835b95ab00ea5b2bf00c62cec91ffe7f4"
+      },
+      {
+        "name": "story-spell",
+        "step": 761,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "70a09328125d19e5d1f8bf565798b268befe16457a7091a863af0bcc514d6b35",
+        "native_sha256": "5418e9f9b1baa6ba3442e787222496ee234492e491e2afd2164cd8e14b04bd57",
+        "reference_rgba_sha256": "5418e9f9b1baa6ba3442e787222496ee234492e491e2afd2164cd8e14b04bd57"
+      },
+      {
+        "name": "story-dialogue",
+        "step": 935,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "e3607b43df68db7841e905daca357c4fee76a327176c841be539c720aa1370cf",
+        "native_sha256": "7fe7e4c90191907a0423aa3645cc204d907458c358092d9c287157a295d68afd",
+        "reference_rgba_sha256": "7fe7e4c90191907a0423aa3645cc204d907458c358092d9c287157a295d68afd"
+      },
+      {
+        "name": "story-next",
+        "step": 984,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "7267568a86a9480abaecb411055b3b8bc56e395842b8c2ca9a41a2780db94804",
+        "native_sha256": "a438e65e62b6e4a66b841bd6f9b8220a621f977bd4d9f0f2eb2db36158a246c5",
+        "reference_rgba_sha256": "a438e65e62b6e4a66b841bd6f9b8220a621f977bd4d9f0f2eb2db36158a246c5"
+      },
+      {
+        "name": "story-intro",
+        "step": 1329,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "ea2ef4fec26a8a93ca680de2644b4fe6d16ac6467f410330e7b3d64d495aff32",
+        "native_sha256": "530246aad738ea1369432d83e9640c7c2b78d9619412ff79847eb86a475d533c",
+        "reference_rgba_sha256": "530246aad738ea1369432d83e9640c7c2b78d9619412ff79847eb86a475d533c"
+      },
+      {
+        "name": "story-contact",
+        "step": 1424,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "336e2f5377ba2a8ad4fa7b1bdd7bcac9d7927ab9c7ee395fc1a3c1129a1e3ef1",
+        "native_sha256": "ff21afa6481081fbc43363408a6d64523b65aea1d3adff59065f912f11e4524a",
+        "reference_rgba_sha256": "ff21afa6481081fbc43363408a6d64523b65aea1d3adff59065f912f11e4524a"
+      },
+      {
+        "name": "story-live",
+        "step": 1462,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "3598218971a103f6c166d11bc104755bbee9b252e7ceb2f19f11f9241ca00bd2",
+        "native_sha256": "030322d1457946433a771a93bf9c0c475d2260878eb8f69583144199671ce9f4",
+        "reference_rgba_sha256": "030322d1457946433a771a93bf9c0c475d2260878eb8f69583144199671ce9f4"
+      },
+      {
+        "name": "story-after",
+        "step": 7142,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "f6d307758727c944994176867427447b23c79a722ac162273c5159e0dd2a87a9",
+        "native_sha256": "0690f384548f609642454922ce52eea993b1e46172e61d87c9d2ccc94b26b388",
+        "reference_rgba_sha256": "0690f384548f609642454922ce52eea993b1e46172e61d87c9d2ccc94b26b388"
+      },
+      {
+        "name": "story-intermission",
+        "step": 7429,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "430c5b93401c57bfb8df7d68a142c3d52397d1ac2713441b0388739ac592284f",
+        "native_sha256": "30481b0f4152f22f26421fa4bb3a1cc6fae882e47d6679d976456468f2e41766",
+        "reference_rgba_sha256": "30481b0f4152f22f26421fa4bb3a1cc6fae882e47d6679d976456468f2e41766"
+      },
+      {
+        "name": "story-second",
+        "step": 7959,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "892f1f65cfb4a913056a0ebdb0b827bbd9619f19f7dac86a43ed1c4c2d128014",
+        "native_sha256": "5bfd64afed80f67b40fa7a32a3634755df63ca1adbd03ca62771ac9bfa37dff2",
+        "reference_rgba_sha256": "5bfd64afed80f67b40fa7a32a3634755df63ca1adbd03ca62771ac9bfa37dff2"
+      }
+    ],
+    "private_files_restored": true,
+    "rendered_frames": 7959,
+    "same_state_trace": true,
+    "missing": 0,
+    "passed": true
+  },
+  "analysis": {
+    "before": [
+      {
+        "name": "story-after",
+        "step": 7142,
+        "changed": 516235,
+        "max_rgba": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "original_sha256": "f6d307758727c944994176867427447b23c79a722ac162273c5159e0dd2a87a9",
+        "native_sha256": "fb03c4b7cff63c60ee7c23e1ccc703037423274bfbe261b25434b3241eae1fea"
+      },
+      {
+        "name": "story-intermission",
+        "step": 7429,
+        "changed": 921600,
+        "max_rgba": [
+          8,
+          8,
+          8,
+          0
+        ],
+        "original_sha256": "430c5b93401c57bfb8df7d68a142c3d52397d1ac2713441b0388739ac592284f",
+        "native_sha256": "f6a0bdde3ecc0bfffc7cfd08871772fae0a13c99019fb8307a0a6368e3a2756d"
+      },
+      {
+        "name": "story-second",
+        "step": 7959,
+        "changed": 769619,
+        "max_rgba": [
+          8,
+          8,
+          8,
+          0
+        ],
+        "original_sha256": "892f1f65cfb4a913056a0ebdb0b827bbd9619f19f7dac86a43ed1c4c2d128014",
+        "native_sha256": "bd040b841ba7e0b163df546fb445e6113063c2e165c3912f3f9d0c1ffb01f566"
+      }
+    ],
+    "prior_rng_fix": "native_delayed_point_stop_20261212.json",
+    "portrait": "Retail at step 7142 drew the left portrait with offset -41.4196 and the right with +55.2262. On the original native schedule these poses were reached at 7140 and 7139, respectively. In this experiment only, delay the two completions by two and three updates from the same 7127 request. No transforms or animation counters assigned. Uncontrolled completion timing may differ.",
+    "transition": "Step 7352 changed the active stage from shrine to bg26 with the same 128x72 bright target. Reset stale temporal bloom when the filter configuration changes. The two bg26 samples have no visible portrait draws. Identical filter parameters across separate loads are outside this check.",
+    "scheduling_check": "Three runs had 41815 differing pixels in rows 0..115. The original constants of draws 55 and 57 directly establish the target translations (-300 and 1580). At battle state 2 to 4, the registration update must defer this gauge task until the next visit. Paired zero visits at registration. No position writes. Compared packet prefixes between headless and renderer. Unpaired traversal order can differ.",
+    "audit": {
+      "original_draws": [
+        55,
+        57
+      ],
+      "original_x": [
+        -300.0,
+        1580.0
+      ],
+      "paired_x": [
+        -300,
+        1580
+      ],
+      "rendered_packet_prefix_sha256": "25d23e7a4230482667f71c3287b1374262f4bc3ab1f1c71d1a7e0142f82533b4",
+      "reference_constants_sha256": "1d4a019190a873c444b5c27497465ee8df5ba2bc0c775ab13e57718d7d8c70af",
+      "failed_comparisons": {
+        "story-track05-wine": 41815,
+        "story-track06-wine": 41815,
+        "story-track08-wine": 41815
+      },
+      "note": "Exploratory scripted probes overwrote some intermediate headless packets. For story diagnostics restored only byte-identical matches to original SHA256 records. The accepting run used a fresh directory without additional probes. Sparse diagnostic excluded."
+    },
+    "standalone": [
+      {
+        "command": "python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts/background-bg26-c1200-original01/reference/idle --replay artifacts/background-pixel-fixtures01/bg26.rep --output artifacts/story-track-bg26-check01 --wine --pair-fps-source --layers --compact --hash-only-on-pass",
+        "exe": "82c8150dad40fd01e7cb9d3f7816b4821dcef9b20f2cdbff68cb59a1228f4396",
+        "full": {
+          "pixels": 921600,
+          "rgb_different_pixels": 0,
+          "rgba_different_pixels": 0,
+          "max_rgb": 0,
+          "alpha_different_pixels": 0,
+          "max_alpha": 0
+        },
+        "background": {
+          "pixels": 921600,
+          "rgb_different_pixels": 0,
+          "rgba_different_pixels": 0,
+          "max_rgb": 0,
+          "alpha_different_pixels": 0,
+          "max_alpha": 0,
+          "native_readback": "Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.",
+          "original_readback": "Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD."
+        },
+        "rgba": "e03f2ce39e8b13a7478d5d947a2c9a78ee9e2321dd630d9ab3d1af7c9bdfeb04",
+        "reference": "0ef77f1272f118016c4abd829003a487bf9bb9875a95b1a0cee1e6667bdc4981"
+      },
+      {
+        "command": "python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts/background-bg26-c1200-original01/reference/idle --replay artifacts/background-pixel-fixtures01/bg26.rep --output artifacts/story-track-bg26-check02 --wine --pair-fps-source --layers --compact --hash-only-on-pass",
+        "exe": "7de3c96e27cdf84b7d9580b3f91d412401bb26f392dc9cf1447dd0700a81f6eb",
+        "full": {
+          "pixels": 921600,
+          "rgb_different_pixels": 0,
+          "rgba_different_pixels": 0,
+          "max_rgb": 0,
+          "alpha_different_pixels": 0,
+          "max_alpha": 0
+        },
+        "background": {
+          "pixels": 921600,
+          "rgb_different_pixels": 0,
+          "rgba_different_pixels": 0,
+          "max_rgb": 0,
+          "alpha_different_pixels": 0,
+          "max_alpha": 0,
+          "native_readback": "Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.",
+          "original_readback": "Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD."
+        },
+        "rgba": "e03f2ce39e8b13a7478d5d947a2c9a78ee9e2321dd630d9ab3d1af7c9bdfeb04",
+        "reference": "0ef77f1272f118016c4abd829003a487bf9bb9875a95b1a0cee1e6667bdc4981"
+      }
+    ]
+  },
+  "session_storage": {
+    "vs-tail*": {
+      "files": 228,
+      "logical_bytes": 118637325
+    },
+    "vs-prefix01": {
+      "files": 10,
+      "logical_bytes": 3276875
+    },
+    "story-last*": {
+      "files": 490,
+      "logical_bytes": 177476631
+    },
+    "story-track*": {
+      "files": 416,
+      "logical_bytes": 136758006
+    }
+  },
+  "evidence_integrity": "Verified every stored packet in the three accepting native input runs (vs-tail05-nat, story-track10-nat, story-last04-nat). The earlier exploratory vs-tail04-nat loading-op.packet was overwritten by a probe and its original hash could not be reproduced. Exclude that packet. No accepted result uses it."
+}

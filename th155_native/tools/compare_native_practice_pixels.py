@@ -112,7 +112,7 @@ def main():
             report['private_files_restored'] = restored
         stats = json.loads(run.stdout.splitlines()[-1])
         assert stats['rendered_frames'] == flow['frames']
-        categories = (b'UI_MENU ', b'UI_VS ', b'UI_DELAY ', b'UI_STORY ', b'UI_ED ', b'UI_SLIDE ', b'UI_STATE ', b'UI_SELECT ', b'UI_CLOCK ', b'CRT_SEED ', b'CRT_RAND ')
+        categories = (b'UI_MENU ', b'UI_VS ', b'UI_DELAY ', b'UI_GAUGE ', b'UI_STORY ', b'UI_ED ', b'UI_SLIDE ', b'UI_STATE ', b'UI_SELECT ', b'UI_CLOCK ', b'CRT_SEED ', b'CRT_RAND ')
         trace = [s for s in run.stderr.splitlines() if s.startswith(categories)]
         assert trace == [s for s in (args.native / 'stderr.txt').read_bytes().splitlines()
                          if s.startswith(categories)]

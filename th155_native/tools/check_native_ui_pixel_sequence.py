@@ -134,6 +134,9 @@ def main():
  p.add_argument('--driver',type=lambda v:Path(v).resolve(),default=ROOT/'bin/th155-input.exe')
  p.add_argument('--serial-effects',action='store_true')
  p.add_argument('--through',help='End at this actual Present, excluding subsequent inputs and clock calls.')
+ p.add_argument('--next-gauge-first-visit',type=int,choices=[0,1],help='Pair the next stage gauge task on registration only.')
+ p.add_argument('--postfight-load',action='append',nargs=2,metavar=('PORTRAIT','EXTRA_UPDATES'),default=[],
+                help='Diagnostic only. Pair first post-fight portrait completion times, without changing animation data.')
  p.add_argument('--result-load-delay',action='store_true',help='Pair the later of the two observed portrait load batches with a one-update delay.')
  p.add_argument('--replay-story-order',action='store_true',help='Pair only the story animation task birth visit using the first team emblem angle.')
  p.add_argument('--replay-practice-order',action='store_true',help='Pair the first practice menu task visit during its entry slide.')
@@ -355,6 +358,62 @@ NativeMenuEffects.advance=function(){
  uiDispatch.call(this);
 };
 """.replace('FIRST',visits).replace('FIELD','"device_icon"' if story_first else '"texture_master"')+probe
+ if a.next_gauge_first_visit is not None:
+  assert story_trace and 'story-second' in cases.values()
+  gauge_step=next(i for i,n in cases.items() if n=='story-second')
+  rows_story=[list(map(int,t[1:])) for t in map(str.split,lines) if t and t[0]=='STORY' and int(t[1])<=gauge_step]
+  birth,=[y[0] for x,y in zip(rows_story,rows_story[1:]) if x[2]==y[2]==rows_story[-1][2] and x[3]==2 and y[3]==4]
+  # Inserting into the task table during traversal can result in zero or one
+  # visit. Pair only registration, leaving subsequent updates to the engine.
+  hook=r"""
+ local uiAddGauge=null,uiGauge=null,uiGaugeUpdate=null;
+ if(UiReplayFrame==BIRTH){
+  uiAddGauge=battle.AddTask;
+  battle.AddTask=function(t,...){
+   if(typeof t=="table" && "count" in t && t.count==120){
+    if(uiGauge!=null)throw "Ambiguous gauge registration";
+    uiGauge=t;uiGaugeUpdate=t.Update;
+    if(VISITS==0)t.Update=function(){};
+   }
+   local args=[this,t];args.extend(vargv);return uiAddGauge.acall(args);
+  };
+ }
+""".replace('BIRTH',str(birth)).replace('VISITS',str(a.next_gauge_first_visit))
+  probe=probe.replace(' local packet=uiStep',hook+' local packet=uiStep')
+  gauge_dispatch=r"""
+ if(uiAddGauge!=null){
+  battle.AddTask=uiAddGauge;
+  if(uiGauge==null)throw "Missing gauge registration";
+  uiGauge.Update=uiGaugeUpdate;
+  if(VISITS==1 && uiGauge.count==120)uiGauge.Update();
+  if(uiGauge.count!=120-VISITS)throw "Unexpected gauge registration visit";
+  print("UI_GAUGE "+uiFrame+" "+uiGauge.count+"\n");
+ }
+ if(uiFrame==LASTSTEP)print("UI_GAUGE "+uiFrame+" "+packet.slice(0,512)+"\n");
+""".replace('VISITS',str(a.next_gauge_first_visit)).replace('LASTSTEP',str(gauge_step))
+  probe=probe.replace(' local phase=0,',gauge_dispatch+' local phase=0,')
+ if a.postfight_load:
+  assert story_trace and 'story-after' in cases.values()
+  end=next(i for i,n in cases.items() if n=='story-after')
+  start=max(int(t[1]) for t in map(str.split,lines) if t and t[0]=='STORY' and int(t[1])<=end and t[-1]=='0')+1
+  delays={k:int(v) for k,v in a.postfight_load}
+  assert len(delays)==len(a.postfight_load) and all(k.isidentifier() and 0<v<end-start for k,v in delays.items())
+  probe+=r"""
+local uiPostLoad=NativeUI.load, uiPostDelays={DELAYS};
+local function uiDeferred(cb){
+ return function(){uiPostLoad.call(NativeUI,this,cb);};
+}
+NativeUI.load=function(ctx,cb){
+ if(UiReplayFrame==BIRTH && "root" in ctx){
+  foreach(k,n in uiPostDelays)if(k in talk.object_list && talk.object_list[k]==ctx.root){
+   print("UI_DELAY "+UiReplayFrame+" "+k+" "+n+"\n");
+   for(local i=0;i<n;i++)cb=uiDeferred(cb);
+   return uiPostLoad.call(this,ctx,cb);
+  }
+ }
+ return uiPostLoad.call(this,ctx,cb);
+};
+""".replace('BIRTH',str(start)).replace('DELAYS',','.join('['+json.dumps(k)+']='+str(n) for k,n in delays.items()))
  if a.result_load_delay:
   assert local_vs
   # Pair one extra frame for the second load batch in the win sequence.
@@ -410,7 +469,7 @@ NativeUI.load=function(context,callback){
  clock_calls=[list(map(int,l.split()[1:]))for l in text.splitlines()if l.startswith('UI_CLOCK ')]
  report.update(clock_request_counts(clocks,clock_calls,len(states)))
  clock_diff=[dict(read=i,original_frame=ref[0]+1,native_frame=got[1],original_role=ref[2])for i,(ref,got)in enumerate(zip(clocks,clock_calls))if ref[0]+1!=got[1]]
- report.update(op_callback_schedule_replayed=a.replay_op_visits,cursor_callback_schedule_replayed=a.replay_cursor_visits,select_first_visits=select_first,story_first_visits=story_first,practice_first_visits=practice_first,natural_task_order=not(a.replay_op_visits or a.replay_cursor_visits or a.replay_select_order or a.replay_practice_order or a.replay_story_order),clock_schedule_mismatches=len(clock_diff),first_clock_schedule_mismatches=clock_diff[:12],clock_reads_complete=len(clock_calls)==len(clocks),tail_after_last_capture_excluded=True)
+ report.update(op_callback_schedule_replayed=a.replay_op_visits,cursor_callback_schedule_replayed=a.replay_cursor_visits,select_first_visits=select_first,story_first_visits=story_first,practice_first_visits=practice_first,natural_task_order=not(a.next_gauge_first_visit is not None or a.postfight_load or a.result_load_delay or a.replay_op_visits or a.replay_cursor_visits or a.replay_select_order or a.replay_practice_order or a.replay_story_order),clock_schedule_mismatches=len(clock_diff),first_clock_schedule_mismatches=clock_diff[:12],clock_reads_complete=len(clock_calls)==len(clocks),tail_after_last_capture_excluded=True)
  initialized=next(row[0]+1 for row in clocks if row[2]==2)
  op_diff=[dict(frame=int(got[0]),original=int(ref[3]),native=int(got[2]))for ref,got in zip(trace,states)if int(got[0])>=initialized and int(ref[3])!=int(got[2])]
  rotation_diff=[int(got[0])for ref,got in zip(trace,states)if int(ref[5],16)!=struct.unpack('<I',struct.pack('<f',float(got[3])))[0]]
@@ -459,6 +518,14 @@ NativeUI.load=function(context,callback){
   diff=[(x,y)for x,y in zip_longest(orig_story,native_story)if x!=y]
   report.update(story_steps=len(orig_story),story_mismatches=len(diff),first_story_mismatches=diff[:5],
                 story_fields=['frame','count','stage','state','contact','talk_active'])
+ if a.next_gauge_first_visit is not None:
+  gauge=[l.split()[1:] for l in text.splitlines() if l.startswith('UI_GAUGE ')]
+  assert [int(l[0]) for l in gauge]==[birth,gauge_step],gauge
+  report.update(next_gauge_first_visit=a.next_gauge_first_visit,gauge_trace=gauge)
+ if a.postfight_load:
+  observed=[l.split()[1:] for l in text.splitlines() if l.startswith('UI_DELAY ')]
+  assert sorted(observed)==sorted([[str(start),k,str(n)]for k,n in delays.items()]),observed
+  report.update(postfight_request_step=start,postfight_extra_updates=delays)
  if local_vs:
   delayed=[int(l.split()[1])for l in text.splitlines()if l.startswith('UI_DELAY ')]
   if a.result_load_delay:assert len(delayed)==2 and len(set(delayed))==1,delayed
