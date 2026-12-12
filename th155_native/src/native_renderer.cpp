@@ -950,6 +950,7 @@ struct NativeRenderer::Impl {
         infoVisible=!slots || fade[stageFields+2]!=0;
         if(stageBridge!=bridge || stageModelVisible!=visible)stageDirty=true;
         stageBridge=bridge;stageModelVisible=visible;
+        const bool previousFilter=stageFilterBound;
         stageFilterBound=true;
         unsigned width=128,height=72;float radius=30,strength=2,alpha=.2f,threshold=.7f;
         if(multiple) {
@@ -986,6 +987,11 @@ struct NativeRenderer::Impl {
         }
         if(!stageFilterBound)return;
         if(width!=bloomWidth || height!=bloomHeight){bright=Target();blur=Target();target(bright,width,height);target(blur,width,height);}
+        else if(!previousFilter || radius!=bloomRadius || strength!=bloomStrength || alpha!=bloomAlpha || threshold!=bloomThreshold){
+            // A new bloom setup can reuse the same target dimensions. Extraction
+            // blends against the previous bright pass, so discard its history.
+            const float zero[4]={};context->ClearRenderTargetView(bright.output.p,zero);
+        }
         bloomWidth=width;bloomHeight=height;bloomStrength=strength;bloomAlpha=alpha;bloomThreshold=threshold;
         if(radius!=bloomRadius){bloomRadius=radius;native_bloom_kernel(radius,bloomWeights);}
     }
