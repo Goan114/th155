@@ -1,0 +1,73 @@
+{
+  "scope": "Cold physical replay, Wine/Mesa, matching original FPS getter input, every update rendered. Second side mirrored spell banner, not whole-scene acceptance.",
+  "compiler": "VS2015 Update3 190024210 x86",
+  "replay_sha256": "159178e2c7fd1f5011616053d69ce394500a6ed4f7f9cb71e0b3d69446b9b835",
+  "manifest_sha256": "e2b1989de7256b964fe90a10a7971008185f9421f01a9a599a388b8ba37e2fa9",
+  "before_native": "e5a237ff69fc7ccc11f55eeac4f9449190483e92dc9611364e5ff9ed9fe5b4be",
+  "after_native": "9b4cab15b82eb2af060944f36acabbf277cfe52d72b6af4028c996c45219f0a1",
+  "frames": {
+    "updates": 4521,
+    "rendered_frames": 4521,
+    "frames_with_missing_visuals": 0
+  },
+  "region_xyxy_exclusive": [
+    890,
+    57,
+    1207,
+    121
+  ],
+  "samples": [
+    {
+      "counts": [
+        3310,
+        3311
+      ],
+      "fps": 30,
+      "matched_fields": 47,
+      "original_frame": "2a8f51b63ee1cd68a6a86880841914ae23d8cd3ae8149f862dc4b5440c6ac574",
+      "native_frame": "18028602e3d5f9ae0acc647fd3d8212d7e81fc59ebc8b9fa09c65cae2d455131",
+      "before": {
+        "rgba": 459,
+        "max_rgb": 2,
+        "max_alpha": 1
+      },
+      "after": {
+        "rgba": 0,
+        "max_rgb": 0,
+        "max_alpha": 0
+      },
+      "whole_after": {
+        "rgb": 13864,
+        "max_rgb": 218,
+        "alpha": 37479,
+        "rgba": 40491
+      }
+    },
+    {
+      "counts": [
+        3780,
+        3781
+      ],
+      "fps": 15,
+      "matched_fields": 47,
+      "original_frame": "aa3ca7774afd7495def6eb1da15d6d9dbd61bfc03786714cfe855e262f139d0b",
+      "native_frame": "833b7ea95dd572d7f0aae8c362ebe11e58c0ef3d3463387ca99db6c8362d0afd",
+      "before": {
+        "rgba": 458,
+        "max_rgb": 2,
+        "max_alpha": 1
+      },
+      "after": {
+        "rgba": 0,
+        "max_rgb": 0,
+        "max_alpha": 0
+      },
+      "whole_after": {
+        "rgb": 44919,
+        "max_rgb": 222,
+        "alpha": 115760,
+        "rgba": 130385
+      }
+    }
+  ]
+}

@@ -1317,7 +1317,11 @@ struct NativeRenderer::Impl {
             }
             rectangle(texture,frame.x,frame.y,frame.width,frame.height,Transform(),frame.color,double(color[3])*double(frame.color>>24)/255.,ui?0:materialBlend,color[0],color[1],color[2],
                       layer.kind==3?frame.parameters[0]:0,layer.kind==3?frame.parameters[1]:0,byteSampling,wvp,ui?uiBlend[materialBlend==2?1:materialBlend==3?2:0].p:nullptr);++draws;
-        }unbind();return draws;
+        }
+        // Actors, direct EFTs and UI share one ordered pass. A following
+        // effect uses the current output binding. Only the pass owner may
+        // detach the target, otherwise that draw is silently discarded.
+        return draws;
     }
     void feedback(int slot) {
         for(const auto& p:rows(channels[15])) {
@@ -1599,6 +1603,15 @@ struct NativeRenderer::Impl {
                 // byte filtering. Treating it as a Sprite's float sampler
                 // changes half-byte alpha values on a scaled/clipped bar.
                 if(menuMode && !stencilFlag && material==1)uiPS=copiedAnimation?menuParticlePS.p:uiInterpolatedPS.p;
+                // A mirrored, unscaled Sprite can land on a half-texel boundary
+                // (the second player's spell banner). Keep the D3D strip and
+                // border sampler together so filtering precedes UNORM rounding.
+                if(uiPS==uiInterpolatedPS.p && material==1 && matrix[0]==-native_ui_projection[0] &&
+                   matrix[5]==native_ui_projection[5] && matrix[1]==0 && matrix[4]==0 &&
+                   p[19].value==0 && p[20].value==0 && p[21].value==texture.width && p[22].value==texture.height) {
+                    context->PSSetSamplers(0,1,&uiSpriteSampler.p);
+                    uiPS=nullptr;
+                }
                 if(!copiedAnimation && fullImage && std::equal(matrix,matrix+16,native_ui_projection)) {
                     context->PSSetSamplers(0,1,&uiSpriteSampler.p);
                     const bool blackFade=texture.opaqueClient && p[16].value>0 && p[16].value<1 &&
@@ -1756,7 +1769,7 @@ NativeRenderer::~NativeRenderer(){if(impl->swap.p && impl->fullscreen)impl->swap
 void NativeRenderer::update(const char* packet){impl->update(packet);}
 void NativeRenderer::draw(){impl->draw();}
 void NativeRenderer::set_actor_frame(NativeActorFrame frame){if(bool(frame.connections)!=bool(impl->actorFrame.connections))impl->stageDirty=true;impl->actorFrame=std::move(frame);}
-unsigned NativeRenderer::draw_actor(NativeActorImages& images,const ActorPatternTake& take,unsigned key,const float* world,const float* projection,const float* color){return impl->draw_actor(images,take,key,world,projection,color);}
+unsigned NativeRenderer::draw_actor(NativeActorImages& images,const ActorPatternTake& take,unsigned key,const float* world,const float* projection,const float* color){const unsigned draws=impl->draw_actor(images,take,key,world,projection,color);impl->unbind();return draws;}
 void NativeRenderer::reset(){impl->reset();}
 void NativeRenderer::capture(const char* path){impl->capture_target(impl->frame,path);}
 void NativeRenderer::capture_png(const char* path){impl->capture_png(path);}
