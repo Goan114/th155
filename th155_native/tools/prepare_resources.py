@@ -16,6 +16,7 @@ STAGE_PACKAGE_HASHES={
  'stage-extra-35.bin':'b1eaf6a5e708e501283362b38b4fd882c99b26690679e1cc5f82778208ada91a',
  'stage-extra-51.bin':'ba9bfbb7051d06af22ae788572ca7d8d9f7a7d55449fee4df90abd0018b6103e',
 }
+PREVIOUS_UI_RENDER='1bc0d0180e9452c8ba0451d7aa0aa3125253832a33aed9d158cb0f1185c5d8f2'
 PREVIOUS_SELECT_HOST='d3cd75716126249687b9df7762f05e329eb412a4e1ec36c1160adec9c374fdd4'
 SOURCE_HOST_HASHES={
  'title_host.nut':'d357f45a48f30730cf768848f03d24d45ef7f04db8b89d285b36ba5a6332be8c',
@@ -26,7 +27,7 @@ SOURCE_HOST_HASHES={
  'player_input_host.nut':'117cad6ac53e430938b352a5670e552d705b0978bb7ad22b0f43066b2abcf714',
  'select_host.nut':'5fab4505473daf97ea0679eba4074f76a208fca6197d8104883ef09fe9cf5a9b',
  'session_host.nut':'8282bba624be19e7074253527b61fc97e742ee50342061bd68e7148fd2b83a6d',
- 'ui_render.nut':'1bc0d0180e9452c8ba0451d7aa0aa3125253832a33aed9d158cb0f1185c5d8f2',
+ 'ui_render.nut':'8879402775d00b0ec2be595c22573c032d0d70832591560a12d891f7acb743a2',
  'replay_host.nut':'b8e8f0c8d2a4116cf50ebacfdf4ed137ee634a23c25222700eaa5fa90ac0c096',
  'actor_definition_host.nut':'b01436349015200b4455422c8df49afa6f20a6b755f81ffff1887ccac329be37',
  'native_battle_services.nut':'0e661bb662b04244b9217c9e27a3f5ff5fb0025bf01d6e8f7505151826c1061d',
@@ -74,6 +75,7 @@ def main():
     actual=observed[n]=digest(out/n)
     if actual==h:existing+=1
     elif n=='select_host.nut'and actual==PREVIOUS_SELECT_HOST:continue
+    elif n=='ui_render.nut'and actual==PREVIOUS_UI_RENDER:continue
     elif actual!=base_expected.get(n):bad.append(n)
  print(f'Existing verified resources: {existing}/{len(expected)}',flush=True)
  if bad and not a.repair:p.error('Existing resource mismatches: '+', '.join(bad[:10])+'; use --repair to rebuild declared resources')
