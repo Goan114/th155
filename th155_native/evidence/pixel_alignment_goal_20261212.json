@@ -45,7 +45,7 @@
     },
     "other_backgrounds": {
       "total": 33,
-      "passed": 4,
+      "passed": 7,
       "rows": [
         {
           "stage_id": 2,
@@ -115,34 +115,47 @@
           "stage_id": 6,
           "script": "data/script/background/bg06.nut",
           "script_sha256": "6f06db3e993b292d05ccc724c645b22aaf8d6dfccdab33f23939f673e55a0d51",
-          "status": "not_verified",
+          "status": "passed",
           "required": [
             "original_state_and_present_pair",
             "render_paths_and_animation_phases",
             "background_RGBA_pixels"
-          ]
+          ],
+          "counts": [
+            1200
+          ],
+          "evidence": "evidence/bg06_paired_pixels_20261212.json"
         },
         {
           "stage_id": 7,
           "script": "data/script/background/bg07.nut",
           "script_sha256": "68608ca3c2f2d996689a83510609b9887ca1d48ca4e07ec9bfbd37008f6f4b44",
-          "status": "not_verified",
+          "status": "passed",
           "required": [
             "original_state_and_present_pair",
             "render_paths_and_animation_phases",
             "background_RGBA_pixels"
-          ]
+          ],
+          "counts": [
+            1200,
+            1237
+          ],
+          "evidence": "evidence/bg07_paired_pixels_20261212.json"
         },
         {
           "stage_id": 8,
           "script": "data/script/background/bg08.nut",
           "script_sha256": "fa9bcf346096e445b00dbbe515a2412fd4a830613b5757fcb1b9023cf6323deb",
-          "status": "not_verified",
+          "status": "passed",
           "required": [
             "original_state_and_present_pair",
             "render_paths_and_animation_phases",
             "background_RGBA_pixels"
-          ]
+          ],
+          "counts": [
+            1200
+          ],
+          "evidence": "evidence/bg08_paired_pixels_20261212.json"
         },
         {
           "stage_id": 9,
