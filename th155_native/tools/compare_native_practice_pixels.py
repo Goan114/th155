@@ -55,6 +55,8 @@ def main():
     cases = {}
     names = (('story-difficulty', 'story-route', 'story-stage', 'story-spell', 'story-dialogue', 'story-next') if story
              else ('practice-pause', 'practice-page', 'practice-resume'))
+    if 'story-live' in flow['cases']:
+        names += ('story-intro', 'story-contact', 'story-live')
     for name in names:
         draw = ref / name / 'draw'
         frame = decode(draw / 'present-timeline.bin')['rows'][-1]['present'] + 1

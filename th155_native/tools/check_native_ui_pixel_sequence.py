@@ -8,6 +8,7 @@ is required for selection acceptance. CRT and effect traces remain separate.
 --serial-effects requires a serial reference and preserves actual RNG draws.
 No mid-session state/particle restoration or captured render rows are used.
 """
+import math
 import argparse,hashlib,json,struct,subprocess,re,os
 from collections import Counter
 from contextlib import closing
@@ -49,6 +50,32 @@ def cursor_order(timeline,visits):
   assert len(orders)==1,('Contradictory cursor order',i)
   (before if orders.pop()else after).append(i)
  return before,after
+
+def story_visit(original,trace,step):
+ # The title-to-story transition changes the UI phase from title to
+ # unclassified. Confirm the task birth in the native trace as well.
+ birth,=[i+1 for i in range(1,step) if trace[i-1][1]=='1' and trace[i][1]=='0']
+ # Before the first team change the emblem rotates by a decaying increment.
+ # Use the orientation only to distinguish 0 vs 1 first-tick callbacks.
+ # Do not copy transforms, animation counters or any framebuffer values.
+ raw=(original/'reference/story-route/draw/draw-constants.bin').read_bytes()
+ assert raw[:8]==b'TH155CBC'
+ pos=8;angles=[]
+ while pos<len(raw):
+  _,length=struct.unpack_from('<2I',raw,pos);pos+=8
+  if length>=64:
+   m=struct.unpack_from('<16f',raw,pos)
+   x,y=m[0]*640,-m[1]*360
+   if abs(math.hypot(x,y)-1.5)<1e-5:angles.append(math.atan2(y,x))
+  pos+=length
+ assert pos==len(raw) and len(angles)>=2
+ angle=0.;speed=.005;matches=[]
+ for i in range(step-birth+2):
+  if i>=step-birth and all(abs(a-angle)<1e-5 for a in angles):matches.append(i-(step-birth))
+  angle+=speed
+  if speed>.002:speed*=.95
+ assert len(matches)==1,('Ambiguous story entry',birth,step,angles)
+ return {birth:matches[0]}
 
 def practice_visit(original,first,step):
  # The panel enters with a 20-tick quadratic slide. Infer one dispatch
@@ -100,6 +127,7 @@ def main():
  p.add_argument('--driver',type=lambda v:Path(v).resolve(),default=ROOT/'bin/th155-input.exe')
  p.add_argument('--serial-effects',action='store_true')
  p.add_argument('--through',help='End at this actual Present, excluding subsequent inputs and clock calls.')
+ p.add_argument('--replay-story-order',action='store_true',help='Pair only the story animation task birth visit using the first team emblem angle.')
  p.add_argument('--replay-practice-order',action='store_true',help='Pair the first practice menu task visit during its entry slide.')
  p.add_argument('--replay-select-order',action='store_true',help='Pair only the first visit of a newly registered character-select task. Requires per-Present SELECT telemetry.')
  p.add_argument('--replay-cursor-order',action='store_true',help='Pair cursor task order on target changes without assigning fields. Requires --replay-cursor-visits.')
@@ -257,12 +285,16 @@ NativeMenuEffects.advance=function(){
  uiGenDispatch.call(this);
 };
 """.replace('BIRTH',str(birth)).replace('VISITS',str(visits))
- if select_first:
-  visits='{'+','.join('['+str(k)+']='+str(v)for k,v in select_first.items())+'}'
+ story_first={}
+ if a.replay_story_order:
+  assert story and not select_first
+  story_first=story_visit(a.original,trace,next(i for i,n in cases.items()if n=='story-route'))
+ if select_first or story_first:
+  visits='{'+','.join('['+str(k)+']='+str(v)for k,v in (select_first or story_first).items())+'}'
   probe="""
 local uiFirst=FIRST,uiRegister=loop.AddTask,uiAnime=null,uiOriginal=null,uiPending=0;
 loop.AddTask=function(t,...){
- if(UiReplayFrame in uiFirst && typeof t=="table" && "anime_set" in t && "texture_master" in t){
+ if(UiReplayFrame in uiFirst && typeof t=="table" && "anime_set" in t && FIELD in t){
   local birth=UiReplayFrame;
   uiAnime=t;uiOriginal=t.Update;uiPending=uiFirst[birth];
   t.Update=function(){
@@ -285,7 +317,7 @@ NativeMenuEffects.advance=function(){
  }
  uiDispatch.call(this);
 };
-""".replace('FIRST',visits)+probe
+""".replace('FIRST',visits).replace('FIELD','"device_icon"' if story_first else '"texture_master"')+probe
  if a.replay_cursor_order:
   order='\nlocal uiEarly={'+','.join('['+str(k)+']=true'for k in before_targets)+'},uiLate={'+','.join('['+str(k)+']=true'for k in after_targets)+'};'
   probe=order+probe.replace('if(uiCursorBudget>0)','if(uiCursorBudget>0 && !(UiReplayFrame in uiLate))').replace('local packet=uiStep','if(UiReplayFrame in uiEarly){--uiCursorBudget;uiCursorUpdate.call(menu.cursor);}\n local packet=uiStep')
@@ -322,7 +354,7 @@ NativeMenuEffects.advance=function(){
  clock_calls=[list(map(int,l.split()[1:]))for l in text.splitlines()if l.startswith('UI_CLOCK ')]
  report.update(clock_request_counts(clocks,clock_calls,len(states)))
  clock_diff=[dict(read=i,original_frame=ref[0]+1,native_frame=got[1],original_role=ref[2])for i,(ref,got)in enumerate(zip(clocks,clock_calls))if ref[0]+1!=got[1]]
- report.update(op_callback_schedule_replayed=a.replay_op_visits,cursor_callback_schedule_replayed=a.replay_cursor_visits,select_first_visits=select_first,practice_first_visits=practice_first,natural_task_order=not(a.replay_op_visits or a.replay_cursor_visits or a.replay_select_order or a.replay_practice_order),clock_schedule_mismatches=len(clock_diff),first_clock_schedule_mismatches=clock_diff[:12],clock_reads_complete=len(clock_calls)==len(clocks),tail_after_last_capture_excluded=True)
+ report.update(op_callback_schedule_replayed=a.replay_op_visits,cursor_callback_schedule_replayed=a.replay_cursor_visits,select_first_visits=select_first,story_first_visits=story_first,practice_first_visits=practice_first,natural_task_order=not(a.replay_op_visits or a.replay_cursor_visits or a.replay_select_order or a.replay_practice_order or a.replay_story_order),clock_schedule_mismatches=len(clock_diff),first_clock_schedule_mismatches=clock_diff[:12],clock_reads_complete=len(clock_calls)==len(clocks),tail_after_last_capture_excluded=True)
  initialized=next(row[0]+1 for row in clocks if row[2]==2)
  op_diff=[dict(frame=int(got[0]),original=int(ref[3]),native=int(got[2]))for ref,got in zip(trace,states)if int(got[0])>=initialized and int(ref[3])!=int(got[2])]
  rotation_diff=[int(got[0])for ref,got in zip(trace,states)if int(ref[5],16)!=struct.unpack('<I',struct.pack('<f',float(got[3])))[0]]

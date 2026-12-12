@@ -11,6 +11,7 @@ import prepare_select_capture
 
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);a=p.parse_args();out=a.output;out.mkdir();g=None;actions=[];cases=[]
+ route=os.environ.get('TH155_UI_ROUTE','standard')
  def wait(test,seconds=90):
   end=time.monotonic()+seconds;last=None
   while time.monotonic()<end:
@@ -59,7 +60,7 @@ def main():
    # A particle snapshot closes the deferred RNG window. Keep it open
    # until the final draw when tracing the complete menu journey.
    full_rng=os.environ.get('TH155_UI_RNG_TITLE')=='1' and os.environ.get('TH155_UI_OP_ONLY')=='0'
-   if particles and (not full_rng or name in ('title-return','practice-resume','story-next')):Path('/game/draw-capture.particles').touch()
+   if particles and (not full_rng or name in ('title-return','practice-resume','story-live') or (name=='story-next' and route=='story')):Path('/game/draw-capture.particles').touch()
    gate=''
    if target or rot_word:
     label='script/data/6/rot'if rot_word else'selection/count';wanted=rot_word or target-1
@@ -127,8 +128,7 @@ def main():
   (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report));return
  capture('loading-op','OP current >=1800; capture actual clock from Present',False)
  wait(ready_title);capture('title','settled title, default cursor')
- route=os.environ.get('TH155_UI_ROUTE','standard')
- if route=='story':
+ if route in ('story','story-fight'):
   def mode(name):
    sel=page(b'story_select')
    return at(b'story_select') and sel[b'state'][:2]==sel[name][:2] and clear()
@@ -145,6 +145,22 @@ def main():
   press('z');wait(talking,60);time.sleep(2)
   capture('story-dialogue','opening conversation with portrait')
   press('z');time.sleep(1);capture('story-next','advance conversation')
+  if route=='story-fight':
+   # Advance the text using normal confirm pulses, stopping when dialogue closes.
+   for _ in range(85):
+    if not scalar(g,fields(b'talk')[b'is_active'][2]):break
+    press('z')
+   else:raise TimeoutError('Opening dialogue still active')
+   def in_story():
+    return top()==root()[b'story'][:2] and not scalar(g,fields(b'talk')[b'is_active'][2]) and clear()
+   wait(in_story,15)
+   capture('story-intro','opening dialogue closed')
+   def live():
+    return in_story() and scalar(g,fields(b'battle')[b'enable_contact_test'][2])
+   wait(live,25)
+   capture('story-contact','contact enabled')
+   time.sleep(1.2);wait(live,10)
+   capture('story-live','first active fight')
  elif route.startswith('practice'):
   move(b'title',4);press('z',lambda:not at(b'title'));wait(lambda:at(b'character_select')and clear())
   for key in ('Down','Down','Right'):press(key);time.sleep(.15)
@@ -192,7 +208,7 @@ def main():
   time.sleep(1 if animation else 2);capture('select-master','VS PLAYER character selection')
   # Snapshot the transition without forcing any fade value.
   press('x');time.sleep(.1);capture('select-return-transition','natural selection return transition',True)
- if route not in ('story','practice','practice-random'):wait(ready_title);capture('title-return','retained title after returning from menu')
+ if route not in ('story','story-fight','practice','practice-random'):wait(ready_title);capture('title-return','retained title after returning from menu')
  trace=Path('/results/ui-present.tsv').read_text();seeds=[l.split()for l in trace.splitlines()if l.startswith('SEED ')]
  report=dict(capture_complete=True,scope=__doc__,cases=cases,actions=actions,initial_effect_seed=int(seeds[0][1])if len(seeds)==1 else None,initial_pool_count=int(seeds[0][2])if len(seeds)==1 else None,clock_state_or_RNG_overrides=Path('/game/draw-capture.serial-effects').exists(),VM_calls=0,Present_hook=True)
  (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(cases=[c['name']for c in cases],initial_effect_seed=report['initial_effect_seed'])))

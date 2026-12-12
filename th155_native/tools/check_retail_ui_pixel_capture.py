@@ -18,7 +18,7 @@ def main():
  p.add_argument('--rng-trace',action='store_true')
  p.add_argument('--serial-effects',action='store_true',help='Diagnostic only. Use the existing serial dispatch switch in the isolated process.')
  p.add_argument('--full-flow-rng',action='store_true',help='Keep tracing RNG through settings and selection instead of stopping at the title.')
- p.add_argument('--route',choices=['standard','animation','browser','story','practice','practice-random'],default='standard')
+ p.add_argument('--route',choices=['standard','animation','browser','story','story-fight','practice','practice-random'],default='standard')
  p.add_argument('--select-state',action='store_true')
  p.add_argument('--select-only',action='store_true')
  p.add_argument('--prefix-draw',type=int,action='append',default=[])

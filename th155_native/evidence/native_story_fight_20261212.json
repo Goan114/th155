@@ -1,0 +1,230 @@
+{
+  "scope": "Two independent cold starts, paired original input, FPS, seed, clocks and task visits, Wine/Mesa. Consecutive updates, no restored state. Each step is one-based and identifies the same original Present.",
+  "pairing": "Only the birth callback count (0 or 1) is inferred from the first team emblem orientation. Native runs the actual callback. No matrix, field, random result or image is fed back. The original orientation is not an independent test of task scheduling.",
+  "limits": "Default route to early active play. Not a stage win, intermission, ending or credits test. The observer checks contact before capturing. Only common UI phase/clock and random data are paired through this story path, not all battle VM fields.",
+  "trials": [
+    {
+      "name": "first fight",
+      "seed": 2898,
+      "birth_visits": {
+        "453": 1
+      },
+      "frames": 1302,
+      "phase_mismatches": 0,
+      "clocks": 1317,
+      "logic": {
+        "steps": 1302,
+        "draws": 41,
+        "seeds": [
+          [
+            15,
+            23609541
+          ],
+          [
+            659,
+            28529
+          ]
+        ],
+        "mismatches": 0,
+        "first": []
+      },
+      "rng": {
+        "equal": true,
+        "first_mismatch_index": null,
+        "steps": 1302,
+        "retail_draws": 3389,
+        "native_draws": 3389,
+        "fields": [
+          "step",
+          "generator",
+          "index",
+          "low",
+          "high"
+        ],
+        "retail_sha256": "dccbdc363c12876efa1d4c0d569629c9aabdaa799b18acdb72aed4fa4e28af1b",
+        "native_sha256": "dccbdc363c12876efa1d4c0d569629c9aabdaa799b18acdb72aed4fa4e28af1b",
+        "mismatch_steps": 0,
+        "first": []
+      },
+      "same_dense_trace": true,
+      "rendered_frames": 1302,
+      "missing": 0,
+      "physical_sha256": "33d3405bbc279e261b6a2769c4ba9a30f0aedb8709879e46994df4dceaaf3956",
+      "manifest_sha256": "f2e1062a2eccd604485f03028b3572cc144b98cb71688d6a469fd23fc464dd88",
+      "exe_sha256": "3dbfca3a97632ab08b1891cd9fe04eb7122fd571424590e8fe3f94ce5b9ac68b",
+      "entry_sha256": "4d1e8b43ec5c0193d88fea2ea2325e7742d6b891e8a83da637ea3b17841192a7",
+      "script_sha256": "a0e4cb78f2ad7945bfce1c18f3d5cd28a1947720c6e8830824d1e9cd1560f8e7",
+      "samples": [
+        {
+          "name": "story-difficulty",
+          "step": 418,
+          "changed_without_birth_pairing": 0,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "ca3b953ccc81e7c2ca8443d90e6608c0e7f4279f8dc2089c5fa9e755567c692e"
+        },
+        {
+          "name": "story-route",
+          "step": 520,
+          "changed_without_birth_pairing": 161901,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "0409d56154437f83a0f1350fc5b6d1aafac4541586b5f6482fa43acd5dc48ab9"
+        },
+        {
+          "name": "story-stage",
+          "step": 569,
+          "changed_without_birth_pairing": 160753,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "1f88bb423fa1be7868717a18b4e1feb4cd35e5b5b1e1771e6310388ed506924d"
+        },
+        {
+          "name": "story-spell",
+          "step": 624,
+          "changed_without_birth_pairing": 178075,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "c47bd1a06ae1d0f7fc4b474f31016d970a39af808edb9ce84be1cb10d46361df"
+        },
+        {
+          "name": "story-dialogue",
+          "step": 777,
+          "changed_without_birth_pairing": 0,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "154f2885f66e3eafc32f44fb775a62b9ab7d2bea4b614ae0e7e9cfc3c7223e2c"
+        },
+        {
+          "name": "story-next",
+          "step": 815,
+          "changed_without_birth_pairing": 0,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "340dbeccc1f0ccb68a9f01ceca874b56bdb035a656dc64adf7732a4c88c89592"
+        },
+        {
+          "name": "story-intro",
+          "step": 1168,
+          "changed_without_birth_pairing": 0,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "b57c19d4752d3f07aee6de2f3ca0224b8a6f0f5b4699af5cb841020a284907c5"
+        },
+        {
+          "name": "story-contact",
+          "step": 1268,
+          "changed_without_birth_pairing": 0,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "3ed1e8f87fdbe0637b89fffb67b085ab1d1948c788e83cc465a1b39488233706"
+        },
+        {
+          "name": "story-live",
+          "step": 1302,
+          "changed_without_birth_pairing": 0,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "d93c50f7832cf624fef99faf452903d85626a8ea45a25c18e7070993bf8ae07e"
+        }
+      ],
+      "commands": [
+        "python -X utf8 tools/check_retail_ui_pixel_capture.py --output artifacts/story-fight01-ref --observer observe_ui_pixel_sequence.py --ui-trace --full-flow-rng --serial-effects --route story-fight",
+        "python -X utf8 tools/check_native_ui_pixel_sequence.py --original artifacts/story-fight01-ref --output artifacts/story-fight02-nat --serial-effects --replay-op-visits --replay-cursor-visits --replay-cursor-order --driver build/native/ui-rng-trace/input-trace.exe --replay-select-order --replay-story-order",
+        "python -X utf8 tools/compare_native_practice_pixels.py --original artifacts/story-fight01-ref --native artifacts/story-fight02-nat --output artifacts/story-fight02-wine"
+      ]
+    },
+    {
+      "name": "opening regression",
+      "seed": 3053,
+      "birth_visits": {
+        "558": 0
+      },
+      "frames": 973,
+      "phase_mismatches": 0,
+      "clocks": 882,
+      "logic": {
+        "steps": 973,
+        "draws": 1,
+        "seeds": [
+          [
+            15,
+            22035386
+          ],
+          [
+            790,
+            32577
+          ]
+        ],
+        "mismatches": 0,
+        "first": []
+      },
+      "rng": {
+        "equal": true,
+        "first_mismatch_index": null,
+        "steps": 973,
+        "retail_draws": 1422,
+        "native_draws": 1422,
+        "fields": [
+          "step",
+          "generator",
+          "index",
+          "low",
+          "high"
+        ],
+        "retail_sha256": "b3246436fcb0022834ade1d36da737fa9cf85d0b3466fabe9488891ac81deb45",
+        "native_sha256": "b3246436fcb0022834ade1d36da737fa9cf85d0b3466fabe9488891ac81deb45",
+        "mismatch_steps": 0,
+        "first": []
+      },
+      "same_dense_trace": true,
+      "rendered_frames": 973,
+      "missing": 0,
+      "physical_sha256": "3761b68e673a0221091f699593a3ca1e7f79145573423a24e233925c1060c925",
+      "manifest_sha256": "f2e1062a2eccd604485f03028b3572cc144b98cb71688d6a469fd23fc464dd88",
+      "exe_sha256": "3dbfca3a97632ab08b1891cd9fe04eb7122fd571424590e8fe3f94ce5b9ac68b",
+      "entry_sha256": "301949f8536694b2ac40dc4b379e346f360be7c9856c52100d279fcc83e13060",
+      "script_sha256": "2505f0f78eb47f4c40549354a49af2086368981974e427fbdf5d2ce4389a86a7",
+      "samples": [
+        {
+          "name": "story-difficulty",
+          "step": 524,
+          "changed_without_birth_pairing": 0,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "55f849eb72affc797921b39fcb82555287e7a3761f27e3832c615e3eb18d5ef1"
+        },
+        {
+          "name": "story-route",
+          "step": 632,
+          "changed_without_birth_pairing": 0,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "08bf1484507b7699fa5f9e12bf63332f4eb3badfa30a037d9893e5d6d55220f8"
+        },
+        {
+          "name": "story-stage",
+          "step": 696,
+          "changed_without_birth_pairing": 0,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "52e7d2f9dc539a86aaca17543fd2ae5ca6228cf23815676ebaf51e0198c879c2"
+        },
+        {
+          "name": "story-spell",
+          "step": 756,
+          "changed_without_birth_pairing": 0,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "c6beb3c6519433a469567a16874165199b70c82f836004e6bf6212b1949940a6"
+        },
+        {
+          "name": "story-dialogue",
+          "step": 926,
+          "changed_without_birth_pairing": 0,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "13b64e9e811920854fa6d547252010cf247760fcb959954c91123a69c71175af"
+        },
+        {
+          "name": "story-next",
+          "step": 973,
+          "changed_without_birth_pairing": 0,
+          "rgba_differences": 0,
+          "both_rgba_sha256": "144401581fd0f19583c6ee6561425a73f453e12728b1ad3a8f8094aa46585290"
+        }
+      ],
+      "commands": [
+        "python -X utf8 tools/check_retail_ui_pixel_capture.py --output artifacts/story-px02-ref --observer observe_ui_pixel_sequence.py --ui-trace --full-flow-rng --serial-effects --route story",
+        "python -X utf8 tools/check_native_ui_pixel_sequence.py --original artifacts/story-px02-ref --output artifacts/story-px05-nat --serial-effects --replay-op-visits --replay-cursor-visits --replay-cursor-order --driver build/native/ui-rng-trace/input-trace.exe --replay-select-order --replay-story-order",
+        "python -X utf8 tools/compare_native_practice_pixels.py --original artifacts/story-px02-ref --native artifacts/story-px05-nat --output artifacts/story-px05-wine"
+      ]
+    }
+  ]
+}
