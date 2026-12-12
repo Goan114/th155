@@ -1508,7 +1508,8 @@ struct NativeRenderer::Impl {
             }
             if(p[0].value==-3 || p[0].value==-4) {
                 const bool patternUI=p[0].value==-3 && !(extra && !(*extra)[4].items.empty());
-                const float* uiProjection=backgroundOnly?cameraProjection:native_ui_projection;
+                const bool stageSprite=backgroundOnly || item.slot==10;
+                const float* uiProjection=stageSprite?cameraProjection:native_ui_projection;
                 float matrix[16];native_font_matrix(float(p[3].value),float(p[4].value),float(p[5].value),float(p[6].value),
                     float(p[7].value),float(p[8].value),false,float(p[9].value),float(p[10].value),float(p[11].value),float(p[12].value),matrix,worldXY,worldYX,extra?fullWorld:nullptr,patternUI?nullptr:uiProjection);
                 if(p[0].value==-4) {
@@ -1525,8 +1526,11 @@ struct NativeRenderer::Impl {
                     const bool dynamic=d.size()==10 && d[9].value==1;
                     std::array<NativeDynamicVertex,4> quad;
                     if(dynamic){const auto& texture=textures[image->second];quad=native_dynamic_rectangle(texture.width,texture.height,float(d[7].value),float(d[8].value),float(d[4].value),float(d[5].value));}
-                    if(!backgroundOnly && !uiPS)uiPS=menuParticlePS.p;
-                    rectangle(image->second,d.size()>=9?d[7].value:0,d.size()>=9?d[8].value:0,d[4].value,d[5].value,Transform(),0xffffffff,p[16].value,1,p[13].value,p[14].value,p[15].value,0,0,false,wvp,uiState,backgroundOnly?backgroundPS.p:uiPS,dynamic?&quad:nullptr);
+                    // Actor submission releases the target. The post-actor
+                    // background slot blends directly onto the current frame.
+                    if(item.slot==10)select(frame,1280,720,menuMode);
+                    if(!stageSprite && !uiPS)uiPS=menuParticlePS.p;
+                    rectangle(image->second,d.size()>=9?d[7].value:0,d.size()>=9?d[8].value:0,d[4].value,d[5].value,Transform(),0xffffffff,p[16].value,1,p[13].value,p[14].value,p[15].value,0,0,false,wvp,uiState,stageSprite?backgroundPS.p:uiPS,dynamic?&quad:nullptr);
                     if(dynamic)++fontStats.dynamic_sprite_draw_calls;
                 } else layers(int(p[17].value),int(p[18].value),int(p[19].value),int(p[20].value),int(p[21].value),Transform(),p[16].value,-1,p[13].value,p[14].value,p[15].value,true,nullptr,nullptr,matrix,stencilFlag==1?noColourBlend.p:nullptr,uiPS,true,uiProjection);
                 ++fontStats.sprite_draw_calls;continue;
@@ -1620,13 +1624,15 @@ struct NativeRenderer::Impl {
             select(frame,1280,720,true);const float black[]={0,0,0,1};context->ClearRenderTargetView(frame.output.p,black);
             context->ClearDepthStencilView(depthView.p,D3D11_CLEAR_DEPTH|D3D11_CLEAR_STENCIL,1,0);
             const auto fade=menuMode?menuFade:rows(channels[22])[0];
+            bool drawStage=false;
             if(!fade.empty()){
                 stage_spec(fade);if(actorFrame.has_actor_projection)std::memcpy(cameraProjection,actorFrame.actor_projection,64);
                 const bool simple=fade.size()>8 && fade[8]!=0;
-                if(fade[7]!=0 && !simple && stageBridge)background(true);
+                drawStage=fade[7]!=0 && !simple && stageBridge;
+                if(drawStage)background(true);
                 if(fade[7]!=0 && simple)fonts(true);
             }
-            fonts(false,!fade.empty() && fade[7]!=0 && !fade[8] && stageBridge);if(!fade.empty()){select(frame);draw_fade(fade);}return;
+            fonts(false,drawStage);if(!fade.empty()){select(frame);draw_fade(fade);}return;
         }
         if(menuMode) {
             missing=0;effectStats={};pointTriangles=patMultiplyDraws=patMaskDraws=0;fontStats={};stageStats={};drawingHud=false;select(frame,1280,720,true);

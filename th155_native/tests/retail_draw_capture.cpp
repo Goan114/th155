@@ -549,6 +549,12 @@ static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base
                     if(desc.Width==1280 && desc.Height==720 && desc.Format==DXGI_FORMAT_B8G8R8A8_UNORM){backgroundDraw=true;fprintf(logFile," background_readback=1");return true;}}}
         }
         if(drawNumber<256 && uiPrefixReadback[drawNumber]){
+            if(captureBackground && !indexed && unsigned(caller)==0x5543cd && count==4){
+                Com<ID3D11Buffer> vertex;UINT stride,offset;c->IAGetVertexBuffers(0,1,&vertex.p,&stride,&offset);
+                fprintf(logFile," stride=%u offset=%u",stride,offset);
+                if(vertex.p && stride && stride<=128 && offset+(start+count)*stride<=65536){
+                    sprintf_s(name,"draw-%03u-quad.bin",drawNumber);save_buffer(c,vertex.p,name,offset+(start+count)*stride);}
+            }
             if(indexed && captureBackground && unsigned(caller)==0x55ef0f && GetFileAttributesA("draw-capture.mesh-source")!=INVALID_FILE_ATTRIBUTES){
                 Com<ID3D11ShaderResourceView> source;c->PSGetShaderResources(0,1,&source.p);
                 if(source.p){Com<ID3D11Resource> resource;source->GetResource(&resource.p);

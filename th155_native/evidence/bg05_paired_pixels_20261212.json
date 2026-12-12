@@ -1,0 +1,89 @@
+{
+  "stage": 5,
+  "scope": "Cold physical menu and neutral replay with only background metadata changed. Paired battle count and observed FPS source. Full natural frame includes HUD, actors and FPS. Separate background target readback, no battle restoration. Wine/Mesa only, not all states or Windows drivers.",
+  "script_sha256": "f36b7879e3b7c8a4a9efbb01553fb2aed4b9ae18256423a86a20aa615ce5d8aa",
+  "samples": [
+    {
+      "counts": [
+        1200,
+        1201
+      ],
+      "reference": "artifacts/bg-pass05/bg05-c1200-original/reference/idle",
+      "native": "artifacts/bg-pass07/bg05-c1200-native/report.json",
+      "report_sha256": "59587837956ad5ec2024e882b311e92fdc3b017a7a032fb483a51869d015a0f9",
+      "renderer": "25bada2648337abbe1ff433f5c142e9f5f5d40ec5381d1ebd77977d27cdbe199",
+      "manifest": "5325c0254f639154ee5e78654d68890a9b500b46a276bf4baf6c1daba1040d05",
+      "replay": "d582704018d03fc1120e9501c73268002c871ed928b1f6c4246a7c2ffddd511d",
+      "physical_steps": 1941,
+      "fps": 33,
+      "fields": 63,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    },
+    {
+      "counts": [
+        1237,
+        1238
+      ],
+      "reference": "artifacts/background-bg05-c1237-original01-layers/reference/idle",
+      "native": "artifacts/bg-pass07/bg05-c1237-native/report.json",
+      "report_sha256": "f949ee62dab1787e9937ef8c59f96509ff7761f90b222fe26d7c3618e9f7b1a1",
+      "renderer": "25bada2648337abbe1ff433f5c142e9f5f5d40ec5381d1ebd77977d27cdbe199",
+      "manifest": "5325c0254f639154ee5e78654d68890a9b500b46a276bf4baf6c1daba1040d05",
+      "replay": "d582704018d03fc1120e9501c73268002c871ed928b1f6c4246a7c2ffddd511d",
+      "physical_steps": 1978,
+      "fps": 12,
+      "fields": 63,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    }
+  ],
+  "command": "python -X utf8 tools/check_background_pixel_coverage.py --plan evidence/background_pixel_coverage_plan_20261212.json --fixture-root artifacts/background-pixel-fixtures01 --stage 5 --output artifacts/bg05-new",
+  "repair": "Use the connected battle camera for background2d_1. Bind the active frame again after actor submission before blending these quads.",
+  "draws": [
+    62,
+    63
+  ],
+  "uv_origins_at_1237": [
+    [
+      2.41796875,
+      0.0
+    ],
+    [
+      1.208984375,
+      0.4835886061191559
+    ]
+  ],
+  "prior": "evidence/bg05_stage_ties_20261212.json",
+  "integration": "Keep normal UI projection unchanged. Slot 10 (background2d_1) uses the existing stage sampling path. Reuse the stage visibility decision for post-actor foreground."
+}
