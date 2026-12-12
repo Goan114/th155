@@ -4,7 +4,7 @@ from pathlib import Path
 from idle_observer import Battle,TABLE,ARRAY,INTEGER,BOOL
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);p.add_argument('--game-root',type=Path,default=Path('/game'));p.add_argument('--flow-counts',nargs='+',type=int,help='Multiple ascending pre-update counts in a real battle');p.add_argument('--case',choices=['idle','round1'],default='idle');p.add_argument('--target-count',type=int,default=1200);a=p.parse_args();a.output.mkdir();g=None;actions=[]
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('output',type=Path);p.add_argument('--game-root',type=Path,default=Path('/game'));p.add_argument('--observe-return',action='store_true');p.add_argument('--flow-counts',nargs='+',type=int,help='Multiple ascending pre-update counts in a real battle');p.add_argument('--case',choices=['idle','round1'],default='idle');p.add_argument('--target-count',type=int,default=1200);a=p.parse_args();a.output.mkdir();g=None;actions=[]
  def wait(test,seconds=90):
   end=time.monotonic()+seconds;last=None
   while time.monotonic()<end:
@@ -85,7 +85,20 @@ def main():
   pending=request.with_suffix('.pending')
   pending.write_text(capture_path+'\n%x %d\n'%(battle[b'count'][2]+4,target),'ascii')
   pending.replace(request)
-  wait(lambda:(draw/'complete.txt').exists(),240)
+  # A neutral round runs for more than 9,000 presents. Software rendering
+  # can take longer than the short checkpoint timeout. Track forward motion
+  # while retaining the external worker deadline and the exact count gate.
+  last_count=g.integer(battle[b'count'][2])
+  def ready():
+   nonlocal last_count
+   if (draw/'complete.txt').exists():return True
+   current=g.integer(battle[b'count'][2])
+   if current-last_count>=1000:
+    last_count=current
+    print('battle count',current,'target',target,flush=True)
+   if current>target+5:raise RuntimeError('Missed capture count '+str(target))
+   return False
+  wait(ready,780 if a.flow_counts and target-count>4000 else 240)
   states={n:dict((k,int(v,16))for k,v in (line.split()for line in(draw/('state-'+n+'.txt')).read_text().splitlines()))for n in ['before','after']}
   assert states['before']['battle/count']==target and states['after']['battle/count']==target+1,states
   if 'controlled_stage_switch'in meta:
@@ -104,4 +117,12 @@ def main():
   meta['framebuffer_sha256']=hashlib.sha256((draw/'framebuffer.bin').read_bytes()).hexdigest();meta['capture_complete']=True;meta['battle_counts']=[target,target+1]
   (out/'metadata.json').write_text(json.dumps(meta,indent=2)+'\n');print(json.dumps(dict(capture_complete=True,fields=len(addresses),discovery_count=count)))
   if a.case=='round1':wait(lambda:g.integer(fields(b'battle')[b'count'][2])>501,30)
+ if a.observe_return:
+  assert a.flow_counts
+  def browser_ready():
+   return scene()=='replay_select' and g.integer(fields(b'loop')[b'pause_count'][2])==0
+  wait(browser_ready,150)
+  press('x',lambda:scene()!='replay_select')
+  wait(lambda:scene()=='title' and title_ready(),30)
+  (a.output/'return.json').write_text(json.dumps(dict(replay_browser=True,title=True,actions=actions,VM_writes=0),indent=2)+'\n')
 if __name__=='__main__':main()

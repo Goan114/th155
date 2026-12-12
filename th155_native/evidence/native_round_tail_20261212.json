@@ -1,0 +1,421 @@
+{
+  "scope": "Wine/Mesa, 1280x720. Cold production rendering at every step. Each selected battle count before update is paired with its successor and 47 state fields. No battle state restored. Inputs generated without setting HP or round state.",
+  "fixtures": {
+    "source": "e26e4b9fff8199aa34c8b76b6efff6ae8974271ccaff5dd3164344fc7f18517f",
+    "replays": {
+      "timeout": {
+        "words": 11200,
+        "sha256": "32247c8bd58dd344655b002d40a16e0b8079718235bf47f06e7c0d002072a9d9"
+      },
+      "third": {
+        "words": 5400,
+        "sha256": "7aba86c1c607af52c4065e9ebc70520337607b95c45231138266a109d157e121"
+      }
+    }
+  },
+  "timeout": {
+    "replay_sha256": "32247c8bd58dd344655b002d40a16e0b8079718235bf47f06e7c0d002072a9d9",
+    "native_sha256": "3dbfca3a97632ab08b1891cd9fe04eb7122fd571424590e8fe3f94ce5b9ac68b",
+    "manifest_sha256": "f2e1062a2eccd604485f03028b3572cc144b98cb71688d6a469fd23fc464dd88",
+    "entry_sha256": "63ea1730c7c4ad5b10cb522a8b3367c600bff29cbd860967e200fb43a6e98449",
+    "physical_sha256": "596918060f69ada8241e502bc33d1a1395b95825fc896bb8bd5559bbb054645f",
+    "renderer": {
+      "updates": 10561,
+      "rendered_frames": 10561,
+      "frames_with_missing_visuals": 0
+    },
+    "reference_backend": "Wine/Mesa",
+    "backend": "Wine/Mesa",
+    "private_files_restored": true,
+    "samples": [
+      {
+        "before": 9355,
+        "after": 9356,
+        "state": 8,
+        "round": 1,
+        "fps": 32,
+        "fields": 47,
+        "differences": {},
+        "full": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "winner": 0,
+        "time": 5,
+        "both_rgba_sha256": "16814ca8520a461404b32c2c4b1f50f8be9ca183ad3638da716518559908241b"
+      },
+      {
+        "before": 9388,
+        "after": 9389,
+        "state": 64,
+        "round": 1,
+        "fps": 26,
+        "fields": 47,
+        "differences": {},
+        "full": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "winner": 0,
+        "time": 0,
+        "both_rgba_sha256": "13a86f7a0b2ba343aad89677e53c3b829cef104b3c47206b3540207b22ba83af"
+      },
+      {
+        "before": 9510,
+        "after": 9511,
+        "state": 64,
+        "round": 1,
+        "fps": 27,
+        "fields": 47,
+        "differences": {},
+        "full": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "winner": 0,
+        "time": 0,
+        "both_rgba_sha256": "cf1ee985dfbb89db765d00bf7715b77eeb5733fdc76efe6774b5a099b04d95e0"
+      },
+      {
+        "before": 9680,
+        "after": 9681,
+        "state": 32,
+        "round": 1,
+        "fps": 30,
+        "fields": 47,
+        "differences": {},
+        "full": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "winner": 0,
+        "time": 0,
+        "both_rgba_sha256": "716ab03f4aff87d8715e60b45fe7964ff4fc7186974256ea280b1f4d2bc7fffa"
+      },
+      {
+        "before": 9820,
+        "after": 9821,
+        "state": 4,
+        "round": 2,
+        "fps": 30,
+        "fields": 47,
+        "differences": {},
+        "full": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "winner": 0,
+        "time": 8910,
+        "both_rgba_sha256": "e271e146b9dfd22788555bf85812a4cd70e6d7c8fb85d752bddf094aa0c2661a"
+      }
+    ]
+  },
+  "third": {
+    "replay_sha256": "7aba86c1c607af52c4065e9ebc70520337607b95c45231138266a109d157e121",
+    "native_sha256": "3dbfca3a97632ab08b1891cd9fe04eb7122fd571424590e8fe3f94ce5b9ac68b",
+    "manifest_sha256": "f2e1062a2eccd604485f03028b3572cc144b98cb71688d6a469fd23fc464dd88",
+    "entry_sha256": "55ff9ab731293e50bbce5940d22732e55340c5c5e74c0b24bf5be0be0cb27c22",
+    "physical_sha256": "4e4dc5b4c750c24af15b472b475e50673362158ca8393a4e5e6bafbc59252e54",
+    "renderer": {
+      "updates": 5644,
+      "rendered_frames": 5644,
+      "frames_with_missing_visuals": 0
+    },
+    "reference_backend": "Wine/Mesa",
+    "backend": "Wine/Mesa",
+    "private_files_restored": true,
+    "samples": [
+      {
+        "before": 4360,
+        "after": 4361,
+        "state": 64,
+        "round": 2,
+        "fps": 29,
+        "fields": 47,
+        "differences": {},
+        "full": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "winner": 2,
+        "time": 7001,
+        "both_rgba_sha256": "41296f27a1d5ed8a6a956f366743d55b63775cb2f91ffd885d9d5fc20de12c36"
+      },
+      {
+        "before": 4550,
+        "after": 4551,
+        "state": 32,
+        "round": 2,
+        "fps": 33,
+        "fields": 47,
+        "differences": {},
+        "full": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "winner": 2,
+        "time": 7001,
+        "both_rgba_sha256": "52f25eb01769ce4fabead2e4cf66653fa673a68782be87ecec7fcdbfe432c3ec"
+      },
+      {
+        "before": 4790,
+        "after": 4791,
+        "state": 4,
+        "round": 3,
+        "fps": 33,
+        "fields": 47,
+        "differences": {},
+        "full": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "winner": 2,
+        "time": 8910,
+        "both_rgba_sha256": "cd7a667691541a350b3ff1b4305f060ef387cbd529301c0af9f6c9a31260d9c1"
+      },
+      {
+        "before": 4860,
+        "after": 4861,
+        "state": 4,
+        "round": 3,
+        "fps": 34,
+        "fields": 47,
+        "differences": {},
+        "full": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "winner": 2,
+        "time": 8910,
+        "both_rgba_sha256": "9b0c910a4c325e6cdc47b0d28160519511abce6f371991437e53e2e084193f1a"
+      },
+      {
+        "before": 4980,
+        "after": 4981,
+        "state": 8,
+        "round": 3,
+        "fps": 30,
+        "fields": 47,
+        "differences": {},
+        "full": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "winner": 2,
+        "time": 8890,
+        "both_rgba_sha256": "1037f0f058210a5fc093da581d10d4c917365b7ebd83a73c9ba0b6923d700b23"
+      }
+    ]
+  },
+  "third_rng": {
+    "scope": "controlled serial, recorded menu input, script clocks, OP/cursor task visits and order",
+    "seed": 2735,
+    "generators": 24,
+    "clock_reads": 1151,
+    "offset": 663,
+    "early": [],
+    "late": [
+      456,
+      457,
+      472,
+      487,
+      503,
+      519,
+      569
+    ],
+    "driver_sha256": "c37acc46fcba63ee9a500719e795fecbae2def02e4c2562023afb16fce033eeb",
+    "rng": {
+      "equal": true,
+      "first_mismatch_index": null,
+      "steps": 5644,
+      "retail_draws": 79251,
+      "native_draws": 79251,
+      "fields": [
+        "step",
+        "generator",
+        "index",
+        "low",
+        "high"
+      ],
+      "retail_sha256": "b560487a5a3509f3de16654beb6dbc6c470961f245a26e5adc494fa87ac7cab1",
+      "native_sha256": "b560487a5a3509f3de16654beb6dbc6c470961f245a26e5adc494fa87ac7cab1",
+      "mismatch_steps": 0,
+      "first": []
+    },
+    "pixels_tested": false
+  },
+  "local_matches": {
+    "frames": 26461,
+    "result": [
+      {
+        "round": 2,
+        "win": [
+          2,
+          0
+        ],
+        "frame": 10765
+      },
+      {
+        "round": 3,
+        "win": [
+          2,
+          1
+        ],
+        "frame": 26228
+      }
+    ],
+    "semantic_rows": 98024,
+    "trajectory_comparison": {
+      "exact_complete_flow": true,
+      "flow_lengths": [
+        156,
+        156
+      ],
+      "differences": [],
+      "acceptance": "Functional menu path/values plus exact combat/result/input-cursor fields;menu update timing reported separately and never accepted as pixel or complete-flow equality."
+    },
+    "pixels_compared": false,
+    "same_present_compared": false,
+    "producer_report_sha256": "0a725154f8d9b7f81a9ceeda4e4df11a9a30282c107127cba471bdbc68530aac",
+    "replay_report_sha256": "79a0b9704ebe97ce8da44706c8442e7a7cb04cd4c7e3f3859dec0dc04e9e09ef",
+    "path": [
+      [
+        1,
+        "other"
+      ],
+      [
+        45,
+        "title"
+      ],
+      [
+        598,
+        "config"
+      ],
+      [
+        889,
+        "title"
+      ],
+      [
+        991,
+        "select"
+      ],
+      [
+        1381,
+        "vs"
+      ],
+      [
+        10861,
+        "other"
+      ],
+      [
+        10891,
+        "vs"
+      ],
+      [
+        10922,
+        "select"
+      ],
+      [
+        11311,
+        "vs"
+      ],
+      [
+        26341,
+        "other"
+      ],
+      [
+        26371,
+        "vs"
+      ],
+      [
+        26402,
+        "select"
+      ],
+      [
+        26461,
+        "title"
+      ]
+    ],
+    "save_frames": [
+      10891,
+      26371
+    ],
+    "physical_sha256": "cb20becd86cb2f5191d5f35b170d9f68d359f6a4fe9372cc62071464c7919d11",
+    "scope": "Local VS Player from cold launch. Two matches via selection, save both and return to title. Frozen input compared on native sampled hardware replay. No original pixels. Shared worker saves relocated from dated subfolder before qualification."
+  },
+  "replay_end": {
+    "original": {
+      "replay_browser": true,
+      "title": true,
+      "actions": [
+        "Down",
+        "Down",
+        "Down",
+        "Down",
+        "Down",
+        "z",
+        "z",
+        "x"
+      ],
+      "VM_writes": 0
+    },
+    "native": [
+      [
+        15,
+        "other"
+      ],
+      [
+        45,
+        "title"
+      ],
+      [
+        586,
+        "browser"
+      ],
+      [
+        737,
+        "other"
+      ],
+      [
+        6170,
+        "browser"
+      ],
+      [
+        6386,
+        "title"
+      ]
+    ],
+    "scope": "Separate input-only native run, automatic return to replay browser, then X to title. No pixel claim for returned menus. Third replay ends during live round 3."
+  },
+  "limits": "Timeout uses a neutral input fixture and paired FPS at the sampled frames. Only the third-round fixture pairs serial effects, task visits and startup clock reads. The extra readbacks at 2100 and 3700 partition the effect trace and are excluded from the pixel denominator.",
+  "commands": [
+    "python tools/prepare_idle_battle_replay.py --source validation/replay/phase1.rep --output artifacts/idle-pixels-fixture03",
+    "python tools/prepare_round_flow_replays.py --neutral artifacts/idle-pixels-fixture03/idle.rep --output artifacts/round-inputs01",
+    "python -X utf8 tools/check_retail_idle_battle_pixels.py --flow-counts 9355 9388 9510 9680 9820 --replay artifacts/round-inputs01/timeout.rep --output artifacts/round-draw02-ref",
+    "python -X utf8 tools/check_native_battle_flow_pixels.py --counts 9355 9388 9510 9680 9820 --replay artifacts/round-inputs01/timeout.rep --reference artifacts/round-draw02-ref/reference --output artifacts/round-draw02-dense",
+    "python -X utf8 tools/check_retail_idle_battle_pixels.py --effect-trace --serial-effects --observe-return --flow-counts 2100 3700 4360 4550 4790 4860 4980 --replay artifacts/round-inputs01/third.rep --output artifacts/round-third02-ref",
+    "python -X utf8 tools/check_native_battle_flow_pixels.py --pair-effects --counts 4360 4550 4790 4860 4980 --replay artifacts/round-inputs01/third.rep --reference artifacts/round-third02-ref/reference --output artifacts/round-third02-rng --rng-only",
+    "python -X utf8 tools/check_native_battle_flow_pixels.py --pair-effects --counts 4360 4550 4790 4860 4980 --replay artifacts/round-inputs01/third.rep --reference artifacts/round-third02-ref/reference --output artifacts/round-third02-dense",
+    "python tools/qualify_native_match_flow.py --producer artifacts/local-rematch01 --replay artifacts/local-rematch01-gpu --output artifacts/local-rematch01/verified.json"
+  ]
+}
