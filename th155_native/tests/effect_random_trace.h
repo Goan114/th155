@@ -10,7 +10,7 @@
 namespace EffectTrace {
 struct Context {unsigned root,stage,point,slot,age,phase;};
 struct Row {unsigned serial,frame,thread,root,stage,point,slot,age,phase,generator,index,cursor,low,high,caller;};
-static const unsigned capacity=131072;
+static const unsigned capacity=262144;
 struct State {
     std::atomic<unsigned> count,frame;
     unsigned seed,generators,nextRoot;

@@ -33,7 +33,7 @@ static void selection(unsigned page){
  if(rot)fprintf(file,"SELECT %u %d %08x\n",count+1,int(value(page,"count")),word(rot+4));
 }
 static void sample(){
- if(count>=8192)return;
+ if(count>=presentCapacity)return;
  if(!file){FILE* request=0;if(fopen_s(&request,"ui-present.trace","rb"))return;char path[MAX_PATH]={};fgets(path,sizeof path,request);fclose(request);path[strcspn(path,"\r\n")]=0;if(fopen_s(&file,path,"wb"))return;}
  __try{
   seed();const unsigned root=script_root(),menu=root?table_value(root,"menu"):0,loop=root?table_value(root,"loop"):0,graphics=root?table_value(root,"graphics"):0;
@@ -47,6 +47,16 @@ static void sample(){
   fprintf(file,"LOGIC %u %u\n",count+1,word(unsigned(context)+0x18));
   fprintf(file,"FPS %u %u\n",count+1,word(0x8dacf8));
   if(phase==4)selection(top);
+  if(root && top && top==table_value(root,"vs")){
+   unsigned b=table_value(root,"battle"),talk=table_value(root,"talk");
+   if(b)fprintf(file,"VS %u %d %d %d %d %d\n",count+1,int(value(b,"count")),int(value(b,"round")),
+               int(value(b,"state")),int(value(b,"winner")),talk?int(value(talk,"is_active")):0);
+  }
+  if(root && top && top==table_value(root,"story")){
+   unsigned b=table_value(root,"battle"),talk=table_value(root,"talk");
+   if(b)fprintf(file,"STORY %u %d %d %d %d %d\n",count+1,int(value(b,"count")),int(value(top,"stage")),
+               int(value(b,"state")),int(value(b,"enable_contact_test")),talk?int(value(talk,"is_active")):0);
+  }
   if(phase>=5){
    unsigned item=table_field(top,phase==7?"cursor_item":"cursor"),page=table_field(top,"cursor_page");
    unsigned i=item?member(item,"val"):0,j=page?member(page,"val"):0;

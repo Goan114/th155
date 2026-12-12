@@ -146,6 +146,9 @@ def compare_trace(ref, names, path, *, ui_frames=None):
             # The UI observer keeps one continuous trace until the final capture.
             present = ui_frames - 1
             length = (draw / 'random-trace.bin').stat().st_size // 28
+            total = draw / 'random-total.bin'
+            if total.is_file():
+                assert struct.unpack('<I', total.read_bytes()) == (length,), 'Truncated effect trace'
         events = (draw / 'random-trace.bin').read_bytes()
         owners = (draw / 'random-consumers.bin').read_bytes()
         assert len(events) == length * 28 and len(owners) == 16 + length * 48

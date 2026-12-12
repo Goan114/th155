@@ -31,6 +31,10 @@ int main(int argc,char** argv) {
         set_battle_input(&raw);
         const char* packet=advance_battle(read_battle_binding_mask(0,-2),read_battle_binding_mask(1,-2),60);
         if(!packet){std::fprintf(stderr,"Input session stopped at frame%u\n",frame+1);result=3;break;}
+#ifdef TH155_TEST_EFFECT_TRACE
+        // Bound closures may hold the original rand even after a script wraps it.
+        std::fprintf(stderr,"UI_CRT_STATE %u %u\n",frame+1,read_battle_random_state());
+#endif
         take_battle_audio(&audio);if(*packet)std::puts(packet);if(stream)std::fflush(stdout);
     }
     if(!result && std::fgetc(file)!=EOF)result=2;

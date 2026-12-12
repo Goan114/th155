@@ -39,7 +39,12 @@ static FILE* packedConstants;
 static bool captureDefaultTextures;
 static unsigned presentTraceCount;
 struct RandomTrace {unsigned thread,caller,generator,index,cursor,low,high;};
-static const unsigned randomCapacity=65536;
+#ifdef TH155_UI_PRESENT_TRACE
+// One continuous trace across a local match, including both menu visits.
+static const unsigned randomCapacity=262144,presentCapacity=16384;
+#else
+static const unsigned randomCapacity=65536,presentCapacity=2048;
+#endif
 static RandomTrace randomTrace[randomCapacity];static volatile LONG randomTraceCount;
 static bool effectVertices;
 static bool battleRandom;static unsigned randomPresent;
@@ -107,7 +112,7 @@ static bool captureTimeline;
 static bool serialEffects;
 static unsigned serialPrevious;
 struct PresentTrace {unsigned valid,words[8];float emitterClock;unsigned rootsA,rootsB,poolCursor,types[8];};
-static PresentTrace presentTrace[2048];
+static PresentTrace presentTrace[presentCapacity];
 struct TaskNode {unsigned type,value,hash,next;char key[48];};
 struct TaskLayout {unsigned present,async,capacity,used,firstFree,cursor;TaskNode nodes[64];};
 static TaskLayout taskLayouts[128];static unsigned taskLayoutCount,taskOverflow,taskHashes[2],earlyLoopTable;
@@ -346,7 +351,7 @@ static void sample_tasks() {
     }
 }
 static void sample_present() {
-    if(!captureTimeline || presentTraceCount>=2048)return;
+    if(!captureTimeline || presentTraceCount>=presentCapacity)return;
     if(captureWords.empty())load_words();
     if(captureWords.empty())discover_title_words();
     sample_tasks();
@@ -547,7 +552,11 @@ static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base
             save("random-count.bin",header,sizeof header);
             save("effect-masks.bin",effectMasks,(std::min)(8192u,randomPresent)*sizeof(unsigned));
             save_random_trace();randomTraceCount=0;
-        }else if(captureParticles)save_random_trace();
+        }else if(captureParticles){
+            const unsigned events=unsigned(randomTraceCount);
+            save("random-total.bin",&events,sizeof events);
+            save_random_trace();
+        }
     }
 #ifdef TH155_UI_PRESENT_TRACE
     if(captureCompact && drawNumber==uiUVDraw && !indexed)record_ui_uv_probe(c,count,start);

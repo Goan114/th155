@@ -8,9 +8,9 @@ import struct
 
 def decode(path, *, prefix_only=False):
     data=path.read_bytes();assert data[:8]==b'TH155PTS'
-    count,stride=struct.unpack_from('<2I',data,8);assert stride==84 and count<=2048 and len(data)==16+count*stride
+    count,stride=struct.unpack_from('<2I',data,8);assert stride==84 and count<=16384 and len(data)==16+count*stride
     # The observer stops appending at capacity. The last row then cannot date a screenshot.
-    assert count<2048 or prefix_only, "Present timeline saturated"
+    assert count not in (2048,16384) or prefix_only, "Present timeline saturated"
     result=[]
     def real(word):return struct.unpack('<f',struct.pack('<I',word))[0]
     for i,words in enumerate(struct.iter_unpack('<21I',data[16:])):
