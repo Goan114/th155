@@ -1,0 +1,104 @@
+{
+  "version": "1.21b",
+  "files": {
+    "th155.exe": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+    "th155.pak": "4e754599f4e3e704986b50dc27473780541d12a67cc263ddd2c7dc1af1eb10a9",
+    "th155b.pak": "d8fc55e129948fac4b288506e7f77bf55c172934709f226d5727a2f1e69ed705"
+  },
+  "route_events": {
+    "reimu": {
+      "archive": "th155b.pak",
+      "event_sha256": "25f4aac160014c805e299f8700d23d47868a2c0aff092f1a4f97202b75b26808",
+      "begin_staffroll_lines": []
+    },
+    "marisa": {
+      "archive": "th155b.pak",
+      "event_sha256": "69a6a2b7f894a0efa604eb073e10b13d6e076cae489777cd42fc38ef98044f97",
+      "begin_staffroll_lines": [
+        75
+      ]
+    },
+    "nitori": {
+      "archive": "th155b.pak",
+      "event_sha256": "f61707bc5b5e9e4ba36a2ca5a18b23b75de514ac30bf285ef6b4c446337cbb80",
+      "begin_staffroll_lines": [
+        76
+      ]
+    },
+    "mamizou": {
+      "archive": "th155b.pak",
+      "event_sha256": "86077606a5fb1085ec18669a08102671098461c20b26edc6ea7c5be7755f9823",
+      "begin_staffroll_lines": [
+        79
+      ]
+    },
+    "miko": {
+      "archive": "th155b.pak",
+      "event_sha256": "9aab0738a642cac2d6e30528c667499d9c36fcbebd840cf616210c50e4dd02e2",
+      "begin_staffroll_lines": [
+        87
+      ]
+    },
+    "futo": {
+      "archive": "th155b.pak",
+      "event_sha256": "2bd4143e2f87e30f06f98c58cc6065c8866aa041842901d099967513793e1064",
+      "begin_staffroll_lines": [
+        76
+      ]
+    },
+    "udonge": {
+      "archive": "th155b.pak",
+      "event_sha256": "f3a91ede94db98a9a3994ab79c43baa3dc7190efa74eaecaed1fd83296233634",
+      "begin_staffroll_lines": [
+        92
+      ]
+    },
+    "usami": {
+      "archive": "th155b.pak",
+      "event_sha256": "006cb249200f42c17e317344b4857dde8eba4478f4e739a3a9e85d446ec3e98c",
+      "begin_staffroll_lines": [
+        70
+      ]
+    },
+    "tenshi": {
+      "archive": "th155b.pak",
+      "event_sha256": "37a1e69bacb1fc14f1d4653a134b736b44df37665f2271b9dc9dddcbd8ce6ffe",
+      "begin_staffroll_lines": [
+        75
+      ]
+    },
+    "jyoon": {
+      "archive": "th155b.pak",
+      "event_sha256": "e7f05c00ab7c0a684c9f15d0abc309e04d72c4032e867630bb2b0fa74c98de6d",
+      "begin_staffroll_lines": [
+        140
+      ]
+    },
+    "yukari": {
+      "archive": "th155b.pak",
+      "event_sha256": "190b8f95463bbba057338a1ef56bb8bb1a3cfa4659e7300818dd9fab46bb4c4e",
+      "begin_staffroll_lines": [
+        180
+      ]
+    }
+  },
+  "common_script": {
+    "path": "data/system/ed/ed.nut",
+    "sha256": "474a9243096c9a5cec17f04b150366b4fb3479a33d279f7f06f1a6533cabf55c",
+    "prepared_identical": true,
+    "method": "Initialize",
+    "explanation": "At op 40 compare story.name != reimu. Op 41 jumps to 192 for Reimu, bypassing staffroll.Initialize. Ops 203-206 set staffroll.is_finish true. Previous clear data separately controls skip availability."
+  },
+  "observation": {
+    "source": "story-last01-ref",
+    "difficulty": 0,
+    "stage": 3,
+    "profile": "delivered ending save, default system",
+    "ending_step": 6807,
+    "title_return_step": 7183,
+    "continued_confirm_pulses": true,
+    "observer_exit": "Timed out waiting for nonexistent credits. Partial observation only. No same-Present comparison for this run.",
+    "private_files_restored": true
+  },
+  "scope": "Route trigger audit. Not pixel acceptance. Line numbers are one-based in the effective event data."
+}
