@@ -20,6 +20,11 @@ return function(cold=false,begin=true) {
     if(cold) {
         // Retail initialize.nut lines55..57 seed the gameplay/menu CRT stream
         // from timeGetTime after loading modules. The effect pool is separate.
+        // The loading scene reads a module clock between the start timer
+        // and srand. Its value is unused by the offline module adapter.
+        // Without it the wait loop still consumes the same total reads,
+        // but the CRT seed comes from the preceding timestamp.
+        if(!begin)::manbow.timeGetTime();
         srand(::manbow.timeGetTime());
         if(begin)title.Initialize();
     }

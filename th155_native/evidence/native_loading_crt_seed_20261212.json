@@ -1,0 +1,59 @@
+{
+  "scope": "Practice, random stage, original CRT state observed on Present. Native rand and srand forwarded unchanged. Initial CRT seed comes from a clock call and is separate from the effect pool.",
+  "first_clock_values": [
+    18963072,
+    18963736,
+    18963795,
+    18963985
+  ],
+  "previous": {
+    "clock_ordinal": 2,
+    "seed": 18963736,
+    "battle_seed": 12741,
+    "mismatched_presents": 1052
+  },
+  "corrected": {
+    "steps": 1066,
+    "draws": 2,
+    "seeds": [
+      [
+        15,
+        18963795
+      ],
+      [
+        949,
+        24305
+      ]
+    ],
+    "mismatches": 0,
+    "first": []
+  },
+  "clock_ordinal": 3,
+  "clock_requests": 1378,
+  "clock_frame_mismatches": 0,
+  "rng": {
+    "equal": true,
+    "first_mismatch_index": null,
+    "steps": 1066,
+    "retail_draws": 3410,
+    "native_draws": 3410,
+    "fields": [
+      "step",
+      "generator",
+      "index",
+      "low",
+      "high"
+    ],
+    "retail_sha256": "a6ff7b468816f5efc4c466cc0d0d542d5cc25dce17349457e66457293fc1b044",
+    "native_sha256": "a6ff7b468816f5efc4c466cc0d0d542d5cc25dce17349457e66457293fc1b044",
+    "mismatch_steps": 0,
+    "first": []
+  },
+  "original_clock_sha256": "1e611a1072df53e9d4984e9f1307c6ecefb54763b23cd427555cff70b6788a16",
+  "driver_sha256": "c37acc46fcba63ee9a500719e795fecbae2def02e4c2562023afb16fce033eeb",
+  "manifest_sha256": "c1ff9def5d807e47da79207e9c2ccd358f1cf2b524d1e9c1a1dc7640edf191e8",
+  "source": "src/title_host.nut",
+  "changed_resources": [
+    "title_host.nut"
+  ]
+}
