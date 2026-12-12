@@ -4,14 +4,17 @@ from pathlib import Path
 from check_retail_readonly_replay import RUN_TEMPLATE
 ROOT=Path(__file__).resolve().parents[1]
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--stage-switch',action='store_true',help='Controlled bg46 component only. Not natural STORY coverage.');p.add_argument('--script-clock',action='store_true');p.add_argument('--mesh-source',action='store_true');p.add_argument('--replay',type=Path,required=True);p.add_argument('--prefix-draw',type=int,action='append',default=[]);p.add_argument('--mesa-setup-trace',action='store_true');p.add_argument('--mesa-setup-draw',type=int);p.add_argument('--probe-uv',type=int,nargs=3);p.add_argument('--packed-constants',action='store_true');p.add_argument('--flow-counts',nargs='+',type=int,help='Multiple ascending pre-update counts in a real battle');p.add_argument('--case',choices=['idle','round1'],default='idle');p.add_argument('--target-count',type=int,default=1200);p.add_argument('--output',type=lambda v:Path(v).resolve(),required=True);a=p.parse_args();assert len(a.prefix_draw)<=8 and all(0<=i<256 for i in a.prefix_draw);out=a.output;assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--stage-switch',action='store_true',help='Controlled bg46 component only. Not natural STORY coverage.');p.add_argument('--script-clock',action='store_true');p.add_argument('--mesh-source',action='store_true');p.add_argument('--replay',type=Path,required=True);p.add_argument('--prefix-draw',type=int,action='append',default=[]);p.add_argument('--mesa-setup-trace',action='store_true');p.add_argument('--mesa-setup-draw',type=int);p.add_argument('--probe-uv',type=int,nargs=3);p.add_argument('--packed-constants',action='store_true');p.add_argument('--effect-trace',action='store_true',help='Observe startup seed and random draws through sampled battle Presents');p.add_argument('--serial-effects',action='store_true',help='Controlled effect dispatch only, requires --effect-trace');p.add_argument('--flow-counts',nargs='+',type=int,help='Multiple ascending pre-update counts in a real battle');p.add_argument('--case',choices=['idle','round1'],default='idle');p.add_argument('--target-count',type=int,default=1200);p.add_argument('--output',type=lambda v:Path(v).resolve(),required=True);a=p.parse_args();assert len(a.prefix_draw)<=8 and all(0<=i<256 for i in a.prefix_draw);out=a.output;assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
  bank=ROOT/'sandbox/retail-worker/game';lock=(bank.parent/'lease.lock').open('r+b');msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
  if a.flow_counts:
   assert a.case=='idle' and not any([a.stage_switch,a.probe_uv,a.mesh_source,a.script_clock,a.mesa_setup_trace])
   assert not a.prefix_draw or len(a.flow_counts)==1
   assert 0<len(a.flow_counts)<=20 and a.flow_counts[0]>0 and all(j-i>=20 for i,j in zip(a.flow_counts,a.flow_counts[1:]))
   a.packed_constants=True
- names=['draw-capture.pending','system.dat','score.dat','config.ini','replay/phase1.rep','th155.exe.log','draw-capture.inject','draw-capture.timeline','draw-capture.request','draw-capture.attached','draw-capture.compact','draw-capture-addresses.txt','draw-capture.ui-prefixes','round-present.trace','draw-capture.background','draw-capture.mesa-setup','draw-capture.mesa-draw','draw-capture.ui-uv-probe','draw-capture.ui-uv-active','draw-capture.packed-constants','draw-capture.mesh-source','draw-capture.script-clock','draw-capture.bg46-switch']
+ if a.effect_trace:assert a.flow_counts
+ if a.serial_effects:assert a.effect_trace
+ random_names=['draw-capture.effects-rng','draw-capture.random-consumers','draw-capture.random-window','draw-capture.random-arm']
+ names=random_names+['ui-present.trace','draw-capture.serial-effects','draw-capture.battle-rng','draw-capture.pending','system.dat','score.dat','config.ini','replay/phase1.rep','th155.exe.log','draw-capture.inject','draw-capture.timeline','draw-capture.request','draw-capture.attached','draw-capture.compact','draw-capture-addresses.txt','draw-capture.ui-prefixes','round-present.trace','draw-capture.background','draw-capture.mesa-setup','draw-capture.mesa-draw','draw-capture.ui-uv-probe','draw-capture.ui-uv-active','draw-capture.packed-constants','draw-capture.mesh-source','draw-capture.script-clock','draw-capture.bg46-switch']
  before={n:(bank/n).read_bytes()if(bank/n).exists()else None for n in names};started=False;podman=str(Path.home()/'AppData/Local/Programs/Podman/podman.exe');container='th155-main-idle-pixels'
  try:
   frozen=out/'frozen-tools';frozen.mkdir();pending=['observe_idle_battle_pixels.py'];copied=set()
@@ -37,6 +40,14 @@ def main():
   if a.mesh_source:
    assert len(a.prefix_draw)==1
    (bank/'draw-capture.mesh-source').write_bytes(b'')
+  if a.effect_trace:
+   (out/'rng').mkdir()
+   (bank/'ui-present.trace').write_bytes(b'Z:\\results\\rng\\ui.txt\n')
+   (bank/'draw-capture.script-clock').write_bytes(b'')
+   (bank/'draw-capture.battle-rng').write_bytes(b'')
+   if a.serial_effects:(bank/'draw-capture.serial-effects').write_bytes(b'')
+   for n in random_names[:-1]:(bank/n).write_bytes(b'')
+   (bank/random_names[-1]).write_bytes(b'Z:\\results\\rng\n')
   if a.packed_constants:(bank/'draw-capture.packed-constants').write_bytes(b'')
   if a.probe_uv:
    assert 0<=a.probe_uv[0]<256 and 0<=a.probe_uv[1]<1280 and 0<=a.probe_uv[2]<720;(bank/'draw-capture.ui-uv-active').write_bytes(b'');(bank/'draw-capture.ui-uv-probe').write_text(' '.join(map(str,a.probe_uv)),'ascii')

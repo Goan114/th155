@@ -1,5 +1,7 @@
 """Compare sampled, state-paired battle Presents from one cold production replay."""
 import argparse
+import os
+import subprocess
 import hashlib
 import json
 import re
@@ -34,10 +36,10 @@ def controls(steps):
     return b'TH155INP' + struct.pack('<II', steps, 0) + trace
 
 
-def entry(assets, fields, inputs):
+def entry(assets, fields, inputs, setup=b''):
     # The original FPS getter is an external input. Do not restore any VM state.
     return (b'::Now<-1000;NativeWindowHost.TimeMS<-function(){return Now;};NativeWindowHost.SleepMS<-function(ms){Now+=ms;};\n'
-            + (assets / 'battle_host.nut').read_bytes()
+            + setup + (assets / 'battle_host.nut').read_bytes()
             + ('\nlocal fpsInputs=' + expression(inputs) + ',fields=' + expression(fields) + ';\n').encode()
             + br'''
 local advance=AdvanceLocalBattle,step=0;
@@ -141,7 +143,16 @@ def main():
     parser.add_argument('--extra-reference', type=Path, help='Second original run of the identical replay for additional counts')
     parser.add_argument('--sparse', dest='dense', action='store_false',
                         help='Diagnostic only. Skipped draws invalidate temporal bloom.')
+    parser.add_argument('--pair-effects', action='store_true', help='Use recorded startup inputs and paired serial dispatch')
+    parser.add_argument('--rng-only', action='store_true', help='Run the diagnostic input binary, without rendering')
     args = parser.parse_args()
+    assert not args.rng_only or args.pair_effects
+    setup = schedule = b''
+    if args.pair_effects:
+        from battle_effect_inputs import dispatch_inputs, compare_rng
+        assert not args.extra_reference
+        args.step_offset, keys, setup, schedule, info = dispatch_inputs(
+            args.reference, args.counts, ROOT / 'profiles/default/system.dat')
     assert 0 < len(args.counts) <= 20 and args.counts == sorted(set(args.counts))
     out = args.output
     assert out.is_relative_to(ROOT / 'artifacts')
@@ -163,12 +174,14 @@ def main():
     bank = work / 'assets'
     exe = ROOT / 'bin/th155-native.exe'
     tape = out / 'physical.bin'
-    tape.write_bytes(controls(max(inputs)))
-    script = entry(assets, fields, inputs)
+    tape.write_bytes(keys if args.pair_effects else controls(max(inputs)))
+    script = entry(assets, fields, inputs, setup) + schedule
     (out / 'entry.nut').write_bytes(script)
     report = dict(replay_sha256=replay_hash, manifest_sha256=sha(assets / 'manifest.json'),
                   native_sha256=sha(exe), physical_sha256=sha(tape), entry_sha256=sha(out / 'entry.nut'),
                   dense=args.dense, samples=[])
+    if args.pair_effects:
+        report['effect_inputs'] = info
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         tmp = Path(tmp)
         command = [str(exe), str(bank), '--offscreen', '--physical-inputs', str(tape),
@@ -186,6 +199,18 @@ def main():
                 (bank / name).write_bytes((ROOT / 'profiles/default' / name).read_bytes())
             (bank / 'replay/phase1.rep').write_bytes(args.replay.read_bytes())
             (bank / 'battle_host.nut').write_bytes(script)
+            if args.rng_only:
+                driver = ROOT / 'build/native/ui-rng-trace/input-trace.exe'
+                path = tmp / 'trace.bin'
+                result = subprocess.run([driver, bank, tape], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                                        env=dict(os.environ, TH155_EFFECT_TRACE_OUTPUT=str(path)), timeout=180)
+                (out / 'stderr.txt').write_bytes(result.stderr)
+                result.check_returncode()
+                rng = compare_rng(args.reference, args.counts, path)
+                info.update(driver_sha256=sha(driver), rng=rng, pixels_tested=False)
+                (out / 'rng.json').write_text(json.dumps(info, indent=2) + '\n')
+                print(rng)
+                return int(not rng['equal'])
             result = render_in_wine(command, tmp, bank)
             (out / 'stderr.txt').write_bytes(result.stderr)
             result.check_returncode()

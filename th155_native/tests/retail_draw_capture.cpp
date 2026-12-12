@@ -39,10 +39,13 @@ static FILE* packedConstants;
 static bool captureDefaultTextures;
 static unsigned presentTraceCount;
 struct RandomTrace {unsigned thread,caller,generator,index,cursor,low,high;};
-static RandomTrace randomTrace[16384];static volatile LONG randomTraceCount;
+static const unsigned randomCapacity=65536;
+static RandomTrace randomTrace[randomCapacity];static volatile LONG randomTraceCount;
+static bool battleRandom;static unsigned randomPresent;
+static unsigned effectMasks[8192];
 static bool deferredRandomWindow,randomWindowActive=true;
 struct RandomConsumer {unsigned present,point,emitter,root,identity,slot,phase,age,stage,savedEdi,savedEsi,rawReturn;};
-static RandomConsumer randomConsumers[16384];static bool captureRandomConsumers;
+static RandomConsumer randomConsumers[randomCapacity];static bool captureRandomConsumers;
 static bool consumer_owner(RandomConsumer& row,unsigned point,unsigned emitter,unsigned stage) {
     if(point)emitter=*(unsigned*)(point+4);
     if(!emitter)return false;
@@ -55,7 +58,7 @@ static bool consumer_owner(RandomConsumer& row,unsigned point,unsigned emitter,u
     return true;
 }
 static RandomConsumer random_consumer(unsigned* frame,unsigned rawReturn) {
-    RandomConsumer row={};row.present=presentTraceCount;row.rawReturn=rawReturn;
+    RandomConsumer row={};row.present=battleRandom?randomPresent:presentTraceCount;row.rawReturn=rawReturn;
     unsigned* initial=frame;
     const unsigned low=__readfsdword(8),high=__readfsdword(4);
     // Only identified point/spark methods have interpreted local slots.
@@ -91,9 +94,9 @@ static unsigned __int64 __fastcall trace_random_next(void* object,void*) {
     unsigned state=*(unsigned*)((char*)object+4),index=*(unsigned*)(state+2496);
     LONG slot=InterlockedIncrement(&randomTraceCount)-1;
     unsigned cursor=(*(unsigned char**)0x8db0c4)[12];
-    if(captureRandomConsumers && slot<16384)randomConsumers[slot]=random_consumer((unsigned*)parent,frame[1]);
+    if(captureRandomConsumers && unsigned(slot)<randomCapacity)randomConsumers[slot]=random_consumer((unsigned*)parent,frame[1]);
     unsigned __int64 value=originalRandomNext(object);
-    if(slot<16384)randomTrace[slot]={GetCurrentThreadId(),caller,state,index,cursor,unsigned(value),unsigned(value>>32)};
+    if(unsigned(slot)<randomCapacity)randomTrace[slot]={GetCurrentThreadId(),caller,state,index,cursor,unsigned(value),unsigned(value>>32)};
     return value;
 }
 struct CaptureWord {std::string label;unsigned address;};
@@ -419,7 +422,6 @@ static void save_present_trace() {
 // from one update with the next update's RNG indices. Diagnostic-only output.
 static void save_effect_state() {
     if(!captureParticles)return;
-    if(deferredRandomWindow)randomWindowActive=false;
     std::vector<unsigned char> bytes;
     auto append=[&](const void* p,unsigned n){const unsigned char* b=(const unsigned char*)p;bytes.insert(bytes.end(),b,b+n);};
     auto number=[&](unsigned n){append(&n,4);};
@@ -473,9 +475,11 @@ static void save_effect_state() {
         }
     }
     save("spark-state.bin",bytes.data(),unsigned(bytes.size()));
-    if(originalRandomNext)save("random-trace.bin",randomTrace,(std::min)(unsigned(randomTraceCount),16384u)*sizeof(RandomTrace));
+}
+static void save_random_trace() {
+    if(originalRandomNext)save("random-trace.bin",randomTrace,(std::min)(unsigned(randomTraceCount),randomCapacity)*sizeof(RandomTrace));
     if(captureRandomConsumers) {
-        unsigned header[]={(std::min)(unsigned(randomTraceCount),16384u),sizeof(RandomConsumer)};
+        unsigned header[]={(std::min)(unsigned(randomTraceCount),randomCapacity),sizeof(RandomConsumer)};
         std::vector<unsigned char> data(16+header[0]*sizeof(RandomConsumer));
         memcpy(data.data(),"TH155RNC",8);memcpy(data.data()+8,header,8);
         memcpy(data.data()+16,randomConsumers,header[0]*sizeof(RandomConsumer));save("random-consumers.bin",data.data(),data.size());
@@ -533,7 +537,17 @@ static bool point_texture(ID3D11ShaderResourceView* view) {
 }
 static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base,bool indexed,void* caller) {
     if(mesaSetupDraw!=~0u)mesa_setup_flag(drawNumber==mesaSetupDraw?1:0);
-    if(drawNumber==0)save_effect_state();
+    if(drawNumber==0) {
+        if(captureParticles && deferredRandomWindow && !battleRandom)randomWindowActive=false;
+        save_effect_state();
+        if(battleRandom){
+            // Drain once per sampled Present, independent of GPU particle dumps.
+            const unsigned header[]={randomPresent,unsigned(randomTraceCount),unsigned(sizeof(RandomTrace)),unsigned(sizeof(RandomConsumer))};
+            save("random-count.bin",header,sizeof header);
+            save("effect-masks.bin",effectMasks,(std::min)(8192u,randomPresent)*sizeof(unsigned));
+            save_random_trace();randomTraceCount=0;
+        }else if(captureParticles)save_random_trace();
+    }
 #ifdef TH155_UI_PRESENT_TRACE
     if(captureCompact && drawNumber==uiUVDraw && !indexed)record_ui_uv_probe(c,count,start);
 #endif
@@ -723,6 +737,11 @@ static HRESULT STDMETHODCALLTYPE present_hook(IDXGISwapChain* chain,UINT interva
     prepare_startup_control();
     prepare_script_clock_trace();
     arm_random_window();
+    if(battleRandom){
+        // Same global read by retail's post-refresh filter (4c75a0).
+        if(randomPresent<8192)effectMasks[randomPresent]=*(unsigned*)0x89af14;
+        ++randomPresent;
+    }
     sample_present();
     if(captureDefaultTextures && !capturing){
         // Optional tiny readback of retail's fallback mask/flow SRVs. This is
@@ -797,6 +816,7 @@ static DWORD WINAPI install(void*) {
     // Only the fixed-base retail image is supported; the launcher checks its hash.
     if(GetModuleHandleW(0)!=(HMODULE)0x400000)return 1;
     const bool traceRandom=GetFileAttributesA("draw-capture.effects-rng")!=INVALID_FILE_ATTRIBUTES;
+    battleRandom=GetFileAttributesA("draw-capture.battle-rng")!=INVALID_FILE_ATTRIBUTES;
     deferredRandomWindow=GetFileAttributesA("draw-capture.random-window")!=INVALID_FILE_ATTRIBUTES;
     randomWindowActive=!deferredRandomWindow;
     captureDefaultTextures=GetFileAttributesA("draw-capture.defaults")!=INVALID_FILE_ATTRIBUTES;
