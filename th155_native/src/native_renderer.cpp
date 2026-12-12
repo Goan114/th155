@@ -207,7 +207,7 @@ struct NativeRenderer::Impl {
     std::map<unsigned,std::pair<unsigned,unsigned>> stageRanges;
     std::vector<StageInstance> stageInstances;
     RenderRow stageInstancePacket;
-    bool multiStage=false,stageFilterBound=true;
+    bool multiStage=false,stageFilterBound=true,stageAccumulating=false;
     unsigned preparedTextureCount=0;
     std::map<std::shared_ptr<NativeActorImage>,unsigned> actorTextures;
     std::map<std::array<int,5>,std::vector<Layer>> frames;
@@ -540,7 +540,7 @@ struct NativeRenderer::Impl {
         actorTextures.clear();textures.resize(preparedTextureCount);
         const float zero[4]={};context->ClearRenderTargetView(bright.output.p,zero);context->ClearRenderTargetView(blur.output.p,zero);
         gauge.clear();channels.clear();battle.clear();fontRows.items.clear();stageDirty=true;missing=0;menuMode=false;
-        stageInstances.clear();stageInstancePacket.clear();multiStage=false;
+        stageInstances.clear();stageInstancePacket.clear();multiStage=false;stageAccumulating=false;
     }
     void update(const char* packet) {
         if(!std::strncmp(packet,"NEW|",4)){reset();packet+=4;}
@@ -801,13 +801,21 @@ struct NativeRenderer::Impl {
             const float view[16]={-1,0,0,0,0,-1,0,0,0,0,1,0,float(camera[6]),float(camera[7]),-float(camera[8]),1};
             native_font_multiply(view,perspective,projection);
         }
-        if(!changed)return;
+        // A transparent depth writer may leave the previous color visible
+        // under an additive pass. Re-execute those draws even at a fixed camera.
+        bool accumulate=false;
+        if(stageFilterBound && multiStage && stageModelVisible)
+            for(const auto& instance:stageInstances)if(instance.additive){accumulate=true;break;}
+        if(!changed && !accumulate && !stageAccumulating)return;
         stageDirty=false;
         select(stage,1280,720,true);sprite_state();context->RSSetState(cull.p);
         context->OMSetDepthStencilState(depthOn.p,0);context->OMSetBlendState(blend[0].p,nullptr,0xffffffff);
         context->PSSetShader(spritePS.p,nullptr,0);
         context->VSSetShader(stageVS.p,nullptr,0);
-        const float clear[4]={0,0,0,1};context->ClearRenderTargetView(stage.output.p,clear);
+        if(!accumulate || !stageAccumulating){
+            const float clear[4]={0,0,0,1};context->ClearRenderTargetView(stage.output.p,clear);
+        }
+        stageAccumulating=accumulate;
         context->ClearDepthStencilView(depthView.p,D3D11_CLEAR_DEPTH,1,0);
         std::memcpy(stageProjection,projection,sizeof projection);
         if(stageBridge && !stageModelVisible){unbind();return;}
