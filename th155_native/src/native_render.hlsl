@@ -74,9 +74,12 @@ uint4 loadByte(Texture2D sourceTex,int2 texelIndex,int2 size,bool repeatCoords) 
     int2 address=repeatCoords?int2(texelIndex.x==size.x?0:texelIndex.x,texelIndex.y==size.y?0:texelIndex.y):clamp(texelIndex,int2(0,0),size-1);
     return uint4(floor(sourceTex.Load(int3(address,0))*255+.5));
 }
-float4 sampleByte(Texture2D sourceTex,float2 coord,bool repeatCoords,bool evenWeights=false) {
+float4 sampleByte(Texture2D sourceTex,float2 coord,bool repeatCoords,bool evenWeights=false,uint productMask=0) {
     uint width,height;sourceTex.GetDimensions(width,height);int2 size=int2(width,height);
-    float2 fixedPoint=evenWeights?round((coord*float2(size)-.5)*256):floor((coord*float2(size)-.5)*256+.5);
+    // Preserve the rounded texel product across power-of-two boundaries.
+    // Menu draws supply a runtime zero, as in UiInterpolatedPS below.
+    precise float2 texel=asfloat(asuint(coord*float2(size)) ^ productMask);
+    float2 fixedPoint=evenWeights?round((texel-.5)*256):floor((texel-.5)*256+.5);
     int2 base=int2(floor(fixedPoint/256)),fraction=int2(fixedPoint)-base*256;
     if(repeatCoords) {
         uint2 remainder=uint2(abs(base))%uint2(size);
@@ -222,7 +225,7 @@ float4 UiInterpolatedPS(Fragment input,uint primitiveIndex:SV_PrimitiveID):SV_TA
 }
 float4 MenuParticlePS(Fragment input):SV_TARGET {
     float2 uv=mad(uiGradient.zw,input.position.y-.5,mad(uiGradient.xy,input.position.x-.5,uiOrigin.xy));
-    int4 source=int4(round(saturate(sampleByte(image,uv,true,drawOptions.x!=0)*input.color)*255));
+    int4 source=int4(round(saturate(sampleByte(image,uv,true,drawOptions.x!=0,asuint(drawOptions.z))*input.color)*255));
     int4 destination=int4(round(glow.Load(int3(int2(input.position.xy),0))*255));
     int3 contribution=multiplyByte(source,source.a).rgb;
     int3 rgb=drawOptions.x==2?contribution+destination.rgb:

@@ -7,10 +7,10 @@
   ],
   "symbol": "NativeMenuParticlePS",
   "source": "src/native_render.hlsl",
-  "source_sha256": "918417fc7d99665d10871a79ecb17f27f688b35f49c2323599062b603ad218b5",
-  "header_sha256": "b4e905619958593a805da3d93c49cc40432dd821f304a6f701d8f2fd4690395b",
+  "source_sha256": "cf0c5f9da801ed5f233a1c2548a0e517c107d10333b4d753118fd1602ea4fc7f",
+  "header_sha256": "907894f8494e12e45542e428268dd43328c3228c40a16722749384e36934e4dd",
   "compiler": "Windows Kits 10.0.26100.0 x86 FXC",
   "regenerate": "fxc /nologo /O3 /Gis /T ps_4_0 /E MenuParticlePS /Vn NativeMenuParticlePS /Fh shaders/render_menu_particle_ps.h src/native_render.hlsl",
-  "bytecode_sha256": "65d47abc7e314310755008fdea453486cb31584181af148dc265a0ff3faab713",
+  "bytecode_sha256": "ad5f693804db29ca92ead792ddfcd700745bbb37d6d1ebbb72fb4bb922cdefd7",
   "header_normalization": "Trailing horizontal whitespace removed; DXBC payload unchanged."
 }
