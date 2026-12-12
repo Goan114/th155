@@ -1,0 +1,1595 @@
+{
+  "scope": "Two-round local replay plus existing derived partner-switch input. Matched state and original FPS, paired natural readbacks. Additional black/white probes only select overlay pixels. Same Wine/Mesa backend.",
+  "compiler": "VS2015 Update 3 190024210 x86, project floating-point flags",
+  "coverage": [
+    {
+      "name": "ROUND 1",
+      "counts": [
+        140
+      ],
+      "samples": 1,
+      "state_pairs": 1,
+      "opaque_pixels": 99878,
+      "opaque_different": 0,
+      "probe_disagreement": 0,
+      "translucent_different": 8140,
+      "whole_rgba_exact": 0
+    },
+    {
+      "name": "Timer",
+      "counts": [
+        520,
+        968
+      ],
+      "samples": 2,
+      "state_pairs": 2,
+      "opaque_pixels": 266191,
+      "opaque_different": 0,
+      "probe_disagreement": 0,
+      "translucent_different": 326,
+      "whole_rgba_exact": 0
+    },
+    {
+      "name": "Health and recoverable portion",
+      "counts": [
+        520,
+        968
+      ],
+      "samples": 2,
+      "state_pairs": 2,
+      "opaque_pixels": 266191,
+      "opaque_different": 0,
+      "probe_disagreement": 0,
+      "translucent_different": 326,
+      "whole_rgba_exact": 0
+    },
+    {
+      "name": "MP, OP and SP",
+      "counts": [
+        520,
+        968,
+        3310
+      ],
+      "samples": 3,
+      "state_pairs": 3,
+      "opaque_pixels": 403643,
+      "opaque_different": 0,
+      "probe_disagreement": 0,
+      "translucent_different": 328,
+      "whole_rgba_exact": 0
+    },
+    {
+      "name": "Combo, damage, rate and stun",
+      "counts": [
+        520,
+        968,
+        3310
+      ],
+      "samples": 3,
+      "state_pairs": 3,
+      "opaque_pixels": 403643,
+      "opaque_different": 0,
+      "probe_disagreement": 0,
+      "translucent_different": 328,
+      "whole_rgba_exact": 0
+    },
+    {
+      "name": "Partner switch and return",
+      "counts": [
+        787,
+        828,
+        920,
+        1210
+      ],
+      "samples": 4,
+      "state_pairs": 4,
+      "opaque_pixels": 501402,
+      "opaque_different": 0,
+      "probe_disagreement": 0,
+      "translucent_different": 6895,
+      "whole_rgba_exact": 1
+    },
+    {
+      "name": "Spell banner and card gauge",
+      "counts": [
+        3310,
+        3780
+      ],
+      "samples": 2,
+      "state_pairs": 2,
+      "opaque_pixels": 274953,
+      "opaque_different": 0,
+      "probe_disagreement": 0,
+      "translucent_different": 1878,
+      "whole_rgba_exact": 0
+    },
+    {
+      "name": "First DOWN",
+      "counts": [
+        1680
+      ],
+      "samples": 1,
+      "state_pairs": 1,
+      "opaque_pixels": 103133,
+      "opaque_different": 0,
+      "probe_disagreement": 0,
+      "translucent_different": 35107,
+      "whole_rgba_exact": 0
+    },
+    {
+      "name": "Round winner, transition and ROUND 2",
+      "counts": [
+        1910,
+        2150,
+        2260
+      ],
+      "samples": 3,
+      "state_pairs": 3,
+      "opaque_pixels": 179952,
+      "opaque_different": 0,
+      "probe_disagreement": 0,
+      "translucent_different": 8110,
+      "whole_rgba_exact": 0
+    },
+    {
+      "name": "Final DOWN and winner",
+      "counts": [
+        3965,
+        4070,
+        4380
+      ],
+      "samples": 3,
+      "state_pairs": 3,
+      "opaque_pixels": 175072,
+      "opaque_different": 0,
+      "probe_disagreement": 0,
+      "translucent_different": 24483,
+      "whole_rgba_exact": 0
+    }
+  ],
+  "overall": {
+    "samples": 16,
+    "state_pairs": 16,
+    "opaque_pixels": 1600581,
+    "opaque_different": 0,
+    "probe_disagreement": 0,
+    "translucent_different": 84939,
+    "whole_rgba_exact": 1,
+    "translucent_pixels": 389303
+  },
+  "crop_xyxy_exclusive": {
+    "clock": [
+      570,
+      0,
+      710,
+      110
+    ],
+    "life": [
+      114,
+      39,
+      1166,
+      76
+    ],
+    "resources1": [
+      0,
+      610,
+      382,
+      720
+    ],
+    "resources2": [
+      898,
+      610,
+      1280,
+      720
+    ],
+    "hits": [
+      965,
+      137,
+      1106,
+      202
+    ],
+    "damage": [
+      966,
+      202,
+      1079,
+      243
+    ],
+    "spell": [
+      890,
+      57,
+      1207,
+      121
+    ],
+    "portraits2": [
+      1160,
+      0,
+      1280,
+      144
+    ],
+    "partner2": [
+      1136,
+      143,
+      1238,
+      165
+    ],
+    "fade_stage_left": [
+      0,
+      0,
+      960,
+      720
+    ],
+    "round": [
+      232,
+      230,
+      1057,
+      533
+    ],
+    "down": [
+      287,
+      246,
+      995,
+      527
+    ],
+    "winner1": [
+      217,
+      274,
+      680,
+      589
+    ],
+    "winner2": [
+      574,
+      275,
+      1076,
+      618
+    ]
+  },
+  "original_repeat": {
+    "excluded_fps_box": [
+      1230,
+      0,
+      1280,
+      24
+    ],
+    "samples": [
+      {
+        "before": 140,
+        "after": 141,
+        "fps": [
+          28,
+          30
+        ],
+        "matched_non_fps_fields": 46,
+        "full": {
+          "rgb": 283,
+          "rgba": 285,
+          "max_rgb": 254,
+          "max_alpha": 255
+        },
+        "outside_fps_box": {
+          "rgb": 0,
+          "rgba": 0,
+          "max_rgb": 0,
+          "max_alpha": 0
+        }
+      },
+      {
+        "before": 520,
+        "after": 521,
+        "fps": [
+          27,
+          22
+        ],
+        "matched_non_fps_fields": 46,
+        "full": {
+          "rgb": 13851,
+          "rgba": 46137,
+          "max_rgb": 248,
+          "max_alpha": 255
+        },
+        "outside_fps_box": {
+          "rgb": 13707,
+          "rgba": 45993,
+          "max_rgb": 124,
+          "max_alpha": 255
+        }
+      },
+      {
+        "before": 1680,
+        "after": 1681,
+        "fps": [
+          24,
+          17
+        ],
+        "matched_non_fps_fields": 46,
+        "full": {
+          "rgb": 359726,
+          "rgba": 425525,
+          "max_rgb": 254,
+          "max_alpha": 255
+        },
+        "outside_fps_box": {
+          "rgb": 358822,
+          "rgba": 424621,
+          "max_rgb": 215,
+          "max_alpha": 224
+        }
+      },
+      {
+        "before": 1910,
+        "after": 1911,
+        "fps": [
+          38,
+          30
+        ],
+        "matched_non_fps_fields": 46,
+        "full": {
+          "rgb": 0,
+          "rgba": 0,
+          "max_rgb": 0,
+          "max_alpha": 0
+        },
+        "outside_fps_box": {
+          "rgb": 0,
+          "rgba": 0,
+          "max_rgb": 0,
+          "max_alpha": 0
+        }
+      },
+      {
+        "before": 2260,
+        "after": 2261,
+        "fps": [
+          31,
+          27
+        ],
+        "matched_non_fps_fields": 46,
+        "full": {
+          "rgb": 270,
+          "rgba": 270,
+          "max_rgb": 252,
+          "max_alpha": 255
+        },
+        "outside_fps_box": {
+          "rgb": 0,
+          "rgba": 0,
+          "max_rgb": 0,
+          "max_alpha": 0
+        }
+      }
+    ]
+  },
+  "rejected_unstable_fps": [
+    1450,
+    3960,
+    4300
+  ],
+  "primary": {
+    "replay_sha256": "159178e2c7fd1f5011616053d69ce394500a6ed4f7f9cb71e0b3d69446b9b835",
+    "manifest_sha256": "e2b1989de7256b964fe90a10a7971008185f9421f01a9a599a388b8ba37e2fa9",
+    "native_sha256": "39d689679ad14234afff1c6ccd25ce9d94ec0a5129419066008e83a5b894a2fc",
+    "physical_sha256": "e879bc1954533b4bf1c63552fd8db7de3664c3eee79f8ec0017c37ab979fb467",
+    "entry_sha256": "3c2bce3692018ab25a654c81aa7d25f46db8da37e1d17615132b8c3cbc4f8eca",
+    "dense": true,
+    "samples": [
+      {
+        "before": 140,
+        "after": 141,
+        "fps": 28,
+        "state": 4,
+        "round": 1,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 99878,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 38478,
+            "rgb": 8140,
+            "rgba": 8140
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "84c2125e6d713865ff4bb08a1b2022d2aa6dd9f287d8969d1e2b3a74957a1a75"
+        },
+        "original_rgba": "b6bf58396e18cbd300186a9862065e7a058dbbb2509e137042b4eb79a155a3e5",
+        "native_rgba": "a46070ff1bf28eb3d02cbb60c5815e70b088b74748e5c5379d16c233d2aee584",
+        "full": {
+          "rgb": 20159,
+          "max_rgb": 229,
+          "alpha": 12,
+          "rgba": 20159
+        },
+        "top": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "bottom": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "middle": {
+          "rgb": 20159,
+          "max_rgb": 229,
+          "alpha": 12,
+          "rgba": 20159
+        },
+        "original_capture": "01",
+        "foreground_mid_pixels": 99708,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "round": {
+            "rgb": 19539,
+            "rgba": 19539,
+            "max_rgb": 229,
+            "max_alpha": 64,
+            "opaque": 99708,
+            "opaque_rgba_diff": 0
+          }
+        }
+      },
+      {
+        "before": 520,
+        "after": 521,
+        "fps": 27,
+        "state": 8,
+        "round": 1,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 133189,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 12865,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "03f4b47a645c47f95ae943dede73470d99ee335ca563f9bf0eeca94084e98bfa"
+        },
+        "original_rgba": "3774eb500b978b9f8b4171d033726642d2df5f47e3dd6f5e7d446ce65fdc8658",
+        "native_rgba": "fbbbecdde194088e29bcff2b372f8cb0ffd3ea3959d9e7f326d1ecba2ca52202",
+        "full": {
+          "rgb": 20608,
+          "max_rgb": 221,
+          "alpha": 42582,
+          "rgba": 47951
+        },
+        "top": {
+          "rgb": 676,
+          "max_rgb": 86,
+          "alpha": 0,
+          "rgba": 676
+        },
+        "bottom": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "middle": {
+          "rgb": 19932,
+          "max_rgb": 221,
+          "alpha": 42582,
+          "rgba": 47275
+        },
+        "original_capture": "01",
+        "foreground_mid_pixels": 1661,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "clock": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 5755,
+            "opaque_rgba_diff": 0
+          },
+          "life": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 32625,
+            "opaque_rgba_diff": 0
+          },
+          "resources1": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 23454,
+            "opaque_rgba_diff": 0
+          },
+          "resources2": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 23454,
+            "opaque_rgba_diff": 0
+          },
+          "hits": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 1721,
+            "opaque_rgba_diff": 0
+          },
+          "damage": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 1254,
+            "opaque_rgba_diff": 0
+          }
+        }
+      },
+      {
+        "before": 968,
+        "after": 969,
+        "fps": 34,
+        "state": 8,
+        "round": 1,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 133002,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 12715,
+            "rgb": 326,
+            "rgba": 326
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "bf2e4657f7b90d4a1b3478f1a79f28f9eaf091e36f0341d767bced43bd24416e"
+        },
+        "original_rgba": "75811b7809e8389dd73a3e6b17ef6624e4ff7b69f6c8011f8569100acd192df3",
+        "native_rgba": "0888f8494fe617f16e647d64d75f91aeb08f158e4bb39fbf813648c972ce4504",
+        "full": {
+          "rgb": 6283,
+          "max_rgb": 227,
+          "alpha": 3461,
+          "rgba": 7726
+        },
+        "top": {
+          "rgb": 2691,
+          "max_rgb": 227,
+          "alpha": 1111,
+          "rgba": 3388
+        },
+        "bottom": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "middle": {
+          "rgb": 3592,
+          "max_rgb": 219,
+          "alpha": 2350,
+          "rgba": 4338
+        },
+        "original_capture": "01",
+        "foreground_mid_pixels": 1700,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "clock": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 5741,
+            "opaque_rgba_diff": 0
+          },
+          "life": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 32619,
+            "opaque_rgba_diff": 0
+          },
+          "resources1": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 23454,
+            "opaque_rgba_diff": 0
+          },
+          "resources2": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 23454,
+            "opaque_rgba_diff": 0
+          },
+          "hits": {
+            "rgb": 594,
+            "rgba": 990,
+            "max_rgb": 110,
+            "max_alpha": 255,
+            "opaque": 1498,
+            "opaque_rgba_diff": 0
+          },
+          "damage": {
+            "rgb": 642,
+            "rgba": 642,
+            "max_rgb": 217,
+            "max_alpha": 0,
+            "opaque": 1304,
+            "opaque_rgba_diff": 0
+          }
+        }
+      },
+      {
+        "before": 1680,
+        "after": 1681,
+        "fps": 24,
+        "state": 64,
+        "round": 1,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 103133,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 76066,
+            "rgb": 35107,
+            "rgba": 35107
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "6276ca1d819e7459f198daa30d7e5f495931b92c6943351df4bb75a30d0fbc87"
+        },
+        "original_rgba": "4d81c7facbedac1db6bcbdd1d900ae3c6c2f996a1c9f5154f29e681a12395a93",
+        "native_rgba": "213ee9a8be36cdedb2b7f9861d31c4db5f8382e4b79db61faaa872f3000016f7",
+        "full": {
+          "rgb": 387058,
+          "max_rgb": 225,
+          "alpha": 410004,
+          "rgba": 597019
+        },
+        "top": {
+          "rgb": 91875,
+          "max_rgb": 195,
+          "alpha": 140609,
+          "rgba": 182729
+        },
+        "bottom": {
+          "rgb": 70885,
+          "max_rgb": 210,
+          "alpha": 79258,
+          "rgba": 102945
+        },
+        "middle": {
+          "rgb": 224298,
+          "max_rgb": 225,
+          "alpha": 190137,
+          "rgba": 311345
+        },
+        "original_capture": "01",
+        "foreground_mid_pixels": 100788,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "down": {
+            "rgb": 56143,
+            "rgba": 62280,
+            "max_rgb": 225,
+            "max_alpha": 128,
+            "opaque": 95933,
+            "opaque_rgba_diff": 0
+          }
+        }
+      },
+      {
+        "before": 1910,
+        "after": 1911,
+        "fps": 38,
+        "state": 32,
+        "round": 1,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 76897,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 22980,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "68da7e5d570c94d6a591faf89a10dd1323f7b8b415964ecef97a1d553d59ac10"
+        },
+        "original_rgba": "734ba0911605c2658dc0c3a5bda786fff64302ac2b851898c6daf0d31fc0de8e",
+        "native_rgba": "9ea3d555d641f9b3a0cb9194f7a50eecd5442334b8325da875cba36ef1dd03c9",
+        "full": {
+          "rgb": 30383,
+          "max_rgb": 227,
+          "alpha": 32,
+          "rgba": 30383
+        },
+        "top": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "bottom": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "middle": {
+          "rgb": 30383,
+          "max_rgb": 227,
+          "alpha": 32,
+          "rgba": 30383
+        },
+        "original_capture": "01",
+        "foreground_mid_pixels": 49313,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "winner1": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 56062,
+            "opaque_rgba_diff": 0
+          }
+        }
+      },
+      {
+        "before": 2150,
+        "after": 2151,
+        "fps": 35,
+        "state": 128,
+        "round": 1,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 0,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 0,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "0b150fd32588b1daca5569992ebe559c0102c837306b1af4c44d35128ec58366"
+        },
+        "original_rgba": "6d0994a8e6542219ce3b4ffee5350d6340909fffd0a6f9bfd6f9aed1b7ad1b04",
+        "native_rgba": "6f3368eae1189df4ea083fbbf4a3b50cc4e13b31733b8a36be4982234d80ebe6",
+        "full": {
+          "rgb": 29488,
+          "max_rgb": 149,
+          "alpha": 0,
+          "rgba": 29488
+        },
+        "top": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "bottom": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "middle": {
+          "rgb": 29488,
+          "max_rgb": 149,
+          "alpha": 0,
+          "rgba": 29488
+        },
+        "original_capture": "01",
+        "foreground_mid_pixels": 0,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "fade_stage_left": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 0,
+            "opaque_rgba_diff": 0
+          }
+        }
+      },
+      {
+        "before": 2260,
+        "after": 2261,
+        "fps": 31,
+        "state": 4,
+        "round": 2,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 103055,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 39578,
+            "rgb": 8110,
+            "rgba": 8110
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "62f836c43b23f66f7e72e270312a6fe75fd3ac009be60137a0ee0eacee7973dc"
+        },
+        "original_rgba": "dbddce78025af18aac55cf1b106df39be5301b8f4eb842236a75f86d5f9cb082",
+        "native_rgba": "20c4ea8e21f4cee825a4ccb0f9f1fe56a0df6aa29fd1a28133bdcb671fa49a90",
+        "full": {
+          "rgb": 20517,
+          "max_rgb": 228,
+          "alpha": 12,
+          "rgba": 20517
+        },
+        "top": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "bottom": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "middle": {
+          "rgb": 20517,
+          "max_rgb": 228,
+          "alpha": 12,
+          "rgba": 20517
+        },
+        "original_capture": "01",
+        "foreground_mid_pixels": 102923,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "round": {
+            "rgb": 19902,
+            "rgba": 19902,
+            "max_rgb": 228,
+            "max_alpha": 64,
+            "opaque": 102704,
+            "opaque_rgba_diff": 0
+          }
+        }
+      },
+      {
+        "before": 3310,
+        "after": 3311,
+        "fps": 30,
+        "state": 8,
+        "round": 2,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 137452,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 14488,
+            "rgb": 2,
+            "rgba": 2
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "e5c3f87629e22a4462ddf2a8ce1884c23d80bfbdd73b88bf55a7577eff705a57"
+        },
+        "original_rgba": "2a8f51b63ee1cd68a6a86880841914ae23d8cd3ae8149f862dc4b5440c6ac574",
+        "native_rgba": "879600d2be1f3371be0716f12d5a8d664e51bfd71064c863a3598c0312969117",
+        "full": {
+          "rgb": 13733,
+          "max_rgb": 218,
+          "alpha": 47606,
+          "rgba": 49842
+        },
+        "top": {
+          "rgb": 614,
+          "max_rgb": 182,
+          "alpha": 10,
+          "rgba": 614
+        },
+        "bottom": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "middle": {
+          "rgb": 13119,
+          "max_rgb": 218,
+          "alpha": 47596,
+          "rgba": 49228
+        },
+        "original_capture": "01",
+        "foreground_mid_pixels": 1700,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "clock": {
+            "rgb": 16,
+            "rgba": 16,
+            "max_rgb": 82,
+            "max_alpha": 102,
+            "opaque": 5983,
+            "opaque_rgba_diff": 0
+          },
+          "life": {
+            "rgb": 16,
+            "rgba": 16,
+            "max_rgb": 82,
+            "max_alpha": 102,
+            "opaque": 32882,
+            "opaque_rgba_diff": 0
+          },
+          "resources1": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 23454,
+            "opaque_rgba_diff": 0
+          },
+          "resources2": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 23454,
+            "opaque_rgba_diff": 0
+          },
+          "hits": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 1495,
+            "opaque_rgba_diff": 0
+          },
+          "damage": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 1309,
+            "opaque_rgba_diff": 0
+          },
+          "spell": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 11439,
+            "opaque_rgba_diff": 0
+          }
+        }
+      },
+      {
+        "before": 3780,
+        "after": 3781,
+        "fps": 15,
+        "state": 8,
+        "round": 2,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 137501,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 14606,
+            "rgb": 1876,
+            "rgba": 1876
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "966aafffa1122455e8e2cef0dd278971d9bca34cc4767c0f2cd5d0a13b3ce440"
+        },
+        "original_rgba": "aa3ca7774afd7495def6eb1da15d6d9dbd61bfc03786714cfe855e262f139d0b",
+        "native_rgba": "5bd51623a6083d814f4ce0a61319ca9c726a60b02f7bc6040d797200d2982fda",
+        "full": {
+          "rgb": 25840,
+          "max_rgb": 222,
+          "alpha": 66193,
+          "rgba": 76413
+        },
+        "top": {
+          "rgb": 1395,
+          "max_rgb": 148,
+          "alpha": 2156,
+          "rgba": 3551
+        },
+        "bottom": {
+          "rgb": 5637,
+          "max_rgb": 222,
+          "alpha": 6389,
+          "rgba": 11425
+        },
+        "middle": {
+          "rgb": 18808,
+          "max_rgb": 199,
+          "alpha": 57648,
+          "rgba": 61437
+        },
+        "original_capture": "01",
+        "foreground_mid_pixels": 1679,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "clock": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 5855,
+            "opaque_rgba_diff": 0
+          },
+          "life": {
+            "rgb": 12,
+            "rgba": 12,
+            "max_rgb": 86,
+            "max_alpha": 0,
+            "opaque": 32743,
+            "opaque_rgba_diff": 0
+          },
+          "resources1": {
+            "rgb": 5031,
+            "rgba": 5031,
+            "max_rgb": 222,
+            "max_alpha": 0,
+            "opaque": 23454,
+            "opaque_rgba_diff": 0
+          },
+          "resources2": {
+            "rgb": 5,
+            "rgba": 5,
+            "max_rgb": 3,
+            "max_alpha": 0,
+            "opaque": 23454,
+            "opaque_rgba_diff": 0
+          },
+          "hits": {
+            "rgb": 1023,
+            "rgba": 3199,
+            "max_rgb": 78,
+            "max_alpha": 191,
+            "opaque": 1713,
+            "opaque_rgba_diff": 0
+          },
+          "damage": {
+            "rgb": 2668,
+            "rgba": 3013,
+            "max_rgb": 78,
+            "max_alpha": 191,
+            "opaque": 1268,
+            "opaque_rgba_diff": 0
+          },
+          "spell": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 11439,
+            "opaque_rgba_diff": 0
+          }
+        }
+      },
+      {
+        "before": 3965,
+        "after": 3966,
+        "fps": 24,
+        "state": 64,
+        "round": 2,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 98182,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 92416,
+            "rgb": 23753,
+            "rgba": 23753
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "7a6e4d66e76319c03fb41524c56ffa4f34dc6e767483075f8ee88c634ca056f8"
+        },
+        "original_rgba": "04702508b9b435d368a181d230e9ed601f1cf709c0758f4ea8539234b03b1e9c",
+        "native_rgba": "afdf1d50fa8810ee53279f9622216e51a54a19479700521848f59212f8b28fb6",
+        "full": {
+          "rgb": 174193,
+          "max_rgb": 245,
+          "alpha": 351773,
+          "rgba": 444939
+        },
+        "top": {
+          "rgb": 10295,
+          "max_rgb": 139,
+          "alpha": 128234,
+          "rgba": 129572
+        },
+        "bottom": {
+          "rgb": 25291,
+          "max_rgb": 191,
+          "alpha": 82093,
+          "rgba": 84658
+        },
+        "middle": {
+          "rgb": 138607,
+          "max_rgb": 245,
+          "alpha": 141446,
+          "rgba": 230709
+        },
+        "original_capture": "end",
+        "foreground_mid_pixels": 97487,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "down": {
+            "rgb": 52626,
+            "rgba": 58139,
+            "max_rgb": 245,
+            "max_alpha": 191,
+            "opaque": 95690,
+            "opaque_rgba_diff": 0
+          }
+        }
+      },
+      {
+        "before": 4070,
+        "after": 4071,
+        "fps": 32,
+        "state": 64,
+        "round": 2,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 0,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 0,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "0b150fd32588b1daca5569992ebe559c0102c837306b1af4c44d35128ec58366"
+        },
+        "original_rgba": "1474de7f95c2816b859d4ee3c4980ede48259ba864157cd98219e19777444859",
+        "native_rgba": "9bbe8c78dfe62f54f9f6f524b0368e10c4baaf34bf5254e4ae5c9f1a280a4a48",
+        "full": {
+          "rgb": 24872,
+          "max_rgb": 236,
+          "alpha": 0,
+          "rgba": 24872
+        },
+        "top": {
+          "rgb": 248,
+          "max_rgb": 211,
+          "alpha": 0,
+          "rgba": 248
+        },
+        "bottom": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "middle": {
+          "rgb": 24624,
+          "max_rgb": 236,
+          "alpha": 0,
+          "rgba": 24624
+        },
+        "original_capture": "end",
+        "foreground_mid_pixels": 0,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {}
+      },
+      {
+        "before": 4380,
+        "after": 4381,
+        "fps": 35,
+        "state": 32,
+        "round": 2,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 76890,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 22842,
+            "rgb": 730,
+            "rgba": 730
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "ec71319d530e358d0239c9e9e23a54c7d68b6385dcc6e7e0899190f56f361117"
+        },
+        "original_rgba": "48a97cf4f94a67cbdddd51a77734a75e7f2d5d37ba142c66ead3c4531256eebb",
+        "native_rgba": "7ce30a785b792dd9bf09256e214598d3eb8b06d08413b442deaf176085fcf43a",
+        "full": {
+          "rgb": 26890,
+          "max_rgb": 237,
+          "alpha": 30,
+          "rgba": 26890
+        },
+        "top": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "bottom": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "middle": {
+          "rgb": 26890,
+          "max_rgb": 237,
+          "alpha": 30,
+          "rgba": 26890
+        },
+        "original_capture": "end",
+        "foreground_mid_pixels": 48986,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "winner2": {
+            "rgb": 23769,
+            "rgba": 23769,
+            "max_rgb": 237,
+            "max_alpha": 0,
+            "opaque": 67927,
+            "opaque_rgba_diff": 0
+          }
+        }
+      }
+    ],
+    "renderer": {
+      "updates": 5121,
+      "rendered_frames": 5121,
+      "frames_with_missing_visuals": 0
+    },
+    "status_first_slot": "info"
+  },
+  "derived_air_tag": {
+    "replay_sha256": "dbf34d6564e934051aba4fcaf4bcb8eae747a1292739f93e34437fb382dd02d4",
+    "manifest_sha256": "e2b1989de7256b964fe90a10a7971008185f9421f01a9a599a388b8ba37e2fa9",
+    "native_sha256": "a50c0a60b55e72ecbf4b536a484b5e3212fae1c70a438605827d4dd016d966b8",
+    "physical_sha256": "156421b06a0b299221a02071dae3f21c2c47eb1f7788730f1703b5e38552effa",
+    "entry_sha256": "1ce971738845f3ff9567a8d14fea2096276a1a159c9040d49d9c682ac5b7f2ae",
+    "dense": true,
+    "samples": [
+      {
+        "before": 787,
+        "after": 788,
+        "fps": 33,
+        "state": 8,
+        "round": 1,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 124536,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 10396,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "12a02412ef2e06791afe374f14b5b23c3e27cea8968aa88b68593d005b430c6e"
+        },
+        "original_rgba": "3311754ddbd91f9e1dcab07210addcc8ff6f2681ee31a616b2676210a8774712",
+        "native_rgba": "3311754ddbd91f9e1dcab07210addcc8ff6f2681ee31a616b2676210a8774712",
+        "full": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "top": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "bottom": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "middle": {
+          "rgb": 0,
+          "max_rgb": 0,
+          "alpha": 0,
+          "rgba": 0
+        },
+        "original_capture": "tag",
+        "foreground_mid_pixels": 0,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "portraits2": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 12091,
+            "opaque_rgba_diff": 0
+          },
+          "partner2": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 2013,
+            "opaque_rgba_diff": 0
+          }
+        }
+      },
+      {
+        "before": 828,
+        "after": 829,
+        "fps": 28,
+        "state": 8,
+        "round": 1,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 126342,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 10729,
+            "rgb": 3825,
+            "rgba": 3825
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "3c11effa39101d288562fce49dd5b3dcb41b9275c99b195fc30298a1fb9032f2"
+        },
+        "original_rgba": "71fa32eb644794a8d91da3dc84eee38fc78a23f255456ce85c6c214b102658a5",
+        "native_rgba": "a0a1cab7b5f12655bbe69d2aec24c5c42c747526b774ee19417e536ab8e2211f",
+        "full": {
+          "rgb": 297607,
+          "max_rgb": 235,
+          "alpha": 49557,
+          "rgba": 320029
+        },
+        "top": {
+          "rgb": 49102,
+          "max_rgb": 131,
+          "alpha": 1249,
+          "rgba": 49160
+        },
+        "bottom": {
+          "rgb": 30391,
+          "max_rgb": 134,
+          "alpha": 10695,
+          "rgba": 35507
+        },
+        "middle": {
+          "rgb": 218114,
+          "max_rgb": 235,
+          "alpha": 37613,
+          "rgba": 235362
+        },
+        "original_capture": "tag",
+        "foreground_mid_pixels": 0,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "portraits2": {
+            "rgb": 2649,
+            "rgba": 2649,
+            "max_rgb": 86,
+            "max_alpha": 0,
+            "opaque": 12091,
+            "opaque_rgba_diff": 0
+          },
+          "partner2": {
+            "rgb": 17,
+            "rgba": 17,
+            "max_rgb": 18,
+            "max_alpha": 0,
+            "opaque": 2226,
+            "opaque_rgba_diff": 0
+          }
+        }
+      },
+      {
+        "before": 920,
+        "after": 921,
+        "fps": 29,
+        "state": 8,
+        "round": 1,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 126143,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 10726,
+            "rgb": 1939,
+            "rgba": 1939
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "220d5bea36bc54e9036321684c1a3383c3d211f406e301383350c2c7fa929c23"
+        },
+        "original_rgba": "6829aab8647a54f4044b7928cc4bbecc311fa073b6ec370b4c98db96f47f2713",
+        "native_rgba": "bb85100ff89e1c8c2b6de772c26cce3615b0a406420537c12f2e68e690cc7d3e",
+        "full": {
+          "rgb": 248868,
+          "max_rgb": 227,
+          "alpha": 72998,
+          "rgba": 298188
+        },
+        "top": {
+          "rgb": 59415,
+          "max_rgb": 183,
+          "alpha": 2977,
+          "rgba": 62248
+        },
+        "bottom": {
+          "rgb": 3735,
+          "max_rgb": 7,
+          "alpha": 13848,
+          "rgba": 17274
+        },
+        "middle": {
+          "rgb": 185718,
+          "max_rgb": 227,
+          "alpha": 56173,
+          "rgba": 218666
+        },
+        "original_capture": "tag",
+        "foreground_mid_pixels": 0,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "portraits2": {
+            "rgb": 1379,
+            "rgba": 1379,
+            "max_rgb": 50,
+            "max_alpha": 0,
+            "opaque": 12091,
+            "opaque_rgba_diff": 0
+          },
+          "partner2": {
+            "rgb": 0,
+            "rgba": 0,
+            "max_rgb": 0,
+            "max_alpha": 0,
+            "opaque": 2226,
+            "opaque_rgba_diff": 0
+          }
+        }
+      },
+      {
+        "before": 1210,
+        "after": 1211,
+        "fps": 28,
+        "state": 8,
+        "round": 1,
+        "fields": 47,
+        "differences": {},
+        "status": {
+          "opaque": {
+            "pixels": 124381,
+            "rgb": 0,
+            "rgba": 0
+          },
+          "translucent": {
+            "pixels": 10418,
+            "rgb": 1131,
+            "rgba": 1131
+          },
+          "opaque_not_reproduced": 0,
+          "mask_sha256": "1bb590c3d7568bfddf7143899b14553f1c32a41596be92a1fce290c55007f797"
+        },
+        "original_rgba": "238eccac35fa4fff6d5daafa48754ecae9a9af6a2c95e466b0163934296e2e10",
+        "native_rgba": "3079f6b9f291b00dc43152e887ec0e6bbd1b7e5c85704934394cd99848174e2e",
+        "full": {
+          "rgb": 107561,
+          "max_rgb": 15,
+          "alpha": 11652,
+          "rgba": 115222
+        },
+        "top": {
+          "rgb": 15144,
+          "max_rgb": 9,
+          "alpha": 2112,
+          "rgba": 15955
+        },
+        "bottom": {
+          "rgb": 19874,
+          "max_rgb": 9,
+          "alpha": 4273,
+          "rgba": 23177
+        },
+        "middle": {
+          "rgb": 72543,
+          "max_rgb": 15,
+          "alpha": 5267,
+          "rgba": 76090
+        },
+        "original_capture": "tag",
+        "foreground_mid_pixels": 0,
+        "foreground_mid_rgba_diff": 0,
+        "crops": {
+          "portraits2": {
+            "rgb": 1021,
+            "rgba": 1021,
+            "max_rgb": 7,
+            "max_alpha": 0,
+            "opaque": 12214,
+            "opaque_rgba_diff": 0
+          },
+          "partner2": {
+            "rgb": 34,
+            "rgba": 34,
+            "max_rgb": 6,
+            "max_alpha": 6,
+            "opaque": 2013,
+            "opaque_rgba_diff": 0
+          }
+        }
+      }
+    ],
+    "renderer": {
+      "updates": 1951,
+      "rendered_frames": 1951,
+      "frames_with_missing_visuals": 0
+    },
+    "status_first_slot": "status"
+  },
+  "limitations": [
+    "Opaque coverage is defined by two native probe backgrounds. It does not exclude missing artwork, or prove transparent edges equal.",
+    "Whole frame includes character-specific composites, random effects, and translucent background contributions.",
+    "Winner from replay, not a live rematch menu. No draw, timeout, third round or full match pixel sweep."
+  ],
+  "tool_notes": "The tag probe starts at status slot 13. The final main probe includes info slot 12. Unprobed, normal dense comparison remains in battle_flow_spell_banner_20261212.json."
+}
