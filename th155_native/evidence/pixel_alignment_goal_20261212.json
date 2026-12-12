@@ -45,7 +45,7 @@
     },
     "other_backgrounds": {
       "total": 33,
-      "passed": 21,
+      "passed": 22,
       "rows": [
         {
           "stage_id": 2,
@@ -374,12 +374,16 @@
           "stage_id": 26,
           "script": "data/script/background/bg26.nut",
           "script_sha256": "df95ef828bb64adcc58afeca62d110cd16f9e8817da5acb6be0b2e9a56ff21eb",
-          "status": "not_verified",
+          "status": "passed",
           "required": [
             "original_state_and_present_pair",
             "render_paths_and_animation_phases",
             "background_RGBA_pixels"
-          ]
+          ],
+          "counts": [
+            1200
+          ],
+          "evidence": "evidence/bg26_paired_pixels_20261212.json"
         },
         {
           "stage_id": 27,

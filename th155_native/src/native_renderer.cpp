@@ -752,9 +752,13 @@ struct NativeRenderer::Impl {
     }
     void stage_mesh(const Mesh& mesh,const float* world,const float* projection,unsigned material=~0u,bool animated=false) {
         DrawConstants constants={};
-        for(int row=0;row<4;++row)for(int col=0;col<4;++col)
-            for(int i=0;i<4;++i)constants.matrix[animated?col*4+row:row*4+col]+=world[row*4+i]*projection[i*4+col];
-        if(animated)context->VSSetShader(rigidStageVS.p,nullptr,0);
+        // Match the stage SIMD reduction order before depth interpolation.
+        native_font_multiply(world,projection,constants.matrix);
+        if(animated){
+            for(int row=0;row<4;++row)for(int col=0;col<row;++col)
+                std::swap(constants.matrix[col*4+row],constants.matrix[row*4+col]);
+            context->VSSetShader(rigidStageVS.p,nullptr,0);
+        }
         for(float& c:constants.color)c=1;
         context->UpdateSubresource(drawBuffer.p,0,nullptr,&constants,0,0);
         const unsigned strideBytes=sizeof(Vertex),offset=0;
