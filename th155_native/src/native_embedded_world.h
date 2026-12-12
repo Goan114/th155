@@ -114,17 +114,22 @@ struct NativeEmbeddedRoot {
                 if(p[0x26])for(unsigned slot=0;slot<=capacity;++slot){unsigned frame=0,next=0;EffectPoint::initializeTextureFrames(p,random,frame,next);}
             }
         }
-        void prepare(const float* attachment){
+        void prepare(const float* attachment,bool stopped=false){
             if(!initialized){clock.initialize();initialized=true;}
             // The point context becomes eligible on the first active tick,
             // after its delay expires;cached random orientation starts then.
-            if(clock.descriptor[2]==1 && clock.delay>1)return;
+            if(clock.descriptor[2]==1 && clock.delay>1){
+                if(!stopped)return;
+                // A stopped point context is no longer in the waiting phase.
+                clock.delay=1;
+            }
             context.commit(clock.descriptor,clock.scale,attachment,clock.random);
         }
         void emit(bool stopped){
             if(ring || orb || shine || !active)return;
             const auto p=clock.descriptor;const bool spawn=clock.advance();active=clock.alive();
-            if(!stopped && active && spawn){
+            // 50b960 tests first emission before rejecting stopped phases.
+            if(active && spawn && (!stopped || (p[2]==1 && clock.age==1))){
                 if(spirals){
                     for(unsigned i=0;i<p[0xe2] && !spirals->freeSlots.empty();++i)
                         spirals->spawn(p,*clock.random,context.matrix);
@@ -185,7 +190,7 @@ struct NativeEmbeddedRoot {
     NativeEmbeddedRoot(std::shared_ptr<NativeEmbeddedResource> source,const float* matrix,EffectRandomPool& random):attachment(matrix),resource(std::move(source)){
         for(const auto& descriptor:resource->descriptors)emitters.emplace_back(new Emitter(descriptor,resource->scale,random));
     }
-    void prepare(){if(!(flags&1) && !terminated)for(auto& e:emitters)TH155_EMBEDDED_OPERATION(0,e->prepare(attachment));}
+    void prepare(){if(!(flags&1) && !terminated)for(auto& e:emitters)TH155_EMBEDDED_OPERATION(0,e->prepare(attachment,stopped));}
     void emit(){if(!(flags&1) && !terminated)for(auto& e:emitters){
         const unsigned before=e->observation?e->population():0;
         TH155_EMBEDDED_OPERATION(1,e->emit(stopped));

@@ -1,0 +1,132 @@
+{
+  "scope": "Reimu cold story run through transition to next stage, same script clock, input and serial effects. State and generator evidence only. The release frame comparison separately exposed portrait timing and stage postprocessing differences.",
+  "profile": "6935c9fe2052838b657d6043c9c763a0e6c5ab7291433271cc351bd627f771f5",
+  "physical": "0cad12a0107bb59995a0be361f3172e689ec3cb3ee40667895594e8796fed425",
+  "manifest": "f2e1062a2eccd604485f03028b3572cc144b98cb71688d6a469fd23fc464dd88",
+  "frames": 7959,
+  "story_steps": 7164,
+  "story_errors": 0,
+  "logic": {
+    "steps": 7959,
+    "source": "native CRT state after each update",
+    "mismatches": 0,
+    "first": [],
+    "seeds": [
+      [
+        15,
+        24954543
+      ],
+      [
+        796,
+        29827
+      ],
+      [
+        7352,
+        29827
+      ]
+    ],
+    "state_sha256": "d2a920031db7ed3e247d3044697b63713a668ce5f44d5eca1d8871e437be0e75"
+  },
+  "before": {
+    "equal": false,
+    "first_mismatch_index": 16547,
+    "steps": 7959,
+    "retail_draws": 58973,
+    "native_draws": 58881,
+    "fields": [
+      "step",
+      "generator",
+      "index",
+      "low",
+      "high"
+    ],
+    "retail_sha256": "9966f82e9112c2d095e27a5c5cf2f5812e33954ea7f357fc1388145c89dc8ebe",
+    "native_sha256": "8b6c8813c4e9cbf933c329beec10ebcd4adc8f67d215a3c5e9949ca794716aea",
+    "mismatch_steps": 168,
+    "first": [
+      [
+        3072,
+        10,
+        0
+      ],
+      [
+        3143,
+        110,
+        113
+      ],
+      [
+        3144,
+        120,
+        129
+      ],
+      [
+        3145,
+        0,
+        6
+      ],
+      [
+        3147,
+        6,
+        3
+      ],
+      [
+        3150,
+        6,
+        0
+      ],
+      [
+        3151,
+        3,
+        0
+      ],
+      [
+        3152,
+        3,
+        0
+      ],
+      [
+        3153,
+        9,
+        3
+      ],
+      [
+        3154,
+        22,
+        13
+      ],
+      [
+        3155,
+        0,
+        9
+      ],
+      [
+        3156,
+        9,
+        27
+      ]
+    ]
+  },
+  "after": {
+    "equal": true,
+    "first_mismatch_index": null,
+    "steps": 7959,
+    "retail_draws": 58973,
+    "native_draws": 58973,
+    "fields": [
+      "step",
+      "generator",
+      "index",
+      "low",
+      "high"
+    ],
+    "retail_sha256": "9966f82e9112c2d095e27a5c5cf2f5812e33954ea7f357fc1388145c89dc8ebe",
+    "native_sha256": "9966f82e9112c2d095e27a5c5cf2f5812e33954ea7f357fc1388145c89dc8ebe",
+    "mismatch_steps": 0,
+    "first": []
+  },
+  "cause": "dashLine.eft entered stop at step 3072 during its initial delay. Retail triggered one point birth and resampled the interval. The phase test at 50b960 applies only after the first emission. Native was discarding that birth and shifting subsequent random consumers.",
+  "commands": [
+    "python -X utf8 tools/check_retail_ui_pixel_capture.py --output artifacts/story-track01-ref --observer observe_ui_pixel_sequence.py --ui-trace --full-flow-rng --serial-effects --route story-next-stage",
+    "python -X utf8 tools/check_native_ui_pixel_sequence.py --original artifacts/story-track01-ref --output artifacts/story-track03-nat --serial-effects --replay-op-visits --replay-cursor-visits --replay-cursor-order --driver build/native/ui-rng-trace/input-trace.exe --replay-select-order --replay-story-order"
+  ]
+}

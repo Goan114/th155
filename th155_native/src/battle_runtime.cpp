@@ -198,7 +198,14 @@ void run_embedded_phase(unsigned through=~0u) {
     if(through!=~0u && through<=visited)return;
     auto& roots=th155::native_embedded_world().roots;
     auto i=visited?roots.upper_bound(visited):roots.begin();
-    for(;i!=roots.end() && i->first<=through;++i)(i->second.get()->*operation)();
+    for(;i!=roots.end() && i->first<=through;++i) {
+#ifdef TH155_TEST_EFFECT_TRACE
+        auto& root=*i->second;
+        const unsigned phase=operation==&th155::NativeEmbeddedRoot::prepare?10:operation==&th155::NativeEmbeddedRoot::emit?11:12;
+        EffectTrace::Scope observed(i->first,phase,0,0xffffffff,root.flags,unsigned(root.stopped));
+#endif
+        (i->second.get()->*operation)();
+    }
     visited=through==~0u?0:through;
 }
 SQInteger embedded_effect_prepare(HSQUIRRELVM){run_embedded_phase<&th155::NativeEmbeddedRoot::prepare>();return 0;}
