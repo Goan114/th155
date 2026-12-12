@@ -38,7 +38,11 @@ if("sequences"in data){
     Packet=function() {
         local active=[];
         for(local i=models.len()-1;i>=0;--i)if(models[i]==null)models.remove(i);
-        foreach(index,model in models)if(model.slot!=null){model.connection=index;active.append(model);}
+        // bg23 connects background3d_alpha but renderer_vm never visits that slot.
+        // The controller remains live for script updates.
+        foreach(index,model in models)if(model.slot!=null && model.slot!=::graphics.slot.background3d_alpha){
+            model.connection=index;active.append(model);
+        }
         if(!active.len())return ",1,0";
         active.sort(function(a,b){
             local aa=a.layer,bb=b.layer;

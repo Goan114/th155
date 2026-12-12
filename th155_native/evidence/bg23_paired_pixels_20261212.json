@@ -1,0 +1,76 @@
+{
+  "stage": 23,
+  "scope": "Cold physical menu and neutral replay with only background metadata changed. Paired battle count and observed FPS source. Full natural frame includes HUD, actors and FPS. Separate background target readback, no battle restoration. Wine/Mesa only, not all states or Windows drivers.",
+  "script_sha256": "3496400f429d6a87021fd4a71ae70382679952e1090a13298800ad54499baa2f",
+  "samples": [
+    {
+      "counts": [
+        1200,
+        1201
+      ],
+      "reference": "artifacts/background-bg23-c1200-original01/reference/idle",
+      "native": "artifacts/bg-pass12/bg23-c1200-native/report.json",
+      "report_sha256": "fd880f6adf197873d658e1420ab0af53c3a000fe33f003cf22b6784e9afe64ad",
+      "renderer": "cc3d7835bc4b6061b00b50b66fbb93ad6f21c85941a0db04dda7da83f134eb7d",
+      "manifest": "ecbb55660f678763b3da46913eceb500c233e3f383f7447ccf6293d384f413d2",
+      "replay": "ecb80096d3349aeb8b0adf97a75dee87edd305d89cda7d537aaac4f1110a749a",
+      "physical_steps": 1941,
+      "fps": 61,
+      "fields": 63,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    },
+    {
+      "counts": [
+        1237,
+        1238
+      ],
+      "reference": "artifacts/background-bg23-c1237-original01/reference/idle",
+      "native": "artifacts/bg-pass12/bg23-c1237-native/report.json",
+      "report_sha256": "519a9a0046d1edc90314c844e543e48cf874647618d73931068569a6ce5e4561",
+      "renderer": "cc3d7835bc4b6061b00b50b66fbb93ad6f21c85941a0db04dda7da83f134eb7d",
+      "manifest": "ecbb55660f678763b3da46913eceb500c233e3f383f7447ccf6293d384f413d2",
+      "replay": "ecb80096d3349aeb8b0adf97a75dee87edd305d89cda7d537aaac4f1110a749a",
+      "physical_steps": 1978,
+      "fps": 50,
+      "fields": 63,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    }
+  ],
+  "command": "python -X utf8 tools/check_background_pixel_coverage.py --plan evidence/background_pixel_coverage_plan_20261212.json --fixture-root artifacts/background-pixel-fixtures01 --stage 23 --output artifacts/bg23-new",
+  "previous": "artifacts/bg-pass11/bg23-c1200-native/report.json",
+  "observed": "Retail direct BGRA surface, 5 draws before the first fighter. Index counts 16446,1965,4368,90,36. No draws for background3d_alpha. Before repair RGBA mismatch counts were 865683 background and 635484 full.",
+  "repair": "Keep connected controllers alive but exclude unvisited background3d_alpha from the draw list, consistent with renderer_vm slot order.",
+  "integration": "Refresh stage3d_host.nut and its resource pin together. Read the unfiltered background before fighters. No change to regular actor alpha or to material updates."
+}
