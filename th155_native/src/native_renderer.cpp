@@ -172,7 +172,7 @@ struct NativeRenderer::Impl {
     Com<ID3D11BlendState> screenBlend;
     Com<ID3D11BlendState> multiplyBlend;
     Com<ID3D11BlendState> actorBlend[3];
-    Com<ID3D11SamplerState> sampler[3],uiSpriteSampler;
+    Com<ID3D11SamplerState> sampler[3],uiSpriteSampler,maskSampler,patternSampler,compositeSampler;
     Com<ID3D11VertexShader> spriteVS,postVS,blurVS;
     Com<ID3D11VertexShader> stageVS,rigidStageVS;
     Com<ID3D11VertexShader> effectVS,worldRingVS;Com<ID3D11PixelShader> effectPS,polarRingPS,cartesianRingPS;
@@ -203,7 +203,7 @@ struct NativeRenderer::Impl {
     NativeActorRenderStats actorStats;
     bool auraReported=false;
     NativeStageStats stageStats;
-    Target stage,bright,blur,frame,previous;
+    Target stage,bright,blur,frame,previous,compositeTargets[2];
     std::vector<Texture> textures;std::vector<Mesh> meshes;
     std::map<unsigned,std::pair<unsigned,unsigned>> stageRanges;
     std::map<unsigned,NativeStageModel> stageModels;
@@ -341,6 +341,12 @@ struct NativeRenderer::Impl {
         spriteSample.AddressU=spriteSample.AddressV=spriteSample.AddressW=D3D11_TEXTURE_ADDRESS_BORDER;
         spriteSample.ComparisonFunc=D3D11_COMPARISON_ALWAYS;spriteSample.MinLOD=-D3D11_FLOAT32_MAX;spriteSample.MaxLOD=D3D11_FLOAT32_MAX;
         check(device->CreateSamplerState(&spriteSample,&uiSpriteSampler.p),"Create UI sprite sampler");
+        spriteSample.AddressU=spriteSample.AddressV=spriteSample.AddressW=D3D11_TEXTURE_ADDRESS_CLAMP;
+        check(device->CreateSamplerState(&spriteSample,&compositeSampler.p),"Create composite sampler");
+        spriteSample.Filter=D3D11_FILTER_COMPARISON_MIN_MAG_MIP_POINT;
+        check(device->CreateSamplerState(&spriteSample,&maskSampler.p),"Create mask sampler");
+        spriteSample.AddressU=spriteSample.AddressV=spriteSample.AddressW=D3D11_TEXTURE_ADDRESS_WRAP;
+        check(device->CreateSamplerState(&spriteSample,&patternSampler.p),"Create pattern sampler");
         D3D11_BLEND_DESC ui={};auto& u=ui.RenderTarget[0];u.BlendEnable=TRUE;
         u.SrcBlend=D3D11_BLEND_SRC_ALPHA;u.DestBlend=D3D11_BLEND_INV_SRC_ALPHA;
         u.BlendOp=u.BlendOpAlpha=D3D11_BLEND_OP_ADD;u.SrcBlendAlpha=D3D11_BLEND_ONE;u.DestBlendAlpha=D3D11_BLEND_ZERO;
@@ -1220,33 +1226,68 @@ struct NativeRenderer::Impl {
                         else{points(int(root->resource->atlas),emitter->draw_points(),0,255,0,size_t(-1),projection);++draws;}}}
         }return draws;
     }
-    void composite_rectangle(unsigned texture,const ActorPatternLayer& layer,const ActorPatternLayerKey& frame,const NativeCompositeSource& source,const NativeCompositeSource* paired,const float* wvp,const float* color){
+    void composite_rectangle(unsigned texture,const ActorPatternLayer& layer,const ActorPatternLayerKey& frameKey,
+                             const NativeCompositeSource& source,const NativeCompositeSource* paired,
+                             const float* wvp,const float* color,bool stencil){
         const unsigned secondary=actor_texture(source.image),third=paired?actor_texture(paired->image):secondary;
-        auto& image=textures.at(texture);
-        const float du=1.f/image.width,dv=1.f/image.height;
-        Vertex vertices[4];for(unsigned i=0;i<4;++i)vertices[i]={float(i%2?frame.width:0),float(i/2?frame.height:0),0,1,float(frame.x+(i%2?frame.width:0))*du,float(frame.y+(i/2?frame.height:0))*dv};
-        // Same global UV expression as retail VS0/49ef60. The direct pass
-        // deliberately leaves the intermediate-target UNORM rounding unaccepted.
+        const auto& image=textures.at(texture);
+        const unsigned blendMode=layer.header[5];
+        if(blendMode>3)throw std::runtime_error("composite actor blend is not implemented");
+
+        // Retail composes the unscaled index map first. Point sampling is
+        // essential: linear interpolation destroys the exact zero channels
+        // used by the shader to select the red and green pattern masks.
+        // Each size retains its own target across actors. Retail uses a
+        // square 512 pass even when only one dimension exceeds 256.
+        const bool large=image.width>256 || image.height>256;
+        const unsigned extent=large?512:256;
+        auto& compositeTarget=compositeTargets[large?1:0];
+        if(!compositeTarget.texture.p)target(compositeTarget,extent,extent);
+        select(compositeTarget,extent,extent);
+        context->OMSetBlendState(nullptr,nullptr,0xffffffff);
+        auto upload=[&](float origin,float width,float height,float u,float v,float u1,float v1){
+            Vertex vertices[4];
+            for(unsigned i=0;i<4;++i)vertices[i]={origin+(i%2?width:0),origin+(i/2?height:0),0,1,i%2?u1:u,i/2?v1:v};
+            D3D11_MAPPED_SUBRESOURCE mapped;check(context->Map(quad.p,0,D3D11_MAP_WRITE_DISCARD,0,&mapped),"Map composite vertices");
+            std::memcpy(mapped.pData,vertices,sizeof vertices);context->Unmap(quad.p,0);
+        };
+        upload(.5f,float(image.width),float(image.height),0,0,1,1);
         struct Constants {float matrix[16],uv[4],uv1[4],tint[4],padding[4];};
         static_assert(sizeof(Constants)==sizeof(DrawConstants),"composite upload size differs");
-        Constants constants={};std::memcpy(constants.matrix,wvp,64);std::memcpy(constants.uv,source.uv.data(),16);
-        constants.uv[0]+=frame.matrix[12];constants.uv[1]+=frame.matrix[13];
-        if(paired){std::memcpy(constants.uv1,paired->uv.data(),16);constants.uv1[0]+=frame.matrix[12];constants.uv1[1]+=frame.matrix[13];}
-        else constants.uv1[2]=constants.uv1[3]=1;
-        const float inverse=1.f/255.f;
-        constants.tint[0]=color[0]*(((frame.color>>16)&255)*inverse);constants.tint[1]=color[1]*(((frame.color>>8)&255)*inverse);
-        constants.tint[2]=color[2]*((frame.color&255)*inverse);constants.tint[3]=color[3]*((frame.color>>24)*inverse);
-        D3D11_MAPPED_SUBRESOURCE mapped;check(context->Map(quad.p,0,D3D11_MAP_WRITE_DISCARD,0,&mapped),"Map composite vertices");
-        std::memcpy(mapped.pData,vertices,sizeof vertices);context->Unmap(quad.p,0);
+        Constants constants={};
+        constants.matrix[0]=2.f/extent;constants.matrix[5]=-2.f/extent;
+        constants.matrix[10]=constants.matrix[15]=1;
+        constants.matrix[12]=-1.f-1.f/extent;constants.matrix[13]=1.f+1.5f/extent;constants.matrix[14]=.5f;
+        std::memcpy(constants.uv,source.uv.data(),16);
+        constants.uv[0]+=frameKey.matrix[12];constants.uv[1]+=frameKey.matrix[13];
+        if(paired){
+            std::memcpy(constants.uv1,paired->uv.data(),16);
+            constants.uv1[0]+=frameKey.matrix[12];constants.uv1[1]+=frameKey.matrix[13];
+        }else constants.uv1[2]=constants.uv1[3]=1;
+        std::fill_n(constants.tint,4,1.f);
         context->UpdateSubresource(drawBuffer.p,0,nullptr,&constants,0,0);
         const unsigned stride=sizeof(Vertex),offset=0;context->IASetInputLayout(layout.p);context->IASetVertexBuffers(0,1,&quad.p,&stride,&offset);
         context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);context->VSSetShader(compositeVS.p,nullptr,0);
         context->VSSetConstantBuffers(0,1,&drawBuffer.p);context->PSSetShader(compositePS[layer.header[6]-2].p,nullptr,0);
         ID3D11ShaderResourceView* views[]={texture_view(texture),texture_view(secondary),texture_view(third)};context->PSSetShaderResources(0,3,views);
-        ID3D11SamplerState* samplers[]={sampler[0].p,sampler[0].p,sampler[0].p};context->PSSetSamplers(0,3,samplers);
-        const unsigned blend=layer.header[5];if(blend>3)throw std::runtime_error("composite actor blend is not implemented");
-        context->OMSetBlendState(blend?this->blend[blend-1].p:nullptr,nullptr,0xffffffff);context->Draw(4,0);
-        ID3D11ShaderResourceView* empty[2]={};context->PSSetShaderResources(1,2,empty);++actorStats.composite_layers;
+        ID3D11SamplerState* samplers[]={maskSampler.p,patternSampler.p,patternSampler.p};context->PSSetSamplers(0,3,samplers);
+        context->Draw(4,0);
+
+        // Filter the quantized RGBA result at the actor's actual screen
+        // scale. The PAT rectangle excludes the texture's last guard texel.
+        select(frame,1280,720,stencil);
+        upload(0,float(frameKey.width),float(frameKey.height),float(frameKey.x)/extent,float(frameKey.y)/extent,
+               float(frameKey.x+frameKey.width)/extent,float(frameKey.y+frameKey.height)/extent);
+        DrawConstants draw={};std::memcpy(draw.matrix,wvp,64);
+        const float inverse=1.f/255;
+        draw.color[0]=color[0]*(((frameKey.color>>16)&255)*inverse);draw.color[1]=color[1]*(((frameKey.color>>8)&255)*inverse);
+        draw.color[2]=color[2]*((frameKey.color&255)*inverse);draw.color[3]=color[3]*((frameKey.color>>24)*inverse);
+        context->UpdateSubresource(drawBuffer.p,0,nullptr,&draw,0,0);
+        context->VSSetShader(spriteVS.p,nullptr,0);context->PSSetShader(spritePS.p,nullptr,0);
+        ID3D11ShaderResourceView* finalViews[]={compositeTarget.view.p,nullptr,nullptr};context->PSSetShaderResources(0,3,finalViews);
+        context->PSSetSamplers(0,1,&compositeSampler.p);
+        context->OMSetBlendState(blendMode?blend[blendMode-1].p:nullptr,nullptr,0xffffffff);context->Draw(4,0);
+        ID3D11ShaderResourceView* empty=nullptr;context->PSSetShaderResources(0,1,&empty);++actorStats.composite_layers;
     }
     unsigned draw_actor(NativeActorImages& images,const ActorPatternTake& take,unsigned key,const float* world,const float* projection,const float* color,bool ui=false,const float* trim=nullptr,const std::uint32_t* vertex_colors=nullptr,const NativeStencilPlan* mask=nullptr,const std::vector<std::shared_ptr<NativeEmbeddedRoot>>* embedded=nullptr,const std::vector<std::array<float,2>>* trail=nullptr,const std::vector<NativeCompositeSource>* composites=nullptr,const std::vector<NativeTrailHistory>* pattern_trails=nullptr,int forceBlend=-1){
         // Do not silently drop unsupported material layers after submitting a
@@ -1291,7 +1332,7 @@ struct NativeRenderer::Impl {
                 const NativeCompositeSource* paired=nullptr;
                 if(slots[1]>=0){const auto second=std::find_if(composites->begin(),composites->end(),[&slots](const NativeCompositeSource& s){return s.slot==unsigned(slots[1]);});
                     if(second==composites->end())throw std::runtime_error("composite actor paired UV source was not collected");paired=&*second;}
-                composite_rectangle(texture,layer,frame,*source,paired,wvp,color);++draws;continue;
+                composite_rectangle(texture,layer,frame,*source,paired,wvp,color,stencil);++draws;continue;
             }
             if(layer.kind==1 || layer.kind==2){
                 if(ui && trim)throw std::runtime_error("dynamic circle/tube UI transport is not implemented");

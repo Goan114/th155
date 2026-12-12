@@ -1,5 +1,5 @@
-// A direct composition pass retains the original PS and global UV expression.
-// Retail uses an intermediate texture; its quantization is not accepted here.
+// Compose the point-sampled mask and pattern in texture space. The actor
+// pass samples the resulting RGBA8 target using its screen transform.
 cbuffer CompositeConstants:register(b0) {
     row_major float4x4 wvp;
     float4 uv_wh0;

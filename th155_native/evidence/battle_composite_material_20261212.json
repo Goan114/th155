@@ -1,0 +1,353 @@
+{
+  "replay_sha256": "159178e2c7fd1f5011616053d69ce394500a6ed4f7f9cb71e0b3d69446b9b835",
+  "manifest_sha256": "e2b1989de7256b964fe90a10a7971008185f9421f01a9a599a388b8ba37e2fa9",
+  "native_sha256": "5cca2c386ac21302ad6c9dc1dbed4c340d137801c2261d20efdd017ab3cdbe08",
+  "physical_sha256": "c274c7ca3fc0846c7ac883204bf6d10275562ebd835bb3c74954f2458c0efef2",
+  "entry_sha256": "ce840c5236011bbc5bb3d1af81a196f8758db3449a25480df897153db1536430",
+  "dense": true,
+  "samples": [
+    {
+      "before": 140,
+      "after": 141,
+      "fps": 28,
+      "state": 4,
+      "round": 1,
+      "fields": 47,
+      "differences": {},
+      "status": null,
+      "original_rgba": "b6bf58396e18cbd300186a9862065e7a058dbbb2509e137042b4eb79a155a3e5",
+      "native_rgba": "b6bf58396e18cbd300186a9862065e7a058dbbb2509e137042b4eb79a155a3e5",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "top": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "bottom": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "middle": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "before_fix": {
+        "rgb": 20159,
+        "max_rgb": 229,
+        "alpha": 12,
+        "rgba": 20159
+      }
+    },
+    {
+      "before": 270,
+      "after": 271,
+      "fps": 28,
+      "state": 8,
+      "round": 1,
+      "fields": 47,
+      "differences": {},
+      "status": null,
+      "original_rgba": "7ed95eedda9c27f7d7c85665e21e2c1174a38ea65497f6c887c526725d4d6e5b",
+      "native_rgba": "7ed95eedda9c27f7d7c85665e21e2c1174a38ea65497f6c887c526725d4d6e5b",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "top": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "bottom": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "middle": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "composite_draw_extents": [
+        [
+          43,
+          256
+        ],
+        [
+          45,
+          512
+        ]
+      ]
+    },
+    {
+      "before": 305,
+      "after": 306,
+      "fps": 25,
+      "state": 8,
+      "round": 1,
+      "fields": 47,
+      "differences": {},
+      "status": null,
+      "original_rgba": "c99d0d91d06cffa2954812d9284af71ee8c61cd8d4554d1d11bf4069899ec935",
+      "native_rgba": "c99d0d91d06cffa2954812d9284af71ee8c61cd8d4554d1d11bf4069899ec935",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "top": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "bottom": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "middle": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "composite_draw_extents": [
+        [
+          43,
+          512
+        ],
+        [
+          46,
+          256
+        ]
+      ]
+    },
+    {
+      "before": 1910,
+      "after": 1911,
+      "fps": 38,
+      "state": 32,
+      "round": 1,
+      "fields": 47,
+      "differences": {},
+      "status": null,
+      "original_rgba": "734ba0911605c2658dc0c3a5bda786fff64302ac2b851898c6daf0d31fc0de8e",
+      "native_rgba": "734ba0911605c2658dc0c3a5bda786fff64302ac2b851898c6daf0d31fc0de8e",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "top": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "bottom": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "middle": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "before_fix": {
+        "rgb": 30383,
+        "max_rgb": 227,
+        "alpha": 32,
+        "rgba": 30383
+      }
+    },
+    {
+      "before": 2150,
+      "after": 2151,
+      "fps": 35,
+      "state": 128,
+      "round": 1,
+      "fields": 47,
+      "differences": {},
+      "status": null,
+      "original_rgba": "6d0994a8e6542219ce3b4ffee5350d6340909fffd0a6f9bfd6f9aed1b7ad1b04",
+      "native_rgba": "6d0994a8e6542219ce3b4ffee5350d6340909fffd0a6f9bfd6f9aed1b7ad1b04",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "top": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "bottom": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "middle": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "before_fix": {
+        "rgb": 29488,
+        "max_rgb": 149,
+        "alpha": 0,
+        "rgba": 29488
+      }
+    },
+    {
+      "before": 2260,
+      "after": 2261,
+      "fps": 31,
+      "state": 4,
+      "round": 2,
+      "fields": 47,
+      "differences": {},
+      "status": null,
+      "original_rgba": "dbddce78025af18aac55cf1b106df39be5301b8f4eb842236a75f86d5f9cb082",
+      "native_rgba": "dbddce78025af18aac55cf1b106df39be5301b8f4eb842236a75f86d5f9cb082",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "top": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "bottom": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "middle": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "before_fix": {
+        "rgb": 20517,
+        "max_rgb": 228,
+        "alpha": 12,
+        "rgba": 20517
+      }
+    }
+  ],
+  "renderer": {
+    "updates": 3001,
+    "rendered_frames": 3001,
+    "frames_with_missing_visuals": 0
+  },
+  "scope": "Local cold replay, title to VS with all updates rendered. RGB and alpha compare the complete 1280x720 Present. Only the selected counts are accepted; tag, other actors, random effects and other drivers are outside this test.",
+  "compiler": "VS2015 Update3 190024210 x86, existing project float settings",
+  "baseline_native": "39d689679ad14234afff1c6ccd25ce9d94ec0a5129419066008e83a5b894a2fc",
+  "original_draw_pairs_140": [
+    {
+      "draws": [
+        43,
+        44
+      ],
+      "texture_size": [
+        256,
+        256
+      ],
+      "mask_size": [
+        223,
+        141
+      ],
+      "source_xy": [
+        0.5,
+        0.5
+      ],
+      "output_size": [
+        222.0,
+        140.0
+      ],
+      "rgba_sha256": "71c5d3e9fcde7ef8fea3320d512508f5afbb9989da32de38c5d9089dc9dfdd17",
+      "next_draw_texture_identical": true
+    },
+    {
+      "draws": [
+        45,
+        46
+      ],
+      "texture_size": [
+        256,
+        256
+      ],
+      "mask_size": [
+        188,
+        184
+      ],
+      "source_xy": [
+        0.5,
+        0.5
+      ],
+      "output_size": [
+        187.0,
+        183.0
+      ],
+      "rgba_sha256": "e7fa5597ee6f1c7c3e3beff9fa088ee32eec0de7c4b806713aeb0cc5124c1a7a",
+      "next_draw_texture_identical": true
+    }
+  ],
+  "stable_samples": [
+    140,
+    1910,
+    2260
+  ],
+  "extra_samples": [
+    270,
+    305,
+    2150
+  ],
+  "fps_rejected": [
+    269
+  ],
+  "first_pass_shader": "Existing composite PS, nearest clamp for mask and nearest wrap for patterns, no blending, RGBA8 UNORM.",
+  "second_pass": "Sprite strip, linear clamp, normal actor transform and blend.",
+  "command": "python tools/check_native_battle_flow_pixels.py --reference artifacts/hud-flow01-ref/reference --replay artifacts/first-difference-01-terminal/minimal-assets/replay/phase1.rep --output artifacts/material-02-native --counts 140 270 305 1910 2150 2260 --extra-reference artifacts/material-wide02/reference",
+  "original_capture_commands": [
+    "python tools/check_retail_idle_battle_pixels.py --flow-counts 140 --prefix-draw 43 --prefix-draw 44 --prefix-draw 45 --prefix-draw 46 --replay artifacts/first-difference-01-terminal/minimal-assets/replay/phase1.rep --output artifacts/material-ref01",
+    "python tools/check_retail_idle_battle_pixels.py --replay artifacts/first-difference-01-terminal/minimal-assets/replay/phase1.rep --flow-counts 270 305 --output artifacts/material-wide02"
+  ],
+  "notes": [
+    "Retail draw pairs 43/44 and 45/46 on a separate 140 capture verified intermediate texture bytes against the following draw. No original GPU readbacks are consumed by the game.",
+    "269 was rejected for an FPS boundary. 270 and 305 come from the repeated capture with stable readings.",
+    "The 256 and 512 square targets are allocated lazily and reused. The samples exercise mode 2 and mode 5. Other modes are not independently qualified."
+  ]
+}
