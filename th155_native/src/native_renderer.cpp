@@ -498,7 +498,7 @@ struct NativeRenderer::Impl {
         D3D11_TEXTURE2D_DESC desc={};desc.Width=texture.width;desc.Height=texture.height;
         desc.MipLevels=desc.ArraySize=desc.SampleDesc.Count=1;desc.Format=texture.format;
         desc.Usage=D3D11_USAGE_IMMUTABLE;desc.BindFlags=D3D11_BIND_SHADER_RESOURCE;
-        const bool compressed=texture.format==DXGI_FORMAT_BC1_UNORM || texture.format==DXGI_FORMAT_BC3_UNORM;
+        const bool compressed=texture.format==DXGI_FORMAT_BC1_UNORM || texture.format==DXGI_FORMAT_BC2_UNORM || texture.format==DXGI_FORMAT_BC3_UNORM;
         const unsigned pitch=compressed?((texture.width+3)/4)*(texture.format==DXGI_FORMAT_BC1_UNORM?8:16):texture.width*(texture.format==DXGI_FORMAT_B5G5R5A1_UNORM?2:4);
         D3D11_SUBRESOURCE_DATA data={pixels.data(),pitch,0};Com<ID3D11Texture2D> resource;
         check(device->CreateTexture2D(&desc,&data,&resource.p),"Upload native texture");

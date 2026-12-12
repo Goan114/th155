@@ -139,9 +139,9 @@ def background(resources, native=False, model="data/background/bg01/bg01.msh", r
                 dds = name + ".dds"
                 if path_id(dds.encode("cp932")) in resources.files:
                     payload = resources.read(dds)
-                    if native and payload[:4]==b'DDS ' and payload[84:88] in (b'DXT1',b'DXT5'):
+                    if native and payload[:4]==b'DDS ' and payload[84:88] in (b'DXT1',b'DXT3',b'DXT5'):
                         height,width=struct.unpack_from('<II',payload,12)
-                        format,block=(71,8) if payload[84:88]==b'DXT1' else (77,16)
+                        format,block={b'DXT1':(71,8),b'DXT3':(74,16),b'DXT5':(77,16)}[payload[84:88]]
                         pixels=payload[128:128+((width+3)//4)*((height+3)//4)*block]
                         if len(pixels)!=((width+3)//4)*((height+3)//4)*block:
                             raise ValueError('truncated native stage DDS')

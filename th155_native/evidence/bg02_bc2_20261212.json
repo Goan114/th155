@@ -1,0 +1,151 @@
+{
+  "scope": "Wine/Mesa cold replay, original and native physical menu flows. Neutral input with background metadata changed. Native boot clock and observed stable FPS paired. No framebuffer substitution, state restoration, masks or extra frozen draws. No Windows hardware or all-ticks claim.",
+  "observation": "Original mesh draw index 4 uses DXGI 74 at 512x512. The old exporter decoded DXT3 as RGBA8. Retain original BC2 top-level blocks and upload with block pitch. All 38 remaining stage differences disappear.",
+  "diagnostic": "artifacts/background-bg02-c1200-original06-source/reference/idle/draw",
+  "draws_sha256": "22d7dde5950182e2abeb0eaeb7d827f5daffdbec54b0fb540288c9c5afb7f896",
+  "raw_stage_different_pixels": 0,
+  "raw_bloom_different_pixels": 0,
+  "models": [
+    {
+      "model": "data/background/bg02/bg02.msh",
+      "package": "stage-extra-19.bin",
+      "sha256": "0118f49e82d9d0cc9b910bc10af764770776dd0e922ca81a15ac20fa8b15b214",
+      "blocks_verified": [
+        {
+          "slot": 4,
+          "dds": "data/backGround/bg02/BL02a_bill.dds",
+          "top_level_bytes": 262144,
+          "sha256": "55211e60eb023af019543d49d72c5126961e2802b3bd0d72f056b3b1a6df2060"
+        },
+        {
+          "slot": 5,
+          "dds": "data/backGround/bg02/BL07m_bill.dds",
+          "top_level_bytes": 262144,
+          "sha256": "7322e30d6ae8b1854115364c7056f2729bf9d1d56fba1dd41e240b5659b81f9e"
+        }
+      ]
+    },
+    {
+      "model": "data/background/bg02/bg02_a.msh",
+      "package": "stage-extra-20.bin",
+      "sha256": "c6467c9cdcdeca64eaff6fa47274e45c19a8ec89cdbeb6975d7841e8158e4d7e",
+      "blocks_verified": [
+        {
+          "slot": 2,
+          "dds": "data/backGround/bg02/BL02a_bill.dds",
+          "top_level_bytes": 262144,
+          "sha256": "55211e60eb023af019543d49d72c5126961e2802b3bd0d72f056b3b1a6df2060"
+        },
+        {
+          "slot": 3,
+          "dds": "data/backGround/bg02/BL07m_bill.dds",
+          "top_level_bytes": 262144,
+          "sha256": "7322e30d6ae8b1854115364c7056f2729bf9d1d56fba1dd41e240b5659b81f9e"
+        }
+      ]
+    },
+    {
+      "model": "data/background/bg16/bg01.msh",
+      "package": "stage-extra-35.bin",
+      "sha256": "b1eaf6a5e708e501283362b38b4fd882c99b26690679e1cc5f82778208ada91a",
+      "blocks_verified": [
+        {
+          "slot": 16,
+          "dds": "data/backGround/bg16/\u8449\u3063\u3071A\u624b\u524d.dds",
+          "top_level_bytes": 262144,
+          "sha256": "0d3b6bcbde70016058128fe13029b1f70caf5114489f048bbf41e0de6b4ec7b6"
+        },
+        {
+          "slot": 17,
+          "dds": "data/backGround/bg16/\u8449\u3063\u3071A\u5965.dds",
+          "top_level_bytes": 262144,
+          "sha256": "0c9481580684ec106a9ed1c26d34d3c632046a4baacdf5a362f021b5f4f01d36"
+        }
+      ]
+    },
+    {
+      "model": "data/background/bg27/bg27_tree.msh",
+      "package": "stage-extra-51.bin",
+      "sha256": "ba9bfbb7051d06af22ae788572ca7d8d9f7a7d55449fee4df90abd0018b6103e",
+      "blocks_verified": [
+        {
+          "slot": 0,
+          "dds": "data/backGround/bg27/\u8449\u3063\u3071A\u5965\u591c.dds",
+          "top_level_bytes": 262144,
+          "sha256": "2939ec62bacf22a85f1caf142256c32577638a4bad9ae6cd92ebd9e647776511"
+        },
+        {
+          "slot": 1,
+          "dds": "data/backGround/bg27/\u8449\u3063\u3071A\u624b\u524d\u591c.dds",
+          "top_level_bytes": 262144,
+          "sha256": "1706043007606f1bf60213dd2a6019adfe9cd2d19c0c265e0978f277d1453107"
+        }
+      ]
+    }
+  ],
+  "renderer_sha256": "9a3093a91ef6277c3e919d13468a9b9ddb25655efbd9aa19257eb36bdd5db30c",
+  "manifest_sha256": "ebbd65a520c7f1d66dcad6f31b8b5dc8ccae504eafea5212f3de6ad0e962a52b",
+  "prepared_verified": 13470,
+  "integration": "Build renderer and refresh prepared assets, runtime and worker together. Only 4 stage packages changed in the existing bank. Pin existing select_host, session_host, ui_render source bytes to keep clean preparation compatible with preceding UI repairs.",
+  "commands": [
+    "tools/build_delivery.cmd --jobs 8",
+    "python -X utf8 tools/prepare_resources.py sandbox/binaries",
+    "python -X utf8 tools/native_replay_workspace.py --assets build/prepared-resources --output sandbox/replay-worker --refresh",
+    "python -X utf8 tools/configure_delivery_resources.py build/prepared-resources --refresh",
+    "python -X utf8 tools/check_background_pixel_coverage.py --plan evidence/background_pixel_coverage_plan_20261212.json --fixture-root artifacts/background-pixel-fixtures01 --stage 2 --output artifacts/bg02-new"
+  ],
+  "samples": [
+    {
+      "report": "artifacts/background-bg02-c1200-native05/report.json",
+      "sha256": "57a48c903e606116b720bda1e50a79c5063e5b5992c3473bb6b7c6578e901a79",
+      "fields": 63,
+      "different_fields": 0,
+      "physical_steps": 1941,
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0,
+        "native_readback": "Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.",
+        "original_readback": "Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD."
+      },
+      "fps": 31
+    },
+    {
+      "report": "artifacts/bg-pass01/bg02-c1237-native/report.json",
+      "sha256": "464aa89160aaa6d9b9b924292c2067b5c016f8a763d83db031c3daf6b7d80173",
+      "fields": 63,
+      "different_fields": 0,
+      "physical_steps": 1978,
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0,
+        "native_readback": "Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.",
+        "original_readback": "Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD."
+      },
+      "fps": 29
+    }
+  ]
+}
