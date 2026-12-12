@@ -38,11 +38,11 @@ if("sequences"in data){
     Packet=function() {
         local active=[];
         for(local i=models.len()-1;i>=0;--i)if(models[i]==null)models.remove(i);
-        foreach(model in models)if(model.slot!=null)active.append(model);
+        foreach(index,model in models)if(model.slot!=null){model.connection=index;active.append(model);}
         if(!active.len())return ",1,0";
         active.sort(function(a,b){
             local aa=a.layer,bb=b.layer;
-            return aa!=bb?(aa<bb?-1:1):a.priority<b.priority?-1:a.priority>b.priority?1:0;
+            return aa!=bb?(aa<bb?-1:1):a.priority<b.priority?-1:a.priority>b.priority?1:a.connection<=>b.connection;
         });
         local materialRows=[],orderRows=[],matrixRows=[];
         foreach(instance,m in active){
@@ -76,7 +76,7 @@ class StageAnimationSet {
     function Load(id,path,tak){entries[id] <- {asset=data.models[path],file=tak==null?null:takeFiles[tak]};return true;}
 }
 class StageController {
-    set=null;asset=null;motion=0;take=0;matrix=null;slot=null;layer=0;priority=0;sorted=false;updates=0;materials=null;meshOrder=null;takeState=null;speed=100;
+    set=null;asset=null;motion=0;take=0;matrix=null;slot=null;layer=0;priority=0;connection=0;sorted=false;updates=0;materials=null;meshOrder=null;takeState=null;speed=100;
     constructor(){materials={};matrix=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];}
     function SetAnimationSet(value){set=value;}
     function SetMotion(id,t){local entry=set.entries[id];asset=entry.asset;motion=id;take=t;materials.clear();meshOrder=::NativeStageHost.MeshNodeOrder(asset.id);sorted=false;

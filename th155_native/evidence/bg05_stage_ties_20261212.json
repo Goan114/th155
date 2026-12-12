@@ -1,0 +1,64 @@
+{
+  "scope": "bg05 cold neutral replay on Wine/Mesa. Only the composed background before the actors is accepted here. Post-actor dynamic fog is separate.",
+  "original": "artifacts/bg-pass05/bg05-c1200-original/reference/idle",
+  "before": {
+    "path": "artifacts/bg-pass05/bg05-c1200-native",
+    "renderer": "38bcd0b011932bdbdb725cd68e61c40845cbeff50dd0b2a94a1fc8dcd22984aa",
+    "manifest": "418c2b20b92937f71c1daabaabc95b445ed22d8ad805ea8f7096aa898053dac1",
+    "models": [
+      25,
+      24
+    ],
+    "state_fields": 63,
+    "state_differences": [],
+    "background": {
+      "pixels": 921600,
+      "rgb_different_pixels": 711353,
+      "rgba_different_pixels": 711353,
+      "max_rgb": 230,
+      "alpha_different_pixels": 111,
+      "max_alpha": 255,
+      "native_readback": "Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.",
+      "original_readback": "Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD."
+    },
+    "whole": {
+      "pixels": 921600,
+      "rgb_different_pixels": 793033,
+      "rgba_different_pixels": 794340,
+      "max_rgb": 212,
+      "alpha_different_pixels": 573124,
+      "max_alpha": 87
+    }
+  },
+  "after": {
+    "path": "artifacts/bg-pass06/bg05-c1200-native",
+    "renderer": "b35e4905396d3b48b877a48c1c61f383568845bfd70f3d45b8fdf7adf8150a0f",
+    "manifest": "5325c0254f639154ee5e78654d68890a9b500b46a276bf4baf6c1daba1040d05",
+    "models": [
+      24,
+      25
+    ],
+    "state_fields": 63,
+    "state_differences": [],
+    "background": {
+      "pixels": 921600,
+      "rgb_different_pixels": 0,
+      "rgba_different_pixels": 0,
+      "max_rgb": 0,
+      "alpha_different_pixels": 0,
+      "max_alpha": 0,
+      "native_readback": "Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.",
+      "original_readback": "Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD."
+    },
+    "whole": {
+      "pixels": 921600,
+      "rgb_different_pixels": 751580,
+      "rgba_different_pixels": 774717,
+      "max_rgb": 68,
+      "alpha_different_pixels": 578257,
+      "max_alpha": 255
+    }
+  },
+  "repair": "For equal slot and priority compare original connection sequence. Preserve order through slot reattachment by reading the active registration list each time.",
+  "other_changes_in_measurement": "Camera selection for the post-actor fog was also changed in the candidate. This path runs after the background sample and still fails the full frame."
+}
