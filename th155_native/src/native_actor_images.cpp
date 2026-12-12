@@ -63,7 +63,12 @@ std::shared_ptr<NativeActorImage> NativeActorImages::image(unsigned bank,unsigne
     // Identical clips of the same source share CPU/GPU storage. The source
     // table can repeat one file at several PAT indices.
     const auto identity=std::make_tuple(file,c[0],c[1],c[2],c[3]);auto& clipped=clips[identity];
-    if(!clipped){clipped=std::make_shared<NativeActorImage>();clipped->width=c[2]+1;clipped->height=c[3]+1;clipped->format=source->format;
+    if(!clipped){clipped=std::make_shared<NativeActorImage>();
+        // A PAT clip includes its end texel only inside the source. At the
+        // right or bottom edge the UV reaches 1 without a synthetic border.
+        clipped->width=c[2]+unsigned(c[0]+c[2]<source->width);
+        clipped->height=c[3]+unsigned(c[1]+c[3]<source->height);
+        clipped->format=source->format;
         const unsigned bytes=source->format==86?2:4;clipped->pitch=clipped->width*bytes;clipped->pixels.resize(size_t(clipped->pitch)*clipped->height);
         clipped->levels.push_back({0,clipped->pitch,unsigned(clipped->pixels.size())});
         for(unsigned y=0;y<clipped->height;++y){unsigned sy=y+c[1];if(sy>=source->height || c[0]>=source->width)continue;const unsigned width=(std::min)(clipped->width,source->width-c[0]);

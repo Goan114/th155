@@ -1514,7 +1514,9 @@ struct NativeRenderer::Impl {
                     float(p[9].value),float(p[10].value),float(p[11].value),float(p[12].value),world,worldXY,worldYX,extra?fullWorld:nullptr,identity);
                 const float tint[]={float(p[13].value),float(p[14].value),float(p[15].value),float(p[16].value)};
                 const float trim[]={float(p[18].value),float(p[19].value),float(p[20].value),float(p[21].value)};
-                fontStats.sprite_draw_calls+=draw_actor(*found->images,*found->take,found->key,world,backgroundOnly?cameraProjection:native_ui_projection,tint,true,p[22].value!=0?trim:nullptr);continue;
+                // background3d_3 draws PAT controllers after bloom in stage space.
+                const float* projection=item.slot==7?stageProjection:backgroundOnly?cameraProjection:native_ui_projection;
+                fontStats.sprite_draw_calls+=draw_actor(*found->images,*found->take,found->key,world,projection,tint,true,p[22].value!=0?trim:nullptr);continue;
             }
             if(stencilFlag && menuMode) {
                 int owner=int((*extra)[2].value);auto it=stencilRefs.find(owner);

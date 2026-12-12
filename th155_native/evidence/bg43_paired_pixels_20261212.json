@@ -1,0 +1,81 @@
+{
+  "stage": 43,
+  "scope": "Cold physical menu and neutral replay with only background metadata changed. Paired battle count and observed FPS source. Full natural frame includes HUD, actors and FPS. Separate background target readback, no battle restoration. Wine/Mesa only, not all states or Windows drivers.",
+  "script_sha256": "3db2c2b8afa3b3b98f21b469674eee4218d1dc11b530182e9ac4e946a9485383",
+  "samples": [
+    {
+      "counts": [
+        1200,
+        1201
+      ],
+      "reference": "artifacts/background-bg43-c1200-original01/reference/idle",
+      "native": "artifacts/bg-pass23/bg43-c1200-native/report.json",
+      "report_sha256": "f495e6bb7ecd5a7a374099018abb3f74e32701cce12e4dedf368ee818e2cc805",
+      "renderer": "0d636a0c9e426019039422bb916d2d346265ab954fe2e445b7a5e82a17a9d6d1",
+      "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+      "replay": "150886fdd09e4759c874620092898f449b4b59619ee0893bbda1f22f026fcd27",
+      "physical_steps": 1941,
+      "fps": 28,
+      "fields": 66,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    },
+    {
+      "counts": [
+        1237,
+        1238
+      ],
+      "reference": "artifacts/background-bg43-c1237-original01/reference/idle",
+      "native": "artifacts/bg-pass23/bg43-c1237-native/report.json",
+      "report_sha256": "ab3dde1708298401de2b5e886db1e530a541abc7951a4c578c47ca0c4c4c1924",
+      "renderer": "0d636a0c9e426019039422bb916d2d346265ab954fe2e445b7a5e82a17a9d6d1",
+      "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+      "replay": "150886fdd09e4759c874620092898f449b4b59619ee0893bbda1f22f026fcd27",
+      "physical_steps": 1978,
+      "fps": 33,
+      "fields": 66,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    }
+  ],
+  "command": "python -X utf8 tools/check_background_pixel_coverage.py --plan evidence/background_pixel_coverage_plan_20261212.json --fixture-root artifacts/background-pixel-fixtures01 --stage 43 --output artifacts/bg43-new",
+  "previous": [
+    "artifacts/bg-pass18/bg43-c1200-native/report.json",
+    "artifacts/bg-pass21/bg43-c1200-native/report.json"
+  ],
+  "diagnostic": "artifacts/background-bg43-c1200-original02-pat/reference/idle/draw/draw-068-quad.bin",
+  "observed": "Without stage projection 70227 full-frame RGBA pixels differed despite a matching composed stage. All six music PAT matrices matched after projection correction. 17 pixels remained on x=557. Draw 68 uses UV(1,1) at 60x80. The source is 100x92 with clip origin (40,12). The old CPU texture was 61x81.",
+  "repair": "Project slot 7 native PAT controllers with the active stage camera. Include an extra clip texel only when it lies inside the source on that axis.",
+  "clock": "Observed original manbow.timeGetTime, 1202 and 1239 calls replayed as stage clock inputs. Neither pose nor particle state is restored.",
+  "integration": "The PAT edge rule is shared by actors and UI clips. Retain the slot-space projection when integrating the renderer. Original captures for this stage need --script-clock."
+}
