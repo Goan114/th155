@@ -1713,8 +1713,11 @@ struct NativeRenderer::Impl {
         context->VSSetShader(postVS.p,nullptr,0);context->IASetInputLayout(nullptr);
         context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);context->OMSetBlendState(nullptr,nullptr,0xffffffff);
         ID3D11SamplerState* states[]={sampler[0].p,sampler[1].p,sampler[2].p};context->PSSetSamplers(0,3,states);
-        context->PSSetConstantBuffers(1,1,&postBuffer.p);context->PSSetShaderResources(1,1,&bright.view.p);
-        PostConstants constants={};constants.parameters[3]=bloomStrength;post(output,stage,presentPS.p,constants,1280,720);capture_target(output,path);
+        context->PSSetConstantBuffers(1,1,&postBuffer.p);
+        auto glow=stageFilterBound?bright.view.p:stage.view.p;
+        context->PSSetShaderResources(1,1,&glow);
+        PostConstants constants={};constants.parameters[3]=stageFilterBound?bloomStrength:0.f;
+        post(output,stage,presentPS.p,constants,1280,720);capture_target(output,path);
     }
 };
 NativeRenderer::NativeRenderer(HWND window,bool warp,const char* assets):impl(new Impl){impl->initialize(window,warp,assets);}

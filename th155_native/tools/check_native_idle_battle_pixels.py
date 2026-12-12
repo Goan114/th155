@@ -122,6 +122,13 @@ local roundNext=AdvanceLocalBattle;
   report['background_layer']=metrics(np.abs(bg_original.astype('i2')-bg_native.astype('i2')))
   report['background_layer']['native_readback']='Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.'
   report['background_layer']['original_readback']='Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD.'
+  draws=(a.reference/'draw/draws.txt').read_text().splitlines()
+  direct=[i for i,line in enumerate(draws)if 'background_before_actor=1'in line]
+  if direct:
+   assert len(direct)==1 and direct[0]>0
+   assert all('caller=0055EF0F'in line or 'caller=0055F515'in line for line in draws[:direct[0]])
+   assert 'caller=0043704E'in draws[direct[0]] and not any('background_readback=1'in line for line in draws)
+   report['background_layer']['original_readback']='Direct 1280x720 BGRA target after %d stage meshes before first fighter draw.'%direct[0]
   if report['background_layer']['rgba_different_pixels']:report['passed']=False
  report['FPS_source_input_controlled']=a.pair_fps_source;report['FPS_source_input_value']=fps_input if a.pair_fps_source else None;report['displayed_number_object_or_packet_replaced']=False
  if a.warp:report['backend']='Windows D3D11 WARP'

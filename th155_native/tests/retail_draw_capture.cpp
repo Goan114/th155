@@ -33,7 +33,7 @@ static bool uiPrefixReadback[256];
 static std::map<ID3D11Resource*,unsigned> textures;
 static bool capturing;
 static bool captureCompact;
-static bool captureBackground,backgroundDraw;
+static bool captureBackground,backgroundDraw,backgroundRead,previousStageMesh;
 static unsigned mesaSetupDraw=~0u;
 static FILE* packedConstants;
 static bool captureDefaultTextures;
@@ -529,7 +529,15 @@ static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base
         D3D11_SAMPLER_DESC sampling={};if(sampler.p)sampler->GetDesc(&sampling);
         fprintf(logFile," sampler0=%u,%u,%u,%u,%u",unsigned(sampling.Filter),unsigned(sampling.AddressU),unsigned(sampling.AddressV),unsigned(sampling.AddressW),unsigned(sampling.ComparisonFunc));
         Com<ID3D11Buffer> cb;c->VSGetConstantBuffers(0,1,&cb.p);char name[64];sprintf_s(name,"draw-%03u-vs0.bin",drawNumber);save_buffer(c,cb.p,name,80);
-        if(captureBackground && indexed && (unsigned(caller)==0x55ef0f || unsigned(caller)==0x55f515)){
+        // A direct stage has no bloom composite. Only read the target at the
+        // mesh -> fighter boundary, before the first fighter writes to it.
+        if(captureBackground && !backgroundRead && previousStageMesh && unsigned(caller)==0x43704e){
+            Com<ID3D11RenderTargetView> view;c->OMGetRenderTargets(1,&view.p,0);
+            if(view.p){Com<ID3D11Resource> resource;view->GetResource(&resource.p);
+                fprintf(logFile," background_before_actor=1");save_texture(c,resource.p,"background.bin");backgroundRead=true;}
+        }
+        previousStageMesh=indexed && (unsigned(caller)==0x55ef0f || unsigned(caller)==0x55f515);
+        if(captureBackground && previousStageMesh){
             Com<ID3D11DepthStencilState> depth;UINT ref;c->OMGetDepthStencilState(&depth.p,&ref);
             D3D11_DEPTH_STENCIL_DESC ds={};if(depth.p)depth->GetDesc(&ds);
             Com<ID3D11RasterizerState> raster;c->RSGetState(&raster.p);
@@ -546,7 +554,7 @@ static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base
             Com<ID3D11RenderTargetView> view;c->OMGetRenderTargets(1,&view.p,0);
             if(view.p){Com<ID3D11Resource> resource;view->GetResource(&resource.p);Com<ID3D11Texture2D> target;
                 if(SUCCEEDED(resource->QueryInterface(__uuidof(ID3D11Texture2D),(void**)&target.p))){D3D11_TEXTURE2D_DESC desc;target->GetDesc(&desc);
-                    if(desc.Width==1280 && desc.Height==720 && desc.Format==DXGI_FORMAT_B8G8R8A8_UNORM){backgroundDraw=true;fprintf(logFile," background_readback=1");return true;}}}
+                    if(desc.Width==1280 && desc.Height==720 && desc.Format==DXGI_FORMAT_B8G8R8A8_UNORM){backgroundRead=backgroundDraw=true;fprintf(logFile," background_readback=1");return true;}}}
         }
         if(drawNumber<256 && uiPrefixReadback[drawNumber]){
             if(captureBackground && !indexed && unsigned(caller)==0x5543cd && count==4){
@@ -735,7 +743,7 @@ static HRESULT STDMETHODCALLTYPE present_hook(IDXGISwapChain* chain,UINT interva
                 captureFullscreen=GetFileAttributesA("draw-capture.fullscreen")!=INVALID_FILE_ATTRIBUTES;
                 captureParticles=GetFileAttributesA("draw-capture.particles")!=INVALID_FILE_ATTRIBUTES;
                 captureCompact=GetFileAttributesA("draw-capture.compact")!=INVALID_FILE_ATTRIBUTES;
-                captureBackground=GetFileAttributesA("draw-capture.background")!=INVALID_FILE_ATTRIBUTES;backgroundDraw=false;
+                captureBackground=GetFileAttributesA("draw-capture.background")!=INVALID_FILE_ATTRIBUTES;backgroundRead=backgroundDraw=previousStageMesh=false;
                 mesaSetupDraw=~0u;FILE* mesaDraw=nullptr;if(!fopen_s(&mesaDraw,"draw-capture.mesa-draw","rb")){fscanf_s(mesaDraw,"%u",&mesaSetupDraw);fclose(mesaDraw);}
 #ifdef TH155_UI_PRESENT_TRACE
                 uiUVDraw=~0u;FILE* probe=nullptr;
