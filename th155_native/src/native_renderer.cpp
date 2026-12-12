@@ -688,7 +688,7 @@ struct NativeRenderer::Impl {
             if(emitter<firstEmitter || emitter>lastEmitter)continue;
             auto material=pointMaterials.find({atlas,emitter});
             if(material==pointMaterials.end()){++missing;continue;}
-            if(projection && explicitBlend==uiBlend[0].p && material->second.blend==1 && !material->second.animated && material->second.geometry!=4) {
+            if(!useDriverUiSampling && projection && explicitBlend==uiBlend[0].p && material->second.blend==1 && !material->second.animated && material->second.geometry!=4) {
                 flush();active=nullptr;NativeEffectVertex quad[4];
                 if(native_point_quad(row,material->second,quad)){menu_point(material->second.texture,quad,projection);++effectStats.point_quads;}
                 continue;

@@ -1,0 +1,226 @@
+{
+  "scope": "Local VS through second win, dialogue, replay question, cancel with X and return to character select. Does not assert a new replay was written.",
+  "conditions": "Cold isolated processes, same inputs and script clock, serial effects, paired task schedule. 1280x720 RGBA same-Present samples in WineD3D. No assertion about unpaired async timing, every rendered pixel between samples or other backends.",
+  "commands": [
+    "cmd /c tools\\build_delivery.cmd --jobs 8",
+    "cmd /c tools\\build_ui_rng_trace.cmd",
+    "python -X utf8 tools/check_retail_ui_pixel_capture.py --output artifacts/vs-tail02-ref --observer observe_ui_pixel_sequence.py --ui-trace --full-flow-rng --serial-effects --route local-vs",
+    "python -X utf8 tools/check_native_ui_pixel_sequence.py --original artifacts/vs-tail02-ref --output artifacts/vs-tail05-nat --serial-effects --replay-op-visits --replay-cursor-visits --replay-cursor-order --driver build/native/ui-rng-trace/input-trace.exe --replay-select-order --result-load-delay",
+    "python -X utf8 tools/compare_native_practice_pixels.py --original artifacts/vs-tail02-ref --native artifacts/vs-tail05-nat --output artifacts/vs-tail06-wine"
+  ],
+  "trace": {
+    "exit": 0,
+    "all_updates": true,
+    "private_files_restored": true,
+    "frames": 9023,
+    "initial_seed": 2536,
+    "clock_values": 1167,
+    "clocks_consumed": 1167,
+    "phase_mismatches": 0,
+    "no_state_restoration": true,
+    "manifest_sha256": "f2e1062a2eccd604485f03028b3572cc144b98cb71688d6a469fd23fc464dd88",
+    "driver_sha256": "3c202ca97cc57f682bd5267d27b33f68bb4d2b4dee8adbcfaa86d56cdab00675",
+    "verifier_sha256": "4b6acdaccd791f45eb2b40676a870e610edf76e8f238227cd77938204111b38a",
+    "clock_request_frames_observed": 9023,
+    "clock_request_count_mismatch_frames": 0,
+    "clock_requests_past_tape": 0,
+    "op_callback_schedule_replayed": true,
+    "cursor_callback_schedule_replayed": true,
+    "select_first_visits": {
+      "930": 0,
+      "8944": 0
+    },
+    "story_first_visits": {},
+    "practice_first_visits": {},
+    "natural_task_order": false,
+    "clock_schedule_mismatches": 0,
+    "clock_reads_complete": true,
+    "tail_after_last_capture_excluded": true,
+    "op_present_values_compared": 8979,
+    "op_present_value_mismatches": 0,
+    "cursor_rotation_mismatches": 0,
+    "select_poses": {
+      "vs-select": {
+        "count": 435,
+        "rotation": 0.181428924202919
+      }
+    },
+    "reference_serial_effects": true,
+    "through": null,
+    "serial_effects": true,
+    "cursor_order_replayed": true,
+    "cursor_after_target": [
+      447,
+      453,
+      468,
+      482,
+      497,
+      512,
+      529,
+      546,
+      563,
+      661,
+      673,
+      686,
+      698,
+      710,
+      722,
+      734,
+      747,
+      810,
+      821,
+      835,
+      851,
+      868,
+      884,
+      8868
+    ],
+    "cursor_trajectory": {
+      "cursor_x": {
+        "mismatches": 0,
+        "first": []
+      },
+      "cursor_y": {
+        "mismatches": 0,
+        "first": []
+      },
+      "cursor_scale": {
+        "mismatches": 0,
+        "first": []
+      }
+    },
+    "capture_cursor_mismatches": {},
+    "select_steps": 536,
+    "select_mismatches": 0,
+    "select_trace_observed": true,
+    "physical_sha256": "6adbe6989f5baa8d715f049809d17904311aa094c1a808ed33f111457c5a0ef4",
+    "entry_sha256": "25de0fcd3b3f3f0c5e71fb0f087ad235af2ff04f7bebee472f4042fab6510ec6",
+    "rng": {
+      "equal": true,
+      "first_mismatch_index": null,
+      "steps": 9023,
+      "retail_draws": 145170,
+      "native_draws": 145170,
+      "fields": [
+        "step",
+        "generator",
+        "index",
+        "low",
+        "high"
+      ],
+      "retail_sha256": "b39d255612e2bcdfa5e00e97242f71bdce7a80915b8901232f4bc518b49eb58f",
+      "native_sha256": "b39d255612e2bcdfa5e00e97242f71bdce7a80915b8901232f4bc518b49eb58f",
+      "mismatch_steps": 0,
+      "first": []
+    },
+    "result_load_delay": [
+      8806,
+      8806
+    ],
+    "vs_steps": 7512,
+    "vs_mismatches": 0,
+    "vs_fields": [
+      "frame",
+      "count",
+      "round",
+      "state",
+      "winner",
+      "talk_active"
+    ],
+    "escape_step": null,
+    "fps_steps": 9023,
+    "logic": {
+      "steps": 9023,
+      "source": "native CRT state after each update",
+      "mismatches": 0,
+      "first": [],
+      "seeds": [
+        [
+          15,
+          24669359
+        ],
+        [
+          1386,
+          6862
+        ]
+      ],
+      "state_sha256": "1bd9d80ec0b11b24015468e0f29b05dd09508c42dd7a8ace8c4e54a9c0c0ffbc"
+    },
+    "same_present_ready": true
+  },
+  "dense": {
+    "scope": "Render a paired local match, practice or story session continuously, including the live stage under menus.",
+    "backend": "wine",
+    "manifest_sha256": "f2e1062a2eccd604485f03028b3572cc144b98cb71688d6a469fd23fc464dd88",
+    "frames": 9023,
+    "exe_sha256": "c57fb3fb265d09a328873284082ed4d00601e988f48096e44f41fea1466858cb",
+    "physical_sha256": "6adbe6989f5baa8d715f049809d17904311aa094c1a808ed33f111457c5a0ef4",
+    "script_sha256": "9efbbc1370ba358381f92226809dd6ce41b552b5016604420a81d6980a6dd46c",
+    "verifier_sha256": "e5e5790599d719683fb37f77d9cdf60083d47ca500b7751022fb160c0315623b",
+    "samples": [
+      {
+        "name": "vs-result",
+        "step": 8841,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "4feea578cc32261c2073bdb43278081bf9165755637a99fd001634634225cee7",
+        "native_sha256": "d436f020d9ba02ae58c546d59a6954b5e4bbad4a0bee4f7db755b56cedbb5d4a",
+        "reference_rgba_sha256": "d436f020d9ba02ae58c546d59a6954b5e4bbad4a0bee4f7db755b56cedbb5d4a"
+      },
+      {
+        "name": "vs-save",
+        "step": 8909,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "5a7d28a5194419c8556b6ddaab8a285b1dd6372e482de837de9bf635fab917ce",
+        "native_sha256": "40f2c968db66e9d96eb6e5e5fe99ed734b251789c0c6a911650718eecf7ee7b2",
+        "reference_rgba_sha256": "40f2c968db66e9d96eb6e5e5fe99ed734b251789c0c6a911650718eecf7ee7b2"
+      },
+      {
+        "name": "vs-select",
+        "step": 9023,
+        "changed": 0,
+        "max_rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "original_sha256": "83d6f28aa4eedce1c40f1381836863bcbc028a7b9427e30857de24d92d3c5fef",
+        "native_sha256": "7fa6d696d7454b1cb3cafab3e8d3c6f1ad17fe10c4cb358cf6c8f1dbed23b093",
+        "reference_rgba_sha256": "7fa6d696d7454b1cb3cafab3e8d3c6f1ad17fe10c4cb358cf6c8f1dbed23b093"
+      }
+    ],
+    "private_files_restored": true,
+    "rendered_frames": 9023,
+    "same_state_trace": true,
+    "missing": 0,
+    "passed": true
+  },
+  "analysis": {
+    "before": {
+      "vs-tail04-wine": [
+        7245,
+        4,
+        0
+      ],
+      "vs-tail05-wine": [
+        0,
+        4,
+        0
+      ]
+    },
+    "scheduling": "04 replayed menu task order. Two second-batch portraits requested at 8806 were one update ahead of retail on the result screen. 05 adds one callback update in the verifier only. No production loading delay forced.",
+    "sampling": "06 keeps 05 timing and uses the driver path for WineD3D UI alpha point quads. The four differing prompt pixels had maximum component error one."
+  }
+}
