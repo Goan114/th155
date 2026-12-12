@@ -2,6 +2,28 @@
 
 本轮以本地两局录像为主，另用已有的换人派生输入。每项按清单中的实际事件和画面抽样，未遍历每一帧的像素，也未穷举人物。详见 [验收数据](../evidence/battle_flow_pixels_20261212.json) 和 [符卡修复前后](../evidence/battle_flow_spell_banner_20261212.json)。
 
+## 动态特效随机数配对（2026-12-12）
+
+[实测记录及复测命令](../evidence/battle_effect_sync_20261212.json) 覆盖主录像原先有差异的 6 个采样点。两侧均从启动进入标题，按五次下键、确认进入录像菜单、确认播放。新一轮通过受控输入配对。保留此前自然运行的结论，两组结果不能相加为一次自然运行 12/12。
+
+- 首次呈现时的 24 个 SFMT 生成器均未使用。验证器从初始化公式反推时间种子，只将种子和池大小交给现有初始化入口。单独同步种子仍会受标题停留时间、光标更新顺序和工作线程分派影响。
+- 生产修复将直接命中特效的纹理帧抽取移到创建时，发射器时钟在首次有效刷新时启动。准备、发射和粒子更新分别按直接特效与 PAT6 特效的创建顺序穿插执行。原版先让较早的根对象 71 完成 41 次取数，才轮到 72。先前即使当帧总次数相同，粒子也可能拿错随机数。
+- 刷新时锁存更新掩码，脚本当前写入的掩码从下一次刷新起生效。独立捕获中，第 2298 次更新结束时掩码从 131071 变为 65536，当次仍发生 14 次取数。修复前主样本第 2281 次更新缺 14 次，第 2341 次多 14 次，第二回合第 4560 次又缺 14 次。旧轨迹作为负对照仍能检出这三处。
+- 受控原版使用隔离进程的串行特效开关。重建版验证入口配对初始种子、菜单按键、脚本时钟、战斗前 OP 与光标回调次数及相对顺序、采样时的 FPS。没有写回粒子或战斗状态，没有回放随机数返回值，也没有按战斗帧调整调用。普通启动保留实时种子和原有并行策略。
+- 主样本的诊断程序核对了 4,591 次更新中全部 46,857 次取数的更新号、生成器、下标及 64 位值，逐条一致。换种子后独立运行至首回合 KO，2,323 次更新中 21,460 次取数一致，该次只验证随机数。
+- 正式渲染程序使用主样本相同的输入与入口脚本，连续绘制 4,591 帧，无缺失资源帧。更新前计数 520、968、1680、3310、3780、3965 均命中同一 Present，47 个字段逐项相符，整帧 RGBA 差异均为 0。只对这 6 帧读回像素。
+
+集成时同步更新 EXE 和 `combat_effect_host.nut`。新增 `EffectHit.CreateDeferred` 与 `EffectHit.Prepare`，原有即时创建接口仍可用。旧脚本无法利用新的创建顺序，新脚本需要新 EXE。已有资源库通过准备脚本更新清单，再用下列命令刷新已配置的两个工作区。首次配置请按项目说明操作。验证只向新目录输出，复测时替换记录内的路径并保持同一组捕获和录像。
+
+```powershell
+cmd /c tools\build_delivery.cmd --jobs 8
+python tools/prepare_resources.py "D:\Touhou-project\Game\th155-1.21b" --output build/prepared-resources
+python tools/configure_delivery_resources.py build/prepared-resources --refresh
+python tools/native_replay_workspace.py --assets build/prepared-resources --output sandbox/replay-worker --refresh
+cmd /c tools\build_retail_ui_pixel_capture.cmd
+cmd /c tools\build_ui_rng_trace.cmd
+```
+
 ## 衣装材质复测（2026-12-12）
 
 [材质证据](../evidence/battle_composite_material_20261212.json) 与 [主录像复测](../evidence/battle_composite_recheck_20261212.json) 使用下述初次对照的主录像、隔离工作区和配对规则。初次结果保留用于追踪修复前后的变化。

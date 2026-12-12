@@ -1,0 +1,322 @@
+{
+  "scope": "One cold replay under paired serial dispatch, measured startup inputs and menu task order. Not natural parallel determinism. Frame numbers are pre-update battle counts.",
+  "compiler": "VS2015 Update 3 build 24210 x86 /fp:strict, existing Bullet EPA exception",
+  "commands": [
+    "python tools/check_retail_idle_battle_pixels.py --effect-trace --serial-effects --flow-counts 520 968 1680 3310 3780 3965 --replay artifacts/first-difference-01-terminal/minimal-assets/replay/phase1.rep --output artifacts/ef-sync03-ref",
+    "python tools/check_native_battle_flow_pixels.py --reference artifacts/ef-sync03-ref/reference --pair-effects --counts 520 968 1680 3310 3780 3965 --replay artifacts/first-difference-01-terminal/minimal-assets/replay/phase1.rep --output artifacts/ef-sync12-native --rng-only",
+    "python tools/check_native_battle_flow_pixels.py --reference artifacts/ef-sync03-ref/reference --pair-effects --counts 520 968 1680 3310 3780 3965 --replay artifacts/first-difference-01-terminal/minimal-assets/replay/phase1.rep --output artifacts/ef-sync12-dense",
+    "python tools/check_retail_idle_battle_pixels.py --effect-trace --serial-effects --flow-counts 520 1680 --replay artifacts/first-difference-01-terminal/minimal-assets/replay/phase1.rep --output artifacts/ef-sync04-ref",
+    "python tools/check_native_battle_flow_pixels.py --reference artifacts/ef-sync04-ref/reference --pair-effects --counts 520 1680 --replay artifacts/first-difference-01-terminal/minimal-assets/replay/phase1.rep --output artifacts/ef-sync13-native --rng-only"
+  ],
+  "retail_capture": {
+    "actions": [
+      "Down",
+      "Down",
+      "Down",
+      "Down",
+      "Down",
+      "z",
+      "z"
+    ],
+    "private_restored": {
+      "private_files_restored": true
+    },
+    "dll_sha256": "490334ade7d56333ed3a84936eb7ebd8adfa56c7b2c4a01b29b725c5a0e9cd03",
+    "initial_pool_sha256": "69b146b6cd4fe1c577d639e1a3be40342b6ef7c8c4337f486d339a1c2a397e0f",
+    "startup_ui_sha256": "ddf5c1704e5cbb111d842bcf056102cd1ad732ba6528e3e787716d63c907fcbc",
+    "clock_sha256": "bd41a8e138a1af9af36069763878e920439109c65524bc8f63af5ea551653aec",
+    "serial_dispatch": [
+      "diagnostic_serial_effects=1",
+      "previous_dispatch_flag=0",
+      "current_dispatch_flag=1"
+    ],
+    "vm_state_restored": false,
+    "random_results_replayed": false
+  },
+  "observations": {
+    "parallel_unpaired": {
+      "seed": 2547,
+      "through": 520,
+      "original_calls": 4554,
+      "native_calls": 4614,
+      "common_first_raw_calls": 2196,
+      "scope": "Same initial seed alone, different physical input timing and worker schedules."
+    },
+    "paired_serial": {
+      "first_different_menu_step_without_order_pairing": 432,
+      "first_mixed_dispatch_step": 1130,
+      "first_mixed_dispatch_index": 4062,
+      "retail_order": [
+        71,
+        72
+      ],
+      "retail_draws_before_72": 41,
+      "first_pre_fix_count_mismatch_step": 1147,
+      "first_pre_fix_count_mismatch": [
+        3,
+        0
+      ],
+      "same_tick_texture_and_clock_interleaving_step": 1441
+    },
+    "negative_control_before_mask_fix": {
+      "equal": false,
+      "first_mismatch_index": 21332,
+      "steps": 4591,
+      "retail_draws": 46857,
+      "native_draws": 46843,
+      "fields": [
+        "step",
+        "generator",
+        "index",
+        "low",
+        "high"
+      ],
+      "retail_sha256": "6971e6328121811bc7151650e8dcf49879798b8bf9ef377a5d6522ddd6e14643",
+      "native_sha256": "7f0a98d12232ea16164c9424af34615c92b5b56161f572181b0be0aa461f63cc",
+      "mismatch_steps": 3,
+      "first": [
+        [
+          2281,
+          14,
+          0
+        ],
+        [
+          2341,
+          0,
+          14
+        ],
+        [
+          4560,
+          14,
+          0
+        ]
+      ]
+    },
+    "second_capture": {
+      "seed": 2515,
+      "step_offset": 642,
+      "mask_address": "0x89af14",
+      "observed_after_present_step": 2298,
+      "previous_mask": 131071,
+      "mask": 65536,
+      "draws_on_transition": 14,
+      "source_sha256": "4f725fdcc74bef39924daeff38a8db6ce1ba9cdab7d3470800872b966cd4db14"
+    }
+  },
+  "rng": {
+    "scope": "controlled serial, recorded menu input, script clocks, OP/cursor task visits and order",
+    "seed": 2393,
+    "generators": 24,
+    "clock_reads": 1497,
+    "offset": 625,
+    "early": [],
+    "late": [
+      433,
+      434,
+      448,
+      463,
+      477,
+      490,
+      538
+    ],
+    "driver_sha256": "c37acc46fcba63ee9a500719e795fecbae2def02e4c2562023afb16fce033eeb",
+    "rng": {
+      "equal": true,
+      "steps": 4591,
+      "retail_draws": 46857,
+      "native_draws": 46857,
+      "fields": [
+        "step",
+        "generator",
+        "index",
+        "low",
+        "high"
+      ],
+      "retail_sha256": "6971e6328121811bc7151650e8dcf49879798b8bf9ef377a5d6522ddd6e14643",
+      "native_sha256": "6971e6328121811bc7151650e8dcf49879798b8bf9ef377a5d6522ddd6e14643",
+      "mismatch_steps": 0,
+      "first": []
+    },
+    "pixels_tested": false
+  },
+  "pixel_run": {
+    "replay_sha256": "159178e2c7fd1f5011616053d69ce394500a6ed4f7f9cb71e0b3d69446b9b835",
+    "manifest_sha256": "e3e59400f7a6f498e67b16d6fd8b4331e21834eee740663e932063eaf6fcbb3c",
+    "native_sha256": "453d888c9a9d8879bc5ea5581e8f231654b1bd35c8f85e5abf0d4470bc196fc3",
+    "physical_sha256": "bd519fa713563f9662e5ce68af3d94212ca0d564723e2c35bdd972147a09afad",
+    "entry_sha256": "f0076deedbdd745f2fde528de838c4e3f88e7b8fd0e6d8765ed6f0b17be318a0",
+    "dense": true,
+    "effect_inputs": {
+      "scope": "controlled serial, recorded menu input, script clocks, OP/cursor task visits and order",
+      "seed": 2393,
+      "generators": 24,
+      "clock_reads": 1497,
+      "offset": 625,
+      "early": [],
+      "late": [
+        433,
+        434,
+        448,
+        463,
+        477,
+        490,
+        538
+      ]
+    },
+    "renderer": {
+      "updates": 4591,
+      "rendered_frames": 4591,
+      "frames_with_missing_visuals": 0
+    }
+  },
+  "samples": [
+    {
+      "step": 1146,
+      "chunk_draws": 4457,
+      "before": 520,
+      "after": 521,
+      "fps": 27,
+      "fields": 47,
+      "differences": {},
+      "original_rgba": "a4a901ef7fe3cdf053c39575785742cf02c79008af91999c0c0bf8fd88181426",
+      "native_rgba": "a4a901ef7fe3cdf053c39575785742cf02c79008af91999c0c0bf8fd88181426",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      }
+    },
+    {
+      "step": 1594,
+      "chunk_draws": 4612,
+      "before": 968,
+      "after": 969,
+      "fps": 33,
+      "fields": 47,
+      "differences": {},
+      "original_rgba": "de0e2f300f3647a362c95fc281dcec855b195b985879213fc5dea35e6a3c9c17",
+      "native_rgba": "de0e2f300f3647a362c95fc281dcec855b195b985879213fc5dea35e6a3c9c17",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      }
+    },
+    {
+      "step": 2306,
+      "chunk_draws": 12307,
+      "before": 1680,
+      "after": 1681,
+      "fps": 21,
+      "fields": 47,
+      "differences": {},
+      "original_rgba": "379cc65f845e6179a49eea86fd80c7d1a5474ecc4a207dc552de37a44aa386bd",
+      "native_rgba": "379cc65f845e6179a49eea86fd80c7d1a5474ecc4a207dc552de37a44aa386bd",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      }
+    },
+    {
+      "step": 3936,
+      "chunk_draws": 19117,
+      "before": 3310,
+      "after": 3311,
+      "fps": 32,
+      "fields": 47,
+      "differences": {},
+      "original_rgba": "9ef01a3023c7c2a241b266a65721919f410508821023e766ded7962274c5ce70",
+      "native_rgba": "9ef01a3023c7c2a241b266a65721919f410508821023e766ded7962274c5ce70",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      }
+    },
+    {
+      "step": 4406,
+      "chunk_draws": 3378,
+      "before": 3780,
+      "after": 3781,
+      "fps": 16,
+      "fields": 47,
+      "differences": {},
+      "original_rgba": "55cc114f355d63c67b57371735254919f9b3d27bbad8d9e5046267029e6a6d68",
+      "native_rgba": "55cc114f355d63c67b57371735254919f9b3d27bbad8d9e5046267029e6a6d68",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      }
+    },
+    {
+      "step": 4591,
+      "chunk_draws": 2986,
+      "before": 3965,
+      "after": 3966,
+      "fps": 25,
+      "fields": 47,
+      "differences": {},
+      "original_rgba": "a25eecf4564ec27ac322a1c441b1d2e081745899914bd0ba499d13e0ac37aabc",
+      "native_rgba": "a25eecf4564ec27ac322a1c441b1d2e081745899914bd0ba499d13e0ac37aabc",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      }
+    }
+  ],
+  "second_rng_only": {
+    "scope": "controlled serial, recorded menu input, script clocks, OP/cursor task visits and order",
+    "seed": 2515,
+    "generators": 24,
+    "clock_reads": 584,
+    "offset": 642,
+    "early": [],
+    "late": [
+      446,
+      447,
+      461,
+      477,
+      492,
+      507,
+      556
+    ],
+    "driver_sha256": "c37acc46fcba63ee9a500719e795fecbae2def02e4c2562023afb16fce033eeb",
+    "rng": {
+      "equal": true,
+      "first_mismatch_index": null,
+      "steps": 2323,
+      "retail_draws": 21460,
+      "native_draws": 21460,
+      "fields": [
+        "step",
+        "generator",
+        "index",
+        "low",
+        "high"
+      ],
+      "retail_sha256": "dde1d689a3b10b1f846dc08559d5e6e7038bc7f61118e08f04fcfe45c45d2b0e",
+      "native_sha256": "dde1d689a3b10b1f846dc08559d5e6e7038bc7f61118e08f04fcfe45c45d2b0e",
+      "mismatch_steps": 0,
+      "first": []
+    },
+    "pixels_tested": false
+  },
+  "local_artifacts": {
+    "prefix": "artifacts/ef-sync",
+    "files": 248,
+    "bytes": 73193840,
+    "resource_changes": [
+      "combat_effect_host.nut"
+    ],
+    "resource_bank_duplicated": false
+  }
+}
