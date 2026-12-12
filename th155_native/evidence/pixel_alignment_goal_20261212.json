@@ -570,5 +570,11 @@
     "Finite checklist progress only; stop after all three stages."
   ],
   "stop_after_all_stages": true,
-  "active_stage": "final_regressions"
+  "active_stage": null,
+  "status": "completed",
+  "final_regressions": {
+    "passed": 6,
+    "total": 6,
+    "evidence": "evidence/background_pixel_final_20261212.json"
+  }
 }

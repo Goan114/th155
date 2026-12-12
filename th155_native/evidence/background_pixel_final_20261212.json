@@ -1,0 +1,227 @@
+{
+  "scope": "Finite paired replay samples at 1280x720 under Wine/Mesa. Cold menu navigation and neutral replay, with initial clock and observed FPS inputs paired. Concert readings paired from the original script clock. No save state or particle restoration.",
+  "limits": "Cumulative evidence across 13 builds. Final build reconfirmed selected shared paths and both concert stages. No exhaustive frame, physical GPU, natural STORY Switch or EXE hash equivalence claim.",
+  "compiler": "VS2015 Update 3 19.00.24210 x86, /fp:strict, existing EPA exception",
+  "renderer_sha256": "0d636a0c9e426019039422bb916d2d346265ab954fe2e445b7a5e82a17a9d6d1",
+  "manifest_sha256": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+  "plan_sha256": "79ce8d348509f46df55002f92ccbd9bbd6d5a0375cc61e3a1edac956998c0734",
+  "cumulative": {
+    "stages": 33,
+    "ordinary_pairs": 46,
+    "paired_fields": 2910,
+    "ordinary_frame_RGBA_differences": 0,
+    "ordinary_background_RGBA_differences": 0,
+    "controlled_switch_pairs": 1,
+    "controlled_switch_fields": 66,
+    "controlled_frame_and_background_RGBA_differences": 0
+  },
+  "final_build_concert_pairs": {
+    "reference": "artifacts/bg-pass23/report.json",
+    "sha256": "5dca44a9724500c5258b2623dc5cf3ea119255c4a92bfeb5738f6cd49b3aa1b8",
+    "ordinary": 4,
+    "controlled": 1,
+    "command": "python -X utf8 tools/check_background_pixel_coverage.py --plan evidence/background_pixel_coverage_plan_20261212.json --fixture-root artifacts/background-pixel-fixtures01 --output artifacts/concert-new --stage 43 --stage 46 --include-switch"
+  },
+  "regressions": [
+    {
+      "case": "shrine",
+      "reference": "artifacts/idle-pixels-original11-fps-source/reference/idle",
+      "counts": [
+        1200,
+        1201
+      ],
+      "command": "python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts\\idle-pixels-original11-fps-source\\reference\\idle --replay artifacts\\idle-pixels-fixture03\\idle.rep --output artifacts\\background-regression-new\\shrine --wine --pair-fps-source --compact",
+      "report": "artifacts/background-final-regression01/shrine/report.json",
+      "report_sha256": "077ca09a807d0a8bb547fbd32f2a106680fa553c6d58608c1c2b47e1e7a75ff7",
+      "passed": true,
+      "fields": 62,
+      "state_diff": [],
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": null,
+      "renderer": "0d636a0c9e426019039422bb916d2d346265ab954fe2e445b7a5e82a17a9d6d1",
+      "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+      "frame_RGBA_difference": 0
+    },
+    {
+      "case": "round1",
+      "reference": "artifacts/round1-original04-corrected-timeline/reference/round1",
+      "counts": [
+        350,
+        351
+      ],
+      "command": "python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts\\round1-original04-corrected-timeline\\reference\\round1 --replay artifacts\\idle-pixels-fixture03\\idle.rep --output artifacts\\background-regression-new\\round1 --wine --pair-fps-source --compact",
+      "report": "artifacts/background-final-regression01/round1/report.json",
+      "report_sha256": "99d51a4795492c06c6d2ff089460e5bb77b285b046ca893a9c1f57207a8947ec",
+      "passed": true,
+      "fields": 62,
+      "state_diff": [],
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": null,
+      "renderer": "0d636a0c9e426019039422bb916d2d346265ab954fe2e445b7a5e82a17a9d6d1",
+      "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+      "frame_RGBA_difference": 0
+    },
+    {
+      "case": "bg02",
+      "reference": "artifacts/background-bg02-c1200-original02/reference/idle",
+      "counts": [
+        1200,
+        1201
+      ],
+      "command": "python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts\\background-bg02-c1200-original02\\reference\\idle --replay artifacts\\background-pixel-fixtures01\\bg02.rep --output artifacts\\background-regression-new\\bg02 --wine --pair-fps-source --compact --layers --hash-only-on-pass",
+      "report": "artifacts/background-final-regression01/bg02/report.json",
+      "report_sha256": "dddd53ae01988b7880a695ca2e4cb3c8ac0a7cb87026f0abf0361acb4e3fd06a",
+      "passed": true,
+      "fields": 63,
+      "state_diff": [],
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "renderer": "0d636a0c9e426019039422bb916d2d346265ab954fe2e445b7a5e82a17a9d6d1",
+      "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+      "frame_RGBA_difference": 0
+    },
+    {
+      "case": "bg03",
+      "reference": "artifacts/bg-pass01/bg03-c1200-original-retry1/reference/idle",
+      "counts": [
+        1200,
+        1201
+      ],
+      "command": "python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts\\bg-pass01\\bg03-c1200-original-retry1\\reference\\idle --replay artifacts\\background-pixel-fixtures01\\bg03.rep --output artifacts\\background-regression-new\\bg03 --wine --pair-fps-source --compact --layers --hash-only-on-pass",
+      "report": "artifacts/background-final-regression01/bg03/report.json",
+      "report_sha256": "1667726ecca9f8c9543b24acdd3aae27e6214efce29b4dffab1f13da9a5c4b46",
+      "passed": true,
+      "fields": 63,
+      "state_diff": [],
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "renderer": "0d636a0c9e426019039422bb916d2d346265ab954fe2e445b7a5e82a17a9d6d1",
+      "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+      "frame_RGBA_difference": 0
+    },
+    {
+      "case": "bg21",
+      "reference": "artifacts/bg-pass07/bg21-c1200-original/reference/idle",
+      "counts": [
+        1200,
+        1201
+      ],
+      "command": "python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts\\bg-pass07\\bg21-c1200-original\\reference\\idle --replay artifacts\\background-pixel-fixtures01\\bg21.rep --output artifacts\\background-regression-new\\bg21 --wine --pair-fps-source --compact --layers --hash-only-on-pass",
+      "report": "artifacts/background-final-regression01/bg21/report.json",
+      "report_sha256": "b2d90d34102d8d9ce08770a03e7a2cedefa1ee91458d33f585262f3d793ef3bd",
+      "passed": true,
+      "fields": 63,
+      "state_diff": [],
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "renderer": "0d636a0c9e426019039422bb916d2d346265ab954fe2e445b7a5e82a17a9d6d1",
+      "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+      "frame_RGBA_difference": 0
+    },
+    {
+      "case": "bg27",
+      "reference": "artifacts/background-bg27-c1200-original01/reference/idle",
+      "counts": [
+        1200,
+        1201
+      ],
+      "command": "python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts\\background-bg27-c1200-original01\\reference\\idle --replay artifacts\\background-pixel-fixtures01\\bg27.rep --output artifacts\\background-regression-new\\bg27 --wine --pair-fps-source --compact --layers --hash-only-on-pass",
+      "report": "artifacts/background-final-regression01/bg27/report.json",
+      "report_sha256": "46c3f85aa4b910a24947d0c327143674e8087ab85d5b7c868f11b2df9e5c3dbd",
+      "passed": true,
+      "fields": 63,
+      "state_diff": [],
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "renderer": "0d636a0c9e426019039422bb916d2d346265ab954fe2e445b7a5e82a17a9d6d1",
+      "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+      "frame_RGBA_difference": 0
+    }
+  ],
+  "disk": {
+    "all_artifacts": {
+      "file_count": 28565,
+      "logical_bytes": 7523143625
+    },
+    "created_in_artifacts_since_goal": {
+      "file_count": 2987,
+      "logical_bytes": 1311403495
+    },
+    "measured_from_local": "2026-12-12 09:21:46",
+    "free_GiB": 398.48,
+    "same_stage_file": true,
+    "same_pak_file": true,
+    "policy": "One shared retail input and one leased native worker. For new exact background passes, retain raw readback hashes instead of redundant native RGBA files. Existing evidence retained."
+  },
+  "integration": "Refresh the existing prepared resources with tools/prepare_resources.py, refresh the replay worker and rebuild tools/build_delivery.cmd. The optional retail capture fixture requires tools/build_retail_ui_pixel_capture.cmd. No source game assets are committed."
+}
