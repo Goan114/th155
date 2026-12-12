@@ -1,0 +1,40 @@
+{
+  "stage": 16,
+  "scope": "Cold physical menu and neutral replay with only background metadata changed. Paired battle count and observed FPS source. Full natural frame includes HUD, actors and FPS. Separate background target readback, no battle restoration. Wine/Mesa only, not all states or Windows drivers.",
+  "script_sha256": "34fb25f3b851d6720046ff13076a48273f94ce1cb2d4f67a896b0fbfb1c902ac",
+  "samples": [
+    {
+      "counts": [
+        1200,
+        1201
+      ],
+      "reference": "artifacts/bg-pass07/bg16-c1200-original/reference/idle",
+      "native": "artifacts/bg-pass07/bg16-c1200-native/report.json",
+      "report_sha256": "60230b082c99e6d92b1215fc962ab524d168242602250336007394c3b909e842",
+      "renderer": "25bada2648337abbe1ff433f5c142e9f5f5d40ec5381d1ebd77977d27cdbe199",
+      "manifest": "5325c0254f639154ee5e78654d68890a9b500b46a276bf4baf6c1daba1040d05",
+      "replay": "7a6ea6e8b7e65dc0df78e7b530df89769e95450df8961280a6f77501ee34701b",
+      "physical_steps": 1941,
+      "fps": 35,
+      "fields": 63,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    }
+  ],
+  "command": "python -X utf8 tools/check_background_pixel_coverage.py --plan evidence/background_pixel_coverage_plan_20261212.json --fixture-root artifacts/background-pixel-fixtures01 --stage 16 --output artifacts/bg16-new"
+}
