@@ -56,7 +56,10 @@ def main():
     subprocess.run([sys.executable,str(Path(__file__).with_name('prepare_select_capture.py')),str(d/'metadata.json')],check=True)
    compact=Path('/game/draw-capture.compact');full=name in os.environ.get('TH155_UI_FULL_CASES','').split(',');was_compact=compact.exists()
    if full and was_compact:compact.unlink()
-   if particles:Path('/game/draw-capture.particles').touch()
+   # A particle snapshot closes the deferred RNG window. Keep it open
+   # until the final draw when tracing the complete menu journey.
+   full_rng=os.environ.get('TH155_UI_RNG_TITLE')=='1' and os.environ.get('TH155_UI_OP_ONLY')=='0'
+   if particles and (not full_rng or name=='title-return'):Path('/game/draw-capture.particles').touch()
    gate=''
    if target or rot_word:
     label='script/data/6/rot'if rot_word else'selection/count';wanted=rot_word or target-1
@@ -100,14 +103,14 @@ def main():
   else:
    wait(op_running);capture('op-first-updates','natural initial OP callbacks and task layouts',False)
   seeds=[l.split()for l in Path('/results/ui-present.tsv').read_text().splitlines()if l.startswith('SEED ')]
-  report=dict(capture_complete=True,scope='Bounded cold initial OP timing audit',cases=cases,actions=[],initial_effect_seed=int(seeds[0][1]),initial_pool_count=int(seeds[0][2]),process_paused_for_address_discovery=int(os.environ.get('TH155_UI_SELECT_COUNT','0'))>0 or int(os.environ.get('TH155_UI_SELECT_ROT_WORD','0'))>0,clock_state_or_RNG_overrides=False,VM_calls=0,Present_hook=True)
+  report=dict(capture_complete=True,scope='Bounded cold initial OP timing audit',cases=cases,actions=[],initial_effect_seed=int(seeds[0][1]),initial_pool_count=int(seeds[0][2]),process_paused_for_address_discovery=int(os.environ.get('TH155_UI_SELECT_COUNT','0'))>0 or int(os.environ.get('TH155_UI_SELECT_ROT_WORD','0'))>0,clock_state_or_RNG_overrides=Path('/game/draw-capture.serial-effects').exists(),VM_calls=0,Present_hook=True)
   (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report));return
  wait(op_ready)
  window=subprocess.check_output(['xdotool','search','--onlyvisible','--name','Antinomy of Common Flowers'],text=True).splitlines()[0]
  if os.environ.get('TH155_UI_SELECT_ONLY')=='1':
   wait(ready_title);move(b'title',2);press('z',lambda:not at(b'title'));wait(lambda:at(b'character_select')and clear());time.sleep(0 if (os.environ.get('TH155_UI_SELECT_COUNT','0')!='0' or os.environ.get('TH155_UI_SELECT_ROT_WORD','0')!='0')else 2);capture('select-master','VS PLAYER character selection with bounded draw prefixes')
   seeds=[l.split()for l in Path('/results/ui-present.tsv').read_text().splitlines()if l.startswith('SEED ')]
-  report=dict(capture_complete=True,scope=__doc__,cases=cases,actions=actions,initial_effect_seed=int(seeds[0][1]),initial_pool_count=int(seeds[0][2]),process_paused_for_address_discovery=int(os.environ.get('TH155_UI_SELECT_COUNT','0'))>0 or int(os.environ.get('TH155_UI_SELECT_ROT_WORD','0'))>0,clock_state_or_RNG_overrides=False,VM_calls=0,Present_hook=True)
+  report=dict(capture_complete=True,scope=__doc__,cases=cases,actions=actions,initial_effect_seed=int(seeds[0][1]),initial_pool_count=int(seeds[0][2]),process_paused_for_address_discovery=int(os.environ.get('TH155_UI_SELECT_COUNT','0'))>0 or int(os.environ.get('TH155_UI_SELECT_ROT_WORD','0'))>0,clock_state_or_RNG_overrides=Path('/game/draw-capture.serial-effects').exists(),VM_calls=0,Present_hook=True)
   (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report));return
  capture('loading-op','OP current >=1800; capture actual clock from Present',False)
  wait(ready_title);capture('title','settled title, default cursor')
@@ -119,6 +122,6 @@ def main():
  press('x');time.sleep(.1);capture('select-return-transition','natural selection return transition',True)
  wait(ready_title);capture('title-return','retained title after selection return')
  trace=Path('/results/ui-present.tsv').read_text();seeds=[l.split()for l in trace.splitlines()if l.startswith('SEED ')]
- report=dict(capture_complete=True,scope=__doc__,cases=cases,actions=actions,initial_effect_seed=int(seeds[0][1])if len(seeds)==1 else None,initial_pool_count=int(seeds[0][2])if len(seeds)==1 else None,clock_state_or_RNG_overrides=False,VM_calls=0,Present_hook=True)
+ report=dict(capture_complete=True,scope=__doc__,cases=cases,actions=actions,initial_effect_seed=int(seeds[0][1])if len(seeds)==1 else None,initial_pool_count=int(seeds[0][2])if len(seeds)==1 else None,clock_state_or_RNG_overrides=Path('/game/draw-capture.serial-effects').exists(),VM_calls=0,Present_hook=True)
  (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(cases=[c['name']for c in cases],initial_effect_seed=report['initial_effect_seed'])))
 if __name__=='__main__':main()

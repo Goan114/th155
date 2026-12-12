@@ -1,0 +1,447 @@
+{
+  "scope": "Six open nonbattle UI pixel checkpoints, not general UI or deterministic real-time equivalence.",
+  "completed": 6,
+  "total": 6,
+  "checkpoints": [
+    "loading-early",
+    "title",
+    "config",
+    "key-config",
+    "select-return-transition",
+    "title-return"
+  ],
+  "compiler": "VS2015 190024210 x86 /fp:strict (existing EPA exception)",
+  "renderer": "8fa46d8025a5c94db65baf88fac594a0d1b83cf48c8593d7ec789a62899814f8",
+  "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+  "driver": "f1884d58d941be1ee19e37d313799ea497e357789e06783fac464083973ce955",
+  "controlled": {
+    "original": "ui-tail-dispatch16",
+    "native": "ui-tail-prod39/first-pair",
+    "reference_hashes": {
+      "th155.exe": "fc6708094b53afa3c00584ecb6e9be14bbf57c2fcd568ef8017af27f8b8ee1f8",
+      "th155.pak": "4e754599f4e3e704986b50dc27473780541d12a67cc263ddd2c7dc1af1eb10a9",
+      "th155b.pak": "d8fc55e129948fac4b288506e7f77bf55c172934709f226d5727a2f1e69ed705"
+    },
+    "report_sha256": "1210364837a392bb5ce98f6221cc936284c78fc2cdd8bfac31dfddff99fab333",
+    "reference_actions": [
+      "Down",
+      "Down",
+      "Down",
+      "Down",
+      "Down",
+      "Down",
+      "Down",
+      "z",
+      "Down",
+      "Down",
+      "Down",
+      "Down",
+      "Down",
+      "Down",
+      "z",
+      "x",
+      "x",
+      "Up",
+      "Up",
+      "Up",
+      "Up",
+      "Up",
+      "z",
+      "x"
+    ],
+    "original_private_restored": true,
+    "conditions": "Cold, recorded effective inputs, initial effect seed and clock returns. Both use serial effect dispatch in the diagnostic session. OP/cursor visit counts and cursor-before/after-target order paired. No random values, fields, particles or draw rows assigned.",
+    "trajectory": {
+      "frames": 1260,
+      "initial_seed": 2701,
+      "clock_values": 1112,
+      "clocks_consumed": 1112,
+      "clock_schedule_mismatches": 0,
+      "phase_mismatches": 0,
+      "op_present_values_compared": 1216,
+      "op_present_value_mismatches": 0,
+      "cursor_rotation_mismatches": 0,
+      "cursor_trajectory": {
+        "cursor_x": {
+          "mismatches": 0,
+          "first": []
+        },
+        "cursor_y": {
+          "mismatches": 0,
+          "first": []
+        },
+        "cursor_scale": {
+          "mismatches": 0,
+          "first": []
+        }
+      },
+      "select_poses": {
+        "select-master": {
+          "count": 158,
+          "rotation": 0.3462735414505005
+        },
+        "select-return-transition": {
+          "count": 163,
+          "rotation": 0.40188395977020264
+        }
+      },
+      "same_present_ready": true,
+      "private_files_restored": true,
+      "verifier_sha256": "03b7aa0adc84a01a307841e2bbc146fac93a0500c41f21749d684b0ceb6fc961"
+    },
+    "phase_pairing": [
+      {
+        "native": "3eb04672",
+        "reference": "3eb14ac4",
+        "ready": true
+      },
+      {
+        "native": "3eb04672",
+        "reference": "3eb14ac4",
+        "ready": true
+      },
+      {
+        "native": "3eb14ac4",
+        "reference": "3eb14ac4",
+        "ready": true
+      }
+    ],
+    "pose_basis": "The reference draw 6 matrix and tint matched the 80 bytes from ui-tail-gate31. First cold pair with corresponding script rotation selected before rendering. Two earlier rotations were one update behind.",
+    "pixels": [
+      {
+        "name": "loading-early",
+        "original_sha256": "eeaedae1f308ab962df388ab6456c90d176ffeb108c6b3c1be61c21427bdf71c",
+        "packet_sha256": "5cdd7ace86bf1c5cb85779f6178fe0a16198ad803f22e3d88dbb744fa584304f",
+        "native_sha256": "d3c6725193563afa99ea847d64f5de4cd89af528294a250eddfe9d2ed17dc5d9",
+        "changed_rgb_pixels": 0,
+        "changed_alpha_pixels": 0,
+        "max_rgb": 0,
+        "max_alpha": 0,
+        "update": 2,
+        "missing": 0
+      },
+      {
+        "name": "loading-op",
+        "original_sha256": "f7ef407b8d69747f637c4344f7411434df397b0efae3c0f3bd69908bf4b32867",
+        "packet_sha256": "52fb9c31bb5acdcc92ab0f34f67973ace7a5004f7a092c6ec3e40c0ddce3eb8e",
+        "native_sha256": "ad42588ca527684d5b55600e91f00fa370a5db5a9f66c684531835a4a42c1c07",
+        "changed_rgb_pixels": 0,
+        "changed_alpha_pixels": 0,
+        "max_rgb": 0,
+        "max_alpha": 0,
+        "update": 166,
+        "missing": 0
+      },
+      {
+        "name": "title",
+        "original_sha256": "eae5515ae6883e0125aac59e6a7545e016e39c2a8e27d1dd1510f0eb3b169cf2",
+        "packet_sha256": "8c80184413c6236e952d97ed544ad542f00073d2d8dff080f1d0fd9614dd296c",
+        "native_sha256": "5361a8bf28d036703898b0dc9b26a744ad7b6564c39556eabd5b098b39bffb0e",
+        "changed_rgb_pixels": 0,
+        "changed_alpha_pixels": 0,
+        "max_rgb": 0,
+        "max_alpha": 0,
+        "update": 444,
+        "missing": 0
+      },
+      {
+        "name": "config",
+        "original_sha256": "358e2bfc59c106d8fdaf50b33d09ef8bc53831c8b4c3890c755bb51eb0dceede",
+        "packet_sha256": "fd4a1b0cc96132504b7b63054fa6ac6fcc2514d64ae854f8581d693b485216a8",
+        "native_sha256": "aab5045efd2ea36028936e995b1292acba5dfcbd72d99b93bfedd743b9c143ab",
+        "changed_rgb_pixels": 0,
+        "changed_alpha_pixels": 0,
+        "max_rgb": 0,
+        "max_alpha": 0,
+        "update": 714,
+        "missing": 0
+      },
+      {
+        "name": "key-config",
+        "original_sha256": "49122809e6bc044189a2b64bd558e8aacf0861f685cedada334316b3f7c03d4a",
+        "packet_sha256": "111bc9c9a96d456f5c3821a8ec580015967f23751df061d7e12df792c43bc73a",
+        "native_sha256": "5442d87d4afd18cc03e53b1ae913035e58f297e48fb24faa18a35d233cb0f40f",
+        "changed_rgb_pixels": 0,
+        "changed_alpha_pixels": 0,
+        "max_rgb": 0,
+        "max_alpha": 0,
+        "update": 878,
+        "missing": 0
+      },
+      {
+        "name": "select-master",
+        "original_sha256": "d5d48a9017bbbc0675e9e23a28d8f9e1a981b3644d442ba279236f9954faa48b",
+        "packet_sha256": "8224d5296ab498ab6a3ad05283d23c41cd0cccf92a9ec593b79a6670529a051a",
+        "native_sha256": "1c84dc30a4a3e8bb064029e93a2d319eca44653abebc79ddc12cca4bd5e15d5e",
+        "changed_rgb_pixels": 0,
+        "changed_alpha_pixels": 0,
+        "max_rgb": 0,
+        "max_alpha": 0,
+        "update": 1188,
+        "missing": 0
+      },
+      {
+        "name": "select-return-transition",
+        "original_sha256": "119602196b365a27e6018b0bbff46a790b3b5d56bd91c72f3cea6fdeb107685a",
+        "packet_sha256": "08973ad540e6039d78b11470b12c00280de4c1bdf35c8cdbbbe18333bb9309e9",
+        "native_sha256": "0f6e850fcf5dedb5b7bf8614a03be10c66f9e532dbb400f9e5135b276009acb2",
+        "changed_rgb_pixels": 0,
+        "changed_alpha_pixels": 0,
+        "max_rgb": 0,
+        "max_alpha": 0,
+        "update": 1216,
+        "missing": 0
+      },
+      {
+        "name": "title-return",
+        "original_sha256": "bfba8e5ab79d5995f983485ee35e77ca9e8964ce45898bc766eef0bb2c03d1b7",
+        "packet_sha256": "89eb14d389b39696f0c0043d4e6f5de8b4b841aa62e6b0e09a2816dc3f90b12c",
+        "native_sha256": "5256b79fd66a2dd9675be37671e11b06c16ed6d6c9ad5d49af196c8483164a26",
+        "changed_rgb_pixels": 0,
+        "changed_alpha_pixels": 0,
+        "max_rgb": 0,
+        "max_alpha": 0,
+        "update": 1260,
+        "missing": 0
+      }
+    ],
+    "comparison_sha256": "a4e522f2cf6072d08eb26ae8a5b20d63bb8fecb045398ebba5c12ca5d503b111"
+  },
+  "diagnostic_rng": {
+    "source": "ui-tail-trace19",
+    "same_pixels_as_production": 8,
+    "original_calls": 4824,
+    "native_calls": 4824,
+    "logical_operations": 1184,
+    "logical_operation_differences": 0,
+    "per_generator_stream_mismatches": [],
+    "first_frame_root_stage_mismatch": null,
+    "first_raw_sequence_mismatch": null,
+    "original_returns_and_final_24_states_verified": true,
+    "oracle_sha256": "e2fd3228bbb1a22781078af680ddb7f75d54018dc825c5f277ba1bc21c0ad68b",
+    "verifier_sha256": "9c67d04ac55ca9bc77a266fd8fa89df25fe4f45024d478241c3532cbd5284ef9",
+    "native_trace_sha256": "8b456df4193dbdd517ad887f58876c43011d8174ff06cbf77b2944bc2e33e8d0",
+    "reference_sha256": {
+      "random-begin.bin": "005b0e8b7760c50f1e364815c3771e661be05cbb8e2a7b3cd2d0a0c3d13fae54",
+      "random-trace.bin": "60eaa372b779fca9440c3f138f3af46228913b17c5435e5ffcc3e69b81b9188f",
+      "random-consumers.bin": "ea6586ecd95e063f0f99556b7a176e0078838069464ecbd267d9c2f94d2376d8",
+      "effect-state.bin": "0ea99dd153af3482723efa65c9c968900e5d6975f3eb220955d55acae67a32f8"
+    }
+  },
+  "natural_title": {
+    "reference": "ui-petal-rng-original01",
+    "native": "ui-tail-cohort38/first-compatible",
+    "conditions": "Cold, natural task order and parallel effects. Same initial seed, original script clock values and effective inputs. No callback replay. First late-state pair selected before looking at pixels. Not a pass of the full timing gate.",
+    "strict_prior_trials_without_pair": 78,
+    "late_pair_trials": 1,
+    "trajectory": {
+      "frames": 506,
+      "initial_seed": 2107,
+      "clock_values": 666,
+      "clocks_consumed": 666,
+      "phase_mismatches": 0,
+      "cursor_rotation_mismatches": 0,
+      "cursor_trajectory": {
+        "cursor_x": {
+          "mismatches": 0,
+          "first": []
+        },
+        "cursor_y": {
+          "mismatches": 0,
+          "first": []
+        },
+        "cursor_scale": {
+          "mismatches": 0,
+          "first": []
+        }
+      },
+      "clock_schedule_mismatches": 12,
+      "op_present_value_mismatches": 12,
+      "same_present_ready": false,
+      "natural_task_order": true,
+      "private_files_restored": true,
+      "verifier_sha256": "c5b241a0bc9d8f360003f5e856a2e43d824c07ae5d3c70be72b148bf13964fbd"
+    },
+    "op_difference_update_range": [
+      45,
+      68
+    ],
+    "clock_pairs": [
+      [
+        45,
+        46
+      ],
+      [
+        46,
+        47
+      ],
+      [
+        47,
+        48
+      ],
+      [
+        48,
+        49
+      ],
+      [
+        49,
+        50
+      ],
+      [
+        50,
+        51
+      ],
+      [
+        51,
+        52
+      ],
+      [
+        52,
+        53
+      ],
+      [
+        53,
+        54
+      ],
+      [
+        54,
+        55
+      ],
+      [
+        68,
+        67
+      ],
+      [
+        69,
+        68
+      ]
+    ],
+    "pixel_check": {
+      "original_state_substituted_in_this_check": false,
+      "different_rgb_pixels": 0,
+      "different_alpha_pixels": 0,
+      "all_visual_channels_present": true,
+      "packet_sha256": "c13ecf452feea83570100656c356cdd4f12664fc7a622b2db0dc32fe46fefcf1",
+      "reference_sha256": "9f55db757912369bde6939bf468b566292a0733690a72b2f8396e6c52702a6b3",
+      "rgba_sha256": "829ad97e847df0b726fc5902c7e46be8404e2ef3f78e5bc28a5e3961ba3bbcfe",
+      "verifier_sha256": "7d0e1726598532cbf843b24a9d0cf560635090173fe7f7337418468ff7fd6ef1"
+    },
+    "matches_prior_callback_paired_packet": true,
+    "other_parallel_sample": {
+      "reference": "ui-tail-original05",
+      "native": "ui-tail-natural18/first-pair",
+      "scope": "Unforced task timing compatible, particle assignment uncontrolled. Re-rendered unchanged packet on the final renderer.",
+      "changed_rgb_pixels": 196,
+      "max_rgb": 21,
+      "bbox": [
+        0,
+        7,
+        25,
+        67
+      ],
+      "packet_sha256": "ee1187e6b7928ba4e40fc7ec797add60ae904fa8043375f9b2183e9717e24a93"
+    },
+    "current_parallel_sample": {
+      "reference": "ui-tail-original05",
+      "native": "ui-tail-final41/first-pair",
+      "natural_task_order": true,
+      "clock_schedule_mismatches": 0,
+      "changed_rgb_pixels": 160,
+      "max_rgb": 17,
+      "bbox": [
+        1,
+        6,
+        31,
+        66
+      ],
+      "changed_alpha_pixels": 0,
+      "packet_sha256": "0025f61c1d87861d50e2cbd44b03e9b49c35a9672868ff0778a3bec238de3fe7"
+    },
+    "parallel_ab": {
+      "reference": "ui-tail-original05",
+      "native_runs": [
+        "ui-tail-parallel44",
+        "ui-tail-parallel45"
+      ],
+      "scope": "Same production driver, physical inputs, clocks, callback visits and cursor order. Parallel effects left enabled. Only kind -2 field 23 (particle snapshots, src/ui_render.nut) changed between runs.",
+      "initial_seed": 2771,
+      "physical_sha256": "911b673238bbf661a77ffae651d9e7bdd719450115c35bc0dc62dfe7a5b84a1e",
+      "packet_differences": [
+        [
+          1,
+          -2,
+          [
+            23
+          ]
+        ],
+        [
+          17,
+          -2,
+          [
+            23
+          ]
+        ],
+        [
+          18,
+          -2,
+          [
+            23
+          ]
+        ]
+      ],
+      "runs": [
+        {
+          "changed_rgb_pixels": 78,
+          "max_rgb": 6,
+          "changed_alpha_pixels": 0,
+          "packet_sha256": "532dedbe737b208bd1149d255eaf601af9f19fe6a38f014aef122b1312586769",
+          "original_sha256": "8e258139aa1e24b721a5d0e04598f11e51eff1799813aecffb6830675b100f92"
+        },
+        {
+          "changed_rgb_pixels": 83,
+          "max_rgb": 6,
+          "changed_alpha_pixels": 0,
+          "packet_sha256": "476d32214b075cc229602c27d38f156db96cdba81deb4dc965b28c711f90fe08",
+          "original_sha256": "8e258139aa1e24b721a5d0e04598f11e51eff1799813aecffb6830675b100f92"
+        }
+      ]
+    }
+  },
+  "restored_select_components": [
+    {
+      "state_fields_compared": 706,
+      "state_mismatches": 0,
+      "different_rgb_pixels": 0,
+      "different_alpha_pixels": 0,
+      "packet_sha256": "70afe30b4db0e9575dd2039ea485d07a3e3187fa6c865ac9d58dfdbc25af8956"
+    },
+    {
+      "state_fields_compared": 706,
+      "state_mismatches": 0,
+      "different_rgb_pixels": 0,
+      "different_alpha_pixels": 0,
+      "packet_sha256": "cf05f553d00ee59525181ac95b8dd664180932b408c86aeb212e09ae91ec95a1"
+    },
+    {
+      "state_fields_compared": 706,
+      "state_mismatches": 0,
+      "different_rgb_pixels": 0,
+      "different_alpha_pixels": 0,
+      "packet_sha256": "bc10755a01875355c6d6f9d0fabf73db1056f9e21f1a2adeb7543824dd6e54ec"
+    }
+  ],
+  "other_ui_records_reviewed": [
+    "native_menu_system_input_20261211",
+    "native_replay_browser",
+    "native_replay_terminal_ui_verifier_20261211",
+    "native_local_system_stage_20261211"
+  ],
+  "limits": "Does not certify every frame, every launch or unmeasured menu flows such as music room, replay dialogs or training. No battle, online or device retest.",
+  "artifacts": {
+    "prefix": "ui-tail-",
+    "files": 2675,
+    "bytes": 238984970,
+    "packed_full_flow_files": 109,
+    "new_asset_banks": 0
+  }
+}

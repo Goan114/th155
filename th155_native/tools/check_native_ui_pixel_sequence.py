@@ -2,8 +2,9 @@
 
 Supply initial effect seed, input fixture and clock results. Optional
 --replay-op-visits/--replay-cursor-visits pair captured callback counts
-for diagnosis only. No
-mid-session state/particle restoration or captured render rows are used.
+for diagnosis only. --replay-cursor-order pairs task order on target changes.
+--serial-effects requires a serial reference and preserves actual RNG draws.
+No mid-session state/particle restoration or captured render rows are used.
 """
 import argparse,hashlib,json,struct,subprocess,re,os
 from pathlib import Path
@@ -12,10 +13,41 @@ from check_native_table import decode,data_only
 from read_present_timeline import decode as read_timeline
 ROOT=Path(__file__).resolve().parents[1]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def cursor_order(timeline,visits):
+ # A target can be changed on either side of the cursor's task during
+ # scene transitions. Infer only the ordering bit, never assign a field.
+ before=[];after=[]
+ for i,(old,new) in enumerate(zip(timeline,timeline[1:]),2):
+  if visits[i]!=1 or not all('cursor_target_x'in r for r in (old,new)):continue
+  axes=[a for a in ('x','y') if old['cursor_target_'+a]!=new['cursor_target_'+a]]
+  if not axes:continue
+  def distance(target):
+   return max(abs(new['cursor_'+a]-(.8*old['cursor_'+a]+.2*target['cursor_target_'+a]))for a in axes)
+  if min(distance(old),distance(new))>.001:continue  # direct reset, no inferred order
+  (before if distance(old)<distance(new)else after).append(i)
+ return before,after
+
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--original',type=lambda v:Path(v).resolve(),required=True);p.add_argument('--output',type=lambda v:Path(v).resolve(),required=True);p.add_argument('--host-override',action='append',type=lambda v:Path(v).resolve(),default=[]);p.add_argument('--driver',type=lambda v:Path(v).resolve(),default=ROOT/'bin/th155-input.exe');p.add_argument('--shift',type=int,default=0);p.add_argument('--replay-cursor-visits',action='store_true',help='Controlled cursor callback-count pairing only; never assign cursor fields.');p.add_argument('--replay-op-visits',action='store_true',help='Controlled callback schedule pairing only; not natural task-order acceptance.');a=p.parse_args();out=a.output;assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
+ p=argparse.ArgumentParser(description=__doc__)
+ p.add_argument('--original',type=lambda v:Path(v).resolve(),required=True)
+ p.add_argument('--output',type=lambda v:Path(v).resolve(),required=True)
+ p.add_argument('--host-override',action='append',type=lambda v:Path(v).resolve(),default=[])
+ p.add_argument('--driver',type=lambda v:Path(v).resolve(),default=ROOT/'bin/th155-input.exe')
+ p.add_argument('--serial-effects',action='store_true')
+ p.add_argument('--through',help='End at this actual Present, excluding subsequent inputs and clock calls.')
+ p.add_argument('--replay-cursor-order',action='store_true',help='Pair cursor task order on target changes without assigning fields. Requires --replay-cursor-visits.')
+ p.add_argument('--shift',type=int,default=0)
+ p.add_argument('--replay-cursor-visits',action='store_true',help='Controlled cursor callback-count pairing only; never assign cursor fields.')
+ p.add_argument('--replay-op-visits',action='store_true',help='Controlled callback schedule pairing only; not natural task-order acceptance.')
+ a=p.parse_args()
+ out=a.output
+ assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
  original=json.loads((a.original/'reference/capture.json').read_text('utf8'));lines=(a.original/'ui-present.tsv').read_text().splitlines();trace=[l.split()[1:]for l in lines if l.startswith('UI ')];assert len(trace)>=2 and [int(r[0])for r in trace]==list(range(len(trace))) and all(int(r[11])==1 for r in trace)
  seed=original['initial_effect_seed'];assert seed is not None and original['initial_pool_count']==24
+ if a.replay_cursor_order:assert a.replay_cursor_visits
+ if a.through:
+  names=[r['name']for r in original['cases']]
+  original['cases']=original['cases'][:names.index(a.through)+1]
  last=a.original/'reference'/original['cases'][-1]['name']/'draw/script-clock.bin';clock=last.read_bytes();assert clock[:8]==b'TH155CLK';n,stride,overflow,installed=struct.unpack_from('<4I',clock,8);assert stride==24 and not overflow and installed
  clocks=list(struct.iter_unpack('<6I',clock[24:]));assert len(clocks)==n
  cases={}
@@ -38,6 +70,7 @@ def main():
   while struct.unpack('<I',struct.pack('<f',rotation))[0]!=target and count<4:rotation=f32(rotation+f32(.03));count+=1
   assert struct.unpack('<I',struct.pack('<f',rotation))[0]==target,'Unexplained original cursor rotation update'
   cursor_visits.append(count)
+ before_targets,after_targets=cursor_order(timeline,cursor_visits) if not a.shift else ([],[])
  prefix='''
 ::UiClockValues <- CLOCKS;::UiClockAt <- 0;::UiReplayFrame <- 0;
 NativeWindowHost.TimeMS <- function(){local i=UiClockAt++;print("UI_CLOCK "+i+" "+UiReplayFrame+"\\n");
@@ -72,10 +105,18 @@ if(REPLAYOP || REPLAYCURSOR){local effectStep=NativeMenuEffects.advance;NativeMe
   if("title"in menu && "op"in menu.title && menu.title.op!=null && "current"in menu.title.op)current=menu.title.op.current;
  }
  print(format("UI_STATE %d %d %d %.9g %.9g %.9g %.9g %d\\n",uiFrame,phase,current,rotation,px,py,scale,UiClockAt));
+ if(phase==4)print(format("UI_SELECT %d %d %.9g\\n",uiFrame,menu.character_select.count,menu.character_select.anime.data[6].rot));
  if(uiFrame in uiCases){local file=file("OUT/"+uiCases[uiFrame]+".packet","wb");foreach(ch in packet)file.writen(ch,'b');file.close();}
  return "UI_STEP "+uiFrame;
 };
 '''.replace('REPLAYCURSOR',str(a.replay_cursor_visits).lower()).replace('CURSORVISITS',json.dumps(cursor_visits)).replace('REPLAYOP',str(a.replay_op_visits).lower()).replace('OPVISITS',json.dumps([sum(r[0]+1==frame and r[2]==1 for r in clocks)for frame in range(frames+1)])).replace('CASES','{'+','.join('['+str(k)+']="'+v+'"'for k,v in cases.items())+'}').replace('OUT',out.as_posix())
+ reference_serial=(last.parent/'serial-effects.txt').is_file()
+ if a.serial_effects:
+  assert reference_serial and 'current_dispatch_flag=1' in (last.parent/'serial-effects.txt').read_text()
+  probe='\nNativeMenuEffects.parallel=false;\n'+probe
+ if a.replay_cursor_order:
+  order='\nlocal uiEarly={'+','.join('['+str(k)+']=true'for k in before_targets)+'},uiLate={'+','.join('['+str(k)+']=true'for k in after_targets)+'};'
+  probe=order+probe.replace('if(uiCursorBudget>0)','if(uiCursorBudget>0 && !(UiReplayFrame in uiLate))').replace('local packet=uiStep','if(UiReplayFrame in uiEarly){--uiCursorBudget;uiCursorUpdate.call(menu.cursor);}\n local packet=uiStep')
  entry=prefix.encode()+(assets/'battle_host.nut').read_bytes()+probe.encode();(out/'entry.nut').write_bytes(entry);before={n:(bank/n).read_bytes()if(bank/n).exists()else None for n in PRIVATE};lease=None;host_backups={}
  for host in a.host_override:
   assert host.name.endswith('.nut')and sha(bank/host.name)==json.loads((assets/'manifest.json').read_text('utf8'))[host.name]
@@ -108,6 +149,16 @@ if(REPLAYOP || REPLAYCURSOR){local effectStep=NativeMenuEffects.advance;NativeMe
  op_diff=[dict(frame=int(got[0]),original=int(ref[3]),native=int(got[2]))for ref,got in zip(trace,states)if int(got[0])>=initialized and int(ref[3])!=int(got[2])]
  rotation_diff=[int(got[0])for ref,got in zip(trace,states)if int(ref[5],16)!=struct.unpack('<I',struct.pack('<f',float(got[3])))[0]]
  report.update(op_present_values_compared=max(0,len(states)-initialized+1),op_present_value_mismatches=len(op_diff),first_op_present_value_mismatches=op_diff[:12],cursor_rotation_mismatches=len(rotation_diff),first_cursor_rotation_mismatches=rotation_diff[:12])
- report['same_present_ready']=r.returncode==0 and restored and len(states)==frames and not phase_diff and not clock_diff and report['clock_reads_complete']and not op_diff and not rotation_diff
+ coordinates={};at_case={}
+ for j,key in enumerate(('cursor_x','cursor_y','cursor_scale'),4):
+  diff=[i for i,(ref,got) in enumerate(zip(timeline,states),1)if key in ref and f32(float(got[j]))!=ref[key]]
+  coordinates[key]=dict(mismatches=len(diff),first=diff[:4])
+  for frame,name in cases.items():
+   if frame in diff:at_case.setdefault(name,[]).append(key)
+ samples=[line.split()[1:]for line in text.splitlines()if line.startswith('UI_SELECT ')]
+ poses={cases[int(i)]:dict(count=int(count),rotation=f32(float(rot)))for i,count,rot in samples if int(i) in cases}
+ report.update(select_poses=poses,reference_serial_effects=reference_serial,through=a.through,serial_effects=a.serial_effects,cursor_order_replayed=a.replay_cursor_order,
+  cursor_before_target=before_targets,cursor_after_target=after_targets,cursor_trajectory=coordinates,capture_cursor_mismatches=at_case)
+ report['same_present_ready']=not any(v['mismatches']for v in coordinates.values()) and r.returncode==0 and restored and len(states)==frames and not phase_diff and not clock_diff and report['clock_reads_complete']and not op_diff and not rotation_diff
  (out/'report.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print(json.dumps(report));return 0 if report['same_present_ready'] else 1
 if __name__=='__main__':raise SystemExit(main())

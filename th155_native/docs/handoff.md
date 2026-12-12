@@ -1041,3 +1041,48 @@ python -X utf8 tools/check_native_idle_battle_pixels.py --reference artifacts/NE
 没有恢复战斗状态或替换输出包，不宣称逐帧图像全穷举、真实独立时钟或全部GPU平台一致。
 字幕阶段3/3。其他背景清单33项尚未验收，继续相同后端的冷流程和完整背景目标对照。
 此阶段新增1779文件、277318518逻辑字节，完整资源树0；后续常量改为单容器文件。
+
+
+## 2026-12-12 非对战 UI 六个已知差异
+
+按同状态、同 Present 统计，早期加载、标题、设置、按键配置、选人返回渐变、返回标题共 6/6。
+加上 OP 加载和选人主画面，正式输入程序及窗口渲染器的配对流程 8/8，1280×720 全帧 RGBA
+差异与缺失绘制通道均为 0。范围限于这八个样本，详细证据见
+`evidence/native_nonbattle_ui_20261212.json`。音乐室、录像浏览和练习菜单等已有记录
+未作为本轮逐帧验收。没有测试联机或实体设备。
+
+* 交互从冷进程开始，原版通过按键进入设置和按键配置，两次退出后进入双人选人再返回。
+  原生复用初始种子、实测时钟和有效输入，不恢复中间脚本状态。私有文件已恢复。
+* 配对检查使用隔离进程中的串行特效开关、OP 和光标访问次数及目标更新先后关系。
+  1,260 次更新的页面、光标旋转和可读的位置、缩放一致，1,112 次脚本时钟读数所在帧一致。
+  另用诊断版核对 4,824 次随机调用及 1,184 组用途。生产默认并行逻辑保持原样。
+* 选人动画首次更新受任务表遍历顺序影响。先依据原版旋转值配对，随后才比较画面。
+  前两次冷启动落后一轮，第三次旋转为 0x3eb14ac4。目标值由独立捕获的脚本字段和
+  该帧第 6 号绘制的 80 字节常量一致确认。不要向渲染器写入捕获值。
+  三次独立选人组件检查各有 706 个字段匹配，像素全等。组件检查恢复过状态。
+* 自然任务顺序另测。原版初始种子 2107 的第 506 次更新中，正式版未重放回调次数，
+  光标轨迹相同，标题 RGBA 零差。45 至 68 次更新间有 12 次 OP 读时钟的帧号不同。
+  严格全程时序检查仍返回失败。该样本仅说明后续标题画面可一致。
+* 另一个并行标题样本在第 425 次更新仍有 160 个 RGB 像素不同。相同正式程序、输入、
+  时钟及回调顺序的两次并行对照分别有 78、83 个不同像素，绘制包间只有三条光标花瓣
+  的粒子数据变化。避免固定延时、固定粒子或改动正式版的随机数分配来匹配某次启动。
+
+正式构建优先使用 shaders 下固定的 MenuFadePS 和 MenuParticlePS。旧资源包中的渐变
+字节码会把目标透明度混入输出。选人页还需先把 UV 与纹理宽高的乘积舍入为单精度，
+再减去半个纹素。两处修复分别见 `evidence/native_ui_fade_20261212.json` 与
+`evidence/native_ui_select_texel_20261212.json`。
+
+从 th155_native 执行以下复核。每个输出目录使用新名称。保留同一套共享资源，完整
+随机数记录在末次绘制才关闭，常量缓冲按帧打包。重新捕获的任务顺序和选人姿态可能变化。
+先对照报告中的 select_poses 与原版 state-after.txt 的 script/data/6/rot。
+
+```powershell
+cmd /c tools\build_delivery.cmd --jobs 8
+python -X utf8 tools/check_retail_ui_pixel_capture.py --output artifacts/NEW-ref --observer observe_ui_pixel_sequence.py --ui-trace --full-flow-rng --serial-effects --select-state
+python -X utf8 tools/check_native_ui_pixel_sequence.py --original artifacts/NEW-ref --output artifacts/NEW-flow --serial-effects --replay-op-visits --replay-cursor-visits --replay-cursor-order
+python -X utf8 tools/compare_native_ui_pixel_sequence.py --original artifacts/NEW-ref --native artifacts/NEW-flow --output artifacts/NEW-pixels
+```
+
+独立自然任务检查省略所有 serial 和 replay 参数。需要只检查标题时，原版用
+`--ui-trace --rng-trace`，原生用 `--through rng-title`。完整时序未通过时禁止用单个
+packet 的像素结果替代全程验收。现有证据中的未配对结果已保留。
