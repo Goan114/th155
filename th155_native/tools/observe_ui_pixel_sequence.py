@@ -59,7 +59,7 @@ def main():
    # A particle snapshot closes the deferred RNG window. Keep it open
    # until the final draw when tracing the complete menu journey.
    full_rng=os.environ.get('TH155_UI_RNG_TITLE')=='1' and os.environ.get('TH155_UI_OP_ONLY')=='0'
-   if particles and (not full_rng or name in ('title-return','practice-resume')):Path('/game/draw-capture.particles').touch()
+   if particles and (not full_rng or name in ('title-return','practice-resume','story-next')):Path('/game/draw-capture.particles').touch()
    gate=''
    if target or rot_word:
     label='script/data/6/rot'if rot_word else'selection/count';wanted=rot_word or target-1
@@ -128,7 +128,24 @@ def main():
  capture('loading-op','OP current >=1800; capture actual clock from Present',False)
  wait(ready_title);capture('title','settled title, default cursor')
  route=os.environ.get('TH155_UI_ROUTE','standard')
- if route.startswith('practice'):
+ if route=='story':
+  def mode(name):
+   sel=page(b'story_select')
+   return at(b'story_select') and sel[b'state'][:2]==sel[name][:2] and clear()
+  def talking():
+   return top()==root()[b'story'][:2] and scalar(g,fields(b'talk')[b'is_active'][2]) and clear()
+  move(b'title',0);press('z');time.sleep(.55)
+  capture('story-difficulty','difficulty choice')
+  press('z');wait(lambda:mode(b'SelectStory'));time.sleep(.5)
+  capture('story-route','default story team')
+  press('z');wait(lambda:mode(b'SelectStage'));time.sleep(.45)
+  capture('story-stage','choose first stage')
+  press('z');wait(lambda:mode(b'SelectSpell'));time.sleep(.45)
+  capture('story-spell','choose first spell')
+  press('z');wait(talking,60);time.sleep(2)
+  capture('story-dialogue','opening conversation with portrait')
+  press('z');time.sleep(1);capture('story-next','advance conversation')
+ elif route.startswith('practice'):
   move(b'title',4);press('z',lambda:not at(b'title'));wait(lambda:at(b'character_select')and clear())
   for key in ('Down','Down','Right'):press(key);time.sleep(.15)
   def versus():return top()==root().get(b'vs',())[:2]
@@ -175,7 +192,7 @@ def main():
   time.sleep(1 if animation else 2);capture('select-master','VS PLAYER character selection')
   # Snapshot the transition without forcing any fade value.
   press('x');time.sleep(.1);capture('select-return-transition','natural selection return transition',True)
- if not route.startswith('practice'):wait(ready_title);capture('title-return','retained title after returning from menu')
+ if route not in ('story','practice','practice-random'):wait(ready_title);capture('title-return','retained title after returning from menu')
  trace=Path('/results/ui-present.tsv').read_text();seeds=[l.split()for l in trace.splitlines()if l.startswith('SEED ')]
  report=dict(capture_complete=True,scope=__doc__,cases=cases,actions=actions,initial_effect_seed=int(seeds[0][1])if len(seeds)==1 else None,initial_pool_count=int(seeds[0][2])if len(seeds)==1 else None,clock_state_or_RNG_overrides=Path('/game/draw-capture.serial-effects').exists(),VM_calls=0,Present_hook=True)
  (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(cases=[c['name']for c in cases],initial_effect_seed=report['initial_effect_seed'])))

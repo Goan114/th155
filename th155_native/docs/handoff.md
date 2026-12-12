@@ -1130,3 +1130,9 @@ python -X utf8 tools/compare_native_practice_pixels.py --original artifacts/NEW-
 ```
 
 普通菜单将第一条 Python 命令的路线换为 `standard`、`animation` 或 `browser`，第二条去掉 `--replay-practice-order`，第三条改用 `tools/compare_native_ui_pixel_sequence.py`。每条路线使用独立的输出目录，串行复用同一工作区。录像菜单使用隔离原版目录里唯一的 `replay/phase1.rep`，只打开确认弹窗并取消。
+
+## 剧情入口和首段对话（2026-12-12）
+
+见 [剧情模式采样记录及运行命令](../evidence/native_story_menu_pixels_20261212.json)。更新资源和共享工作区后，沿用上述练习流程的三条验证命令，原版路线换成 `--route story`，原生轨迹命令去掉 `--replay-practice-order`。最后仍用 `compare_native_practice_pixels.py` 连续绘制。每次实验指定新的输出目录。
+
+默认路线从标题进入，按原版输入、时钟、FPS、随机种子和任务顺序配对。Wine/Mesa 下连续绘制 973 帧，对难度、队伍、关卡、符卡和两次对话共 6 个指定 Present 做全屏 RGBA 比较，全部一致。练习暂停、翻页、恢复另测 3/3 一致。这里只覆盖剧情开头，后续战斗、过场、结局、演职员表和其他驱动均未计入。

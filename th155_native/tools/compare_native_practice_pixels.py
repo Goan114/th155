@@ -1,4 +1,4 @@
-"""Render a paired practice session continuously, including the live stage under menus."""
+"""Render a paired practice or story session continuously, including the live stage under menus."""
 import argparse
 import hashlib
 import json
@@ -32,8 +32,10 @@ def main():
     assert out.is_relative_to(ROOT / 'artifacts')
     ref = args.original / 'reference'
     flow = json.loads((args.native / 'report.json').read_bytes())
-    assert flow['same_present_ready'] and flow['rng']['equal'] and flow['menu_steps']
-    assert flow['fps_steps'] == flow['frames'] and flow['escape_step']
+    story = 'story-difficulty' in flow['cases']
+    assert flow['same_present_ready'] and flow['rng']['equal']
+    assert story or (flow['menu_steps'] and flow['escape_step'])
+    assert flow['fps_steps'] == flow['frames']
     assert json.loads((args.original / 'worker-restored.json').read_bytes())['private_files_restored']
     assert json.loads((ref / 'capture.json').read_bytes())['capture_complete']
     assets = ROOT / 'build/prepared-resources'
@@ -51,7 +53,9 @@ def main():
     left, body = source.split(marker)
     script = left + b' return packet;' + body.split(end)[1]
     cases = {}
-    for name in ('practice-pause', 'practice-page', 'practice-resume'):
+    names = (('story-difficulty', 'story-route', 'story-stage', 'story-spell', 'story-dialogue', 'story-next') if story
+             else ('practice-pause', 'practice-page', 'practice-resume'))
+    for name in names:
         draw = ref / name / 'draw'
         frame = decode(draw / 'present-timeline.bin')['rows'][-1]['present'] + 1
         assert frame == flow['cases'][name]['frame']

@@ -127,6 +127,7 @@ def main():
  # Escape aliases cancel in input_all, but battle reads the physical key.
  # The practice route sends Escape once, then X to resume.
  practice='practice-pause'in cases.values()
+ story='story-difficulty'in cases.values()
  escape=None
  for r in trace:
   values=list(map(int,r[12:]));assert len(values)==14;bits=bytearray(256);x,y=values[:2]
@@ -194,7 +195,7 @@ local uiSeed=srand,uiRand=rand;
 ::srand=function(i){print("CRT_SEED "+UiReplayFrame+" "+i+"\\n");uiSeed(i);};
 ::rand=function(){local v=uiRand();print("CRT_RAND "+UiReplayFrame+" "+v+"\\n");return v;};
 """+probe
- if practice:
+ if practice or story:
   fps={int(i):int(f)for i,f in (l.split()[1:]for l in lines if l.startswith('FPS '))if int(i)<=frames}
   assert list(fps)==list(range(1,frames+1))
   probe='local uiFPS='+json.dumps([0]+list(fps.values()))+';\n'+probe.replace('uiStep(l,r,f)','uiStep(l,r,uiFPS[UiReplayFrame])')
@@ -356,7 +357,7 @@ NativeMenuEffects.advance=function(){
  if menu_ref or menu_native:
   diff=[(x,y)for x,y in zip_longest(menu_ref,menu_native)if x!=y]
   report.update(menu_steps=len(menu_ref),menu_mismatches=len(diff),first_menu_mismatches=diff[:5])
- if practice:report.update(escape_step=escape,fps_steps=len(fps))
+ if practice or story:report.update(escape_step=escape,fps_steps=len(fps))
  if replay.is_file():report['fixture_sha256']=sha(replay)
  if logic:report['logic']=logic_trace(lines,text,frames)
  report['same_present_ready']=verified and not report.get('logic',{}).get('mismatches') and not report.get('menu_mismatches') and not report.get('select_mismatches') and report.get('rng',{}).get('equal',True) and not any(v['mismatches']for v in coordinates.values()) and r.returncode==0 and restored and len(states)==frames and not phase_diff and not clock_diff and report['clock_reads_complete']and not op_diff and not rotation_diff
