@@ -273,7 +273,8 @@ PostFragment PostVS(uint id:SV_VertexID) {
 }
 float4 ExtractPS(PostFragment input):SV_TARGET {
     float3 value=saturate((sampleByte(image,input.uv,false).rgb-parameters.x)*parameters.y);
-    return float4(value*parameters.z,parameters.z);
+    // The UNORM blend unit rounds RGB and alpha independently before multiplication.
+    return float4(value,parameters.z);
 }
 struct BlurFragment {
     float4 position:SV_POSITION;

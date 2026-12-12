@@ -169,7 +169,6 @@ struct NativeRenderer::Impl {
     Com<ID3D11BlendState> blend[3],uiBlend[3],uiAddBlend,noColourBlend;
     Com<ID3D11BlendState> screenBlend;
     Com<ID3D11BlendState> multiplyBlend;
-    Com<ID3D11BlendState> extractBlend;
     Com<ID3D11BlendState> actorBlend[3];
     Com<ID3D11SamplerState> sampler[3],uiSpriteSampler;
     Com<ID3D11VertexShader> spriteVS,postVS,blurVS;
@@ -223,7 +222,7 @@ struct NativeRenderer::Impl {
     bool stageBindingAvailable=false,stageBridge=false,stageModelVisible=true,canonicalStage=true;
     bool actorVisible=true,infoVisible=true;
     float canonicalStageWorld[16]={},stageWorld[16]={};
-    unsigned bloomWidth=128,bloomHeight=72,bloomPasses=1;
+    unsigned bloomWidth=128,bloomHeight=72;
     float bloomRadius=30,bloomStrength=2,bloomAlpha=.2f,bloomThreshold=.7f;
     float stageProjection[16]={};
     float cameraProjection[16]={};
@@ -363,7 +362,6 @@ struct NativeRenderer::Impl {
         D3D11_BLEND_DESC premult={};auto& p=premult.RenderTarget[0];p.BlendEnable=TRUE;
         p.SrcBlend=D3D11_BLEND_ONE;p.DestBlend=D3D11_BLEND_INV_SRC_ALPHA;p.BlendOp=p.BlendOpAlpha=D3D11_BLEND_OP_ADD;
         p.SrcBlendAlpha=D3D11_BLEND_ONE;p.DestBlendAlpha=D3D11_BLEND_ZERO;p.RenderTargetWriteMask=15;
-        check(device->CreateBlendState(&premult,&extractBlend.p),"Create temporal extraction blend");
         for(int i=0;i<3;++i) {
             p.DestBlend=i==0?D3D11_BLEND_INV_SRC_ALPHA:D3D11_BLEND_ONE;
             p.BlendOp=i==2?D3D11_BLEND_OP_REV_SUBTRACT:D3D11_BLEND_OP_ADD;
@@ -850,16 +848,16 @@ struct NativeRenderer::Impl {
             context->PSSetShaderResources(1,1,&stage.view.p);post(frame,stage,presentPS.p,direct,1280,720);return;
         }
         PostConstants constants={};constants.parameters[0]=bloomThreshold;constants.parameters[1]=1.f/(1.f-bloomThreshold);constants.parameters[2]=bloomAlpha;
-        context->OMSetBlendState(extractBlend.p,nullptr,0xffffffff);post(bright,stage,extractPS.p,constants,bloomWidth,bloomHeight);
+        context->OMSetBlendState(blend[0].p,nullptr,0xffffffff);post(bright,stage,extractPS.p,constants,bloomWidth,bloomHeight);
         context->OMSetBlendState(nullptr,nullptr,0xffffffff);
         std::memcpy(constants.weights,bloomWeights,sizeof bloomWeights);
         context->VSSetConstantBuffers(1,1,&postBuffer.p);
         context->VSSetShader(blurVS.p,nullptr,0);
         context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
-        for(unsigned pass=0;pass<bloomPasses;++pass) {
-            constants.stride[0]=1.f/bloomWidth;constants.stride[1]=0;post(blur,bright,blurPS.p,constants,bloomWidth,bloomHeight,4);
-            constants.stride[0]=0;constants.stride[1]=1.f/bloomHeight;post(bright,blur,blurPS.p,constants,bloomWidth,bloomHeight,4);
-        }
+        // InitBloom's count describes successively smaller targets. The
+        // stage compositor samples only level zero, after one blur per axis.
+        constants.stride[0]=1.f/bloomWidth;constants.stride[1]=0;post(blur,bright,blurPS.p,constants,bloomWidth,bloomHeight,4);
+        constants.stride[0]=0;constants.stride[1]=1.f/bloomHeight;post(bright,blur,blurPS.p,constants,bloomWidth,bloomHeight,4);
         context->VSSetShader(postVS.p,nullptr,0);
         context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
         context->PSSetShaderResources(1,1,&bright.view.p);
@@ -886,7 +884,7 @@ struct NativeRenderer::Impl {
         if(stageBridge!=bridge || stageModelVisible!=visible)stageDirty=true;
         stageBridge=bridge;stageModelVisible=visible;
         stageFilterBound=true;
-        unsigned width=128,height=72,passes=1;float radius=30,strength=2,alpha=.2f,threshold=.7f;
+        unsigned width=128,height=72;float radius=30,strength=2,alpha=.2f,threshold=.7f;
         if(multiple) {
             if(fade.size()!=stageFields && !slots)throw std::runtime_error("Incomplete stage instance packet");
             RenderRow state(fade.begin()+11,fade.begin()+post);
@@ -907,7 +905,7 @@ struct NativeRenderer::Impl {
                         auto& matrix=instance.animated[mesh];for(unsigned k=0;k<16;++k)matrix[k]=float(fade[at++]);}}
                 }
             }
-            width=unsigned(fade[post+2]);height=unsigned(fade[post+3]);passes=unsigned(fade[post+4]);
+            width=unsigned(fade[post+2]);height=unsigned(fade[post+3]);
             radius=float(fade[post+5]);strength=float(fade[post+6]);alpha=float(fade[post+7]);threshold=float(fade[post+8]);
             stageFilterBound=fade[post]!=0 && fade[post+1]!=0 && width!=0 && height!=0;
         } else if(bridge && visible) {
@@ -915,12 +913,12 @@ struct NativeRenderer::Impl {
                 throw std::runtime_error("Stage controller does not match prepared shrine model");
             canonicalStage=true;
             for(int i=0;i<16;++i){float v=float(fade[15+i]);if(stageWorld[i]!=v)stageDirty=true;stageWorld[i]=v;if(v!=canonicalStageWorld[i])canonicalStage=false;}
-            width=unsigned(fade[33]);height=unsigned(fade[34]);passes=unsigned(fade[35]);
+            width=unsigned(fade[33]);height=unsigned(fade[34]);
             radius=float(fade[36]);strength=float(fade[37]);alpha=float(fade[38]);threshold=float(fade[39]);
         }
         if(!stageFilterBound)return;
         if(width!=bloomWidth || height!=bloomHeight){bright=Target();blur=Target();target(bright,width,height);target(blur,width,height);}
-        bloomWidth=width;bloomHeight=height;bloomPasses=passes;bloomStrength=strength;bloomAlpha=alpha;bloomThreshold=threshold;
+        bloomWidth=width;bloomHeight=height;bloomStrength=strength;bloomAlpha=alpha;bloomThreshold=threshold;
         if(radius!=bloomRadius){bloomRadius=radius;native_bloom_kernel(radius,bloomWeights);}
     }
     void rectangle(unsigned texture,double sx,double sy,double width,double height,const Transform& matrix,

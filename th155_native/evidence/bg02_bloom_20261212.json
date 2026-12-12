@@ -1,0 +1,141 @@
+{
+  "scope": "bg02 1200 to 1201. Wine/Mesa, cold neutral replay, stable observed FPS paired. Stage component only accepted here. No whole-stage pass.",
+  "original": "artifacts/background-bg02-c1200-original02/reference/idle/draw",
+  "diagnostic": "artifacts/background-bg02-c1200-original03-pyramid/reference/idle/draw",
+  "diagnostic_only_reason": "Changed FPS on diagnostic Present. Its background is byte-identical to the stable reference. Exclude diagnostic from full-frame acceptance.",
+  "background_sha256": "1865987f74ef8fed22c66a197cc85d5b2f47f90301a48fdeb38d7d1a227cce6d",
+  "levels": [
+    [
+      128,
+      72
+    ],
+    [
+      64,
+      36
+    ]
+  ],
+  "extraction_draws": [
+    14,
+    15
+  ],
+  "horizontal_draws": [
+    16,
+    17
+  ],
+  "vertical_draws": [
+    18,
+    19
+  ],
+  "compose": 20,
+  "observed": "First level vertical output and stage at strength 4 reproduce the entire composed reference. The smaller level is not a second blur on the first level.",
+  "red_extract_steady_state": {
+    "texels": 9216,
+    "straight_alpha_mismatches": 0,
+    "alpha_byte": 26,
+    "premultiplied_float_round_to_even_mismatches": 263
+  },
+  "glow_rgba_sha256": "8646d9647605d712b5d2a6f20c14ac843c702f3ecc6bbe3b92f9c795d793db28",
+  "glow_different_pixels": 0,
+  "attempts": [
+    {
+      "path": "artifacts/background-bg02-c1200-native02/report.json",
+      "report_sha256": "8fd2f6eee5ea235855ef374717f832ced0403b230a87a7b1b9c75afd842cb158",
+      "renderer": "fade2337ed0cbdde80b18e074598d583eff50c09e3ac4e375672b8894ae5f668",
+      "fields": 63,
+      "differences": [],
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 289493,
+        "rgba_different_pixels": 289493,
+        "max_rgb": 48,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 370731,
+        "rgba_different_pixels": 370731,
+        "max_rgb": 48,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0,
+        "native_readback": "Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.",
+        "original_readback": "Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD."
+      },
+      "fps": 31,
+      "passed": false
+    },
+    {
+      "path": "artifacts/background-bg02-c1200-native03/report.json",
+      "report_sha256": "b3a34e31a8d36438f63252483f3e0640ba0422d498c3b2b9a7e220a5d0593528",
+      "renderer": "6197e346c510d2d4687d8c5af3d790e2adfd1feefe345926d637e4431434cbe5",
+      "fields": 63,
+      "differences": [],
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 81099,
+        "rgba_different_pixels": 81099,
+        "max_rgb": 5,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 96385,
+        "rgba_different_pixels": 96385,
+        "max_rgb": 5,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0,
+        "native_readback": "Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.",
+        "original_readback": "Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD."
+      },
+      "fps": 31,
+      "passed": false
+    },
+    {
+      "path": "artifacts/background-bg02-c1200-native04/report.json",
+      "report_sha256": "917bfecafc96c6c9c1397e50f1add7824d3057862df5693b2fd5e5f2a786f8f0",
+      "renderer": "e523732803599264ae5c1af6afbe81c0a780a9d24d0988d9b97bd3be42ad47df",
+      "fields": 63,
+      "differences": [],
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 36,
+        "rgba_different_pixels": 36,
+        "max_rgb": 1,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 38,
+        "rgba_different_pixels": 38,
+        "max_rgb": 1,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0,
+        "native_readback": "Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.",
+        "original_readback": "Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD."
+      },
+      "fps": 31,
+      "passed": false
+    }
+  ],
+  "remaining": "38 original stage RGB pixels differ before extraction. Whole-frame differences remain, including no alpha errors.",
+  "shrine_regression": {
+    "path": "artifacts/bg-bloom-shrine-regression01/report.json",
+    "report_sha256": "ecfc33f2b0a49688a5f9eaa8d3356af1bd2e1f77af8b10e26886778e74210875",
+    "renderer": "e523732803599264ae5c1af6afbe81c0a780a9d24d0988d9b97bd3be42ad47df",
+    "fields": 62,
+    "differences": [],
+    "full": {
+      "pixels": 921600,
+      "rgb_different_pixels": 0,
+      "rgba_different_pixels": 0,
+      "max_rgb": 0,
+      "alpha_different_pixels": 0,
+      "max_alpha": 0
+    },
+    "background": null,
+    "fps": 33,
+    "passed": true
+  }
+}
