@@ -41,6 +41,7 @@ static unsigned presentTraceCount;
 struct RandomTrace {unsigned thread,caller,generator,index,cursor,low,high;};
 static const unsigned randomCapacity=65536;
 static RandomTrace randomTrace[randomCapacity];static volatile LONG randomTraceCount;
+static bool effectVertices;
 static bool battleRandom;static unsigned randomPresent;
 static unsigned effectMasks[8192];
 static bool deferredRandomWindow,randomWindowActive=true;
@@ -585,6 +586,25 @@ static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base
                 if(SUCCEEDED(resource->QueryInterface(__uuidof(ID3D11Texture2D),(void**)&target.p))){D3D11_TEXTURE2D_DESC desc;target->GetDesc(&desc);
                     if(desc.Width==1280 && desc.Height==720 && desc.Format==DXGI_FORMAT_B8G8R8A8_UNORM){backgroundRead=backgroundDraw=true;fprintf(logFile," background_readback=1");return true;}}}
         }
+        if(effectVertices && indexed && (unsigned(caller)==0x50e722 || unsigned(caller)==0x50e4af) && count<=256){
+            Com<ID3D11Buffer> vertex;UINT stride=0,offset=0;c->IAGetVertexBuffers(0,1,&vertex.p,&stride,&offset);
+            const unsigned used=offset+(base+count)*stride;
+            Com<ID3D11BlendState> blend;float factors[4];UINT mask;c->OMGetBlendState(&blend.p,factors,&mask);
+            D3D11_BLEND_DESC desc={};if(blend.p)blend->GetDesc(&desc);
+            auto& rt=desc.RenderTarget[0];
+            fprintf(logFile," blend=%u,%u,%u,%u,%u,%u,%u",rt.BlendEnable,rt.SrcBlend,rt.DestBlend,rt.BlendOp,rt.SrcBlendAlpha,rt.DestBlendAlpha,rt.BlendOpAlpha);
+            for(unsigned k=0;k<3;++k){
+                Com<ID3D11ShaderResourceView> srv;c->PSGetShaderResources(k,1,&srv.p);
+                if(srv.p){Com<ID3D11Resource> res;srv->GetResource(&res.p);
+                    sprintf_s(name,"draw-%03u-point-t%u.bin",drawNumber,k);save_texture(c,res.p,name);}
+            }
+            Com<ID3D11Buffer> ps;c->PSGetConstantBuffers(0,1,&ps.p);
+            sprintf_s(name,"draw-%03u-point-ps.bin",drawNumber);save_buffer(c,ps.p,name,128);
+            fprintf(logFile," point_stride=%u point_offset=%u",stride,offset);
+            if(vertex.p && stride && base>=0 && used<=65536){
+                sprintf_s(name,"draw-%03u-points.bin",drawNumber);save_buffer(c,vertex.p,name,used);
+            }
+        }
         if(drawNumber<256 && uiPrefixReadback[drawNumber]){
             if(!captureBackground && !indexed && unsigned(caller)==0x43704e && count==4){
                 Com<ID3D11BlendState> blend;float factors[4];UINT mask;c->OMGetBlendState(&blend.p,factors,&mask);
@@ -816,6 +836,7 @@ static DWORD WINAPI install(void*) {
     // Only the fixed-base retail image is supported; the launcher checks its hash.
     if(GetModuleHandleW(0)!=(HMODULE)0x400000)return 1;
     const bool traceRandom=GetFileAttributesA("draw-capture.effects-rng")!=INVALID_FILE_ATTRIBUTES;
+    effectVertices=GetFileAttributesA("draw-capture.effect-vertices")!=INVALID_FILE_ATTRIBUTES;
     battleRandom=GetFileAttributesA("draw-capture.battle-rng")!=INVALID_FILE_ATTRIBUTES;
     deferredRandomWindow=GetFileAttributesA("draw-capture.random-window")!=INVALID_FILE_ATTRIBUTES;
     randomWindowActive=!deferredRandomWindow;
