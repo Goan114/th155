@@ -15,6 +15,23 @@ static void seed(){
  }
  if(witnesses>=3){fprintf(file,"SEED %u %u %u %u\n",common,n,unsigned(*reinterpret_cast<unsigned char*>(pool+12)),witnesses);seedSaved=true;}
 }
+// Read the animation's own clock independently of the menu count. Do not
+// assume an animation newly registered during task iteration ran that tick.
+static unsigned member(unsigned item,const char* name){
+ if(word(item)==0x0a000020)return table_field(word(item+4),name);
+ if(word(item)!=0x0a008000)return 0;
+ unsigned object=word(item+4),cls=word(object+0x1c);
+ unsigned entry=table_field(word(cls+0x18),name);
+ if(!entry || word(entry)!=0x05000002 || (word(entry+4)>>24)!=2)return 0;
+ return object+0x2c+8*(word(entry+4)&0xffffff);
+}
+static void selection(unsigned page){
+ unsigned anime=table_value(page,"anime"),data=anime?table_field(anime,"data"):0;
+ if(!data || word(data)!=0x08000040)return;
+ unsigned list=word(data+4);if(word(list+0x1c)<=6)return;
+ unsigned rot=member(word(list+0x18)+8*6,"rot");
+ if(rot)fprintf(file,"SELECT %u %d %08x\n",count+1,int(value(page,"count")),word(rot+4));
+}
 static void sample(){
  if(count>=8192)return;
  if(!file){FILE* request=0;if(fopen_s(&request,"ui-present.trace","rb"))return;char path[MAX_PATH]={};fgets(path,sizeof path,request);fclose(request);path[strcspn(path,"\r\n")]=0;if(fopen_s(&file,path,"wb"))return;}
@@ -23,7 +40,18 @@ static void sample(){
   const unsigned cursor=menu?table_value(menu,"cursor"):0,title=menu?table_value(menu,"title"):0,op=title?table_value(title,"op"):0;
   unsigned phase=0,top=0,depth=0,stack=loop?table_field(loop,"env_stack"):0;
   if(stack && word(stack)==0x08000040){unsigned a=word(stack+4);depth=word(a+0x1c);if(depth && depth<16)top=word(word(a+0x18)+8*(depth-1)+4);}
-  const char* scenes[]={"title","config","key_config","character_select"};for(unsigned i=0;menu && i<4;++i)if(top && top==table_value(menu,scenes[i]))phase=i+1;
+  const char* scenes[]={"title","config","key_config","character_select","music_room","replay_select","practice"};for(unsigned i=0;menu && i<sizeof(scenes)/sizeof(*scenes);++i)if(top && top==table_value(menu,scenes[i]))phase=i+1;
+  // Observe the separate per-thread CRT stream after the original update.
+  // The context getter is the same one used in the retail RNG diagnostic.
+  const auto context=reinterpret_cast<unsigned char* (__cdecl*)()>(0x719663)();
+  fprintf(file,"LOGIC %u %u\n",count+1,word(unsigned(context)+0x18));
+  fprintf(file,"FPS %u %u\n",count+1,word(0x8dacf8));
+  if(phase==4)selection(top);
+  if(phase>=5){
+   unsigned item=table_field(top,phase==7?"cursor_item":"cursor"),page=table_field(top,"cursor_page");
+   unsigned i=item?member(item,"val"):0,j=page?member(page,"val"):0;
+   fprintf(file,"MENU %u %u %d %d\n",count+1,phase,i?int(word(i+4)):-1,j?int(word(j+4)):-1);
+  }
   int input[14]={};bool inputValid=false;unsigned slot=root?table_field(root,"input_all"):0;
   if(slot && word(slot)==0x0a008000){unsigned p=word(word(slot+4)+0x20);if(p){memcpy(input,reinterpret_cast<void*>(p+4),sizeof input);inputValid=true;}}
   unsigned rgba[4]={},visible=0,fade=graphics?table_field(graphics,"fade_rect"):0;

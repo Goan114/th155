@@ -18,6 +18,7 @@ def main():
  p.add_argument('--rng-trace',action='store_true')
  p.add_argument('--serial-effects',action='store_true',help='Diagnostic only. Use the existing serial dispatch switch in the isolated process.')
  p.add_argument('--full-flow-rng',action='store_true',help='Keep tracing RNG through settings and selection instead of stopping at the title.')
+ p.add_argument('--route',choices=['standard','animation','browser','practice','practice-random'],default='standard')
  p.add_argument('--select-state',action='store_true')
  p.add_argument('--select-only',action='store_true')
  p.add_argument('--prefix-draw',type=int,action='append',default=[])
@@ -30,18 +31,23 @@ def main():
  a=p.parse_args()
  assert not a.mesa_setup_trace or (a.ui_trace and a.select_only and not a.probe_uv)
  assert not a.uv_compact or a.probe_uv
- assert a.gate_rot_word==0 or (a.select_only and a.select_state and 0x3e800000<a.gate_rot_word<0x40000000)
+ assert a.gate_rot_word==0 or (a.select_only and a.select_state and 0x3e000000<a.gate_rot_word<0x40000000)
  assert a.select_count==0 or (a.select_only and a.select_state and a.select_count>=100)
  assert a.probe_uv is None or (a.ui_trace and a.select_only and ('select-master'in a.full_case or a.uv_compact) and 0<=a.probe_uv[0]<256 and 0<=a.probe_uv[1]<1280 and 0<=a.probe_uv[2]<720)
  assert len(a.prefix_draw)<=8 and all(0<=n<256 for n in a.prefix_draw)
  out=a.output
  assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
+ if a.route!='standard':assert a.full_flow_rng
  if a.serial_effects:assert a.full_flow_rng
  if a.full_flow_rng:
   assert a.ui_trace and not a.op_only and not a.select_only and a.observer=='observe_ui_pixel_sequence.py'
   a.rng_trace=True
  worker=ROOT/'sandbox/retail-worker';bank=worker/'game';lock=(worker/'lease.lock').open('r+b');msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
  names=['draw-capture.serial-effects','draw-capture.packed-constants','draw-capture.mesa-setup','draw-capture.ui-uv-active','draw-capture.ui-uv-probe','draw-capture.ui-prefixes','system.dat','score.dat','config.ini','th155.exe.log','draw-capture.inject','draw-capture.timeline','draw-capture.fullscreen','draw-capture.request','draw-capture.attached','draw-capture.particles','draw-capture-addresses.txt','ui-present.trace','draw-capture.compact','draw-capture.script-clock','draw-capture.tasks','draw-capture.effects-rng','draw-capture.random-consumers','draw-capture.random-window','draw-capture.random-arm']
+ if a.route=='browser':
+  assert [f.name for f in (bank/'replay').iterdir()]==['phase1.rep']
+  names.append('replay/phase1.rep')
+  (out/'phase1.rep').write_bytes((bank/'replay/phase1.rep').read_bytes())
  before={n:(bank/n).read_bytes()if(bank/n).exists()else None for n in names}
  assert not any(before[n]is not None for n in names if n.startswith('draw-capture.')and n!='draw-capture.timeline')
  frozen=out/'frozen-tools';frozen.mkdir();pending=[a.observer];copied=set()
@@ -60,6 +66,7 @@ def main():
  assert old in source;source=source.replace(old,'python3 /results/frozen-tools/'+a.observer+' /results/reference')
  assert all(n in ['select-master','config','key-config','title','title-return']for n in a.full_case)
  source=source.replace('set -eu','set -eu\nexport TH155_UI_SELECT_ROT_WORD='+str(a.gate_rot_word)+'\nexport TH155_UI_UV_COMPACT='+str(int(a.uv_compact))+'\nexport TH155_UI_SELECT_COUNT='+str(a.select_count)+'\nexport TH155_UI_SELECT_ONLY='+str(int(a.select_only))+'\nexport TH155_UI_SELECT_STATE='+str(int(a.select_state))+'\nexport TH155_UI_RNG_TITLE='+str(int(a.rng_trace))+'\nexport TH155_UI_OP_ONLY='+str(int(a.op_only or (a.rng_trace and not a.full_flow_rng)))+'\nexport TH155_UI_FULL_CASES='+','.join(a.full_case))
+ source=source.replace('set -eu','set -eu\nexport TH155_UI_ROUTE='+a.route)
  if a.disable_linear_raster:source=source.replace('set -eu','set -eu\nexport LP_PERF=no_rast_linear')
  if a.mesa_setup_trace:
   shutil.copyfile(ROOT/'build/native/ui-mesa-trace/setup-trace.so',out/'setup-trace.so')
@@ -87,7 +94,7 @@ def main():
    (out/'rng').mkdir()
    for n in ['draw-capture.effects-rng','draw-capture.random-consumers','draw-capture.random-window']:(bank/n).write_bytes(b'')
    (bank/'draw-capture.random-arm').write_bytes(b'Z:\\results\\rng\n')
-  plan=dict(scope=__doc__,command=cmd,observer=a.observer,frozen_tools={n:sha(frozen/n)for n in sorted(copied)},binaries={n:sha(out/n)for n in ['draw-capture.exe','draw-capture.dll']},original_files={n:pins[n]['sha256']for n in ['th155.exe','th155.pak','th155b.pak']},source_sha256=sha(Path(__file__)),rng_trace=a.rng_trace,full_flow_rng=a.full_flow_rng,serial_effects=a.serial_effects,select_only=a.select_only,target_select_count=a.select_count,gate_rot_word=a.gate_rot_word,uv_compact=a.uv_compact,backend_controls={'LP_PERF':'no_rast_linear'}if a.disable_linear_raster else{},prefix_draws=a.prefix_draw,probe_uv=a.probe_uv,temporary_pipeline_probe=bool(a.probe_uv),mesa_setup_trace=a.mesa_setup_trace,mesa_observer_sha256=sha(out/'setup-trace.so')if a.mesa_setup_trace else None,select_state=a.select_state,op_only=a.op_only,full_cases=a.full_case,full_resource_copy=False,clock_or_state_overrides=a.serial_effects)
+  plan=dict(route=a.route,scope=__doc__,command=cmd,observer=a.observer,frozen_tools={n:sha(frozen/n)for n in sorted(copied)},binaries={n:sha(out/n)for n in ['draw-capture.exe','draw-capture.dll']},original_files={n:pins[n]['sha256']for n in ['th155.exe','th155.pak','th155b.pak']},source_sha256=sha(Path(__file__)),rng_trace=a.rng_trace,full_flow_rng=a.full_flow_rng,serial_effects=a.serial_effects,select_only=a.select_only,target_select_count=a.select_count,gate_rot_word=a.gate_rot_word,uv_compact=a.uv_compact,backend_controls={'LP_PERF':'no_rast_linear'}if a.disable_linear_raster else{},prefix_draws=a.prefix_draw,probe_uv=a.probe_uv,temporary_pipeline_probe=bool(a.probe_uv),mesa_setup_trace=a.mesa_setup_trace,mesa_observer_sha256=sha(out/'setup-trace.so')if a.mesa_setup_trace else None,select_state=a.select_state,op_only=a.op_only,full_cases=a.full_case,full_resource_copy=False,clock_or_state_overrides=a.serial_effects)
   (out/'plan.json').write_bytes((json.dumps(plan,indent=2)+'\n').encode());r=subprocess.run(cmd,capture_output=True,timeout=30);(out/'start.txt').write_bytes(r.stdout+r.stderr);assert r.returncode==0,r.stderr;started=True
   r=subprocess.run([podman,'wait',container],capture_output=True,timeout=240);(out/'wait.txt').write_bytes(r.stdout+r.stderr)
  finally:

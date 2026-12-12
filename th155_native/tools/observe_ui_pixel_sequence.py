@@ -59,7 +59,7 @@ def main():
    # A particle snapshot closes the deferred RNG window. Keep it open
    # until the final draw when tracing the complete menu journey.
    full_rng=os.environ.get('TH155_UI_RNG_TITLE')=='1' and os.environ.get('TH155_UI_OP_ONLY')=='0'
-   if particles and (not full_rng or name=='title-return'):Path('/game/draw-capture.particles').touch()
+   if particles and (not full_rng or name in ('title-return','practice-resume')):Path('/game/draw-capture.particles').touch()
    gate=''
    if target or rot_word:
     label='script/data/6/rot'if rot_word else'selection/count';wanted=rot_word or target-1
@@ -127,13 +127,55 @@ def main():
   (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report));return
  capture('loading-op','OP current >=1800; capture actual clock from Present',False)
  wait(ready_title);capture('title','settled title, default cursor')
- move(b'title',7);press('z',lambda:not at(b'title'));wait(lambda:at(b'config')and clear());time.sleep(2);capture('config','settings, first item')
- move(b'config',6);press('z',lambda:not at(b'config'));wait(lambda:at(b'key_config')and clear());time.sleep(1);capture('key-config','1P key configuration, first cell')
- press('x',lambda:at(b'config'));wait(lambda:at(b'config')and clear());press('x',lambda:at(b'title'));wait(ready_title)
- move(b'title',2);press('z',lambda:not at(b'title'));wait(lambda:at(b'character_select')and clear());time.sleep(2);capture('select-master','VS PLAYER character selection')
- # Snapshot the transition without forcing any fade value.
- press('x');time.sleep(.1);capture('select-return-transition','natural selection return transition',True)
- wait(ready_title);capture('title-return','retained title after selection return')
+ route=os.environ.get('TH155_UI_ROUTE','standard')
+ if route.startswith('practice'):
+  move(b'title',4);press('z',lambda:not at(b'title'));wait(lambda:at(b'character_select')and clear())
+  for key in ('Down','Down','Right'):press(key);time.sleep(.15)
+  def versus():return top()==root().get(b'vs',())[:2]
+  def stage_cursor():
+   sel=page(b'character_select')
+   return g.integer(g.instance_fields(*sel[b'cursor_stage'][:2])[b'val'])
+  chosen=route=='practice-random'
+  for _ in range(22):
+   if versus():break
+   sel=page(b'character_select')
+   if not chosen and sel[b'Update'][:2]==sel[b'UpdateStageSelect'][:2]:
+    # Navigate away from the random family via a real input.
+    old=stage_cursor();press('Down',lambda:stage_cursor()!=old);time.sleep(.4)
+    chosen=True
+   press('z');time.sleep(.48)
+  assert chosen
+  wait(lambda:versus()and g.integer(fields(b'battle')[b'state'][2])==8 and clear())
+  time.sleep(.45);press('Escape',lambda:at(b'practice'));wait(lambda:at(b'practice')and clear())
+  time.sleep(.12);capture('practice-pause','pause practice with Escape')
+  def tab():return g.integer(g.instance_fields(*page(b'practice')[b'cursor_page'][:2])[b'val'])
+  old=tab();press('Right',lambda:tab()!=old);time.sleep(.45);capture('practice-page','next practice tab')
+  press('x');wait(lambda:versus()and clear());time.sleep(.45);capture('practice-resume','return from practice menu to training')
+ elif route=='browser':
+  move(b'title',6);press('z',lambda:not at(b'title'));wait(lambda:at(b'music_room')and clear())
+  time.sleep(.6);capture('music-enter','music room opens')
+  old=cursor(b'music_room');press('Down',lambda:cursor(b'music_room')!=old);press('z')
+  time.sleep(.6);capture('music-play','select and play next track')
+  press('x');wait(ready_title);capture('music-return','title after music room')
+  move(b'title',5);press('z',lambda:not at(b'title'));wait(lambda:at(b'replay_select')and clear())
+  time.sleep(.6);capture('replay-list','private replay browser')
+  press('c',lambda:not at(b'replay_select'));time.sleep(.45);capture('replay-confirm','confirmation open')
+  press('x',lambda:at(b'replay_select'));time.sleep(.45);capture('replay-cancel','confirmation cancelled')
+  press('x')
+ else:
+  animation=os.environ.get('TH155_UI_ROUTE')=='animation'
+  if not animation:
+   move(b'title',7);press('z',lambda:not at(b'title'));wait(lambda:at(b'config')and clear());time.sleep(2);capture('config','settings, first item')
+   move(b'config',6);press('z',lambda:not at(b'config'));wait(lambda:at(b'key_config')and clear());time.sleep(1);capture('key-config','1P key configuration, first cell')
+   press('x',lambda:at(b'config'));wait(lambda:at(b'config')and clear());press('x',lambda:at(b'title'));wait(ready_title)
+  move(b'title',2);press('z',lambda:not at(b'title'));wait(lambda:at(b'character_select')and clear())
+  if animation:
+   capture('select-arrive','VS PLAYER after fade')
+   time.sleep(.65);capture('select-animating','VS PLAYER while portraits move')
+  time.sleep(1 if animation else 2);capture('select-master','VS PLAYER character selection')
+  # Snapshot the transition without forcing any fade value.
+  press('x');time.sleep(.1);capture('select-return-transition','natural selection return transition',True)
+ if not route.startswith('practice'):wait(ready_title);capture('title-return','retained title after returning from menu')
  trace=Path('/results/ui-present.tsv').read_text();seeds=[l.split()for l in trace.splitlines()if l.startswith('SEED ')]
  report=dict(capture_complete=True,scope=__doc__,cases=cases,actions=actions,initial_effect_seed=int(seeds[0][1])if len(seeds)==1 else None,initial_pool_count=int(seeds[0][2])if len(seeds)==1 else None,clock_state_or_RNG_overrides=Path('/game/draw-capture.serial-effects').exists(),VM_calls=0,Present_hook=True)
  (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(cases=[c['name']for c in cases],initial_effect_seed=report['initial_effect_seed'])))

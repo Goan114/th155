@@ -126,6 +126,10 @@ local doStep=AdvanceLocalBattle;
 
 
 def compare_rng(ref, counts, path):
+    return compare_trace(ref, chunks(ref, counts[-1]), path)
+
+
+def compare_trace(ref, names, path, *, ui_frames=None):
     seed, slots = generators(ref)
     raw = path.read_bytes()
     tag, n, stride, overflow, actual_seed, pool, frames = struct.unpack_from('<8s6I', raw)
@@ -134,9 +138,14 @@ def compare_rng(ref, counts, path):
     assert len(native) == n
     original = []
     previous = 0
-    for count in chunks(ref, counts[-1]):
+    for count in names:
         draw = ref / str(count) / 'draw'
-        present, length, _, _ = struct.unpack('<4I', (draw / 'random-count.bin').read_bytes())
+        if ui_frames is None:
+            present, length, _, _ = struct.unpack('<4I', (draw / 'random-count.bin').read_bytes())
+        else:
+            # The UI observer keeps one continuous trace until the final capture.
+            present = ui_frames - 1
+            length = (draw / 'random-trace.bin').stat().st_size // 28
         events = (draw / 'random-trace.bin').read_bytes()
         owners = (draw / 'random-consumers.bin').read_bytes()
         assert len(events) == length * 28 and len(owners) == 16 + length * 48

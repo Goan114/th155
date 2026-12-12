@@ -3,11 +3,15 @@
 Supply initial effect seed, input fixture and clock results. Optional
 --replay-op-visits/--replay-cursor-visits pair captured callback counts
 for diagnosis only. --replay-cursor-order pairs task order on target changes.
+--replay-select-order pairs the first task visit on entry. SELECT telemetry
+is required for selection acceptance. CRT and effect traces remain separate.
 --serial-effects requires a serial reference and preserves actual RNG draws.
 No mid-session state/particle restoration or captured render rows are used.
 """
 import argparse,hashlib,json,struct,subprocess,re,os
 from collections import Counter
+from contextlib import closing
+from itertools import zip_longest
 from pathlib import Path
 from native_replay_workspace import Lease,PRIVATE
 from check_native_table import decode,data_only
@@ -33,11 +37,60 @@ def cursor_order(timeline,visits):
   if visits[i]!=1 or not all('cursor_target_x'in r for r in (old,new)):continue
   axes=[a for a in ('x','y') if old['cursor_target_'+a]!=new['cursor_target_'+a]]
   if not axes:continue
-  def distance(target):
-   return max(abs(new['cursor_'+a]-(.8*old['cursor_'+a]+.2*target['cursor_target_'+a]))for a in axes)
-  if min(distance(old),distance(new))>.001:continue  # direct reset, no inferred order
-  (before if distance(old)<distance(new)else after).append(i)
+  # Entering the music room can reset X directly while Y continues
+  # interpolating. Use each informative axis and require agreement.
+  orders=set()
+  for axis in axes:
+   def distance(target):
+    return abs(new['cursor_'+axis]-(.8*old['cursor_'+axis]+.2*target['cursor_target_'+axis]))
+   early,late=distance(old),distance(new)
+   if min(early,late)<=.001<max(early,late):orders.add(early<late)
+  if not orders:continue
+  assert len(orders)==1,('Contradictory cursor order',i)
+  (before if orders.pop()else after).append(i)
  return before,after
+
+def practice_visit(original,first,step):
+ # The panel enters with a 20-tick quadratic slide. Infer one dispatch
+ # bit from the title and first label, never assign their matrices.
+ raw=(original/'reference/practice-pause/draw/draw-constants.bin').read_bytes()
+ assert raw[:8]==b'TH155CBC'
+ pos=8;positions=set()
+ while pos<len(raw):
+  _,length=struct.unpack_from('<2I',raw,pos);pos+=8
+  if length>=64:
+   m=struct.unpack_from('<16f',raw,pos)
+   if abs(m[0]-1/640)<1e-8 and abs(m[5]+1/360)<1e-8:
+    positions.add((round(640*(1+m[12]),3),round(360*(1-m[13]),3)))
+  pos+=length
+ assert pos==len(raw)
+ if step-first>=20:return {}
+ matches=[]
+ for ran in (0,1):
+  dx=-4*max(0,20-(step-first)-ran)**2
+  if (448+dx,64)in positions and (400+dx,160)in positions:matches.append(ran)
+ assert len(matches)==1,'Cannot infer practice entry dispatch'
+ return {first:matches[0]}
+
+def logic_trace(lines,text,frames):
+ # Reconstruct the CRT state from observed srand inputs and rand results.
+ # The retail observer reads it independently at Present, never at replay.
+ states={int(i):int(x) for i,x in (l.split()[1:] for l in lines if l.startswith('LOGIC ')) if int(i)<=frames}
+ assert len(states)==frames
+ events=[l.split() for l in text.splitlines() if l.startswith(('CRT_SEED ','CRT_RAND '))]
+ expected=1;step=1;values=[];seeds=[];draws=0
+ for label,t,v in events:
+  t=int(t);v=int(v)
+  assert step<=t<=frames
+  values.extend([expected]*(t-step));step=t
+  if label=='CRT_SEED':
+   expected=v&0xffffffff;seeds.append([t,expected])
+  else:
+   expected=(expected*214013+2531011)&0xffffffff;draws+=1
+   assert (expected>>16)&32767==v
+ values.extend([expected]*(frames+1-step))
+ diff=[[i,states[i],v]for i,v in enumerate(values,1)if states[i]!=v]
+ return dict(steps=frames,draws=draws,seeds=seeds,mismatches=len(diff),first=diff[:4])
 
 def main():
  p=argparse.ArgumentParser(description=__doc__)
@@ -47,6 +100,8 @@ def main():
  p.add_argument('--driver',type=lambda v:Path(v).resolve(),default=ROOT/'bin/th155-input.exe')
  p.add_argument('--serial-effects',action='store_true')
  p.add_argument('--through',help='End at this actual Present, excluding subsequent inputs and clock calls.')
+ p.add_argument('--replay-practice-order',action='store_true',help='Pair the first practice menu task visit during its entry slide.')
+ p.add_argument('--replay-select-order',action='store_true',help='Pair only the first visit of a newly registered character-select task. Requires per-Present SELECT telemetry.')
  p.add_argument('--replay-cursor-order',action='store_true',help='Pair cursor task order on target changes without assigning fields. Requires --replay-cursor-visits.')
  p.add_argument('--shift',type=int,default=0)
  p.add_argument('--replay-cursor-visits',action='store_true',help='Controlled cursor callback-count pairing only; never assign cursor fields.')
@@ -69,11 +124,17 @@ def main():
  trace=trace[:max(cases)]
  assets=ROOT/'build/prepared-resources';work=ROOT/'sandbox/replay-worker';bank=work/'assets';fixture=ROOT/'profiles/default';keys=next(k for k in data_only(decode(fixture/'system.dat'))[b'input'][b'key']if all(0<=k[n]<256 for n in [b'b0',b'down']))
  rows=[]
+ # Escape aliases cancel in input_all, but battle reads the physical key.
+ # The practice route sends Escape once, then X to resume.
+ practice='practice-pause'in cases.values()
+ escape=None
  for r in trace:
   values=list(map(int,r[12:]));assert len(values)==14;bits=bytearray(256);x,y=values[:2]
   for active,key in [(x<0,b'left'),(x>0,b'right'),(y<0,b'up'),(y>0,b'down')]+[(values[2+i]>0,('b'+str(i)).encode())for i in range(6)]:
    if active:bits[keys[key]]=128
   if values[12]>0:bits[keys[b'b10']]=128
+  if practice and escape is None and r[1]=='7' and values[3]==1:
+   bits[keys[b'b1']]=0;bits[1]=128;escape=len(rows)+1
   rows.append(bytes(bits))
  frames=len(rows);physical=out/'physical.bin';physical.write_bytes(b'TH155INP'+struct.pack('<II',frames,0)+b''.join(rows))
  cursor_visits=[0];rotation=0.0;f32=lambda value:struct.unpack('<f',struct.pack('<f',value))[0]
@@ -112,44 +173,147 @@ if(REPLAYOP || REPLAYCURSOR){local effectStep=NativeMenuEffects.advance;NativeMe
  local packet=uiStep(l,r,f);++uiFrame;
  local phase=0,rotation=0.0,px=0.0,py=0.0,scale=0.0,current=-1;
  if("menu"in getroottable()){
-  local scene=loop.GetCurrentScene();foreach(i,k in ["title","config","key_config","character_select"])if(k in menu && scene==menu[k])phase=i+1;
+  local scene=loop.GetCurrentScene();foreach(i,k in ["title","config","key_config","character_select","music_room","replay_select","practice"])if(k in menu && scene==menu[k])phase=i+1;
   if("cursor"in menu && "rot"in menu.cursor){rotation=menu.cursor.rot;px=menu.cursor.x;py=menu.cursor.y;scale=menu.cursor.scale;}
   if("title"in menu && "op"in menu.title && menu.title.op!=null && "current"in menu.title.op)current=menu.title.op.current;
  }
  print(format("UI_STATE %d %d %d %.9g %.9g %.9g %.9g %d\\n",uiFrame,phase,current,rotation,px,py,scale,UiClockAt));
+ if(phase>=5){
+  local m=loop.GetCurrentScene(),key=phase==7?"cursor_item":"cursor";
+  print(format("UI_MENU %d %d %d %d\\n",uiFrame,phase,key in m && m[key]!=null?m[key].val:-1,"cursor_page"in m && m.cursor_page!=null?m.cursor_page.val:-1));
+ }
  if(phase==4)print(format("UI_SELECT %d %d %.9g\\n",uiFrame,menu.character_select.count,menu.character_select.anime.data[6].rot));
  if(uiFrame in uiCases){local file=file("OUT/"+uiCases[uiFrame]+".packet","wb");foreach(ch in packet)file.writen(ch,'b');file.close();}
  return "UI_STEP "+uiFrame;
 };
 '''.replace('REPLAYCURSOR',str(a.replay_cursor_visits).lower()).replace('CURSORVISITS',json.dumps(cursor_visits)).replace('REPLAYOP',str(a.replay_op_visits).lower()).replace('OPVISITS',json.dumps([sum(r[0]+1==frame and r[2]==1 for r in clocks)for frame in range(frames+1)])).replace('CASES','{'+','.join('['+str(k)+']="'+v+'"'for k,v in cases.items())+'}').replace('OUT',out.as_posix())
+ logic=any(l.startswith('LOGIC ')for l in lines)
+ if logic:
+  probe="""
+local uiSeed=srand,uiRand=rand;
+::srand=function(i){print("CRT_SEED "+UiReplayFrame+" "+i+"\\n");uiSeed(i);};
+::rand=function(){local v=uiRand();print("CRT_RAND "+UiReplayFrame+" "+v+"\\n");return v;};
+"""+probe
+ if practice:
+  fps={int(i):int(f)for i,f in (l.split()[1:]for l in lines if l.startswith('FPS '))if int(i)<=frames}
+  assert list(fps)==list(range(1,frames+1))
+  probe='local uiFPS='+json.dumps([0]+list(fps.values()))+';\n'+probe.replace('uiStep(l,r,f)','uiStep(l,r,uiFPS[UiReplayFrame])')
  reference_serial=(last.parent/'serial-effects.txt').is_file()
  if a.serial_effects:
   assert reference_serial and 'current_dispatch_flag=1' in (last.parent/'serial-effects.txt').read_text()
   probe='\nNativeMenuEffects.parallel=false;\n'+probe
+ practice_first={}
+ if a.replay_practice_order:
+  assert practice and escape
+  practice_first=practice_visit(a.original,escape,next(i for i,n in cases.items()if n=='practice-pause'))
+ select_first={}
+ if a.replay_select_order:
+  # Squirrel may visit a newly inserted task on this iteration or the
+  # next one. Determine that bit from the first zero-count observation.
+  observed={int(i):(int(c),int(rot,16))for i,c,rot in (l.split()[1:]for l in lines if l.startswith('SELECT '))}
+  for i,row in enumerate(trace,1):
+   if row[1]!='4' or (i>1 and trace[i-2][1]=='4'):continue
+   c,word=observed[i]
+   assert c==0 and word in (0,0x3ba3d70a),(i,c,word)
+   select_first[i]=int(word!=0)
+ if practice_first:
+  # The slide belongs to a generator. The page anime task only consumes
+  # its transform. Keep the generator before that reader throughout the
+  # slide, including the help strip registration that can rehash the table.
+  birth,visits=next(iter(practice_first.items()))
+  # Run the panel before the late cursor queue so SetTarget is visible.
+  probe=probe+"""
+local uiStart=BIRTH,uiGen=null,uiArgs=null,uiVisit=VISITS;
+local uiAdd=loop.AddTask,uiSlide=null,uiSlideUpdate=null;
+loop.AddTask=function(t,...){
+ local args=[this,t];args.extend(vargv);
+ if(UiReplayFrame==uiStart){
+  if(t instanceof loop.GeneratorTask){
+   if(uiGen!=null)throw "Unexpected second practice slide";
+   uiGen=t;uiArgs=args;return;
+  }
+  if(typeof t=="table" && "cur_page"in t && "cursor_y"in t){
+   uiSlide=t;uiSlideUpdate=t.Update;
+   t.Update=function(){};
+  }
+ }
+ return uiAdd.acall(args);
+};
+local uiGenDispatch=NativeMenuEffects.advance;
+NativeMenuEffects.advance=function(){
+ local elapsed=UiReplayFrame-uiStart;
+ if(elapsed>=0 && elapsed<20){
+  if(uiGen==null || uiSlide!=menu.practice.anime)throw "Expected practice slide";
+  if(elapsed>0 || uiVisit)uiGen.Update();
+  uiSlideUpdate.call(uiSlide);
+  print("UI_SLIDE "+UiReplayFrame+" "+uiSlide.page[0].x+"\\n");
+  if(elapsed==19){
+   uiAdd.acall(uiArgs);
+   uiSlide.Update=uiSlideUpdate;
+   uiGen=null;uiArgs=null;uiSlide=null;uiSlideUpdate=null;
+  }
+ }
+ uiGenDispatch.call(this);
+};
+""".replace('BIRTH',str(birth)).replace('VISITS',str(visits))
+ if select_first:
+  visits='{'+','.join('['+str(k)+']='+str(v)for k,v in select_first.items())+'}'
+  probe="""
+local uiFirst=FIRST,uiRegister=loop.AddTask,uiAnime=null,uiOriginal=null,uiPending=0;
+loop.AddTask=function(t,...){
+ if(UiReplayFrame in uiFirst && typeof t=="table" && "anime_set" in t && "texture_master" in t){
+  local birth=UiReplayFrame;
+  uiAnime=t;uiOriginal=t.Update;uiPending=uiFirst[birth];
+  t.Update=function(){
+   if(UiReplayFrame==birth){
+    if(!uiPending)return;
+    --uiPending;
+   }
+   return uiOriginal.call(this);
+  };
+ }
+ local args=[this,t];args.extend(vargv);return uiRegister.acall(args);
+};
+local uiDispatch=NativeMenuEffects.advance;
+NativeMenuEffects.advance=function(){
+ if(UiReplayFrame in uiFirst){
+  if(uiAnime==null || uiAnime!=loop.GetCurrentScene().anime)throw "Unexpected menu animation task";
+  if(uiPending)uiAnime.Update();
+  // Returning to the original callback also releases its sprites on exit.
+  uiAnime.Update=uiOriginal;uiAnime=null;uiOriginal=null;
+ }
+ uiDispatch.call(this);
+};
+""".replace('FIRST',visits)+probe
  if a.replay_cursor_order:
   order='\nlocal uiEarly={'+','.join('['+str(k)+']=true'for k in before_targets)+'},uiLate={'+','.join('['+str(k)+']=true'for k in after_targets)+'};'
   probe=order+probe.replace('if(uiCursorBudget>0)','if(uiCursorBudget>0 && !(UiReplayFrame in uiLate))').replace('local packet=uiStep','if(UiReplayFrame in uiEarly){--uiCursorBudget;uiCursorUpdate.call(menu.cursor);}\n local packet=uiStep')
- entry=prefix.encode()+(assets/'battle_host.nut').read_bytes()+probe.encode();(out/'entry.nut').write_bytes(entry);before={n:(bank/n).read_bytes()if(bank/n).exists()else None for n in PRIVATE};lease=None;host_backups={}
- for host in a.host_override:
-  assert host.name.endswith('.nut')and sha(bank/host.name)==json.loads((assets/'manifest.json').read_text('utf8'))[host.name]
-  previous=out/('previous-'+host.name);os.link(bank/host.name,previous);host_backups[host.name]=previous
- try:
-  lease=Lease(work,assets)
+ replay=a.original/'phase1.rep'
+ private=PRIVATE|({'replay/phase1.rep'}if replay.is_file()else set())
+ entry=prefix.encode()+(assets/'battle_host.nut').read_bytes()+probe.encode();(out/'entry.nut').write_bytes(entry)
+ with closing(Lease(work,assets)):
+  before={n:(bank/n).read_bytes()if(bank/n).exists()else None for n in private};host_backups={}
   for host in a.host_override:
-   temporary=bank/(host.name+'.ui-host.tmp');assert not temporary.exists();temporary.write_bytes(host.read_bytes());temporary.replace(bank/host.name)
-  for n in ['system.dat','score.dat']:(bank/n).write_bytes((fixture/n).read_bytes())
-  (bank/'battle_host.nut').write_bytes(entry);cmd=[str(a.driver),str(bank),str(physical)]
-  with(out/'stdout.txt').open('wb')as stdout,(out/'stderr.txt').open('wb')as stderr:r=subprocess.run(cmd,stdout=stdout,stderr=stderr,timeout=90,env={**os.environ,"TH155_EFFECT_TRACE_OUTPUT":str(out/"random-native.bin")})
- finally:
-  if lease is None:lease=Lease(work,assets)
-  for n,raw in before.items():
-   p=bank/n
-   if raw is None:
-    if p.exists():p.unlink()
-   else:t=p.with_name(p.name+'.ui-sequence.tmp');assert not t.exists();t.write_bytes(raw);t.replace(p)
-  for name,previous in host_backups.items():
-   temporary=bank/(name+'.ui-host-restore.tmp');assert not temporary.exists();os.link(previous,temporary);temporary.replace(bank/name)
-  restored=all(sha(bank/name)==sha(previous)for name,previous in host_backups.items())and all(((bank/n).read_bytes()if(bank/n).exists()else None)==raw for n,raw in before.items());lease.close()
+   assert host.name.endswith('.nut')and sha(bank/host.name)==json.loads((assets/'manifest.json').read_text('utf8'))[host.name]
+   previous=out/('previous-'+host.name);os.link(bank/host.name,previous);host_backups[host.name]=previous
+  try:
+   if replay.is_file():
+    temporary=bank/'phase1.rep.ui.tmp';assert not temporary.exists()
+    temporary.write_bytes(replay.read_bytes());temporary.replace(bank/'replay/phase1.rep')
+   for host in a.host_override:
+    temporary=bank/(host.name+'.ui-host.tmp');assert not temporary.exists();temporary.write_bytes(host.read_bytes());temporary.replace(bank/host.name)
+   for n in ['system.dat','score.dat']:(bank/n).write_bytes((fixture/n).read_bytes())
+   (bank/'battle_host.nut').write_bytes(entry);cmd=[str(a.driver),str(bank),str(physical)]
+   with(out/'stdout.txt').open('wb')as stdout,(out/'stderr.txt').open('wb')as stderr:r=subprocess.run(cmd,stdout=stdout,stderr=stderr,timeout=90,env={**os.environ,"TH155_EFFECT_TRACE_OUTPUT":str(out/"random-native.bin")})
+  finally:
+   for n,raw in before.items():
+    p=bank/n
+    if raw is None:
+     if p.exists():p.unlink()
+    else:t=p.with_name(p.name+'.ui-sequence.tmp');assert not t.exists();t.write_bytes(raw);t.replace(p)
+   for name,previous in host_backups.items():
+    temporary=bank/(name+'.ui-host-restore.tmp');assert not temporary.exists();os.link(previous,temporary);temporary.replace(bank/name)
+   restored=all(sha(bank/name)==sha(previous)for name,previous in host_backups.items())and all(((bank/n).read_bytes()if(bank/n).exists()else None)==raw for n,raw in before.items())
  text=(out/'stderr.txt').read_text('cp932','replace');states=[l.split()[1:]for l in text.splitlines()if l.startswith('UI_STATE ')];phase_diff=[]
  for state,ref in zip(states,trace):
   if int(state[1])!=int(ref[1]):phase_diff.append([int(state[0]),int(state[1]),int(ref[1])])
@@ -157,7 +321,7 @@ if(REPLAYOP || REPLAYCURSOR){local effectStep=NativeMenuEffects.advance;NativeMe
  clock_calls=[list(map(int,l.split()[1:]))for l in text.splitlines()if l.startswith('UI_CLOCK ')]
  report.update(clock_request_counts(clocks,clock_calls,len(states)))
  clock_diff=[dict(read=i,original_frame=ref[0]+1,native_frame=got[1],original_role=ref[2])for i,(ref,got)in enumerate(zip(clocks,clock_calls))if ref[0]+1!=got[1]]
- report.update(op_callback_schedule_replayed=a.replay_op_visits,cursor_callback_schedule_replayed=a.replay_cursor_visits,natural_task_order=not(a.replay_op_visits or a.replay_cursor_visits),clock_schedule_mismatches=len(clock_diff),first_clock_schedule_mismatches=clock_diff[:12],clock_reads_complete=len(clock_calls)==len(clocks),tail_after_last_capture_excluded=True)
+ report.update(op_callback_schedule_replayed=a.replay_op_visits,cursor_callback_schedule_replayed=a.replay_cursor_visits,select_first_visits=select_first,practice_first_visits=practice_first,natural_task_order=not(a.replay_op_visits or a.replay_cursor_visits or a.replay_select_order or a.replay_practice_order),clock_schedule_mismatches=len(clock_diff),first_clock_schedule_mismatches=clock_diff[:12],clock_reads_complete=len(clock_calls)==len(clocks),tail_after_last_capture_excluded=True)
  initialized=next(row[0]+1 for row in clocks if row[2]==2)
  op_diff=[dict(frame=int(got[0]),original=int(ref[3]),native=int(got[2]))for ref,got in zip(trace,states)if int(got[0])>=initialized and int(ref[3])!=int(got[2])]
  rotation_diff=[int(got[0])for ref,got in zip(trace,states)if int(ref[5],16)!=struct.unpack('<I',struct.pack('<f',float(got[3])))[0]]
@@ -172,6 +336,29 @@ if(REPLAYOP || REPLAYCURSOR){local effectStep=NativeMenuEffects.advance;NativeMe
  poses={cases[int(i)]:dict(count=int(count),rotation=f32(float(rot)))for i,count,rot in samples if int(i) in cases}
  report.update(select_poses=poses,reference_serial_effects=reference_serial,through=a.through,serial_effects=a.serial_effects,cursor_order_replayed=a.replay_cursor_order,
   cursor_before_target=before_targets,cursor_after_target=after_targets,cursor_trajectory=coordinates,capture_cursor_mismatches=at_case)
- report['same_present_ready']=not any(v['mismatches']for v in coordinates.values()) and r.returncode==0 and restored and len(states)==frames and not phase_diff and not clock_diff and report['clock_reads_complete']and not op_diff and not rotation_diff
+ # An animation can advance without incrementing the page counter. Compare
+ # both words on every observed Present, including fades into and out of VS.
+ select_ref=[(int(i),int(c),int(rot,16))for i,c,rot in (l.split()[1:]for l in lines if l.startswith('SELECT ')) if int(i)<=frames]
+ select_native=[(int(i),int(c),struct.unpack('<I',struct.pack('<f',float(rot)))[0])for i,c,rot in samples]
+ select_steps=[int(r[0])+1 for r in trace if r[1]=='4']
+ verified=not select_steps or bool(select_ref)
+ if verified:
+  errors=[(i,x,y)for i,x,y in zip_longest(select_steps,select_ref,select_native)if x!=y or not x or x[0]!=i]
+  report.update(select_steps=len(select_steps),select_mismatches=len(errors),first_select_mismatches=errors[:6])
+ report['select_trace_observed']=verified
+ report['physical_sha256']=sha(physical);report['entry_sha256']=sha(out/'entry.nut')
+ rng=out/'random-native.bin'
+ if rng.exists() and (last.parent/'random-consumers.bin').exists():
+  from battle_effect_inputs import compare_trace
+  report['rng']=compare_trace(a.original/'reference',[cases[frames]],rng,ui_frames=frames)
+ menu_ref=[list(map(int,l.split()[1:]))for l in lines if l.startswith('MENU ')and int(l.split()[1])<=frames]
+ menu_native=[list(map(int,l.split()[1:]))for l in text.splitlines()if l.startswith('UI_MENU ')]
+ if menu_ref or menu_native:
+  diff=[(x,y)for x,y in zip_longest(menu_ref,menu_native)if x!=y]
+  report.update(menu_steps=len(menu_ref),menu_mismatches=len(diff),first_menu_mismatches=diff[:5])
+ if practice:report.update(escape_step=escape,fps_steps=len(fps))
+ if replay.is_file():report['fixture_sha256']=sha(replay)
+ if logic:report['logic']=logic_trace(lines,text,frames)
+ report['same_present_ready']=verified and not report.get('logic',{}).get('mismatches') and not report.get('menu_mismatches') and not report.get('select_mismatches') and report.get('rng',{}).get('equal',True) and not any(v['mismatches']for v in coordinates.values()) and r.returncode==0 and restored and len(states)==frames and not phase_diff and not clock_diff and report['clock_reads_complete']and not op_diff and not rotation_diff
  (out/'report.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print(json.dumps(report));return 0 if report['same_present_ready'] else 1
 if __name__=='__main__':raise SystemExit(main())
