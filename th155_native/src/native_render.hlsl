@@ -205,9 +205,28 @@ int4 multiplyByte(int4 value,int factor) {
     int4 product=value*factor;
     return (product+(product>>8)+128)>>8;
 }
+// Some SM4 backends lower mad to two separately rounded instructions.
+// A screen coordinate here is an integer with at most 11 significant bits.
+// Split the gradient so each partial product is exact, then recover the
+// rounding errors of the product and sum before rounding the result once.
+float2 uiScreenMad(float2 gradient,float coord,float2 origin) {
+    precise float2 high=asfloat(asuint(gradient)&0xfffff800u);
+    precise float2 low=gradient-high;
+    precise float2 product=asfloat(asuint(gradient*coord)^asuint(drawOptions.z));
+    precise float2 residual=(high*coord-product)+low*coord;
+    precise float2 sum=product+origin;
+    precise float2 part=sum-product;
+    precise float2 error=(product-(sum-part))+(origin-part);
+    return sum+(error+residual);
+}
 float4 UiInterpolatedPS(Fragment input,uint primitiveIndex:SV_PrimitiveID):SV_TARGET {
     uint width,height;image.GetDimensions(width,height);
-    float2 uv=mad(uiGradient.zw,input.position.y-.5,mad(uiGradient.xy,input.position.x-.5,uiOrigin.xy));
+    float2 xy=input.position.xy-.5;
+    float2 uv;
+    [branch] if(uiGradient.y!=0 || uiGradient.z!=0)
+        uv=uiScreenMad(uiGradient.zw,xy.y,uiScreenMad(uiGradient.xy,xy.x,uiOrigin.xy));
+    else
+        uv=mad(uiGradient.zw,xy.y,mad(uiGradient.xy,xy.x,uiOrigin.xy));
     // Keep the texture-size multiply rounded to float before subtracting .5.
     // Some Windows drivers contract these operations even under /Gis/precise.
     // UI drawOptions.z is zero; the runtime bitwise dependency prevents that

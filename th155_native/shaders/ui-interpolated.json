@@ -1,0 +1,16 @@
+{
+  "entry": "UiInterpolatedPS",
+  "target": "ps_4_0",
+  "options": [
+    "/O3",
+    "/Gis"
+  ],
+  "symbol": "NativeUiInterpolatedPS",
+  "source": "src/native_render.hlsl",
+  "source_sha256": "97ff99ba04b611c4f5674fd5ec4176d18971da615b5524a97ac8a11885f76faa",
+  "header_sha256": "0baa9a95fd39afab4da130489ea9aea32635d0268b5f051cfaeef3f9f616271f",
+  "compiler": "Windows Kits 10.0.26100.0 x86 FXC",
+  "regenerate": "fxc /nologo /O3 /Gis /T ps_4_0 /E UiInterpolatedPS /Vn NativeUiInterpolatedPS /Fh shaders/render_ui_interpolated_ps.h src/native_render.hlsl",
+  "bytecode_sha256": "8f6253c9c64f7519fe7ed845c34b6623ba292e582a026ba19d4fa5d49f09c8ad",
+  "header_normalization": "Trailing horizontal whitespace removed; DXBC payload unchanged."
+}
