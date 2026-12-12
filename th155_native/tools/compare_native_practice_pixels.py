@@ -1,4 +1,4 @@
-"""Render a paired practice or story session continuously, including the live stage under menus."""
+"""Render a paired local match, practice or story session continuously, including the live stage under menus."""
 import argparse
 import hashlib
 import json
@@ -34,7 +34,10 @@ def main():
     flow = json.loads((args.native / 'report.json').read_bytes())
     story = 'story-difficulty' in flow['cases']
     assert flow['same_present_ready'] and flow['rng']['equal']
-    assert story or (flow['menu_steps'] and flow['escape_step'])
+    local_vs = 'vs-result' in flow['cases']
+    if local_vs:
+        assert flow['vs_steps'] and not flow['vs_mismatches']
+    assert local_vs or story or (flow['menu_steps'] and flow['escape_step'])
     assert flow['fps_steps'] == flow['frames']
     assert json.loads((args.original / 'worker-restored.json').read_bytes())['private_files_restored']
     assert json.loads((ref / 'capture.json').read_bytes())['capture_complete']
@@ -57,6 +60,15 @@ def main():
              else ('practice-pause', 'practice-page', 'practice-resume'))
     if 'story-live' in flow['cases']:
         names += ('story-intro', 'story-contact', 'story-live')
+    if 'story-second' in flow['cases']:
+        if 'story-after' in flow['cases']:
+            names += ('story-after',)
+        names += ('story-intermission', 'story-second')
+    if 'story-credits' in flow['cases']:
+        assert flow['ending_steps'] and not flow['ending_mismatches']
+        names = ('story-ending', 'story-credits')
+    if local_vs:
+        names = ('vs-result', 'vs-save', 'vs-select')
     for name in names:
         draw = ref / name / 'draw'
         frame = decode(draw / 'present-timeline.bin')['rows'][-1]['present'] + 1
@@ -73,7 +85,11 @@ def main():
         saved = {n: (bank / n).read_bytes() if (bank / n).exists() else None for n in PRIVATE}
         try:
             for n in ('system.dat', 'score.dat'):
-                (bank / n).write_bytes((ROOT / 'profiles/default' / n).read_bytes())
+                src = ROOT / 'profiles/default' / n
+                if n == 'score.dat' and (args.original / 'checkpoint.sha256').exists():
+                    src = ROOT / 'validation/ending/score.dat'
+                    assert sha(src) == flow['score_sha256'] == (args.original / 'checkpoint.sha256').read_text()
+                (bank / n).write_bytes(src.read_bytes())
             (bank / 'battle_host.nut').write_bytes(script)
             cmd = [str(exe), str(bank), '--offscreen', '--physical-inputs', str(tape),
                    '--frames', str(flow['frames']), '--render-every', '1']
@@ -96,7 +112,7 @@ def main():
             report['private_files_restored'] = restored
         stats = json.loads(run.stdout.splitlines()[-1])
         assert stats['rendered_frames'] == flow['frames']
-        categories = (b'UI_MENU ', b'UI_SLIDE ', b'UI_STATE ', b'UI_SELECT ', b'UI_CLOCK ', b'CRT_SEED ', b'CRT_RAND ')
+        categories = (b'UI_MENU ', b'UI_VS ', b'UI_DELAY ', b'UI_STORY ', b'UI_ED ', b'UI_SLIDE ', b'UI_STATE ', b'UI_SELECT ', b'UI_CLOCK ', b'CRT_SEED ', b'CRT_RAND ')
         trace = [s for s in run.stderr.splitlines() if s.startswith(categories)]
         assert trace == [s for s in (args.native / 'stderr.txt').read_bytes().splitlines()
                          if s.startswith(categories)]

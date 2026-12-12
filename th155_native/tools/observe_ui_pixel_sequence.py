@@ -60,7 +60,7 @@ def main():
    # A particle snapshot closes the deferred RNG window. Keep it open
    # until the final draw when tracing the complete menu journey.
    full_rng=os.environ.get('TH155_UI_RNG_TITLE')=='1' and os.environ.get('TH155_UI_OP_ONLY')=='0'
-   if particles and (not full_rng or name in ('title-return','practice-resume','story-live') or (name=='story-next' and route=='story')):Path('/game/draw-capture.particles').touch()
+   if particles and (not full_rng or name in ('title-return','practice-resume','story-second','vs-select','story-credits') or (name=='story-next' and route=='story') or (name=='story-live' and route=='story-fight')):Path('/game/draw-capture.particles').touch()
    gate=''
    if target or rot_word:
     label='script/data/6/rot'if rot_word else'selection/count';wanted=rot_word or target-1
@@ -128,26 +128,46 @@ def main():
   (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report));return
  capture('loading-op','OP current >=1800; capture actual clock from Present',False)
  wait(ready_title);capture('title','settled title, default cursor')
- if route in ('story','story-fight'):
+ def pos(t):
+  native=g.pair(g.pair(t[b'current'])[1]+0x1c)[1]
+  return struct.unpack('<ff',g.read(native+12,8))
+ held=set()
+ def keys(want):
+  changes=[part for verb,items in [('keyup',held-want),('keydown',want-held)] for key in sorted(items) for part in (verb,key)]
+  if changes:subprocess.run(['xdotool']+changes,check=True)
+  held.clear();held.update(want)
+ ending=route=='story-ending'
+ if route in ('story','story-fight','story-next-stage','story-ending'):
   def mode(name):
    sel=page(b'story_select')
    return at(b'story_select') and sel[b'state'][:2]==sel[name][:2] and clear()
   def talking():
    return top()==root()[b'story'][:2] and scalar(g,fields(b'talk')[b'is_active'][2]) and clear()
   move(b'title',0);press('z');time.sleep(.55)
+  if ending:
+   def cur(page_obj,k):
+    return g.integer(g.instance_fields(*page_obj[k][:2])[b'val'])
+   if cur(page(b'title'),b'cursor_difficulty')==1:press('Up')
+   assert cur(page(b'title'),b'cursor_difficulty')==0
   capture('story-difficulty','difficulty choice')
   press('z');wait(lambda:mode(b'SelectStory'));time.sleep(.5)
   capture('story-route','default story team')
+  # Reimu's ending does not call BeginStaffroll. Marisa's does.
+  if ending:
+   press('Down');assert cur(page(b'story_select'),b'cursor_story')==1
   press('z');wait(lambda:mode(b'SelectStage'));time.sleep(.45)
-  capture('story-stage','choose first stage')
+  if ending:
+   for _ in range(4):press('Down')
+   assert cur(page(b'story_select'),b'cursor_stage')==4
+  capture('story-stage','choose final stage' if ending else 'choose first stage')
   press('z');wait(lambda:mode(b'SelectSpell'));time.sleep(.45)
   capture('story-spell','choose first spell')
   press('z');wait(talking,60);time.sleep(2)
   capture('story-dialogue','opening conversation with portrait')
   press('z');time.sleep(1);capture('story-next','advance conversation')
-  if route=='story-fight':
+  if route in ('story-fight','story-next-stage','story-ending'):
    # Advance the text using normal confirm pulses, stopping when dialogue closes.
-   for _ in range(85):
+   for _ in range(260 if ending else 85):
     if not scalar(g,fields(b'talk')[b'is_active'][2]):break
     press('z')
    else:raise TimeoutError('Opening dialogue still active')
@@ -161,6 +181,113 @@ def main():
    capture('story-contact','contact enabled')
    time.sleep(1.2);wait(live,10)
    capture('story-live','first active fight')
+   if route=='story-next-stage' or ending:
+    # Hold real keys only on the worker display. No actor writes or damage scaling.
+    until=time.monotonic()+760
+    last=-1;previous=None;finished=False;logged=-1
+    if ending:assert g.integer(fields(b'story')[b'stage'][2])==4
+    while time.monotonic()<until:
+     if ending and top()==root().get(b'ed',())[:2]:
+      keys(set());wait(clear,25);time.sleep(1.4)
+      def rolling():
+       roll=g.fields(fields(b'ed')[b'staffroll'][1])
+       return scalar(g,roll[b'current'][2])>0
+      assert not rolling()
+      capture('story-ending','ending scene before credits')
+      for _ in range(160):
+       assert top()==root()[b'ed'][:2], 'Returned from ending before credits'
+       if rolling():break
+       press('z');time.sleep(.2)
+      wait(rolling,25);time.sleep(6)
+      capture('story-credits','staff roll after clock start')
+      break
+     if not top()==root()[b'story'][:2]:
+      keys(set());time.sleep(.12);continue
+     story=fields(b'story');stage=g.integer(story[b'stage'][2])
+     b=fields(b'battle');tick=g.integer(b[b'count'][2]);state=g.integer(b[b'state'][2])
+     dialog=scalar(g,fields(b'talk')[b'is_active'][2])
+     if (stage,state,dialog)!=previous or tick//300!=logged//300:
+      print('story',stage,state,dialog,tick,flush=True)
+      previous=(stage,state,dialog);logged=tick
+     if stage==1:
+      keys(set())
+      if dialog and clear():
+       if not finished:
+        time.sleep(.7);capture('story-intermission','second stage opening dialogue')
+        finished=True
+       press('z');continue
+      if finished and state==8 and live():
+       time.sleep(.5);capture('story-second','second battle with collision active')
+       break
+     if stage!=(4 if ending else 0) or dialog or state!=8:
+      keys(set())
+      if dialog and clear():
+       if not ending and not (out/'story-after').exists():
+        time.sleep(.55);capture('story-after','first post-combat conversation')
+       press('z')
+      else:time.sleep(.04)
+      continue
+     if last==tick:time.sleep(.007);continue
+     last=tick
+     ptr,n=g.pair(b[b'team'][1]+0x18);assert n==2
+     left,right=[g.instance_fields(*g.pair(ptr+i*8)) for i in range(2)]
+     x,y=pos(left);u,v=pos(right)
+     dx,dy=abs(u-x),abs(v-y)
+     want=set()
+     if dx>115:want.add('Right' if u>x else 'Left')
+     if dy>30:want.add('Down' if v>y else 'Up')
+     if dx>320:want.add('s')
+     if tick%30<3 and (scalar(g,left[b'spell_active']) or scalar(g,left[b'sp'])>=scalar(g,left[b'sp_max'])):
+      want={'x','c'}
+     elif tick%12<6 and dy<80:want.add('z' if dx<155 else 'x')
+     keys(want)
+    else:raise TimeoutError('Ending not reached' if ending else 'Second stage not reached')
+ elif route=='local-vs':
+  move(b'title',7);press('z',lambda:not at(b'title'));wait(lambda:at(b'config')and clear())
+  time.sleep(1.4);move(b'config',8)
+  def saving():
+   r=g.fields(fields(b'config')[b'replay'][1])
+   return g.integer(r[b'save_mode'][2])
+  assert saving()==1
+  press('z');press('Right');press('z');wait(lambda:saving()==2,5)
+  press('x',lambda:at(b'title'));wait(ready_title)
+  move(b'title',2);press('z',lambda:not at(b'title'));wait(lambda:at(b'character_select')and clear())
+  def vs():return top()==root()[b'vs'][:2]
+  for _ in range(28):
+   if vs():break
+   press('z');time.sleep(.4)
+  wait(lambda:vs() and clear() and g.integer(fields(b'battle')[b'state'][2])==8,40)
+  b=fields(b'battle')
+  ptr,n=g.pair(b[b'team'][1]+0x18);assert n==2
+  team=[g.instance_fields(*g.pair(ptr+i*8)) for i in range(2)]
+  last=-1;until=time.monotonic()+720
+  try:
+   while time.monotonic()<until:
+    tick,state,round_no=[g.integer(b[k][2])for k in (b'count',b'state',b'round')]
+    if tick==last:time.sleep(.008);continue
+    if tick//300!=last//300:print('local',tick,state,round_no,[g.integer(t[b'life'])for t in team],flush=True)
+    last=tick
+    if state==32 and round_no==2:break
+    want=set()
+    if state==8:
+     x,y=pos(team[0]);u,v=pos(team[1])
+     if abs(u-x)>62:want.add('Right' if u>x else 'Left')
+     if abs(v-y)>35:want.add('Down' if v>y else 'Up')
+     if tick%12<5:want.add('z' if abs(u-x)<110 else 'x')
+    keys(want)
+   else:raise TimeoutError('match did not finish')
+  finally:keys(set())
+  def talking():return vs() and scalar(g,fields(b'talk')[b'is_active'][2]) and clear()
+  wait(talking,45);time.sleep(1.5)
+  assert talking();capture('vs-result','live win dialogue')
+  for _ in range(24):
+   if not vs():break
+   press('z');time.sleep(.38)
+  wait(lambda:not vs(),6);time.sleep(.85)
+  assert not at(b'character_select') and not vs()
+  capture('vs-save','replay prompt after the second win')
+  press('x');wait(lambda:at(b'character_select') and clear(),25);time.sleep(.7)
+  capture('vs-select','back to character selection')
  elif route.startswith('practice'):
   move(b'title',4);press('z',lambda:not at(b'title'));wait(lambda:at(b'character_select')and clear())
   for key in ('Down','Down','Right'):press(key);time.sleep(.15)
@@ -208,7 +335,7 @@ def main():
   time.sleep(1 if animation else 2);capture('select-master','VS PLAYER character selection')
   # Snapshot the transition without forcing any fade value.
   press('x');time.sleep(.1);capture('select-return-transition','natural selection return transition',True)
- if route not in ('story','story-fight','practice','practice-random'):wait(ready_title);capture('title-return','retained title after returning from menu')
+ if route not in ('story-ending','story-next-stage','local-vs','story','story-fight','practice','practice-random'):wait(ready_title);capture('title-return','retained title after returning from menu')
  trace=Path('/results/ui-present.tsv').read_text();seeds=[l.split()for l in trace.splitlines()if l.startswith('SEED ')]
  report=dict(capture_complete=True,scope=__doc__,cases=cases,actions=actions,initial_effect_seed=int(seeds[0][1])if len(seeds)==1 else None,initial_pool_count=int(seeds[0][2])if len(seeds)==1 else None,clock_state_or_RNG_overrides=Path('/game/draw-capture.serial-effects').exists(),VM_calls=0,Present_hook=True)
  (out/'capture.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(cases=[c['name']for c in cases],initial_effect_seed=report['initial_effect_seed'])))

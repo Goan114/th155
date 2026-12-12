@@ -18,7 +18,7 @@ def main():
  p.add_argument('--rng-trace',action='store_true')
  p.add_argument('--serial-effects',action='store_true',help='Diagnostic only. Use the existing serial dispatch switch in the isolated process.')
  p.add_argument('--full-flow-rng',action='store_true',help='Keep tracing RNG through settings and selection instead of stopping at the title.')
- p.add_argument('--route',choices=['standard','animation','browser','story','story-fight','practice','practice-random'],default='standard')
+ p.add_argument('--route',choices=['standard','animation','browser','local-vs','story','story-fight','story-next-stage','story-ending','practice','practice-random'],default='standard')
  p.add_argument('--select-state',action='store_true')
  p.add_argument('--select-only',action='store_true')
  p.add_argument('--prefix-draw',type=int,action='append',default=[])
@@ -77,9 +77,17 @@ def main():
  podman=r'C:\Users\ZHANGBaoHang\AppData\Local\Programs\Podman\podman.exe';container='th155-main-ui-pixel-config';cmd=[podman,'run','--rm','--detach','--name',container,'--network=none','--workdir','/game','-v',str(bank)+':/game:rw','-v',str(out)+':/results:rw']
  pins=json.loads((ROOT/'evidence/version.json').read_text('utf8'))['files']
  for n in ['th155.exe','th155.pak','th155b.pak']:cmd+=['-v',str(ROOT/'sandbox/binaries'/n)+':/game/'+n+':ro']
+ if a.route in ('local-vs','story-ending','story-next-stage'):
+  private_replay=out/'private-replay';private_replay.mkdir()
+  cmd+=['-v',str(private_replay)+':/game/replay:rw']
  cmd+=['cc7f941f1a2d','sh','/results/run.sh'];started=False
  try:
   for n in ['system.dat','score.dat']:(bank/n).write_bytes((ROOT/'profiles/default'/n).read_bytes())
+  if a.route=='story-ending':
+   # Only borrow the delivered checkpoint profile. No endpoint script or tape.
+   score=ROOT/'validation/ending/score.dat'
+   (bank/'score.dat').write_bytes(score.read_bytes())
+   (out/'checkpoint.sha256').write_text(sha(score))
   (bank/'config.ini').write_bytes(b'[updater]\r\nversion=1103\r\n')
   for n in ['draw-capture.inject','draw-capture.timeline']:(bank/n).write_bytes(b'')
   if a.ui_trace:
@@ -96,7 +104,7 @@ def main():
    (bank/'draw-capture.random-arm').write_bytes(b'Z:\\results\\rng\n')
   plan=dict(route=a.route,scope=__doc__,command=cmd,observer=a.observer,frozen_tools={n:sha(frozen/n)for n in sorted(copied)},binaries={n:sha(out/n)for n in ['draw-capture.exe','draw-capture.dll']},original_files={n:pins[n]['sha256']for n in ['th155.exe','th155.pak','th155b.pak']},source_sha256=sha(Path(__file__)),rng_trace=a.rng_trace,full_flow_rng=a.full_flow_rng,serial_effects=a.serial_effects,select_only=a.select_only,target_select_count=a.select_count,gate_rot_word=a.gate_rot_word,uv_compact=a.uv_compact,backend_controls={'LP_PERF':'no_rast_linear'}if a.disable_linear_raster else{},prefix_draws=a.prefix_draw,probe_uv=a.probe_uv,temporary_pipeline_probe=bool(a.probe_uv),mesa_setup_trace=a.mesa_setup_trace,mesa_observer_sha256=sha(out/'setup-trace.so')if a.mesa_setup_trace else None,select_state=a.select_state,op_only=a.op_only,full_cases=a.full_case,full_resource_copy=False,clock_or_state_overrides=a.serial_effects)
   (out/'plan.json').write_bytes((json.dumps(plan,indent=2)+'\n').encode());r=subprocess.run(cmd,capture_output=True,timeout=30);(out/'start.txt').write_bytes(r.stdout+r.stderr);assert r.returncode==0,r.stderr;started=True
-  r=subprocess.run([podman,'wait',container],capture_output=True,timeout=240);(out/'wait.txt').write_bytes(r.stdout+r.stderr)
+  r=subprocess.run([podman,'wait',container],capture_output=True,timeout=1000 if a.route in ('local-vs','story-next-stage','story-ending') else 240);(out/'wait.txt').write_bytes(r.stdout+r.stderr)
  finally:
   if started:
    q=subprocess.run([podman,'ps','--format','{{.Names}}'],capture_output=True,timeout=15)

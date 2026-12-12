@@ -57,6 +57,11 @@ static void sample(){
    if(b)fprintf(file,"STORY %u %d %d %d %d %d\n",count+1,int(value(b,"count")),int(value(top,"stage")),
                int(value(b,"state")),int(value(b,"enable_contact_test")),talk?int(value(talk,"is_active")):0);
   }
+  if(root && top && top==table_value(root,"ed")){
+   unsigned roll=table_value(top,"staffroll"),talk=table_value(root,"talk");
+   fprintf(file,"ED %u %d %d %d\n",count+1,int(value(top,"count")),
+           roll?int(value(roll,"current")):0,talk?int(value(talk,"is_active")):0);
+  }
   if(phase>=5){
    unsigned item=table_field(top,phase==7?"cursor_item":"cursor"),page=table_field(top,"cursor_page");
    unsigned i=item?member(item,"val"):0,j=page?member(page,"val"):0;
