@@ -34,12 +34,14 @@ def render_in_wine(command,work,assets):
     i=2
     while i<len(command):
         option=command[i];translated.append(option);i+=1
-        if option in path_options:
+        if option=='--capture-step':
+            translated.append(command[i]);i+=1
+        if option in path_options or option=='--capture-step':
             path=Path(command[i]);name=f'argument-{i}'+path.suffix
             if option.startswith('--capture'):readbacks.append((work/name,path))
             else:shutil.copyfile(path,work/name)
             translated.append('Z:\\work\\'+name);i+=1
-        elif option in ('--settle','--frames'):translated.append(command[i]);i+=1
+        elif option in ('--settle','--frames','--render-every'):translated.append(command[i]);i+=1
     script=('set -eu\nXvfb :71 -screen 0 1280x720x24 >xvfb.log 2>&1 &\n'
             'wineboot -i >wineboot.log 2>&1\n'+shlex.join(translated)+'\n')
     name='th155-native-render-'+work.name.replace('_','-')

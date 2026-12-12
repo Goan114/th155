@@ -53,6 +53,7 @@ int run(int argc,char** argv) {
         std::fprintf(stderr,"Usage: native-window.exe ASSET_DIRECTORY [--warp] [--offscreen] [--inputs FILE | --physical-inputs FILE | --render-packet FILE] [--capture RGBA] [--frames N] [--settle N]\n");
         return 2;
     }
+    std::vector<std::pair<unsigned,std::string>> readbacks;
     bool warp=false,offscreen=false,replay=false;unsigned frameLimit=0,settle=0,renderEvery=1,renderStart=0,renderEnd=0;std::string inputs,physicalInputs,capture,packetFile,renderPacket,historyFile,stageCapture,backgroundCapture,bloomCapture,constantsCapture;
 #ifdef TH155_INPUT_VIEWER
     unsigned fastForward=0;bool holdOpen=false,viewerShown=false;
@@ -72,6 +73,13 @@ int run(int argc,char** argv) {
             char* end;unsigned long value=std::strtoul(argv[++i],&end,10);
             if(*end || !value || value>1000000)throw std::runtime_error("Invalid render sampling interval");
             renderEvery=unsigned(value);
+        }
+        else if(!std::strcmp(argv[i],"--capture-step") && i+2<argc){
+            char* end;unsigned long step=std::strtoul(argv[++i],&end,10);
+            if(*end || !step || step>1000000 || readbacks.size()>=20 ||
+               (!readbacks.empty() && step<=readbacks.back().first))
+                throw std::runtime_error("Expected up to 20 increasing capture steps");
+            readbacks.emplace_back(unsigned(step),absolute(argv[++i]));
         }
         else if(!std::strcmp(argv[i],"--capture") && i+1<argc)capture=absolute(argv[++i]);
         else if(!std::strcmp(argv[i],"--render-packet") && i+1<argc)packetFile=absolute(argv[++i]);
@@ -96,6 +104,8 @@ int run(int argc,char** argv) {
     }
     if(!historyFile.empty() && packetFile.empty())throw std::runtime_error("Render history requires render packet mode");
     if(replay && (inputs.empty() || !packetFile.empty()))throw std::runtime_error("Replay battle mode requires --inputs without --render-packet");
+    if(!readbacks.empty() && (!offscreen || physicalInputs.empty()))throw std::runtime_error("Capture steps require offscreen physical inputs");
+    size_t nextReadback=0;
     if(renderEvery!=1 && (!offscreen || physicalInputs.empty()))throw std::runtime_error("Render sampling requires offscreen physical inputs");
     if(renderStart && (!offscreen || physicalInputs.empty() || renderEnd<renderStart))throw std::runtime_error("Invalid dense render range");
     if(!inputs.empty() && !physicalInputs.empty())throw std::runtime_error("Choose either masks or physical input trace");
@@ -238,8 +248,10 @@ int run(int argc,char** argv) {
         // still runs the normal production update and audio/event path.
         const bool dense=renderStart && updates+1>=renderStart && updates+1<=renderEnd;
         bool snapshot=physical.file && screenshots.press((physicalState.keys[0xb7]&128)!=0);
-        if(renderEvery!=1 && !dense && !snapshot && (updates+1)%renderEvery && updates+1!=frameLimit && updates+1!=physicalHeader[2]){++updates;continue;}
+        const bool readback=nextReadback<readbacks.size() && updates+1==readbacks[nextReadback].first;
+        if(renderEvery!=1 && !readback && !dense && !snapshot && (updates+1)%renderEvery && updates+1!=frameLimit && updates+1!=physicalHeader[2]){++updates;continue;}
         renderer.update(packet);th155::NativeActorFrame actors;read_battle_actor_draws(&actors);renderer.set_actor_frame(std::move(actors));renderer.draw();renderer.present();
+        if(readback)renderer.capture(readbacks[nextReadback++].second.c_str());
         if(!physical.file && window)snapshot=screenshots.press((GetAsyncKeyState(VK_SNAPSHOT)&0x8000)!=0);
         if(snapshot){
             std::string name;const auto result=th155::NativeScreenshot::next_path(name);
@@ -262,6 +274,7 @@ int run(int argc,char** argv) {
 #endif
     }
     for(unsigned i=0;i<settle && updates;++i){th155::NativeActorFrame actors;read_battle_actor_draws(&actors);renderer.set_actor_frame(std::move(actors));renderer.draw();renderer.present();account();++rendered;}
+    if(nextReadback!=readbacks.size())throw std::runtime_error("Playback ended before requested capture step");
     if(!capture.empty() && updates)renderer.capture(capture.c_str());
     if(updates)captureLayers();
 #ifdef TH155_INPUT_VIEWER

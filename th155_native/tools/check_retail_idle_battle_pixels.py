@@ -4,9 +4,13 @@ from pathlib import Path
 from check_retail_readonly_replay import RUN_TEMPLATE
 ROOT=Path(__file__).resolve().parents[1]
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--stage-switch',action='store_true',help='Controlled bg46 component only. Not natural STORY coverage.');p.add_argument('--script-clock',action='store_true');p.add_argument('--mesh-source',action='store_true');p.add_argument('--replay',type=Path,required=True);p.add_argument('--prefix-draw',type=int,action='append',default=[]);p.add_argument('--mesa-setup-trace',action='store_true');p.add_argument('--mesa-setup-draw',type=int);p.add_argument('--probe-uv',type=int,nargs=3);p.add_argument('--packed-constants',action='store_true');p.add_argument('--case',choices=['idle','round1'],default='idle');p.add_argument('--target-count',type=int,default=1200);p.add_argument('--output',type=lambda v:Path(v).resolve(),required=True);a=p.parse_args();assert len(a.prefix_draw)<=8 and all(0<=i<256 for i in a.prefix_draw);out=a.output;assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--stage-switch',action='store_true',help='Controlled bg46 component only. Not natural STORY coverage.');p.add_argument('--script-clock',action='store_true');p.add_argument('--mesh-source',action='store_true');p.add_argument('--replay',type=Path,required=True);p.add_argument('--prefix-draw',type=int,action='append',default=[]);p.add_argument('--mesa-setup-trace',action='store_true');p.add_argument('--mesa-setup-draw',type=int);p.add_argument('--probe-uv',type=int,nargs=3);p.add_argument('--packed-constants',action='store_true');p.add_argument('--flow-counts',nargs='+',type=int,help='Multiple ascending pre-update counts in a real battle');p.add_argument('--case',choices=['idle','round1'],default='idle');p.add_argument('--target-count',type=int,default=1200);p.add_argument('--output',type=lambda v:Path(v).resolve(),required=True);a=p.parse_args();assert len(a.prefix_draw)<=8 and all(0<=i<256 for i in a.prefix_draw);out=a.output;assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
  bank=ROOT/'sandbox/retail-worker/game';lock=(bank.parent/'lease.lock').open('r+b');msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
- names=['system.dat','score.dat','config.ini','replay/phase1.rep','th155.exe.log','draw-capture.inject','draw-capture.timeline','draw-capture.request','draw-capture.attached','draw-capture.compact','draw-capture-addresses.txt','draw-capture.ui-prefixes','round-present.trace','draw-capture.background','draw-capture.mesa-setup','draw-capture.mesa-draw','draw-capture.ui-uv-probe','draw-capture.ui-uv-active','draw-capture.packed-constants','draw-capture.mesh-source','draw-capture.script-clock','draw-capture.bg46-switch']
+ if a.flow_counts:
+  assert a.case=='idle' and not any([a.stage_switch,a.prefix_draw,a.probe_uv,a.mesh_source,a.script_clock,a.mesa_setup_trace])
+  assert 0<len(a.flow_counts)<=20 and a.flow_counts[0]>0 and all(j-i>=20 for i,j in zip(a.flow_counts,a.flow_counts[1:]))
+  a.packed_constants=True
+ names=['draw-capture.pending','system.dat','score.dat','config.ini','replay/phase1.rep','th155.exe.log','draw-capture.inject','draw-capture.timeline','draw-capture.request','draw-capture.attached','draw-capture.compact','draw-capture-addresses.txt','draw-capture.ui-prefixes','round-present.trace','draw-capture.background','draw-capture.mesa-setup','draw-capture.mesa-draw','draw-capture.ui-uv-probe','draw-capture.ui-uv-active','draw-capture.packed-constants','draw-capture.mesh-source','draw-capture.script-clock','draw-capture.bg46-switch']
  before={n:(bank/n).read_bytes()if(bank/n).exists()else None for n in names};started=False;podman=str(Path.home()/'AppData/Local/Programs/Podman/podman.exe');container='th155-main-idle-pixels'
  try:
   frozen=out/'frozen-tools';frozen.mkdir();pending=['observe_idle_battle_pixels.py'];copied=set()
@@ -23,7 +27,7 @@ def main():
   for n in ['system.dat','score.dat']:(bank/n).write_bytes((ROOT/'profiles/default'/n).read_bytes())
   (bank/'config.ini').write_bytes(b'[updater]\r\nversion=1103\r\n');(bank/'replay/phase1.rep').write_bytes(a.replay.read_bytes())
   for n in ['draw-capture.inject','draw-capture.timeline','draw-capture.compact']:(bank/n).write_bytes(b'')
-  (bank/'draw-capture.background').write_bytes(b'')
+  if not a.flow_counts:(bank/'draw-capture.background').write_bytes(b'')
   (bank/'draw-capture.bg46-switch').unlink(missing_ok=True)
   if a.stage_switch:
    assert a.case=='idle'and a.target_count==1200 and a.script_clock
@@ -39,7 +43,7 @@ def main():
    assert a.mesa_setup_trace and 0<=a.mesa_setup_draw<256;(bank/'draw-capture.mesa-draw').write_text(str(a.mesa_setup_draw),'ascii')
   if a.case=='round1':(bank/'round-present.trace').write_text('Z:\\results\\round-timeline.txt\n','ascii')
   if a.prefix_draw:(bank/'draw-capture.ui-prefixes').write_text(' '.join(map(str,a.prefix_draw)),'ascii')
-  source=RUN_TEMPLATE.replace('wine ./th155.exe','wine /results/draw-capture.exe spawn Z:\\\\results\\\\draw-capture.dll');old='python3 /results/frozen-tools/observe_retail_spellA_replay.py /results/reference --timeout 240 --observe-motion 4019';assert old in source;source=source.replace(old,'python3 /results/frozen-tools/observe_idle_battle_pixels.py /results/reference --case %s --target-count %d'%(a.case,a.target_count));(out/'run.sh').write_bytes(source.encode())
+  source=RUN_TEMPLATE.replace('wine ./th155.exe','wine /results/draw-capture.exe spawn Z:\\\\results\\\\draw-capture.dll');old='python3 /results/frozen-tools/observe_retail_spellA_replay.py /results/reference --timeout 240 --observe-motion 4019';assert old in source;source=source.replace(old,'python3 /results/frozen-tools/observe_idle_battle_pixels.py /results/reference --case %s --target-count %d'%(a.case,a.target_count)+(' --flow-counts '+' '.join(map(str,a.flow_counts)) if a.flow_counts else ''));(out/'run.sh').write_bytes(source.encode())
   if a.stage_switch:
    source=source.replace('set -eu','set -eu\nexport TH155_STAGE_SWITCH=1');(out/'run.sh').write_bytes(source.encode())
   if a.mesa_setup_trace:
@@ -51,15 +55,16 @@ def main():
   for n in ['th155.exe','th155.pak','th155b.pak']:command+=['-v',str(ROOT/'sandbox/binaries'/n)+':/game/'+n+':ro']
   command+=['cc7f941f1a2d','sh','/results/run.sh'];(out/'plan.json').write_text(json.dumps(dict(command=command,original_versions=pins,replay_sha256=hashlib.sha256(a.replay.read_bytes()).hexdigest(),full_resource_bank_created=False,observer_sources={n:hashlib.sha256((frozen/n).read_bytes()).hexdigest()for n in copied}),indent=2)+'\n')
   q=subprocess.run(command,capture_output=True,timeout=30);(out/'start.txt').write_bytes(q.stdout+q.stderr);q.check_returncode();started=True
-  q=subprocess.run([podman,'wait',container],capture_output=True,timeout=240);(out/'wait.txt').write_bytes(q.stdout+q.stderr)
+  q=subprocess.run([podman,'wait',container],capture_output=True,timeout=900 if a.flow_counts else 240);(out/'wait.txt').write_bytes(q.stdout+q.stderr)
   q.check_returncode()
   # The DLL finishes readback before the observer validates the Present.
   # A completed texture alone can still be an invalid FPS or state pair.
-  ref=out/'reference'/a.case
   if (out/'observer-exit.txt').read_text().strip()!='0':
    raise RuntimeError((out/'observer-stderr.txt').read_text(errors='replace'))
-  if not (ref/'draw/complete.txt').is_file() or not json.loads((ref/'metadata.json').read_text('utf8')).get('capture_complete'):
-   raise RuntimeError('Observer did not validate capture')
+  for case in map(str,a.flow_counts or [a.case]):
+   ref=out/'reference'/case
+   if not (ref/'draw/complete.txt').is_file() or not json.loads((ref/'metadata.json').read_text('utf8')).get('capture_complete'):
+    raise RuntimeError('Observer did not validate capture')
  finally:
   if started:
    q=subprocess.run([podman,'ps','--format','{{.Names}}'],capture_output=True,timeout=15)
