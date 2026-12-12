@@ -40,6 +40,8 @@ def render_in_wine(command,work,assets):
             path=Path(command[i]);name=f'argument-{i}'+path.suffix
             if option.startswith('--capture'):readbacks.append((work/name,path))
             else:shutil.copyfile(path,work/name)
+            if option=='--capture-step' and '--probe-status' in command:
+                readbacks.extend((work/(name+suffix),Path(str(path)+suffix)) for suffix in ['.black','.white'])
             translated.append('Z:\\work\\'+name);i+=1
         elif option in ('--settle','--frames','--render-every'):translated.append(command[i]);i+=1
     script=('set -eu\nXvfb :71 -screen 0 1280x720x24 >xvfb.log 2>&1 &\n'

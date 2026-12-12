@@ -83,7 +83,7 @@ def read_reference(ref, replay_hash):
     return fields, words
 
 
-def compare(ref, frame, values, fields, expected, out):
+def compare(ref, frame, values, fields, expected, out, probe):
     assert set(values) == {f['label'] for f in fields}
     differences = {}
     for field in fields:
@@ -103,11 +103,29 @@ def compare(ref, frame, values, fields, expected, out):
         return dict(rgb=int(d[:, :, :3].any(2).sum()), max_rgb=int(d[:, :, :3].max()),
                     alpha=int(d[:, :, 3].astype(bool).sum()), rgba=int(d.any(2).sum()))
 
+    status = None
+    if probe:
+        black, white = [np.fromfile(str(frame) + suffix, np.uint8).reshape(original.shape)
+                        for suffix in ['.black', '.white']]
+        # This mask does not depend on the retail image or on the difference.
+        # Exclude transparent edges from the opaque metric, but always keep
+        # every pixel in the regional and whole-frame comparisons.
+        opaque = (black == white).all(2)
+        touched = (black[:, :, :3] != 0).any(2) | (white[:, :, :3] != 255).any(2)
+        translucent = touched & ~opaque
+        def masked(mask):
+            return dict(pixels=int(mask.sum()), rgb=int((mask & delta[:, :, :3].any(2)).sum()),
+                        rgba=int((mask & delta.any(2)).sum()))
+        status = dict(opaque=masked(opaque), translucent=masked(translucent),
+                      opaque_not_reproduced=int((opaque & (native != black).any(2)).sum()),
+                      mask_sha256=hashlib.sha256(opaque.tobytes()).hexdigest())
+        # Only the small coverage mask survives the temporary GPU readbacks.
+        Image.fromarray(opaque).save(out / (ref.name + '-opaque.png'))
     if delta.any():
         Image.fromarray(native).save(out / (ref.name + '.png'))
     return dict(before=int(ref.name), after=expected['battle/count'], fps=expected['engine/FPS'],
                 state=expected['battle/state'], round=expected['battle/round'],
-                fields=len(values), differences=differences,
+                fields=len(values), differences=differences, status=status,
                 original_rgba=hashlib.sha256(original.tobytes()).hexdigest(), native_rgba=sha(frame),
                 full=metrics(delta), top=metrics(delta[:180]), bottom=metrics(delta[610:]),
                 middle=metrics(delta[180:610]))
@@ -119,6 +137,8 @@ def main():
         parser.add_argument('--' + name, type=lambda v: Path(v).resolve(), required=True)
     parser.add_argument('--counts', nargs='+', type=int, required=True)
     parser.add_argument('--step-offset', type=int, default=740, help='From cold input trace. Verified on every readback.')
+    parser.add_argument('--probe-status', action='store_true', help='Separate diagnostic overlay mask after each normal capture')
+    parser.add_argument('--extra-reference', type=Path, help='Second original run of the identical replay for additional counts')
     parser.add_argument('--sparse', dest='dense', action='store_false',
                         help='Diagnostic only. Skipped draws invalidate temporal bloom.')
     args = parser.parse_args()
@@ -130,6 +150,8 @@ def main():
     fields = None
     for n in args.counts:
         ref = args.reference / str(n)
+        if not ref.exists() and args.extra_reference:
+            ref = args.extra_reference / str(n)
         schema, words = read_reference(ref, replay_hash)
         assert fields is None or fields == schema
         fields = schema
@@ -151,6 +173,8 @@ def main():
         tmp = Path(tmp)
         command = [str(exe), str(bank), '--offscreen', '--physical-inputs', str(tape),
                    '--frames', str(max(inputs)), '--render-every', '1' if args.dense else '1000000']
+        if args.probe_status:
+            command.append('--probe-status')
         for step in refs:
             command.extend(['--capture-step', str(step), str(tmp / f'{step}.rgba')])
         lease = Lease(work, assets)
@@ -177,14 +201,19 @@ def main():
                     (bank / name).write_bytes(data)
             lease.close()
         trace = result.stderr.decode('cp932', errors='replace')
-        assert re.findall(r'FLOW_STEP (\d+) (\d+)', trace) == [(str(s), str(expected[s]['battle/count'])) for s in refs], trace[-300:]
+        observed = re.findall(r'FLOW_STEP (\d+) (\d+)', trace)
+        assert observed == [(str(s), str(expected[s]['battle/count'])) for s in refs], trace[-300:]
         for s, ref in refs.items():
             values = {k: float(v) for k, v in re.findall(rf'FLOW_VALUE {s} (\S+) (\S+)', trace)}
-            row = compare(ref, tmp / f'{s}.rgba', values, fields, expected[s], out)
+            row = compare(ref, tmp / f'{s}.rgba', values, fields, expected[s], out, args.probe_status)
             report['samples'].append(row)
+            if args.probe_status:
+                print('opaque', row['status']['opaque'], 'probe mismatch', row['status']['opaque_not_reproduced'])
             print(ref.name, row['differences'], *(row[k]['rgb'] for k in ['full', 'top', 'bottom', 'middle']))
     (out / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
-    return int(not args.dense or any(r['differences'] or r['full']['rgba'] for r in report['samples']))
+    return int(not args.dense or any(
+        r['differences'] or r['full']['rgba'] or (r['status'] and r['status']['opaque_not_reproduced'])
+        for r in report['samples']))
 
 
 if __name__ == '__main__':

@@ -1449,7 +1449,7 @@ struct NativeRenderer::Impl {
         }
         drawingHud=false;unbind();
     }
-    void fonts(bool backgroundOnly=false,bool includeStage=false) {
+    void fonts(bool backgroundOnly=false,bool includeStage=false,int firstSlot=0) {
         struct Item {const RenderArray* ui;const NativeActorDraw* actor;int slot;double priority;std::uint64_t sequence;const StageInstance* model;};
         std::vector<Item> ordered;ordered.reserve(fontRows.items.size()+actorFrame.draws.size());
         for(const auto& row:fontRows.items) {
@@ -1467,6 +1467,7 @@ struct NativeRenderer::Impl {
         context->RSSetState(unculled.p);
         std::map<int,unsigned> stencilRefs;
         for(const auto& item:ordered) {
+            if(item.slot<firstSlot)continue;
             if(item.model){
                 select(frame,1280,720,true);sprite_state();context->VSSetShader(stageVS.p,nullptr,0);
                 context->RSSetState(unculled.p);context->OMSetDepthStencilState(depthOn.p,0);
@@ -1742,6 +1743,32 @@ struct NativeRenderer::Impl {
         if(std::fclose(file))ok=false;if(!ok)throw std::runtime_error("Faild to create snapshot.");
     }
     void capture_layer(const char* layer,const char* path) {
+        if(!std::strcmp(layer,"status")) {
+            // Diagnostic only, after normal Present/readback. Redraw the live
+            // info, status and higher slots over two opaque backgrounds.
+            // This never substitutes those pixels for the normal frame.
+            if(!actorFrame.connections || !menuMode)throw std::runtime_error("No live battle render slots");
+            Target scratch,copy;
+            target(scratch,1280,720,DXGI_FORMAT_B8G8R8A8_UNORM);
+            target(copy,1280,720,DXGI_FORMAT_B8G8R8A8_UNORM);
+            std::swap(scratch,frame);std::swap(copy,previous);
+            const auto actorsBefore=actorStats;const auto fontsBefore=fontStats;const auto effectsBefore=effectStats;
+            const auto cursor=actorStencilCursor;
+            const unsigned triangles=pointTriangles,multiplies=patMultiplyDraws,masks=patMaskDraws,absent=missing;
+            for(int white=0;white<2;++white) {
+                const float value=float(white),rgba[]={value,value,value,1};
+                actorStencilCursor=cursor;
+                context->ClearRenderTargetView(frame.output.p,rgba);
+                context->ClearDepthStencilView(depthView.p,D3D11_CLEAR_DEPTH|D3D11_CLEAR_STENCIL,1,0);
+                fonts(false,false,12);
+                capture_target(frame,(std::string(path)+(white?".white":".black")).c_str());
+            }
+            std::swap(scratch,frame);std::swap(copy,previous);
+            actorStats=actorsBefore;fontStats=fontsBefore;effectStats=effectsBefore;actorStencilCursor=cursor;
+            pointTriangles=triangles;patMultiplyDraws=multiplies;patMaskDraws=masks;
+            if(missing!=absent)throw std::runtime_error("Missing status probe material");
+            return;
+        }
         if(!std::strcmp(layer,"constants")) {
             FILE* file=std::fopen(path,"wb");if(!file)throw std::runtime_error("Cannot write native draw constants");
             D3D11_DEPTH_STENCIL_DESC ds;depthOn->GetDesc(&ds);D3D11_TEXTURE2D_DESC dt;depth->GetDesc(&dt);
