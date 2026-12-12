@@ -1,0 +1,17 @@
+{
+  "entry": "RigidStageVS",
+  "target": "vs_4_0",
+  "options": [
+    "/O3",
+    "/Gis"
+  ],
+  "symbol": "NativeRigidStageVS",
+  "source": "src/native_rigid_stage.hlsl",
+  "source_sha256": "8376da2cc38ab78eed177946ccb05be310e68935077226e7c72948872fc89d31",
+  "include_sha256": "edf6c1a7a73dec0e3a703b0996984b10c1a73f981fb3570089afe3fd997a6f56",
+  "header_sha256": "80d819fecb621aedb81f207b186a12b928e3f9d17589bc12f554b78bff21fb49",
+  "compiler": "Windows Kits 10.0.26100.0 x86 FXC",
+  "reason": "Keep four position dot products for one-bone TAK meshes. Other stage geometry still uses StageVS.",
+  "regenerate": "fxc /nologo /O3 /Gis /T vs_4_0 /E RigidStageVS /Vn NativeRigidStageVS /Fh shaders/render_rigid_stage_vs.h src/native_rigid_stage.hlsl",
+  "normalize": "Strip trailing whitespace and use CRLF."
+}

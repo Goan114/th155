@@ -16,6 +16,7 @@
 #include <zlib.h>
 #include "render_sprite_vs.h"
 #include "render_stage_vs.h"
+#include "render_rigid_stage_vs.h"
 #include "render_sprite_ps.h"
 #include "render_ui_tint_ps.h"
 #include "render_ui_interpolated_ps.h"
@@ -172,7 +173,7 @@ struct NativeRenderer::Impl {
     Com<ID3D11BlendState> actorBlend[3];
     Com<ID3D11SamplerState> sampler[3],uiSpriteSampler;
     Com<ID3D11VertexShader> spriteVS,postVS,blurVS;
-    Com<ID3D11VertexShader> stageVS;
+    Com<ID3D11VertexShader> stageVS,rigidStageVS;
     Com<ID3D11VertexShader> effectVS,worldRingVS;Com<ID3D11PixelShader> effectPS,polarRingPS,cartesianRingPS;
     Com<ID3D11VertexShader> pointVS,animatedPointVS,circleVS;Com<ID3D11PixelShader> pointPS,animatedPointPS;
     Com<ID3D11VertexShader> untexturedPointVS;
@@ -264,6 +265,7 @@ struct NativeRenderer::Impl {
             check(swap->GetBuffer(0,__uuidof(ID3D11Texture2D),reinterpret_cast<void**>(&backbuffer.p)),"Get swap buffer");
         } else check(D3D11CreateDevice(nullptr,driver,nullptr,0,nullptr,0,D3D11_SDK_VERSION,&device.p,nullptr,&context.p),"Create offscreen device");
         check(device->CreateVertexShader(NativeSpriteVS,sizeof NativeSpriteVS,nullptr,&spriteVS.p),"Create sprite VS");
+        check(device->CreateVertexShader(NativeRigidStageVS,sizeof NativeRigidStageVS,nullptr,&rigidStageVS.p),"Create rigid stage VS");
         check(device->CreateVertexShader(NativeStageVS,sizeof NativeStageVS,nullptr,&stageVS.p),"Create stage VS");
         check(device->CreateVertexShader(NativeCompositeVS,sizeof NativeCompositeVS,nullptr,&compositeVS.p),"Create composite VS");
         check(device->CreatePixelShader(NativeCompositePS0,sizeof NativeCompositePS0,nullptr,&compositePS[0].p),"Create composite PS0");
@@ -748,7 +750,8 @@ struct NativeRenderer::Impl {
     void stage_mesh(const Mesh& mesh,const float* world,const float* projection,unsigned material=~0u,bool animated=false) {
         DrawConstants constants={};
         for(int row=0;row<4;++row)for(int col=0;col<4;++col)
-            for(int i=0;i<4;++i)constants.matrix[row*4+col]+=world[row*4+i]*projection[i*4+col];
+            for(int i=0;i<4;++i)constants.matrix[animated?col*4+row:row*4+col]+=world[row*4+i]*projection[i*4+col];
+        if(animated)context->VSSetShader(rigidStageVS.p,nullptr,0);
         for(float& c:constants.color)c=1;
         context->UpdateSubresource(drawBuffer.p,0,nullptr,&constants,0,0);
         const unsigned strideBytes=sizeof(Vertex),offset=0;
@@ -762,6 +765,7 @@ struct NativeRenderer::Impl {
             if(material!=~0u)++stageStats.dynamic_material_draw_calls;
             if(animated)++stageStats.animated_mesh_draw_calls;
         }
+        if(animated)context->VSSetShader(stageVS.p,nullptr,0);
     }
     void stage_draw() {
         bool changed=stageDirty;float projection[16];

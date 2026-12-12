@@ -1,0 +1,78 @@
+{
+  "scope": "Two neutral replay samples in Wine/Mesa with physical menu navigation. Native initial clock and observed FPS controlled, no state restore or additional frozen frames. Separate background readback. Not all frames or GPUs.",
+  "plan_sha256": "79ce8d348509f46df55002f92ccbd9bbd6d5a0375cc61e3a1edac956998c0734",
+  "stages_total": 1,
+  "stages_passed": 1,
+  "cases": [
+    {
+      "stage": 3,
+      "count": 1200,
+      "passed": true,
+      "reference": "artifacts/bg-pass01/bg03-c1200-original-retry1/reference/idle",
+      "native_report": "artifacts/bg-pass03/bg03-c1200-native/report.json",
+      "native_report_sha256": "748df1b3357d97d3b8ea54601c80c87e36fc61fb75bf1604a70660eee5edf648",
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0,
+        "native_readback": "Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.",
+        "original_readback": "Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD."
+      },
+      "state_differences": [],
+      "exit_code": 0,
+      "fps": 44,
+      "state_fields": 63,
+      "physical_steps": 1941
+    },
+    {
+      "stage": 3,
+      "count": 1237,
+      "passed": true,
+      "reference": "artifacts/background-bg03-c1237-original01-layers/reference/idle",
+      "native_report": "artifacts/bg-pass03/bg03-c1237-native/report.json",
+      "native_report_sha256": "6d1e223cc6b6717c3b7e597184dc7f358d20eb3a1d3e1b0de04a0a233bfa2d0b",
+      "full": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0,
+        "native_readback": "Re-present unchanged current stage/bloom targets; no update or temporal bloom advance. Natural full-frame comparison reported separately.",
+        "original_readback": "Actual composed 1280x720 BGRA target after original 45f430 draw, before fighters/HUD."
+      },
+      "state_differences": [],
+      "exit_code": 0,
+      "fps": 36,
+      "state_fields": 63,
+      "physical_steps": 1978
+    }
+  ],
+  "manual_branches_pending": [],
+  "passed": true,
+  "shader": "The textured one-bone shader candidate at file offset 0x3e8288 uses one palette index and four DP4. A single rigid matrix is sufficient under the existing stage TAK binding check. Preserve ordinary StageVS for other meshes.",
+  "renderer": "bc6d8cb9ca6dac664f9a2c1c1f9832745e91cc72453950d72d8d926d48820c51",
+  "manifest": "b2fd58de3acfa868727969568a3d96507685ccc4cfb3348cd87e864c11c51abf",
+  "raw_stage_different_pixels_at_1237": 0,
+  "previous": "evidence/bg03_stage_order_20261212.json",
+  "command": "python -X utf8 tools/check_background_pixel_coverage.py --plan evidence/background_pixel_coverage_plan_20261212.json --fixture-root artifacts/background-pixel-fixtures01 --stage 3 --output artifacts/bg03-new"
+}
