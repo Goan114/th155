@@ -1,0 +1,48 @@
+{
+  "stage": 21,
+  "scope": "Cold physical menu and neutral replay with only background metadata changed. Paired battle count and observed FPS source. Full natural frame includes HUD, actors and FPS. Separate background target readback, no battle restoration. Wine/Mesa only, not all states or Windows drivers.",
+  "script_sha256": "3f1d8a8ae231c8ef2e13ffc6e7edc17e62d5a34e30ba5a25fcead4e6ee12518d",
+  "samples": [
+    {
+      "counts": [
+        1200,
+        1201
+      ],
+      "reference": "artifacts/bg-pass07/bg21-c1200-original/reference/idle",
+      "native": "artifacts/bg-pass10/bg21-c1200-native/report.json",
+      "report_sha256": "3b2e662ca62a8aa2e3f7a17221e6ec1cfeceff44cd33fd670100a8529abea165",
+      "renderer": "6684b444766239206f3ff66658cbb2df168ff54e378f8908373a3557a7aafedd",
+      "manifest": "5325c0254f639154ee5e78654d68890a9b500b46a276bf4baf6c1daba1040d05",
+      "replay": "3c252f59d5d295cce88f15a768f9fe953fc52914ccd1f77e65cb6943df9084b4",
+      "physical_steps": 1941,
+      "fps": 45,
+      "fields": 63,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    }
+  ],
+  "command": "python -X utf8 tools/check_background_pixel_coverage.py --plan evidence/background_pixel_coverage_plan_20261212.json --fixture-root artifacts/background-pixel-fixtures01 --stage 21 --output artifacts/bg21-new",
+  "previous": [
+    "artifacts/bg-pass07/bg21-c1200-native/report.json",
+    "artifacts/bg-pass08/bg21-c1200-native/report.json"
+  ],
+  "diagnostic": "artifacts/background-bg21-c1200-original01-layers/reference/idle/draw",
+  "observed": "All eight WVP matrices and stage RGBA matched. Draws 5..7 use depth LESS without writes, cull none, SRC_ALPHA + ONE. Matching those states alone left 689 differing background pixels and 624 frame pixels (max 7). Vertical blur had 764 blue bytes low by one. On the steady stage, extraction predicted from the sampled bytes and previous blur differed in 212 channels with /255, zero with multiplication by float32(1/255).",
+  "repair": "Use the clamped UNORM texture sampler before thresholding. Retain observed read-only depth and no culling for additive meshes.",
+  "integration": "Ship the generated ExtractPS header with the shader source. The depth change is restricted to additive stage instances. Cold paired acceptance includes the displayed FPS and all alpha bytes."
+}

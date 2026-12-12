@@ -165,7 +165,7 @@ struct NativeRenderer::Impl {
     Com<ID3D11Device> device;Com<ID3D11DeviceContext> context;Com<IDXGISwapChain> swap;
     Com<ID3D11Texture2D> backbuffer,depth;
     Com<ID3D11DepthStencilView> depthView;
-    Com<ID3D11DepthStencilState> depthOn,depthOff,stencilWrite,stencilEqual,stencilUnequal;
+    Com<ID3D11DepthStencilState> depthOn,depthRead,depthOff,stencilWrite,stencilEqual,stencilUnequal;
     Com<ID3D11RasterizerState> cull,unculled;
     Com<ID3D11BlendState> blend[3],uiBlend[3],uiAddBlend,noColourBlend;
     Com<ID3D11BlendState> screenBlend;
@@ -376,6 +376,9 @@ struct NativeRenderer::Impl {
         // Retail 4369aa initializes all four depth/write variants with LESS.
         D3D11_DEPTH_STENCIL_DESC ds={};ds.DepthEnable=TRUE;ds.DepthWriteMask=D3D11_DEPTH_WRITE_MASK_ALL;ds.DepthFunc=D3D11_COMPARISON_LESS;
         check(device->CreateDepthStencilState(&ds,&depthOn.p),"Create stage depth state");
+        ds.DepthWriteMask=D3D11_DEPTH_WRITE_MASK_ZERO;
+        check(device->CreateDepthStencilState(&ds,&depthRead.p),"Create read-only stage depth state");
+        ds.DepthWriteMask=D3D11_DEPTH_WRITE_MASK_ALL;
         ds.DepthEnable=FALSE;check(device->CreateDepthStencilState(&ds,&depthOff.p),"Create sprite depth state");
         ds.StencilEnable=TRUE;ds.StencilReadMask=ds.StencilWriteMask=255;
         ds.FrontFace.StencilFunc=D3D11_COMPARISON_ALWAYS;ds.FrontFace.StencilPassOp=D3D11_STENCIL_OP_REPLACE;
@@ -805,13 +808,15 @@ struct NativeRenderer::Impl {
         std::memcpy(stageProjection,projection,sizeof projection);
         if(stageBridge && !stageModelVisible){unbind();return;}
         if(multiStage) {
-            bool overlay=false;
+            auto currentDepth=depthOn.p;
             for(const auto& instance:stageInstances){
                 if(instance.foreground)continue;
-                if(instance.overlay!=overlay){
-                    overlay=instance.overlay;
-                    context->RSSetState(overlay?unculled.p:cull.p);
-                    context->OMSetDepthStencilState(overlay?depthOff.p:depthOn.p,0);
+                // Additive meshes test against the opaque scene without occluding each other.
+                auto nextDepth=instance.overlay?depthOff.p:instance.additive?depthRead.p:depthOn.p;
+                if(nextDepth!=currentDepth){
+                    currentDepth=nextDepth;
+                    context->RSSetState(currentDepth==depthOn.p?cull.p:unculled.p);
+                    context->OMSetDepthStencilState(currentDepth,0);
                 }
                 stage_instance(instance,projection);
             }

@@ -272,7 +272,9 @@ PostFragment PostVS(uint id:SV_VertexID) {
     return output;
 }
 float4 ExtractPS(PostFragment input):SV_TARGET {
-    float3 value=saturate((sampleByte(image,input.uv,false).rgb-parameters.x)*parameters.y);
+    // UNORM sampling scales bytes by the reciprocal before thresholding.
+    // Explicit division by 255 changes half-way bright-pass values.
+    float3 value=saturate((image.Sample(linearClamp,input.uv).rgb-parameters.x)*parameters.y);
     // The UNORM blend unit rounds RGB and alpha independently before multiplication.
     return float4(value,parameters.z);
 }

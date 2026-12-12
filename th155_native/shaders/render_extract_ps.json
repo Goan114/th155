@@ -7,10 +7,10 @@
   ],
   "symbol": "NativeExtractPS",
   "source": "src/native_render.hlsl",
-  "source_sha256": "edf6c1a7a73dec0e3a703b0996984b10c1a73f981fb3570089afe3fd997a6f56",
-  "header_sha256": "3e24d396522ee68b965313b7dd0eb05f301d9012c858966ba6819f53b511fffa",
+  "source_sha256": "26de7341a307b3ad747577dfd40eabf2e9283774b80f789b4918f1ab5ba03ba8",
+  "header_sha256": "96ecfe4c00f0a0c72868996f1bdf66fd8a8a253b47eb0796bc7abb1537524b4f",
   "compiler": "Windows Kits 10.0.26100.0 x86 FXC",
-  "reason": "Use straight RGB and a separate alpha for stage bright-pass extraction. Bind the matching SRC_ALPHA blend state.",
+  "reason": "Use the normalized texture sampler for bright-pass extraction before thresholding. Straight-alpha blending with SRC_ALPHA.",
   "regenerate": "fxc /nologo /O3 /Gis /T ps_4_0 /E ExtractPS /Vn NativeExtractPS /Fh shaders/render_extract_ps.h src/native_render.hlsl",
   "normalize": "Strip trailing whitespace and use CRLF."
 }
