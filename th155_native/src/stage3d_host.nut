@@ -55,7 +55,7 @@ if("sequences"in data){
         local animated=matrixRows.len()!=0,extended=animated || materialRows.len() || orderRows.len();
         local text=format(",%d,%d",animated?6:extended?5:4,active.len());
         foreach(m in active) {
-            text+=format(",%d,%d,%d,%d,%d",m.asset.id,m.motion,m.take,m.sorted?1:0,m.slot==::graphics.slot.background3d_add?1:m.slot==::graphics.slot.background3d_1?2:0);
+            text+=format(",%d,%d,%d,%d,%d",m.asset.id,m.motion,m.take,m.sorted?1:0,m.slot==::graphics.slot.background3d_add?1:m.slot==::graphics.slot.background3d_1?2:m.slot==::graphics.slot.background3d_2?3:0);
             foreach(value in m.matrix)text+=format(",%.9g",value);
         }
         local f=filter==null?null:filter.ref(),t=target==null?null:target.ref();
@@ -87,12 +87,12 @@ class StageController {
         // The original render node has one connection;bg46 reconnects live
         // controllers after DisconnectRenderSlot without constructing new ones.
         for(local i=models.len()-1;i>=0;--i)if(models[i]==this)models.remove(i);
-        layer=value==::graphics.slot.background3d_add?2:value==::graphics.slot.background3d_1?1:0;
+        layer=value==::graphics.slot.background3d_2?11:value==::graphics.slot.background3d_1?5:value==::graphics.slot.background3d_add?2:1;
         slot=value;priority=order;models.append(this.weakref());
     }
     function DisconnectRenderSlot(){slot=null;}
     function SortVertexNodeByName(){meshOrder=null;sorted=true;}
-    function SortVertexNodeByMatrix(value){meshOrder=::NativeStageHost.MeshOrder(asset.mesh_sort,value.raw);}
+    function SortVertexNodeByMatrix(value){meshOrder=::NativeStageHost.MeshOrder(asset.id,asset.mesh_sort,matrix,value.raw);}
     function SortVertexNodeByMatrixAndName(value){meshOrder=::NativeStageHost.MeshOrderNamed(asset.id,asset.mesh_sort,matrix,value.raw);}
     function SetMaterialByName(name,controller){
         local key=::NativeStageHost.MaterialKey(name);

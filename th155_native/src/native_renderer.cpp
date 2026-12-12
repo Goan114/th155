@@ -101,7 +101,7 @@ struct Vertex {float x,y,z,w,u,v;};
 struct Layer {unsigned texture;float values[10];unsigned color,blend;float skew[2];};
 struct Batch {unsigned first,count,texture;};
 struct Mesh {float matrix[16],local[16];Com<ID3D11Buffer> vertices,indices;std::vector<Batch> batches;};
-struct StageInstance {unsigned asset;bool additive,overlay;float world[16];std::map<unsigned,unsigned> materials;std::vector<unsigned> meshOrder;std::map<unsigned,std::array<float,16>> animated;};
+struct StageInstance {unsigned asset;bool additive,overlay,foreground;float world[16];std::map<unsigned,unsigned> materials;std::vector<unsigned> meshOrder;std::map<unsigned,std::array<float,16>> animated;};
 struct Texture {
     unsigned width,height;DXGI_FORMAT format;bool opaqueClient;Com<ID3D11ShaderResourceView> view;
     std::string package;long packageOffset=0;unsigned packageBytes=0;
@@ -767,6 +767,16 @@ struct NativeRenderer::Impl {
         }
         if(animated)context->VSSetShader(stageVS.p,nullptr,0);
     }
+    void stage_instance(const StageInstance& instance,const float* projection) {
+        const auto range=stageRanges.at(instance.asset);
+        context->OMSetBlendState(blend[instance.additive?1:0].p,nullptr,0xffffffff);
+        for(unsigned offset=0;offset<range.second-range.first;++offset){const auto ordinal=instance.meshOrder.empty()?offset:instance.meshOrder.at(offset);const unsigned i=range.first+ordinal;
+            const auto animated=instance.animated.find(ordinal);float world[16];
+            if(animated==instance.animated.end())native_font_multiply(meshes.at(i).local,instance.world,world);
+            else std::copy(animated->second.begin(),animated->second.end(),world);
+            const auto material=instance.materials.find(ordinal);
+            stage_mesh(meshes[i],world,projection,material==instance.materials.end()?~0u:material->second,animated!=instance.animated.end());}
+    }
     void stage_draw() {
         bool changed=stageDirty;float projection[16];
         if(actorFrame.connections){
@@ -797,19 +807,13 @@ struct NativeRenderer::Impl {
         if(multiStage) {
             bool overlay=false;
             for(const auto& instance:stageInstances){
+                if(instance.foreground)continue;
                 if(instance.overlay!=overlay){
                     overlay=instance.overlay;
                     context->RSSetState(overlay?unculled.p:cull.p);
                     context->OMSetDepthStencilState(overlay?depthOff.p:depthOn.p,0);
                 }
-                const auto range=stageRanges.at(instance.asset);
-                context->OMSetBlendState(blend[instance.additive?1:0].p,nullptr,0xffffffff);
-                for(unsigned offset=0;offset<range.second-range.first;++offset){const auto ordinal=instance.meshOrder.empty()?offset:instance.meshOrder.at(offset);const unsigned i=range.first+ordinal;
-                    const auto animated=instance.animated.find(ordinal);float world[16];
-                    if(animated==instance.animated.end())native_font_multiply(meshes.at(i).local,instance.world,world);
-                    else std::copy(animated->second.begin(),animated->second.end(),world);
-                    const auto material=instance.materials.find(ordinal);
-                    stage_mesh(meshes[i],world,projection,material==instance.materials.end()?~0u:material->second,animated!=instance.animated.end());}
+                stage_instance(instance,projection);
             }
             unbind();return;
         }
@@ -901,7 +905,7 @@ struct NativeRenderer::Impl {
             if(extended)state.insert(state.end(),fade.begin()+post+9,fade.begin()+stageFields);
             if(state!=stageInstancePacket){
                 stageDirty=true;stageInstancePacket=std::move(state);stageInstances.clear();
-                for(unsigned i=0;i<instances;++i){const size_t at=11+21*i;StageInstance instance={};instance.asset=unsigned(fade[at]);instance.additive=fade[at+4]==1;instance.overlay=fade[at+4]==2;
+                for(unsigned i=0;i<instances;++i){const size_t at=11+21*i;StageInstance instance={};instance.asset=unsigned(fade[at]);instance.additive=fade[at+4]==1;instance.overlay=fade[at+4]==2;instance.foreground=fade[at+4]==3;
                     stageRanges.at(instance.asset);for(unsigned k=0;k<16;++k)instance.world[k]=float(fade[at+5+k]);stageInstances.push_back(instance);}
                 if(extended){size_t at=post+9;const unsigned count=unsigned(fade[at++]);
                     for(unsigned i=0;i<count;++i){auto& instance=stageInstances.at(unsigned(fade[at]));const auto mesh=unsigned(fade[at+1]);const auto range=stageRanges.at(instance.asset);
@@ -1407,8 +1411,8 @@ struct NativeRenderer::Impl {
         }
         drawingHud=false;unbind();
     }
-    void fonts(bool backgroundOnly=false) {
-        struct Item {const RenderArray* ui;const NativeActorDraw* actor;int slot;double priority;std::uint64_t sequence;};
+    void fonts(bool backgroundOnly=false,bool includeStage=false) {
+        struct Item {const RenderArray* ui;const NativeActorDraw* actor;int slot;double priority;std::uint64_t sequence;const StageInstance* model;};
         std::vector<Item> ordered;ordered.reserve(fontRows.items.size()+actorFrame.draws.size());
         for(const auto& row:fontRows.items) {
             if(row.items.size()!=24 && row.items.size()!=27 && row.items.size()!=28)throw std::runtime_error("UI render row differs");
@@ -1416,6 +1420,8 @@ struct NativeRenderer::Impl {
             if((slot==4)==backgroundOnly)ordered.push_back({&row,nullptr,slot,row.items[1].value,std::uint64_t(row.items[2].value)});
         }
         if(!backgroundOnly)for(const auto& draw:actorFrame.draws)ordered.push_back({nullptr,&draw,native_actor_slot_order(draw.slot),double(draw.priority),draw.sequence});
+        if(includeStage && multiStage)for(const auto& instance:stageInstances)
+            if(instance.foreground)ordered.push_back({nullptr,nullptr,11,0,std::uint64_t(ordered.size()),&instance});
         if(ordered.empty())return;
         std::sort(ordered.begin(),ordered.end(),[](const Item& a,const Item& b){
             if(a.slot!=b.slot)return a.slot<b.slot;if(a.priority!=b.priority)return a.priority<b.priority;return a.sequence<b.sequence;});
@@ -1423,6 +1429,12 @@ struct NativeRenderer::Impl {
         context->RSSetState(unculled.p);
         std::map<int,unsigned> stencilRefs;
         for(const auto& item:ordered) {
+            if(item.model){
+                select(frame,1280,720,true);sprite_state();context->VSSetShader(stageVS.p,nullptr,0);
+                context->RSSetState(unculled.p);context->OMSetDepthStencilState(depthOn.p,0);
+                stage_instance(*item.model,stageProjection);
+                context->OMSetDepthStencilState(depthOff.p,0);continue;
+            }
             if(item.actor){const auto& draw=*item.actor;NativeStencilPlan mask;if(draw.stencil)mask=native_actor_stencil_plan(*draw.stencil,actorStencilCursor);
                 if(!mask.draw)continue;
                 const auto layers=draw_actor(*draw.images,*draw.take,draw.key,draw.world,draw.projection,draw.color,false,draw.dynamic?draw.rectangle:nullptr,draw.dynamic?draw.vertex_colors:nullptr,draw.stencil?&mask:nullptr,&draw.embedded,draw.dynamic?&draw.trail:nullptr,&draw.composites,&draw.pattern_trails);if(layers){++actorStats.actors;actorStats.layers+=layers;}continue;}
@@ -1614,7 +1626,7 @@ struct NativeRenderer::Impl {
                 if(fade[7]!=0 && !simple && stageBridge)background(true);
                 if(fade[7]!=0 && simple)fonts(true);
             }
-            fonts();if(!fade.empty()){select(frame);draw_fade(fade);}return;
+            fonts(false,!fade.empty() && fade[7]!=0 && !fade[8] && stageBridge);if(!fade.empty()){select(frame);draw_fade(fade);}return;
         }
         if(menuMode) {
             missing=0;effectStats={};pointTriangles=patMultiplyDraws=patMaskDraws=0;fontStats={};stageStats={};drawingHud=false;select(frame,1280,720,true);

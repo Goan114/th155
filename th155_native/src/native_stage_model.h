@@ -48,7 +48,7 @@ struct NativeStageTakeBinding {
 // name. Keep the original16-byte records and pinned v140 sort implementation:
 // the original comparator deliberately tests only the left name's000 prefix.
 // Replacing its large-range partition with insertion changes the48-mesh order.
-inline std::vector<unsigned> native_stage_matrix_name_order(const NativeStageModel& model,const std::vector<std::array<float,3>>& centers,const float* world,const float* sort){
+inline std::vector<unsigned> native_stage_matrix_name_order(const NativeStageModel& model,const std::vector<std::array<float,3>>& centers,const float* world,const float* sort,bool named=true){
     std::vector<std::array<float,16>> nodes(model.nodes.size());std::copy_n(world,16,nodes[0].data());
     for(size_t n=1;n<nodes.size();++n)native_font_multiply(model.nodes[n].local.data(),nodes[model.nodes[n].parent].data(),nodes[n].data());
     struct Row{float x,y,z;unsigned mesh;};std::vector<Row> rows;
@@ -59,11 +59,14 @@ inline std::vector<unsigned> native_stage_matrix_name_order(const NativeStageMod
     }
     auto name=[&](unsigned mesh)->const std::string&{return model.nodes[model.meshes[mesh].node].name;};
     std::sort(rows.begin(),rows.end(),[&](const Row& a,const Row& b){return model.meshes[a.mesh].node<model.meshes[b.mesh].node;});
-    // This is a retail compatibility predicate,not a portable ordering API.
-    // VS2015's same partition/insertion paths are required for fidelity.
-    std::sort(rows.begin(),rows.end(),[&](const Row& a,const Row& b){return name(a.mesh).compare(0,3,"000")==0 && a.z>b.z;});
-    auto suffix=std::find_if(rows.begin(),rows.end(),[&](const Row& r){return name(r.mesh).compare(0,3,"000")!=0;});
-    std::sort(suffix,rows.end(),[&](const Row& a,const Row& b){return name(a.mesh)<name(b.mesh);});
+    if(!named)std::sort(rows.begin(),rows.end(),[](const Row& a,const Row& b){return a.z>b.z;});
+    else {
+        // This is a retail compatibility predicate,not a portable ordering API.
+        // VS2015's same partition/insertion paths are required for fidelity.
+        std::sort(rows.begin(),rows.end(),[&](const Row& a,const Row& b){return name(a.mesh).compare(0,3,"000")==0 && a.z>b.z;});
+        auto suffix=std::find_if(rows.begin(),rows.end(),[&](const Row& r){return name(r.mesh).compare(0,3,"000")!=0;});
+        std::sort(suffix,rows.end(),[&](const Row& a,const Row& b){return name(a.mesh)<name(b.mesh);});
+    }
     std::vector<unsigned> result;for(auto row:rows)result.push_back(row.mesh);return result;
 }
 }

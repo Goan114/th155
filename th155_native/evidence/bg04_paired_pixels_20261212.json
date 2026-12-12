@@ -1,0 +1,81 @@
+{
+  "stage": 4,
+  "scope": "Cold physical menu and neutral replay with only background metadata changed. Paired battle count and observed FPS source. Full natural frame includes HUD, actors and FPS. Separate background target readback, no battle restoration. Wine/Mesa only, not all states or Windows drivers.",
+  "script_sha256": "dd22a74265b260107e703a3a08c7edd6edc33035cc075455777ea05a5d4bd9ce",
+  "samples": [
+    {
+      "counts": [
+        1200,
+        1201
+      ],
+      "reference": "artifacts/background-bg04-c1200-original01/reference/idle",
+      "native": "artifacts/bg-pass05/bg04-c1200-native/report.json",
+      "report_sha256": "7183c557b8c1e4e3307ee0fb658e86b56a009e58e74663b1f3c5923c04d99a61",
+      "renderer": "38bcd0b011932bdbdb725cd68e61c40845cbeff50dd0b2a94a1fc8dcd22984aa",
+      "manifest": "418c2b20b92937f71c1daabaabc95b445ed22d8ad805ea8f7096aa898053dac1",
+      "replay": "2352c28ed5f3afc31904ef50cd4719aaf60d99028ee2d729217cb5d79eeac94f",
+      "physical_steps": 1941,
+      "fps": 39,
+      "fields": 63,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    },
+    {
+      "counts": [
+        1237,
+        1238
+      ],
+      "reference": "artifacts/background-bg04-c1237-original01-layers/reference/idle",
+      "native": "artifacts/bg-pass05/bg04-c1237-native/report.json",
+      "report_sha256": "5b8b21195346d96dbcb7d6501b81cb8a80779387786879fa3d16329803fa63d0",
+      "renderer": "38bcd0b011932bdbdb725cd68e61c40845cbeff50dd0b2a94a1fc8dcd22984aa",
+      "manifest": "418c2b20b92937f71c1daabaabc95b445ed22d8ad805ea8f7096aa898053dac1",
+      "replay": "2352c28ed5f3afc31904ef50cd4719aaf60d99028ee2d729217cb5d79eeac94f",
+      "physical_steps": 1978,
+      "fps": 39,
+      "fields": 63,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    }
+  ],
+  "previous": "artifacts/bg-pass04/bg04-c1200-native/report.json",
+  "original_difference": {
+    "x": 920,
+    "y": 124,
+    "rgb_max": 18
+  },
+  "repair": "Sort by projected mesh center after node and world transforms. Render background3d_2 after actors and before info with depth enabled and no culling. Reconstructed index counts match the 169 original mesh draws in order.",
+  "limit": "At count 1237, the original foreground draw 174 changes no pixels in this camera. Ordering is supported by the draw trace, not by pixel equality alone.",
+  "integration": "Upgrade MeshOrder VM call, renderer and stage3d_host.nut together. Packet mode 3 selects foreground. Name sorting remains explicit.",
+  "command": "python -X utf8 tools/check_background_pixel_coverage.py --plan evidence/background_pixel_coverage_plan_20261212.json --fixture-root artifacts/background-pixel-fixtures01 --stage 4 --output artifacts/bg04-new"
+}
