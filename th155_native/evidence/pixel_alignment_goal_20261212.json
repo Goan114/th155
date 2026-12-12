@@ -45,7 +45,7 @@
     },
     "other_backgrounds": {
       "total": 33,
-      "passed": 7,
+      "passed": 11,
       "rows": [
         {
           "stage_id": 2,
@@ -161,45 +161,61 @@
           "stage_id": 9,
           "script": "data/script/background/bg09.nut",
           "script_sha256": "a14fe53809c920fc36fd16d57c539b5953c258c3848418437c09bdc5ea3f50ab",
-          "status": "not_verified",
+          "status": "passed",
           "required": [
             "original_state_and_present_pair",
             "render_paths_and_animation_phases",
             "background_RGBA_pixels"
-          ]
+          ],
+          "counts": [
+            1200
+          ],
+          "evidence": "evidence/bg09_paired_pixels_20261212.json"
         },
         {
           "stage_id": 10,
           "script": "data/script/background/bg10.nut",
           "script_sha256": "7a98828170842361e44ab1c53661d822131ad2417401f840fa606f797627878c",
-          "status": "not_verified",
+          "status": "passed",
           "required": [
             "original_state_and_present_pair",
             "render_paths_and_animation_phases",
             "background_RGBA_pixels"
-          ]
+          ],
+          "counts": [
+            1200
+          ],
+          "evidence": "evidence/bg10_paired_pixels_20261212.json"
         },
         {
           "stage_id": 11,
           "script": "data/script/background/bg11.nut",
           "script_sha256": "0e5415df708127939e383bbccbc728a3cc2af8c1e6613ee7ee7ec506ff7d5a8d",
-          "status": "not_verified",
+          "status": "passed",
           "required": [
             "original_state_and_present_pair",
             "render_paths_and_animation_phases",
             "background_RGBA_pixels"
-          ]
+          ],
+          "counts": [
+            1200
+          ],
+          "evidence": "evidence/bg11_paired_pixels_20261212.json"
         },
         {
           "stage_id": 12,
           "script": "data/script/background/bg12.nut",
           "script_sha256": "5d1a4579bec6804c6317c5a35b0eaada2d4b2e97bcdb1fc5646f9e9cd41ed1b0",
-          "status": "not_verified",
+          "status": "passed",
           "required": [
             "original_state_and_present_pair",
             "render_paths_and_animation_phases",
             "background_RGBA_pixels"
-          ]
+          ],
+          "counts": [
+            1200
+          ],
+          "evidence": "evidence/bg12_paired_pixels_20261212.json"
         },
         {
           "stage_id": 15,
