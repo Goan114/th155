@@ -58,6 +58,8 @@ struct EffectHit {
         bool advance(float x,float y,float z){emit(x,y,z);return update_particles();}
     };
     unsigned id;
+    unsigned embeddedBefore=0;
+    bool initialized=false;
     float x,y,z;
     std::vector<Emitter> emitters;
     // Retain transport buffers across frames; no per-particle stream allocation.
@@ -84,15 +86,22 @@ struct EffectHit {
             }
             emitters.push_back(Emitter(i,descriptor,EffectPoint::real(header+20),random));
         }
-        for(auto& emitter:emitters)emitter.clock.initialize();
         return true;
     }
-    bool load(FILE* file,EffectRandomPool& random) {
-        return load_reader([file](void* out,unsigned n){return fread(out,1,n,file)==n;},random);
+    void initialize() {
+        for(auto& emitter:emitters)emitter.clock.initialize();
+        initialized=true;
     }
-    bool load(const std::vector<unsigned char>& bytes,EffectRandomPool& random) {
+    bool load(FILE* file,EffectRandomPool& random) {
+        const bool ok=load_reader([file](void* out,unsigned n){return fread(out,1,n,file)==n;},random);
+        if(ok)initialize();
+        return ok;
+    }
+    bool load(const std::vector<unsigned char>& bytes,EffectRandomPool& random,bool defer=false) {
         size_t at=0;
-        return load_reader([&](void* out,unsigned n){if(n>bytes.size()-at)return false;memcpy(out,bytes.data()+at,n);at+=n;return true;},random);
+        const bool ok=load_reader([&](void* out,unsigned n){if(n>bytes.size()-at)return false;memcpy(out,bytes.data()+at,n);at+=n;return true;},random);
+        if(ok && !defer)initialize();
+        return ok;
     }
     bool advance() {
         bool live=false;

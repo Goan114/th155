@@ -187,11 +187,23 @@ SQInteger finish_hit_window(HSQUIRRELVM vm){
 std::string result;
 EffectRandomPool effectRandom;
 EffectJobs effectJobs;
-th155::NativeEffectMask effectMask;
+th155::NativeEffectMask effectMask,refreshMask;
 #ifndef __EMSCRIPTEN__
-SQInteger embedded_effect_prepare(HSQUIRRELVM){th155::native_embedded_world().prepare();return 0;}
-SQInteger embedded_effect_emit(HSQUIRRELVM){th155::native_embedded_world().emit();return 0;}
-SQInteger embedded_effect_update(HSQUIRRELVM){th155::native_embedded_world().update();return 0;}
+// Direct hits and PAT6 roots share one creation-ordered dispatch list in
+// retail. Walk each embedded prefix once, before the corresponding direct
+// root. The final VM call drains the remaining roots and ends the phase.
+template<void (th155::NativeEmbeddedRoot::*operation)()>
+void run_embedded_phase(unsigned through=~0u) {
+    static unsigned visited=0;
+    if(through!=~0u && through<=visited)return;
+    auto& roots=th155::native_embedded_world().roots;
+    auto i=visited?roots.upper_bound(visited):roots.begin();
+    for(;i!=roots.end() && i->first<=through;++i)(i->second.get()->*operation)();
+    visited=through==~0u?0:through;
+}
+SQInteger embedded_effect_prepare(HSQUIRRELVM){run_embedded_phase<&th155::NativeEmbeddedRoot::prepare>();return 0;}
+SQInteger embedded_effect_emit(HSQUIRRELVM){run_embedded_phase<&th155::NativeEmbeddedRoot::emit>();return 0;}
+SQInteger embedded_effect_update(HSQUIRRELVM){run_embedded_phase<&th155::NativeEmbeddedRoot::update>();return 0;}
 SQInteger embedded_effect_observe(HSQUIRRELVM v){const SQChar* name;sq_getstring(v,2,&name);th155::native_embedded_world().observe(name);return 0;}
 SQInteger embedded_effect_snapshot(HSQUIRRELVM v){
     using NativeWorldVM::integer;auto& world=th155::native_embedded_world();sq_newarray(v,0);
@@ -222,7 +234,7 @@ SQInteger replay_effect_commit(HSQUIRRELVM v){
 #endif
 SQInteger set_effect_mask(HSQUIRRELVM vm){SQInteger value;sq_getinteger(vm,2,&value);effectMask.set(std::uint32_t(value));return 0;}
 SQInteger get_effect_mask(HSQUIRRELVM vm){sq_pushinteger(vm,SQInteger(effectMask.value));return 1;}
-SQInteger filter_effect_mask(HSQUIRRELVM vm){SQInteger group,flags;sq_getinteger(vm,2,&group);sq_getinteger(vm,3,&flags);sq_pushinteger(vm,SQInteger(effectMask.flags(std::uint32_t(group),std::uint32_t(flags))));return 1;}
+SQInteger filter_effect_mask(HSQUIRRELVM vm){SQInteger group,flags;sq_getinteger(vm,2,&group);sq_getinteger(vm,3,&flags);sq_pushinteger(vm,SQInteger(refreshMask.flags(std::uint32_t(group),std::uint32_t(flags))));return 1;}
 
 SQInteger configure_effect_random(HSQUIRRELVM vm) {
     SQInteger seed,count;
@@ -847,7 +859,7 @@ EffectHit* get_hit_effect(HSQUIRRELVM vm) {
     if(SQ_FAILED(sq_getuserdata(vm,2,&memory,&tag)) || tag!=&effectHitTag){sq_throwerror(vm,"expected hit effect");return 0;}
     return static_cast<EffectHit*>(memory);
 }
-SQInteger create_hit_effect(HSQUIRRELVM vm) {
+template<bool defer> SQInteger create_hit_effect(HSQUIRRELVM vm) {
     SQInteger id;SQFloat x,y,z;
     if(SQ_FAILED(sq_getinteger(vm,2,&id)) || SQ_FAILED(sq_getfloat(vm,3,&x)) ||
        SQ_FAILED(sq_getfloat(vm,4,&y)) || SQ_FAILED(sq_getfloat(vm,5,&z)))return SQ_ERROR;
@@ -859,12 +871,25 @@ SQInteger create_hit_effect(HSQUIRRELVM vm) {
 #ifdef TH155_TEST_EFFECT_SCHEDULE
     const bool paired=EffectSchedule::begin_hit_load(p,p->id,x,y,z);
 #endif
-    bool ok=p->load(*resource,effectRandom);
+#ifndef __EMSCRIPTEN__
+    if(defer)p->embeddedBefore=th155::native_embedded_world().serial;
+#endif
+    bool ok=p->load(*resource,effectRandom,defer);
 #ifdef TH155_TEST_EFFECT_SCHEDULE
     if(paired)EffectSchedule::end_hit_operation();
 #endif
     if(!ok)return sq_throwerror(vm,"unsupported direct hit EFT descriptor");
     return 1;
+}
+SQInteger prepare_hit_effect(HSQUIRRELVM vm) {
+    auto p=get_hit_effect(vm);if(!p)return SQ_ERROR;
+    if(!p->initialized){
+#ifndef __EMSCRIPTEN__
+        run_embedded_phase<&th155::NativeEmbeddedRoot::prepare>(p->embeddedBefore);
+#endif
+        p->initialize();
+    }
+    return 0;
 }
 SQInteger advance_hit_effect(HSQUIRRELVM vm) {
     EffectHit* p=get_hit_effect(vm);if(!p)return SQ_ERROR;
@@ -887,11 +912,17 @@ SQInteger emit_hit_effect(HSQUIRRELVM vm) {auto p=get_hit_effect(vm);if(!p)retur
         return 0;
     }
 #endif
+#ifndef __EMSCRIPTEN__
+    if(p->embeddedBefore)run_embedded_phase<&th155::NativeEmbeddedRoot::emit>(p->embeddedBefore);
+#endif
     p->emit();return 0;
 }
 SQInteger update_hit_particles(HSQUIRRELVM vm) {auto p=get_hit_effect(vm);if(!p)return SQ_ERROR;
 #ifdef TH155_TEST_EFFECT_SCHEDULE
     const bool paired=EffectSchedule::begin_hit_operation(p,0,3);
+#endif
+#ifndef __EMSCRIPTEN__
+    if(p->embeddedBefore)run_embedded_phase<&th155::NativeEmbeddedRoot::update>(p->embeddedBefore);
 #endif
     const bool live=p->update_particles();
 #ifdef TH155_TEST_EFFECT_SCHEDULE
@@ -933,7 +964,9 @@ void register_hit_effect(HSQUIRRELVM vm) {
     for(auto& bytes:hitResourceBytes)bytes.clear();
     sq_pushstring(vm,"EffectHit",-1);sq_newtable(vm);
     effect_random_method(vm,"Load",load_hit_effect,3,".si");
-    effect_random_method(vm,"Create",create_hit_effect,5,".innn");
+    effect_random_method(vm,"Create",create_hit_effect<false>,5,".innn");
+    effect_random_method(vm,"CreateDeferred",create_hit_effect<true>,5,".innn");
+    effect_random_method(vm,"Prepare",prepare_hit_effect,2,".u");
     effect_random_method(vm,"Advance",advance_hit_effect,2,".u");
     effect_random_method(vm,"Emit",emit_hit_effect,2,".u");
     effect_random_method(vm,"UpdateParticles",update_hit_particles,2,".u");
@@ -1221,7 +1254,7 @@ bool copy_battle_state(th155::BattleState& output) {
 extern "C" {
 int start_battle_mode(bool replay, const int* replaySeed) {
     battleEnded=false;
-    effectMask=th155::NativeEffectMask();
+    refreshMask=effectMask=th155::NativeEffectMask();
     rawInput=th155::NativeRawInput();
     inputDeviceIds[0]=inputDeviceIds[1]=-1;
     windowModePending=false;windowFullscreen=false;windowVsync=true;
@@ -1374,6 +1407,9 @@ void read_battle_actor_draws(th155::NativeActorFrame* frame){if(vm){NativeActorV
 
 EMSCRIPTEN_KEEPALIVE const char* advance_battle(int left, int right, int fps) {
     if (!vm) return 0;
+    // Retail filters refreshed roots before this update's script tasks
+    // publish the next mask. KO still emits on the transition tick.
+    refreshMask=effectMask;
 #ifndef __EMSCRIPTEN__
     NativeAudioVM::advance_clock();
     th155::native_embedded_world().refresh();

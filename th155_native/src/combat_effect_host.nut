@@ -8,6 +8,9 @@ return function() {
         constructor(id,pos,flags,slot,order) {
             base.constructor();identity=id;groupMask=flags;
             if(pos!=null){worldX=pos.x;worldY=pos.y;worldZ=pos.z;}
+            // Pool texture frames are sampled at creation. Emitter clocks
+            // start later, in creation order with the PAT6 roots.
+            handle=EffectHit.CreateDeferred(identity,worldX,worldY,worldZ);
             ::NativeUI.connect(this,order,0,slot);
         }
         function Packet(){return handle==null?format("[%d,[%.9g,%.9g,%.9g],[]]",identity-1000,worldX,worldY,worldZ):EffectHit.Snapshot(handle);}
@@ -19,7 +22,7 @@ return function() {
             foreach(o in live) {
                 o.updateFlags=::NativeEffectMaskHost.UpdateFlags(o.groupMask,0);
                 if(!o.alive || (o.updateFlags&1))continue;
-                if(o.handle==null)o.handle=EffectHit.Create(o.identity,o.worldX,o.worldY,o.worldZ);
+                EffectHit.Prepare(o.handle);
             }
         },
         emit=function(){foreach(o in live)if(o.alive && !(o.updateFlags&1))EffectHit.Emit(o.handle);},
