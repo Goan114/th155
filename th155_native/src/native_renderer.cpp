@@ -363,7 +363,7 @@ struct NativeRenderer::Impl {
         u.RenderTargetWriteMask=0;check(device->CreateBlendState(&ui,&noColourBlend.p),"Create stencil-only blend");
         D3D11_BLEND_DESC screen={};auto& rt=screen.RenderTarget[0];rt.BlendEnable=TRUE;
         rt.SrcBlend=D3D11_BLEND_INV_DEST_COLOR;rt.DestBlend=D3D11_BLEND_ONE;rt.BlendOp=rt.BlendOpAlpha=D3D11_BLEND_OP_ADD;
-        rt.SrcBlendAlpha=D3D11_BLEND_DEST_ALPHA;rt.DestBlendAlpha=D3D11_BLEND_ONE;rt.RenderTargetWriteMask=15;
+        rt.SrcBlendAlpha=D3D11_BLEND_INV_DEST_ALPHA;rt.DestBlendAlpha=D3D11_BLEND_ONE;rt.RenderTargetWriteMask=15;
         check(device->CreateBlendState(&screen,&screenBlend.p),"Create effect screen blend");
         D3D11_BLEND_DESC multiply={};auto& m=multiply.RenderTarget[0];m.BlendEnable=TRUE;
         m.SrcBlend=D3D11_BLEND_ZERO;m.DestBlend=D3D11_BLEND_SRC_COLOR;m.BlendOp=m.BlendOpAlpha=D3D11_BLEND_OP_ADD;
@@ -609,7 +609,14 @@ struct NativeRenderer::Impl {
         if(clipMatrix)std::memcpy(constants.matrix,clipMatrix,64);
         for(int i=0;i<4;++i)constants.color[i]=tint?tint[i]:1;
         constants.options[0]=float(blending);constants.options[1]=float(mode);constants.options[2]=float(polar);
-        if(cartesian){constants.uiOrigin[2]=EffectPoint::real(cartesian+0x9c);constants.uiOrigin[3]=1;}
+        if(cartesian){
+            // A material without a flow map has zero displacement. Retail
+            // binds a black fallback. A null SRV can retain prior-frame
+            // sampling on Wine, so also disable its contribution explicitly.
+            if(maskedMaterial && maskedMaterial->tertiary!=~0u)
+                constants.uiOrigin[2]=EffectPoint::real(cartesian+0x9c);
+            constants.uiOrigin[3]=1;
+        }
         context->UpdateSubresource(drawBuffer.p,0,nullptr,&constants,0,0);
         if(local)context->UpdateSubresource(localBuffer.p,0,nullptr,local,0,0);
         context->VSSetConstantBuffers(0,1,&drawBuffer.p);context->PSSetConstantBuffers(0,1,&drawBuffer.p);
@@ -1133,8 +1140,8 @@ struct NativeRenderer::Impl {
             if(native_auxiliary_point_quad(emitter.points[i],rows[i],pointMaterial,quad)){effect_quad(effectStream,quad);++effectStats.point_quads;}}
         if(effectStream.empty())return 0;
         //Original package8263b8(shader10) has the same mask/flow/log-exp
-        //pixel operations as the existing Cartesian material. Null resources
-        //sample the captured zero defaults;the secondary remains bound.
+        //pixel operations as the existing Cartesian material. The secondary
+        //mask stays bound even when the flow map is absent.
         effect_draw(material.texture,0,material.blend,0,nullptr,nullptr,D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST,
             projection,nullptr,emitter.clock.descriptor,&material);
         return 1;

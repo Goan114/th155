@@ -196,6 +196,9 @@ float4 CartesianRingPS(EffectFragment input):SV_Target {
     float2 uv=mad(flow.Sample(linearBorder,input.next).xy,uiOrigin.z,input.uv);
     float4 value=image.Sample(linearRepeat,uv);value.a*=mask;
     value*=input.color;
+    // Masked screen particles scale RGB by the final coverage (including
+    // vertex alpha) before the contrast operation. Other modes stay straight.
+    if(drawOptions.x==6)value.rgb*=value.a;
     return exp2(log2(abs(value))*uiOrigin.w);
 }
 int4 multiplyByte(int4 value,int factor) {

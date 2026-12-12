@@ -1,0 +1,15 @@
+{
+  "entry": "CartesianRingPS",
+  "target": "ps_4_0",
+  "options": [
+    "/O3"
+  ],
+  "symbol": "NativeCartesianRingPS",
+  "source": "src/native_render.hlsl",
+  "source_sha256": "9b3e387d28c2bd62ee5549d2c79021701d30788c5502b66fbb8bea6f2ef8802f",
+  "header_sha256": "48fa0b227aad7ab1ada4a5060b519f91db3f5b663127222d98aef6625929cf27",
+  "compiler": "Windows Kits 10.0.26100.0 x86 FXC",
+  "regenerate": "fxc /nologo /O3 /T ps_4_0 /E CartesianRingPS /Vn NativeCartesianRingPS /Fh shaders/render_cartesian_ring_ps.h src/native_render.hlsl",
+  "bytecode_sha256": "f68f774cac567f560706a3c81e9a016fdbe6ae885aa61eeed3eb3c0b68431ec9",
+  "header_normalization": "Trailing horizontal whitespace removed; DXBC payload unchanged."
+}

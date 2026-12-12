@@ -1,0 +1,223 @@
+{
+  "replay_sha256": "dbf34d6564e934051aba4fcaf4bcb8eae747a1292739f93e34437fb382dd02d4",
+  "manifest_sha256": "e3e59400f7a6f498e67b16d6fd8b4331e21834eee740663e932063eaf6fcbb3c",
+  "native_sha256": "a75e4a58c4b537761f0a1a6fe2d288108d98a5c9f30db516b591e1f991b2bc36",
+  "physical_sha256": "c11bf48b495633ba7e3263c2dee59064d1d02d8bc3f08840e92c02718251e468",
+  "entry_sha256": "e0b625871d7fe6a955735bbda2fd1f65da4c76bb8b02d25ca47242f9eb6f4478",
+  "dense": true,
+  "samples": [
+    {
+      "before": 787,
+      "after": 788,
+      "fps": 45,
+      "state": 8,
+      "round": 1,
+      "fields": 47,
+      "differences": {},
+      "status": null,
+      "original_rgba": "b8cf3b504e7c3962a7c9f8545c443d3f3ec486d14cc1e790657e01ab901c25ed",
+      "native_rgba": "b8cf3b504e7c3962a7c9f8545c443d3f3ec486d14cc1e790657e01ab901c25ed",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "top": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "bottom": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "middle": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      }
+    },
+    {
+      "before": 828,
+      "after": 829,
+      "fps": 26,
+      "state": 8,
+      "round": 1,
+      "fields": 47,
+      "differences": {},
+      "status": null,
+      "original_rgba": "87d3224c2759baf7ad170a36689e3735968a555770626c33d25e17bbf6457cce",
+      "native_rgba": "87d3224c2759baf7ad170a36689e3735968a555770626c33d25e17bbf6457cce",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "top": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "bottom": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "middle": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      }
+    },
+    {
+      "before": 920,
+      "after": 921,
+      "fps": 37,
+      "state": 8,
+      "round": 1,
+      "fields": 47,
+      "differences": {},
+      "status": null,
+      "original_rgba": "4b0946f39adb9c0e7fd26b7538805a68da9d188441bbbe443b2f049cb248f7a5",
+      "native_rgba": "4b0946f39adb9c0e7fd26b7538805a68da9d188441bbbe443b2f049cb248f7a5",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "top": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "bottom": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "middle": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      }
+    },
+    {
+      "before": 1210,
+      "after": 1211,
+      "fps": 33,
+      "state": 8,
+      "round": 1,
+      "fields": 47,
+      "differences": {},
+      "status": null,
+      "original_rgba": "6e57f3543993e5399afa3710eb8f8c1024c9939ebad6d944e5fd4ffa03be4b74",
+      "native_rgba": "6e57f3543993e5399afa3710eb8f8c1024c9939ebad6d944e5fd4ffa03be4b74",
+      "full": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "top": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "bottom": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      },
+      "middle": {
+        "rgb": 0,
+        "max_rgb": 0,
+        "alpha": 0,
+        "rgba": 0
+      }
+    }
+  ],
+  "effect_inputs": {
+    "scope": "controlled serial, recorded menu input, script clocks, OP/cursor task visits and order",
+    "seed": 2364,
+    "generators": 24,
+    "clock_reads": 1411,
+    "offset": 658,
+    "early": [],
+    "late": [
+      462,
+      463,
+      477,
+      492,
+      507,
+      522,
+      571
+    ]
+  },
+  "renderer": {
+    "updates": 1869,
+    "rendered_frames": 1869,
+    "frames_with_missing_visuals": 0
+  },
+  "scope": "Four controlled same-Present tag samples. Both runs use serial effects. Cold replay with paired clocks, initial seed and dispatch order. Separate native RNG trace. No state substitution or claim about independent scheduling.",
+  "compiler": "VS2015 Update 3 190024210 x86 /fp:strict (existing EPA exception)",
+  "rng": {
+    "equal": true,
+    "first_mismatch_index": null,
+    "steps": 1869,
+    "retail_draws": 3297,
+    "native_draws": 3297,
+    "fields": [
+      "step",
+      "generator",
+      "index",
+      "low",
+      "high"
+    ],
+    "retail_sha256": "0f44d5b62ece0fb6c7414a98ca0a09f457a7b76d3dd40b8742d7f4f8701be1c0",
+    "native_sha256": "0f44d5b62ece0fb6c7414a98ca0a09f457a7b76d3dd40b8742d7f4f8701be1c0",
+    "mismatch_steps": 0,
+    "first": []
+  },
+  "rng_driver_sha256": "c37acc46fcba63ee9a500719e795fecbae2def02e4c2562023afb16fce033eeb",
+  "changed_rgba_by_revision": {
+    "453d888c9a9d8879bc5ea5581e8f231654b1bd35c8f85e5abf0d4470bc196fc3": [
+      0,
+      24661,
+      170292,
+      0
+    ],
+    "cc60074d2cf6c3a6c184730ff3f74a87edfceff0bef8596ab572dcee6332ff2d": [
+      0,
+      13407,
+      118355,
+      0
+    ],
+    "a75e4a58c4b537761f0a1a6fe2d288108d98a5c9f30db516b591e1f991b2bc36": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "investigation": "Independent seed, count 920. Prefix 22 exact, first RGB difference at 23. Match INV_DEST_ALPHA and premultiply screen RGB after coverage. Retail binds black for absent flow. Zeroing displacement without a tertiary map fixed dense rendering. Sparse draws masked the defect.",
+  "commands": [
+    "python tools/check_retail_idle_battle_pixels.py --effect-trace --serial-effects --flow-counts 787 828 920 1210 --replay artifacts/koishi-air-tag-input/derived.rep --output artifacts/tag-sync01-ref",
+    "python tools/check_native_battle_flow_pixels.py --reference artifacts/tag-sync01-ref/reference --pair-effects --counts 787 828 920 1210 --replay artifacts/koishi-air-tag-input/derived.rep --output artifacts/tag-sync01-rng --rng-only",
+    "python tools/check_native_battle_flow_pixels.py --reference artifacts/tag-sync01-ref/reference --pair-effects --counts 787 828 920 1210 --replay artifacts/koishi-air-tag-input/derived.rep --output artifacts/tag-sync01-fix2"
+  ]
+}
