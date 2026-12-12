@@ -1,0 +1,15 @@
+{
+  "entry": "FontInterpolatedPS",
+  "target": "ps_4_0",
+  "options": [
+    "/O3"
+  ],
+  "symbol": "NativeFontInterpolatedPS",
+  "source": "src/native_font_render.hlsl",
+  "source_sha256": "feab5b0ca7c594505ba54f53f87b7310d40eedeb1853cd8ebbbc8185573ac144",
+  "header_sha256": "c2362249ea685faa5c4d3a648ff9b9f90fbb9689b8330bc51b91a917c2891feb",
+  "compiler": "Windows Kits 10.0.26100.0 x86 FXC",
+  "regenerate": "fxc /nologo /O3 /T ps_4_0 /E FontInterpolatedPS /Vn NativeFontInterpolatedPS /Fh shaders/render_font_interpolated_ps.h src/native_font_render.hlsl",
+  "bytecode_sha256": "f69a6864708206d7ebf55345a0a0c7bbe24912248df0c8b3d821a002d358825f",
+  "header_normalization": "Trailing horizontal whitespace removed; DXBC payload unchanged."
+}
