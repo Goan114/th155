@@ -1,0 +1,615 @@
+{
+  "scope": "Controlled keyboard and script-clock replay. Paired callback order and serial effect dispatch. No state or particle replacement. RGBA on 1280x720 sampled Presents only. Not natural scheduling or every rendered frame.",
+  "exe_sha256": "1b00605c703c592cf0825b70f874e6a38263e8076b0e52a386e08669e01a91f1",
+  "tag": {
+    "dense_pixel_evidence": "native_tag_screen_20261212.json",
+    "pixel_exe_sha256": "a75e4a58c4b537761f0a1a6fe2d288108d98a5c9f30db516b591e1f991b2bc36",
+    "counts": [
+      787,
+      828,
+      920,
+      1210
+    ],
+    "final_rng_check": {
+      "equal": true,
+      "first_mismatch_index": null,
+      "steps": 1869,
+      "retail_draws": 3297,
+      "native_draws": 3297,
+      "fields": [
+        "step",
+        "generator",
+        "index",
+        "low",
+        "high"
+      ],
+      "retail_sha256": "0f44d5b62ece0fb6c7414a98ca0a09f457a7b76d3dd40b8742d7f4f8701be1c0",
+      "native_sha256": "0f44d5b62ece0fb6c7414a98ca0a09f457a7b76d3dd40b8742d7f4f8701be1c0",
+      "mismatch_steps": 0,
+      "first": []
+    }
+  },
+  "ui": [
+    {
+      "route": "standard",
+      "mode": "Cold diagnostic input driver then production Windows D3D11 rendering of emitted packets. No independent CRT trace on these earlier captures.",
+      "state": {
+        "frames": 1094,
+        "manifest_sha256": "c1ff9def5d807e47da79207e9c2ccd358f1cf2b524d1e9c1a1dc7640edf191e8",
+        "initial_seed": 2537,
+        "rng": {
+          "equal": true,
+          "first_mismatch_index": null,
+          "steps": 1094,
+          "retail_draws": 4611,
+          "native_draws": 4611,
+          "fields": [
+            "step",
+            "generator",
+            "index",
+            "low",
+            "high"
+          ],
+          "retail_sha256": "58020d6e5c1aa1c6705c48c5115954101906842c809ab5fd213c16f8464e4432",
+          "native_sha256": "58020d6e5c1aa1c6705c48c5115954101906842c809ab5fd213c16f8464e4432",
+          "mismatch_steps": 0,
+          "first": []
+        },
+        "select_steps": 230,
+        "select_mismatches": 0,
+        "phase_mismatches": 0,
+        "cursor_trajectory": {
+          "cursor_x": {
+            "mismatches": 0,
+            "first": []
+          },
+          "cursor_y": {
+            "mismatches": 0,
+            "first": []
+          },
+          "cursor_scale": {
+            "mismatches": 0,
+            "first": []
+          }
+        },
+        "practice_first_visits": {},
+        "select_first_visits": {
+          "828": 0
+        },
+        "same_present_ready": true,
+        "clock_values": 1283,
+        "clock_schedule_mismatches": 0,
+        "op_present_value_mismatches": 0,
+        "physical_sha256": "1dea93519dc4b0f67cab6a09857a7fcb9365edc3fd81dca8366fbfad02ddad91",
+        "entry_sha256": "261ece0546c11b3f66f51104bda5b8dd9afa54f133fb3befa3136772da6cc7fc",
+        "verifier_sha256": "5594b10c9c658e99c3dcd2f170c0b5db481eed24e00686f4a2df9b2ed086ea84",
+        "serial_effects": true,
+        "natural_task_order": false,
+        "private_files_restored": true
+      },
+      "samples": [
+        {
+          "name": "loading-early",
+          "step": 2,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "d3c6725193563afa99ea847d64f5de4cd89af528294a250eddfe9d2ed17dc5d9"
+        },
+        {
+          "name": "loading-op",
+          "step": 47,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "771fa16b358e3195e00973cb8baa582a84f3c38d9ab2218742169515211b9889"
+        },
+        {
+          "name": "title",
+          "step": 354,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "19c35da1823cd35227f332027288afa0e7cb030750aa1a2af7a3005d588abf9e"
+        },
+        {
+          "name": "config",
+          "step": 567,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "88c891cdb4e090a35c977f61e45d013b4d0d80d1cb309b53df80ae3966bfde1b"
+        },
+        {
+          "name": "key-config",
+          "step": 694,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "ce52d49ca7e0dd205870456c70819421afde0b15dd64d32f206bedf7464a240b"
+        },
+        {
+          "name": "select-master",
+          "step": 1024,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "c7295ac8402767946f4bc38f558fe30b5713a4cb53f4ed5add56a2944936568b"
+        },
+        {
+          "name": "select-return-transition",
+          "step": 1045,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "007b8760d2d3e712dceb60acc3c2f99067da402db6c0ae5b86ba82f3d95e7d94"
+        },
+        {
+          "name": "title-return",
+          "step": 1094,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "a6e96c041711babe425fbabd799136b105ed3eebd19fd2634c792441f291c61e"
+        }
+      ]
+    },
+    {
+      "route": "animation",
+      "mode": "Cold diagnostic input driver then production Windows D3D11 rendering of emitted packets. No independent CRT trace on these earlier captures.",
+      "state": {
+        "frames": 730,
+        "manifest_sha256": "c1ff9def5d807e47da79207e9c2ccd358f1cf2b524d1e9c1a1dc7640edf191e8",
+        "initial_seed": 2316,
+        "rng": {
+          "equal": true,
+          "first_mismatch_index": null,
+          "steps": 730,
+          "retail_draws": 1566,
+          "native_draws": 1566,
+          "fields": [
+            "step",
+            "generator",
+            "index",
+            "low",
+            "high"
+          ],
+          "retail_sha256": "2f0420a25385d5a5e829503239ef438ab782c2ca490db79f6b1e1d9a09430a7f",
+          "native_sha256": "2f0420a25385d5a5e829503239ef438ab782c2ca490db79f6b1e1d9a09430a7f",
+          "mismatch_steps": 0,
+          "first": []
+        },
+        "select_steps": 263,
+        "select_mismatches": 0,
+        "phase_mismatches": 0,
+        "cursor_trajectory": {
+          "cursor_x": {
+            "mismatches": 0,
+            "first": []
+          },
+          "cursor_y": {
+            "mismatches": 0,
+            "first": []
+          },
+          "cursor_scale": {
+            "mismatches": 0,
+            "first": []
+          }
+        },
+        "practice_first_visits": {},
+        "select_first_visits": {
+          "431": 0
+        },
+        "same_present_ready": true,
+        "clock_values": 1359,
+        "clock_schedule_mismatches": 0,
+        "op_present_value_mismatches": 0,
+        "physical_sha256": "dc8bba8b318569ff623583b759897864a5a166d84f134baf01b9aa83dbd88252",
+        "entry_sha256": "0f5b530b45c70ebb88139822ad2d04b93a2efc7312a2d21ec109978a52b2a498",
+        "verifier_sha256": "5594b10c9c658e99c3dcd2f170c0b5db481eed24e00686f4a2df9b2ed086ea84",
+        "serial_effects": true,
+        "natural_task_order": false,
+        "private_files_restored": true
+      },
+      "samples": [
+        {
+          "name": "loading-early",
+          "step": 2,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "d3c6725193563afa99ea847d64f5de4cd89af528294a250eddfe9d2ed17dc5d9"
+        },
+        {
+          "name": "loading-op",
+          "step": 47,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "771fa16b358e3195e00973cb8baa582a84f3c38d9ab2218742169515211b9889"
+        },
+        {
+          "name": "title",
+          "step": 371,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "e3d1477e7824e1eac6f197cfb26444403ac3c8d14a589f431c5aeb704812d186"
+        },
+        {
+          "name": "select-arrive",
+          "step": 467,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "3453ba33779fd0c3a56dbe8d27ae2ebe0e9446b07b6e5b4bcf9aee97f9d43c0b"
+        },
+        {
+          "name": "select-animating",
+          "step": 502,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "891bc14279344b7dfb65f33a0cd64dc391dbf8992062d110aad8a9b8d99d4215"
+        },
+        {
+          "name": "select-master",
+          "step": 659,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "f2b637cd362f1f28ddf57e0bd9fb4a29f5c828281628c8defbb041653cae9a89"
+        },
+        {
+          "name": "select-return-transition",
+          "step": 682,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "d86a5fe953be12eb41540b308ed9b2c1c51df1099eca9c541d428074996ee032"
+        },
+        {
+          "name": "title-return",
+          "step": 730,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "25ea6d58fd5092cfbcdc49ee7feaeb5540c66f2b34ebea1cd955fae5463be873"
+        }
+      ]
+    },
+    {
+      "route": "browser",
+      "mode": "Cold diagnostic input driver then production Windows D3D11 rendering of emitted packets. No independent CRT trace on these earlier captures.",
+      "state": {
+        "frames": 1124,
+        "manifest_sha256": "c1ff9def5d807e47da79207e9c2ccd358f1cf2b524d1e9c1a1dc7640edf191e8",
+        "initial_seed": 2871,
+        "rng": {
+          "equal": true,
+          "first_mismatch_index": null,
+          "steps": 1124,
+          "retail_draws": 4922,
+          "native_draws": 4922,
+          "fields": [
+            "step",
+            "generator",
+            "index",
+            "low",
+            "high"
+          ],
+          "retail_sha256": "9546d761f0b55df9b22879ecb38ec59df43a2361a992b9758a34b21e15e0e8a7",
+          "native_sha256": "9546d761f0b55df9b22879ecb38ec59df43a2361a992b9758a34b21e15e0e8a7",
+          "mismatch_steps": 0,
+          "first": []
+        },
+        "select_steps": 0,
+        "menu_steps": 412,
+        "select_mismatches": 0,
+        "menu_mismatches": 0,
+        "phase_mismatches": 0,
+        "cursor_trajectory": {
+          "cursor_x": {
+            "mismatches": 0,
+            "first": []
+          },
+          "cursor_y": {
+            "mismatches": 0,
+            "first": []
+          },
+          "cursor_scale": {
+            "mismatches": 0,
+            "first": []
+          }
+        },
+        "practice_first_visits": {},
+        "select_first_visits": {},
+        "same_present_ready": true,
+        "clock_values": 1439,
+        "clock_schedule_mismatches": 0,
+        "op_present_value_mismatches": 0,
+        "physical_sha256": "7ec32fa67fc9c7927cbe19019f6e2948188b151b05bfb045bdc199de178e8159",
+        "entry_sha256": "fda9af9ed3407a1bd241cc2c1a2285e1423b76a7dd4d86079442a93437bb1a8f",
+        "verifier_sha256": "fb75a8fef6b00150ad9b31c732f892fff1432c35b17b4789c9fb081493bafb3f",
+        "serial_effects": true,
+        "natural_task_order": false,
+        "private_files_restored": true
+      },
+      "samples": [
+        {
+          "name": "loading-early",
+          "step": 2,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "d3c6725193563afa99ea847d64f5de4cd89af528294a250eddfe9d2ed17dc5d9"
+        },
+        {
+          "name": "loading-op",
+          "step": 161,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "ad42588ca527684d5b55600e91f00fa370a5db5a9f66c684531835a4a42c1c07"
+        },
+        {
+          "name": "title",
+          "step": 413,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "9583b0318bcfc2d696b0402008cf50b63ce6691aa9655e5d3a11ba9931cb3a93"
+        },
+        {
+          "name": "music-enter",
+          "step": 625,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "35e9ee95ddab6b81d9d45e72e49c6ee495de00be6f949920f357003198034485"
+        },
+        {
+          "name": "music-play",
+          "step": 722,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "6d8485ac90a4d14eabfa0b89f8d2b2eafd7626e216e8dfd8b44d2b1dc94b5a85"
+        },
+        {
+          "name": "music-return",
+          "step": 793,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "927b3f97e2b09a9981ca281733566a544e1980f23386df47448019c0fc2c94fc"
+        },
+        {
+          "name": "replay-list",
+          "step": 939,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "20ab7324a97dce7cf3e8922b3684a7f72964bb7b2357c631acbbd8e25a594050"
+        },
+        {
+          "name": "replay-confirm",
+          "step": 993,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "9f21b6f9a1857c130acc77e37d415dd29fa6eda91aff3948d70176ca11549de7"
+        },
+        {
+          "name": "replay-cancel",
+          "step": 1053,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "4a67d1a9fc02fe9b5715b30454d08e271badc128d3f6b94cab930703337ef7c7"
+        },
+        {
+          "name": "title-return",
+          "step": 1124,
+          "rgb": 0,
+          "alpha": 0,
+          "rgba_sha256": "6b2329595bfac2b6cc1b7113517421d33164d0557c8d09d01a822a3f4b5e8db5"
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "reference": "practice-sync06-ref",
+    "mode": "Random stage, Escape, right tab, cancel to live battle. Cold continuous rendering. FPS sampled from original. Entry visit inferred during slide.",
+    "state": {
+      "frames": 1066,
+      "manifest_sha256": "c1ff9def5d807e47da79207e9c2ccd358f1cf2b524d1e9c1a1dc7640edf191e8",
+      "initial_seed": 2186,
+      "rng": {
+        "equal": true,
+        "first_mismatch_index": null,
+        "steps": 1066,
+        "retail_draws": 3410,
+        "native_draws": 3410,
+        "fields": [
+          "step",
+          "generator",
+          "index",
+          "low",
+          "high"
+        ],
+        "retail_sha256": "a6ff7b468816f5efc4c466cc0d0d542d5cc25dce17349457e66457293fc1b044",
+        "native_sha256": "a6ff7b468816f5efc4c466cc0d0d542d5cc25dce17349457e66457293fc1b044",
+        "mismatch_steps": 0,
+        "first": []
+      },
+      "logic": {
+        "steps": 1066,
+        "draws": 2,
+        "seeds": [
+          [
+            15,
+            18963795
+          ],
+          [
+            949,
+            24305
+          ]
+        ],
+        "mismatches": 0,
+        "first": []
+      },
+      "select_steps": 488,
+      "menu_steps": 44,
+      "select_mismatches": 0,
+      "menu_mismatches": 0,
+      "phase_mismatches": 0,
+      "cursor_trajectory": {
+        "cursor_x": {
+          "mismatches": 0,
+          "first": []
+        },
+        "cursor_y": {
+          "mismatches": 0,
+          "first": []
+        },
+        "cursor_scale": {
+          "mismatches": 0,
+          "first": []
+        }
+      },
+      "practice_first_visits": {
+        "999": 1
+      },
+      "select_first_visits": {
+        "461": 0
+      },
+      "same_present_ready": true,
+      "clock_values": 1378,
+      "clock_schedule_mismatches": 0,
+      "op_present_value_mismatches": 0,
+      "physical_sha256": "ca646a58651de01e9982a57bf764fcabdcc4c830ac620eb477d7b1f0856b3cee",
+      "entry_sha256": "326f5ee698db79476b0ac0bbb2e2d4fbc62b5a9dc031acbbc60debbdcd1655da",
+      "verifier_sha256": "8952553ad6ffb829a3548960df54014a36a843f954fd4cb780df07cb55e39a7a",
+      "serial_effects": true,
+      "natural_task_order": false,
+      "private_files_restored": true
+    },
+    "wine": {
+      "scope": "Render a paired practice session continuously, including the live stage under menus.",
+      "backend": "wine",
+      "manifest_sha256": "c1ff9def5d807e47da79207e9c2ccd358f1cf2b524d1e9c1a1dc7640edf191e8",
+      "frames": 1066,
+      "exe_sha256": "1b00605c703c592cf0825b70f874e6a38263e8076b0e52a386e08669e01a91f1",
+      "physical_sha256": "ca646a58651de01e9982a57bf764fcabdcc4c830ac620eb477d7b1f0856b3cee",
+      "script_sha256": "5abad532d5213a2e1bb3056d1de697e9fd9b47b5d9509f8500def04386e5b131",
+      "verifier_sha256": "e65cbf721a101affc172c47e651a3f3b5d43ed2fbab2b43d7f2bf0da530d8c6a",
+      "samples": [
+        {
+          "name": "practice-pause",
+          "step": 1017,
+          "changed": 0,
+          "max_rgba": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "original_sha256": "85c3e0e258f93cdaca1b0757c92391939cbfbf215ef2d95911099bc6c98ed07a",
+          "native_sha256": "00b62aa7a5339c938af4c29b24ad911d4963efd2ee91a8f6828c199b1bed268b"
+        },
+        {
+          "name": "practice-page",
+          "step": 1039,
+          "changed": 0,
+          "max_rgba": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "original_sha256": "8aadfe9a3e55c0172c9cf9dbd874814f31f9b56f9e07f63a77f3babb09fb1313",
+          "native_sha256": "e6d435ad85c9b5c971f92d2d52d1c1e557b3ca8ac30b2de96da26a21645980dd"
+        },
+        {
+          "name": "practice-resume",
+          "step": 1066,
+          "changed": 0,
+          "max_rgba": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "original_sha256": "9d97e029e87b6dccb447042e02554ffae1138276f27784468dc5b6a6f4176fd8",
+          "native_sha256": "39eba8b5e261419745303348586958173ee22e4ccbf44e8531e74b095b48c390"
+        }
+      ],
+      "private_files_restored": true,
+      "rendered_frames": 1066,
+      "same_state_trace": true,
+      "missing": 0,
+      "passed": true
+    },
+    "windows_cross_backend": {
+      "scope": "Render a paired practice session continuously, including the live stage under menus.",
+      "backend": "windows",
+      "manifest_sha256": "c1ff9def5d807e47da79207e9c2ccd358f1cf2b524d1e9c1a1dc7640edf191e8",
+      "frames": 1066,
+      "exe_sha256": "1b00605c703c592cf0825b70f874e6a38263e8076b0e52a386e08669e01a91f1",
+      "physical_sha256": "ca646a58651de01e9982a57bf764fcabdcc4c830ac620eb477d7b1f0856b3cee",
+      "script_sha256": "5abad532d5213a2e1bb3056d1de697e9fd9b47b5d9509f8500def04386e5b131",
+      "verifier_sha256": "e65cbf721a101affc172c47e651a3f3b5d43ed2fbab2b43d7f2bf0da530d8c6a",
+      "samples": [
+        {
+          "name": "practice-pause",
+          "step": 1017,
+          "changed": 0,
+          "max_rgba": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "original_sha256": "85c3e0e258f93cdaca1b0757c92391939cbfbf215ef2d95911099bc6c98ed07a",
+          "native_sha256": "00b62aa7a5339c938af4c29b24ad911d4963efd2ee91a8f6828c199b1bed268b"
+        },
+        {
+          "name": "practice-page",
+          "step": 1039,
+          "changed": 0,
+          "max_rgba": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "original_sha256": "8aadfe9a3e55c0172c9cf9dbd874814f31f9b56f9e07f63a77f3babb09fb1313",
+          "native_sha256": "e6d435ad85c9b5c971f92d2d52d1c1e557b3ca8ac30b2de96da26a21645980dd"
+        },
+        {
+          "name": "practice-resume",
+          "step": 1066,
+          "changed": 460155,
+          "max_rgba": [
+            67,
+            33,
+            20,
+            255
+          ],
+          "original_sha256": "9d97e029e87b6dccb447042e02554ffae1138276f27784468dc5b6a6f4176fd8",
+          "native_sha256": "e143899bfb8465d29cfee90aa425957cbe45ad1eb66378e3f1eb4b2f8667d2df"
+        }
+      ],
+      "private_files_restored": true,
+      "rendered_frames": 1066,
+      "same_state_trace": true,
+      "missing": 0,
+      "passed": false
+    },
+    "diagnostics": [
+      "The missing startup clock caused divergent random stage selection. Compare CRT separately from effect RNG.",
+      "After three slide attempts, audited Escape mapping, generator and page visit order, draw matrices and cursor trajectory. Pair generator before page and late cursor during entry.",
+      "Regenerated FontInterpolatedPS from source to resolve inactive label rounding.",
+      "Same pause packet at (379,172): Windows green 63, Wine 64. Split multiply/add also produced 64 on Windows. Compensated gradients for rotated sprites yielded 63 on both. No pixel exclusions.",
+      "Windows against the Wine reference still differs in the resumed 3D scene. Only same-backend continuous rendering is accepted here."
+    ]
+  },
+  "browser_repeat": {
+    "scope": "A direct X reset had obscured an interpolated Y on music entry. Infer dispatch from informative axes only.",
+    "cursor_before_target": [
+      536
+    ],
+    "same_rgba_hashes": true,
+    "differing_packet_hashes": [
+      "music-enter",
+      "music-play",
+      "replay-list",
+      "replay-confirm",
+      "replay-cancel",
+      "title-return"
+    ],
+    "exact": 10,
+    "unchanged_replay_store": true
+  },
+  "sample_counts": {
+    "tag": 4,
+    "ui": 26,
+    "practice": 3
+  }
+}

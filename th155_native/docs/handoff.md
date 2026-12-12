@@ -1109,3 +1109,24 @@ packet 的像素结果替代全程验收。现有证据中的未配对结果已�
 ```powershell
 cmd /c "call tools\v140_x86.cmd && python -X utf8 tests/check_native_op_task_keys.py --original artifacts/ui-petal-rng-original01 artifacts/ui-tail-petal36 --output artifacts/NEW-op-keys"
 ```
+
+## 2026-12-12　换人、选人动画和离线菜单的受控回归
+
+本轮覆盖 33 个同一 Present 的 1280×720 全帧 RGBA 样本。换人和切回 4 个，标准菜单与选人 8 个，选人动画与返回 8 个，音乐室和录像弹窗路径 10 个，练习暂停、翻页和恢复 3 个。部分路径重复覆盖启动与标题。汇总见 `evidence/native_paired_ui_practice_20261212.json`。换人像素使用该项修复后的构建，最终构建另复核了 3,297 次特效随机调用。换人复现命令见 `evidence/native_tag_screen_20261212.json`。
+
+原版在隔离工作区运行，按键进入各场景，串行派发特效。原生端从冷启动开始，配对初始种子、输入、时钟和回调访问顺序，不写回目标坐标、随机状态或粒子。选人同时比对页面计数与动画旋转。进入音乐室时横坐标会直接重置，可用仍在插值的纵坐标判断先后。两次回归的音乐室和录像路径 10 张图及随机调用均相同，6 个绘制包的字节仍有不同，包括对象编号。不能据此推断自然并行调度或内存布局完全一致。
+
+普通 UI 使用诊断驱动产生的绘制包，由 Windows 正式版渲染。练习在 Wine/llvmpipe 与原版同环境连续绘制 1,066 帧，3 个采样点均相同。另用 Windows 驱动对照同一份 Wine 参考，暂停和翻页相同，恢复后的场景有 460,155 个 RGBA 像素不同。尚缺 Windows 原版同环境对照。练习的 CRT 轨迹和特效随机流分别比较，先前的普通 UI 采样只记录了特效随机流。
+
+在 th155_native 目录使用已配置的资源和私有工作区。首次更新 title_host.nut 后按资源准备流程刷新 manifest 和 replay-worker。下例的输出目录需尚不存在。原版新一次启动的帧号、种子和任务顺序会变化，两端须使用同一份参考。
+
+```powershell
+cmd /c tools\build_delivery.cmd --jobs 8
+cmd /c tools\build_ui_rng_trace.cmd
+cmd /c tools\build_retail_ui_pixel_capture.cmd
+python -X utf8 tools/check_retail_ui_pixel_capture.py --output artifacts/NEW-ref --observer observe_ui_pixel_sequence.py --ui-trace --full-flow-rng --serial-effects --route practice-random
+python -X utf8 tools/check_native_ui_pixel_sequence.py --original artifacts/NEW-ref --output artifacts/NEW-native --serial-effects --replay-op-visits --replay-cursor-visits --replay-cursor-order --driver build/native/ui-rng-trace/input-trace.exe --replay-select-order --replay-practice-order
+python -X utf8 tools/compare_native_practice_pixels.py --original artifacts/NEW-ref --native artifacts/NEW-native --output artifacts/NEW-pixels
+```
+
+普通菜单将第一条 Python 命令的路线换为 `standard`、`animation` 或 `browser`，第二条去掉 `--replay-practice-order`，第三条改用 `tools/compare_native_ui_pixel_sequence.py`。每条路线使用独立的输出目录，串行复用同一工作区。录像菜单使用隔离原版目录里唯一的 `replay/phase1.rep`，只打开确认弹窗并取消。
