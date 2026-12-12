@@ -1,0 +1,16 @@
+{
+  "entry": "MenuFadePS",
+  "target": "ps_4_0",
+  "options": [
+    "/O3",
+    "/Gis"
+  ],
+  "symbol": "NativeMenuFadePS",
+  "source": "src/native_render.hlsl",
+  "source_sha256": "26de7341a307b3ad747577dfd40eabf2e9283774b80f789b4918f1ab5ba03ba8",
+  "header_sha256": "53bcd4740ae7d9093492856b72218bf9be69c0e90740f17ba425e323d44c7800",
+  "compiler": "Windows Kits 10.0.26100.0 x86 FXC",
+  "regenerate": "fxc /nologo /O3 /Gis /T ps_4_0 /E MenuFadePS /Vn NativeMenuFadePS /Fh shaders/render_menu_fade_ps.h src/native_render.hlsl",
+  "bytecode_sha256": "bf002d95aca14ac35c1016ccf9c71f0121e8074f05016a42493d2a2564cbeee4",
+  "header_normalization": "Trailing horizontal whitespace removed; DXBC payload unchanged."
+}

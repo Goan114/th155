@@ -397,7 +397,7 @@
   },
   "limitations": [
     "Only two selected animation phases; not all select interactions or independent cold startup.",
-    "Unrelated loading-early fixture still has 34 alpha-only differing pixels; not accepted by this task.",
+    "Unrelated loading-early fixture had 921600 alpha-only differing pixels (maximum delta 34); not accepted by this task.",
     "Pinned Wine/Mesa reference backend; not a claim about every Windows GPU rasterizer."
   ],
   "artifact_inventory": {
