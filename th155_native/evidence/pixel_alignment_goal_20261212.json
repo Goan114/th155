@@ -45,7 +45,7 @@
     },
     "other_backgrounds": {
       "total": 33,
-      "passed": 32,
+      "passed": 33,
       "rows": [
         {
           "stage_id": 2,
@@ -543,14 +543,22 @@
           "stage_id": 46,
           "script": "data/script/background/bg46.nut",
           "script_sha256": "e16750361c315c133f130b8355f2f692c4ce7f786a26004d67a56b24a107d6a3",
-          "status": "not_verified",
+          "status": "passed",
           "required": [
             "original_state_and_present_pair",
             "render_paths_and_animation_phases",
             "background_RGBA_pixels"
-          ]
+          ],
+          "counts": [
+            1200,
+            1237
+          ],
+          "controlled_branch": "Switch",
+          "evidence": "evidence/bg46_paired_pixels_20261212.json"
         }
-      ]
+      ],
+      "automatic_samples_passed": 46,
+      "controlled_branches_passed": 1
     }
   },
   "inventory_original_scripts": 34,
@@ -562,5 +570,5 @@
     "Finite checklist progress only; stop after all three stages."
   ],
   "stop_after_all_stages": true,
-  "active_stage": "other_backgrounds"
+  "active_stage": "final_regressions"
 }

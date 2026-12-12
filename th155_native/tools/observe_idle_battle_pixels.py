@@ -70,12 +70,17 @@ def main():
  (a.game_root/'draw-capture-addresses.txt').write_text(''.join('%s %x\n'%(v['label'],v['address'])+('%s/@type %x\n'%(v['label'],v['type_address'])if v['type_address']else'')for v in addresses),'ascii')
  out=a.output/a.case;out.mkdir();draw=out/'draw';draw.mkdir()
  meta=dict(case=a.case,fields=addresses,actions=actions,discovery_count=count,replay_sha256=hashlib.sha256((a.game_root/'replay/phase1.rep').read_bytes()).hexdigest(),VM_writes=0,clock_overrides=False,gate_before_battle_count=target,original_shader_replaced=False,extra_diagnostic_draws=os.environ.get('TH155_UV_DIAGNOSTIC')=='1',diagnostic_target_and_bindings_restored=True)
+ if os.environ.get('TH155_STAGE_SWITCH')=='1':
+  meta.update(VM_writes=2,controlled_stage_switch=1000,case_scope='bg46 controlled callback exchange only, not natural storyline')
  (out/'metadata.json').write_text(json.dumps(meta,indent=2)+'\n')
  capture_path=str(draw.resolve())if os.name=='nt'else'Z:'+str(draw).replace('/','\\')
  (a.game_root/'draw-capture.request').write_text(capture_path+'\n%x %d\n'%(battle[b'count'][2]+4,target),'ascii')
  wait(lambda:(draw/'complete.txt').exists(),120)
  states={n:dict((k,int(v,16))for k,v in (line.split()for line in(draw/('state-'+n+'.txt')).read_text().splitlines()))for n in ['before','after']}
  assert states['before']['battle/count']==target and states['after']['battle/count']==target+1,states
+ if 'controlled_stage_switch'in meta:
+  assert (draw/'stage-switch.txt').read_text()=='1000'
+  assert states['after']['background/id']==46 and states['after']['background/count']==target-1000
  if a.case=='idle':
   assert states['after']['battle/state']==8,states['after']
   assert all(states['after']['actor/%d/motion'%i]==0 for i in [0,1]),'Both fighters must actually idle'

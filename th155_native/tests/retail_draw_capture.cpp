@@ -193,6 +193,21 @@ static unsigned script_root() {
     unsigned vm=*(unsigned*)0x8dace4;
     return vm && *(unsigned*)(vm+0x30)==0x0a000020?*(unsigned*)(vm+0x34):0;
 }
+// Controlled bg46 fixture only. Exchange the two existing callbacks at a
+// Present boundary. Switch installs UpdateMain itself on its first call.
+// Swapping the two owned references preserves the VM reference counts.
+static bool stageSwitchRequested=false,stageSwitchArmed=false;
+static void arm_stage_switch(){
+    unsigned root=script_root();if(!root)return;
+    unsigned stage=table_value(root,"stage");if(!stage)return;
+    unsigned bg=table_value(stage,"background");if(!bg)return;
+    unsigned id=table_field(bg,"id"),count=table_field(bg,"count");
+    if(!id || !count || *(unsigned*)(id+4)!=46 || *(unsigned*)(count+4)!=0)return;
+    unsigned update=table_field(bg,"Update"),start=table_field(bg,"Switch"),main=table_field(bg,"UpdateMain");
+    if(!update || !start || !main || *(unsigned*)update!=0x08000100 || *(unsigned*)start!=0x08000100 || *(unsigned*)main!=0x08000100)return;
+    std::swap(*(unsigned*)(update+4),*(unsigned*)(start+4));
+    stageSwitchArmed=true;
+}
 static void resolve_script_clock_roles() {
     if(scriptOpUpdate && scriptOpInitialize)return;
     unsigned root=script_root();if(!root)return;
@@ -557,7 +572,7 @@ static bool record(ID3D11DeviceContext* c,unsigned count,unsigned start,int base
                     if(desc.Width==1280 && desc.Height==720 && desc.Format==DXGI_FORMAT_B8G8R8A8_UNORM){backgroundRead=backgroundDraw=true;fprintf(logFile," background_readback=1");return true;}}}
         }
         if(drawNumber<256 && uiPrefixReadback[drawNumber]){
-            if(captureBackground && !indexed && unsigned(caller)==0x5543cd && count==4){
+            if(captureBackground && !indexed && (unsigned(caller)==0x5543cd || unsigned(caller)==0x43704e) && count==4){
                 Com<ID3D11Buffer> vertex;UINT stride,offset;c->IAGetVertexBuffers(0,1,&vertex.p,&stride,&offset);
                 fprintf(logFile," stride=%u offset=%u",stride,offset);
                 if(vertex.p && stride && stride<=128 && offset+(start+count)*stride<=65536){
@@ -727,6 +742,7 @@ static HRESULT STDMETHODCALLTYPE present_hook(IDXGISwapChain* chain,UINT interva
         fprintf(logFile,"end draws=%u textures=%u\n",drawNumber,resourceNumber);fclose(logFile);logFile=0;
         if(packedConstants){fclose(packedConstants);packedConstants=nullptr;}
         mesa_setup_flag(0);
+        if(stageSwitchArmed)save("stage-switch.txt","1000",4);
         save_present_trace();save("complete.txt","complete\n",9);}
     else {FILE* request=0;
         const bool controlCapture=controlReady && presentTraceCount &&
@@ -735,6 +751,7 @@ static HRESULT STDMETHODCALLTYPE present_hook(IDXGISwapChain* chain,UINT interva
         if(controlCapture || !fopen_s(&request,"draw-capture.request","rb")){char path[MAX_PATH]={};
             if(controlCapture)strcpy_s(path,controlOutput);
             else {fgets(path,sizeof(path),request);unsigned gate=0,wanted=0;const bool gated=fscanf_s(request,"%x %u",&gate,&wanted)==2;fclose(request);
+                if(stageSwitchRequested && !stageSwitchArmed && gated && wanted==1200 && *(unsigned*)gate==1000)arm_stage_switch();
                 if(gated && *(unsigned*)gate<wanted)return realPresent(chain,interval,flags);
                 DeleteFileA("draw-capture.request");}
             path[strcspn(path,"\r\n")]=0;output=path;CreateDirectoryA(path,0);std::string log=output+"/draws.txt";
@@ -769,6 +786,7 @@ static DWORD WINAPI install(void*) {
     captureTimeline=GetFileAttributesA("draw-capture.timeline")!=INVALID_FILE_ATTRIBUTES;
     captureTasks=GetFileAttributesA("draw-capture.tasks")!=INVALID_FILE_ATTRIBUTES;
     captureRandomConsumers=GetFileAttributesA("draw-capture.random-consumers")!=INVALID_FILE_ATTRIBUTES;
+    stageSwitchRequested=GetFileAttributesA("draw-capture.bg46-switch")!=INVALID_FILE_ATTRIBUTES;
     traceScriptClock=GetFileAttributesA("draw-capture.script-clock")!=INVALID_FILE_ATTRIBUTES;
     FILE* control=0;
     if(!fopen_s(&control,"draw-capture.fixed-startup","rb")) {

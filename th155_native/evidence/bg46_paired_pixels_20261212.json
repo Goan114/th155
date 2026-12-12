@@ -1,0 +1,155 @@
+{
+  "stage": 46,
+  "script_sha256": "e16750361c315c133f130b8355f2f692c4ce7f786a26004d67a56b24a107d6a3",
+  "scope": "Two unchanged cold replay Presents plus a separate controlled Switch. Initial configuration, replay and observed clock inputs paired. No restored battle or render state. Wine/Mesa only.",
+  "command": "python -X utf8 tools/check_background_pixel_coverage.py --plan evidence/background_pixel_coverage_plan_20261212.json --fixture-root artifacts/background-pixel-fixtures01 --stage 46 --include-switch --output artifacts/bg46-new",
+  "integration": "Rebuild the optional capture helper with tools/build_retail_ui_pixel_capture.cmd. The branch fixture exchanges the existing bg46 Update and Switch callbacks once in each isolated process at count 1000. Switch installs UpdateMain. Tested 200 advancing updates. Original files read only. No natural STORY trigger claim.",
+  "previous": "artifacts/background-bg46-c1200-native01-switch/report.json",
+  "previous_full_RGBA_difference": 34,
+  "samples": [
+    {
+      "counts": [
+        1200,
+        1201
+      ],
+      "reference": "artifacts/background-bg46-c1200-original01/reference/idle",
+      "native": "artifacts/bg-pass23/bg46-c1200-native/report.json",
+      "report_sha256": "b4c7fe862b824c084108df33eb918b6d632c9347433aea1980ebefc91648f879",
+      "renderer": "0d636a0c9e426019039422bb916d2d346265ab954fe2e445b7a5e82a17a9d6d1",
+      "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+      "replay": "efc199abd0b7b01d040127c3a4510ab41fd4d297bab4bd5d71bb1f7aa4c59725",
+      "physical_steps": 1941,
+      "fps": 29,
+      "fields": 66,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "clock": {
+        "source_sha256": "5ea2fa153b8c9db094332eac7bef0279b4fef10896ecefce226aaa5b40b8a8c9",
+        "reads": 1,
+        "first": 6982080,
+        "begin": 6982080,
+        "last": 6982080,
+        "updates": 0
+      },
+      "natural": true,
+      "original_vm_writes": 0,
+      "hashes": {
+        "frame.rgba": "558b7cbc96d9b03bf336ddf3ca2f47e40a9fafcb3ab132f7c3d65f6895e613ec",
+        "background.rgba": "425a120f3a59e24bfc2df025ee77da7ccbf1f35a3d230af1eb237945ce2e8ae8",
+        "stage.rgba": "425a120f3a59e24bfc2df025ee77da7ccbf1f35a3d230af1eb237945ce2e8ae8",
+        "bloom.rgba": "d8deba0327982d06caa132a5d092e615f06facd8d6dca14586636d94c01089f7"
+      }
+    },
+    {
+      "counts": [
+        1237,
+        1238
+      ],
+      "reference": "artifacts/background-bg46-c1237-original01/reference/idle",
+      "native": "artifacts/bg-pass23/bg46-c1237-native/report.json",
+      "report_sha256": "96f1fede37749b5c72f33904afbf186145422e7cd07f24febf2fedc3e7f4e46a",
+      "renderer": "0d636a0c9e426019039422bb916d2d346265ab954fe2e445b7a5e82a17a9d6d1",
+      "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+      "replay": "efc199abd0b7b01d040127c3a4510ab41fd4d297bab4bd5d71bb1f7aa4c59725",
+      "physical_steps": 1978,
+      "fps": 30,
+      "fields": 66,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "clock": {
+        "source_sha256": "67ada1fb0bb8cd21a94eb491fef41ad826ceaeaf58806e12da0bcebd0a530d0d",
+        "reads": 1,
+        "first": 7065626,
+        "begin": 7065626,
+        "last": 7065626,
+        "updates": 0
+      },
+      "natural": true,
+      "original_vm_writes": 0,
+      "hashes": {
+        "frame.rgba": "4cfc6da004c7abb7f282e1fa18ba3fbf9034df3d5485cbb67f48773a4ed9da5c",
+        "background.rgba": "425a120f3a59e24bfc2df025ee77da7ccbf1f35a3d230af1eb237945ce2e8ae8",
+        "stage.rgba": "425a120f3a59e24bfc2df025ee77da7ccbf1f35a3d230af1eb237945ce2e8ae8",
+        "bloom.rgba": "d8deba0327982d06caa132a5d092e615f06facd8d6dca14586636d94c01089f7"
+      }
+    }
+  ],
+  "controlled_switch": {
+    "counts": [
+      1200,
+      1201
+    ],
+    "reference": "artifacts/background-bg46-c1200-original01-switch/reference/idle",
+    "native": "artifacts/bg-pass23/bg46-c1200-switch-native/report.json",
+    "report_sha256": "ff1667a8742d063aa20fc7c46e1060d8caafceda1a47f02e9b3c8f98cb2e4567",
+    "renderer": "0d636a0c9e426019039422bb916d2d346265ab954fe2e445b7a5e82a17a9d6d1",
+    "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+    "replay": "efc199abd0b7b01d040127c3a4510ab41fd4d297bab4bd5d71bb1f7aa4c59725",
+    "physical_steps": 1941,
+    "fps": 29,
+    "fields": 66,
+    "differences": 0,
+    "frame": {
+      "pixels": 921600,
+      "rgb_different_pixels": 0,
+      "rgba_different_pixels": 0,
+      "max_rgb": 0,
+      "alpha_different_pixels": 0,
+      "max_alpha": 0
+    },
+    "background": {
+      "pixels": 921600,
+      "rgb_different_pixels": 0,
+      "rgba_different_pixels": 0,
+      "max_rgb": 0,
+      "alpha_different_pixels": 0,
+      "max_alpha": 0
+    },
+    "clock": {
+      "source_sha256": "fb8ebe5fa1ab6d3b75b9e95c066950827d9243cd3f3ab4f13fbdbdbb6f00d7a4",
+      "reads": 202,
+      "first": 8211871,
+      "begin": 8248503,
+      "last": 8255110,
+      "updates": 200
+    },
+    "natural": false,
+    "original_vm_writes": 2,
+    "hashes": {
+      "frame.rgba": "1e3ad4f075e19b278071a064e2f4d6e974afe361f223a18b26215cd788388635",
+      "background.rgba": "0d9fdc41865360f4f19e8b384d0d44e0cc90cf4adc2917ae1be32eeb03afc79c",
+      "stage.rgba": "5526acae8d45865ad5fd3623472539d458a04317f3b6b8a4398c44a928096fd8",
+      "bloom.rgba": "3ba00f73fd1188bb002f18883335cbcddd7a653269eaf0628a630ee235f5f165"
+    }
+  }
+}

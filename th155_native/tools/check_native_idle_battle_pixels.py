@@ -14,6 +14,30 @@ sys.path.insert(0,str(ROOT/'tests'))
 from check_native_table import decode,data_only
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def stage_clock_tape(reference,state):
+ # Only the inherited concert script consumes real time in this stage set.
+ # The stage initialization stores the first reading in begin. The rest
+ # come from one Update closure, exactly once per advancing Present.
+ path=reference/'draw/script-clock.bin'
+ if state.get('background/id')not in (43,46)or not path.exists():return [],None
+ data=path.read_bytes()
+ magic,count,stride,overflow,installed=struct.unpack_from('<8s4I',data)
+ assert (magic,stride,overflow,installed)==(b'TH155CLK',24,0,1)
+ rows=list(struct.iter_unpack('<6I',data[24:]));assert len(rows)==count
+ begin=state['background/begin'];updates=state['background/count']
+ reads=rows[-updates-1:]
+ assert len(reads)==updates+1 and reads[0][1]==begin and all(r[2]==0 for r in reads)
+ if updates:
+  assert len({r[3]for r in reads[1:]})==1 and reads[0][3]!=reads[1][3]
+  assert all(b[0]==a[0]+1 for a,b in zip(reads[1:],reads[2:]))
+  assert reads[-1][0]<2048
+ if state['background/id']==46 and updates:
+  assert (reference/'draw/stage-switch.txt').read_text()=='1000' and updates==200
+  initial=rows[-updates-2]
+  assert initial[2]==0 and initial[0]<reads[0][0] and initial[3]!=reads[0][3]
+  reads.insert(0,initial)
+ return [r[1] for r in reads],dict(source_sha256=sha(path),reads=len(reads),first=reads[0][1],begin=begin,last=reads[-1][1],updates=updates)
+
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for n in ['reference','replay','output']:p.add_argument('--'+n,type=lambda v:Path(v).resolve(),required=True)
@@ -50,6 +74,28 @@ def main():
 };
 '''
  observer=observer.replace(b'IDLE_TARGET',str(target).encode()).replace(b'IDLE_FPS_INPUT',str(fps_input).encode())
+ clock,clock_info=stage_clock_tape(a.reference,expected)
+ if clock:
+  # Feed only clock inputs. No assignments to stage state, transforms or draw data.
+  observer=(b'local stageClockValues='+json.dumps(clock).encode('ascii')+br''';
+local stageClockIndex=0,clockActive=true,normalTime=::manbow.timeGetTime;
+::manbow.timeGetTime=function(){
+ if(clockActive && "stage" in getroottable() && "background" in ::stage && typeof ::stage.background=="table" &&
+    "actor14" in ::stage.background && "actor4" in ::stage.background)
+  return stageClockValues[stageClockIndex++];
+ return normalTime();
+};
+'''+observer.replace(b'idleSeen=true;',b'if(stageClockIndex!=stageClockValues.len())throw "stage clock consumption mismatch";clockActive=false;idleSeen=true;'))
+ controlled=meta.get('controlled_stage_switch')
+ if controlled is not None:
+  assert controlled==1000 and meta['VM_writes']==2 and expected['background/id']==46 and clock_info['updates']==200
+  observer=observer.replace(b'local packet=idleNext(l,r,f);',br'''
+ if(!idleSeen && "count"in battle && battle.count==1000 && stage.background.id==46){
+  local bg=stage.background,old=bg.Update;bg.Update=bg.Switch;bg.Switch=old;
+  print("CONTROLLED_STAGE_SWITCH 1000\n");
+ }
+ local packet=idleNext(l,r,f);''')
+ else:assert meta['VM_writes']==0
  if meta.get('case')=='round1':
   observer+=br'''
 local roundNext=AdvanceLocalBattle;
@@ -115,7 +161,11 @@ local roundNext=AdvanceLocalBattle;
   for name,img in [('original',original),('native',native),('difference-x8',np.minimum(delta[:,:,:3]*8,255).astype('u1'))]:Image.fromarray(img).save(out/(name+'.png'))
   Image.fromarray(np.concatenate([original[:,:,:3],native[:,:,:3]],axis=1)).resize((1280,360)).save(out/'comparison.png')
  report=dict(scope=__doc__,passed=not diff and not delta.any()and graphics['last_missing_visual_channels']==0,regions=regions,state_fields=len(values),state_differences=diff,graphics=graphics,backend='Wine/Mesa reference backend'if a.wine else'Windows D3D11',original_framebuffer_sha256=sha(a.reference/'draw/framebuffer.bin'),native_rgba_sha256=sha(out/'frame.rgba'),renderer_sha256=sha(ROOT/'bin/th155-native.exe'),driver_sha256=sha(ROOT/'bin/th155-input.exe'),manifest_sha256=sha(ROOT/'build/prepared-resources/manifest.json'),replay_sha256=sha(a.replay),physical_tape_sha256=sha(tape),physical_steps=step,private_files_restored=restored,no_mid_battle_state_or_particle_restoration=True,initial_native_clock_controlled=True,original_full_flow_unmodified=True,all_pixels_including_FPS_and_alpha_compared=True,actor_fractional_animation_phase_compared=False,whole_game_acceptance=False)
+ if clock_info:report['paired_stage_clock']=clock_info
  report['frozen_additional_presents']=a.settle;report['natural_final_present']=a.settle==0
+ if controlled is not None:
+  assert all(t.count('CONTROLLED_STAGE_SWITCH 1000')==1 for t in [text,rendered_text])
+  report.update(scope='Controlled bg46 Switch on the next update after count 1000 in both cold replay processes. No STORY trigger acceptance.',controlled_stage_switch=1000,original_full_flow_unmodified=False,natural_final_present=False)
  if a.layers and (a.reference/'draw/background.bin').is_file():
   bgraw=(a.reference/'draw/background.bin').read_bytes();bgdesc=struct.unpack_from('<11I',bgraw);assert bgdesc[:5]==(1280,720,1,1,87)
   bg_original=np.frombuffer(bgraw,np.uint8,offset=44).reshape(720,1280,4)[:,:,[2,1,0,3]]
