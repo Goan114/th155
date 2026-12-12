@@ -65,7 +65,7 @@ def dispatch_inputs(ref, counts, profile):
     clocks = list(struct.iter_unpack('<6I', clock[24:]))
     assert len(clocks) == n
     op = Counter(r[0] + 1 for r in clocks if r[2] == 1)
-    timeline = read_timeline(ref / str(min(steps)) / 'draw/present-timeline.bin')['rows']
+    timeline = read_timeline(ref / str(min(steps)) / 'draw/present-timeline.bin', prefix_only=True)['rows']
     assert offset < len(timeline) and max(op) <= offset
     # Use the original UI verifier's task order inference only before combat.
     visits = [0]
