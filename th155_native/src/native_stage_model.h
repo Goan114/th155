@@ -43,14 +43,20 @@ struct NativeStageTakeBinding {
         }
     }
 };
+// Retail composes from the live root toward the leaves. Flattening the
+// hierarchy first changes the translation bits on nested background meshes.
+inline std::vector<std::array<float,16>> native_stage_node_transforms(const NativeStageModel& model,const float* world){
+    std::vector<std::array<float,16>> nodes(model.nodes.size());std::copy_n(world,16,nodes[0].data());
+    for(size_t n=1;n<nodes.size();++n)native_font_multiply(model.nodes[n].local.data(),nodes[model.nodes[n].parent].data(),nodes[n].data());
+    return nodes;
+}
 //560270 first orders the original mesh list by depth using the special000
 // prefix comparator,then name-sorts the suffix beginning at its first other
 // name. Keep the original16-byte records and pinned v140 sort implementation:
 // the original comparator deliberately tests only the left name's000 prefix.
 // Replacing its large-range partition with insertion changes the48-mesh order.
 inline std::vector<unsigned> native_stage_matrix_name_order(const NativeStageModel& model,const std::vector<std::array<float,3>>& centers,const float* world,const float* sort,bool named=true){
-    std::vector<std::array<float,16>> nodes(model.nodes.size());std::copy_n(world,16,nodes[0].data());
-    for(size_t n=1;n<nodes.size();++n)native_font_multiply(model.nodes[n].local.data(),nodes[model.nodes[n].parent].data(),nodes[n].data());
+    auto nodes=native_stage_node_transforms(model,world);
     struct Row{float x,y,z;unsigned mesh;};std::vector<Row> rows;
     for(unsigned mesh=0;mesh<model.meshes.size();++mesh){float matrix[16];native_font_multiply(nodes[model.meshes[mesh].node].data(),sort,matrix);const auto& p=centers[mesh];
         __m128 point=_mm_add_ps(_mm_mul_ps(_mm_set1_ps(p[2]),_mm_loadu_ps(matrix+8)),_mm_loadu_ps(matrix+12));

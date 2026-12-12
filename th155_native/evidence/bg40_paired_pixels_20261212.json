@@ -1,0 +1,44 @@
+{
+  "stage": 40,
+  "scope": "Cold physical menu and neutral replay with only background metadata changed. Paired battle count and observed FPS source. Full natural frame includes HUD, actors and FPS. Separate background target readback, no battle restoration. Wine/Mesa only, not all states or Windows drivers.",
+  "script_sha256": "dffd7a6df7ca9fc406431be1fda0b7a9baf81e61ff6d67983f64ff8f4e014b3f",
+  "samples": [
+    {
+      "counts": [
+        1200,
+        1201
+      ],
+      "reference": "artifacts/background-bg40-c1200-original01/reference/idle",
+      "native": "artifacts/bg-pass20/bg40-c1200-native/report.json",
+      "report_sha256": "f43dc325262f14c2ce8ad5fc5d3aecb817d125a36895e43fad28f7449a92ecde",
+      "renderer": "f579f7ca0e090ea18718a8a4a1600663070efabff5c4ec17ec25b311ed00891f",
+      "manifest": "933229e70342ac1a695197762d1071b95e1c03b79b7a5f48afb64c12559de458",
+      "replay": "06405eca8a2add174bd7891bf302d562569897db2ad66279c5175ee83bd41591",
+      "physical_steps": 1941,
+      "fps": 44,
+      "fields": 63,
+      "differences": 0,
+      "frame": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      },
+      "background": {
+        "pixels": 921600,
+        "rgb_different_pixels": 0,
+        "rgba_different_pixels": 0,
+        "max_rgb": 0,
+        "alpha_different_pixels": 0,
+        "max_alpha": 0
+      }
+    }
+  ],
+  "command": "python -X utf8 tools/check_background_pixel_coverage.py --plan evidence/background_pixel_coverage_plan_20261212.json --fixture-root artifacts/background-pixel-fixtures01 --stage 40 --output artifacts/bg40-new",
+  "previous": "artifacts/bg-pass17/bg40-c1200-native/report.json",
+  "observed": "148 background pixels and 125 full-frame pixels differed by one. Early flattening of local nodes changed the translation components. Paired node multiplication from the live root reproduces all ten original VS matrices.",
+  "repair": "Share the hierarchy evaluation with depth sorting. Cache current node transforms on stage packet change; animated skin matrices retain their own path.",
+  "integration": "Stage catalog now reads stage-model-bindings.bin, already required by the VM. No new package."
+}
