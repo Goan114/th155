@@ -45,7 +45,7 @@
     },
     "other_backgrounds": {
       "total": 33,
-      "passed": 23,
+      "passed": 25,
       "rows": [
         {
           "stage_id": 2,
@@ -416,23 +416,31 @@
           "stage_id": 30,
           "script": "data/script/background/bg30.nut",
           "script_sha256": "b8e2809092d238e84e79a78e335a344c38a3f9bee7b3d164542d8655c3e07578",
-          "status": "not_verified",
+          "status": "passed",
           "required": [
             "original_state_and_present_pair",
             "render_paths_and_animation_phases",
             "background_RGBA_pixels"
-          ]
+          ],
+          "counts": [
+            1200
+          ],
+          "evidence": "evidence/bg30_paired_pixels_20261212.json"
         },
         {
           "stage_id": 31,
           "script": "data/script/background/bg31.nut",
           "script_sha256": "d3ca80e43ed1615f39c1548c32ae8adcb3b7a58589f3e1fd7440802bbf6932ab",
-          "status": "not_verified",
+          "status": "passed",
           "required": [
             "original_state_and_present_pair",
             "render_paths_and_animation_phases",
             "background_RGBA_pixels"
-          ]
+          ],
+          "counts": [
+            1200
+          ],
+          "evidence": "evidence/bg31_paired_pixels_20261212.json"
         },
         {
           "stage_id": 40,
