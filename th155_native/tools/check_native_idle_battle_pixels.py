@@ -17,6 +17,7 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for n in ['reference','replay','output']:p.add_argument('--'+n,type=lambda v:Path(v).resolve(),required=True)
+ p.add_argument('--hash-only-on-pass',action='store_true',help='Keep hashes instead of duplicate native readbacks for exact paired backgrounds. Retain failures and original references.')
  p.add_argument('--compact',action='store_true');p.add_argument('--wine',action='store_true');p.add_argument('--warp',action='store_true');p.add_argument('--monitor-only',action='store_true');p.add_argument('--pair-fps-source',action='store_true');p.add_argument('--large-address-diagnostic',action='store_true');p.add_argument('--layers',action='store_true');p.add_argument('--settle',type=int,default=0);a=p.parse_args();out=a.output;assert out.is_relative_to(ROOT/'artifacts');out.mkdir()
  meta=json.loads((a.reference/'metadata.json').read_text('utf8'));assert meta['capture_complete']and meta['battle_counts'][1]==meta['battle_counts'][0]+1 and sha(a.replay)==meta['replay_sha256']
  expected=dict((k,int(v,16))for k,v in(line.split()for line in(a.reference/'draw/state-after.txt').read_text().splitlines()));target=expected['battle/count']
@@ -133,5 +134,15 @@ local roundNext=AdvanceLocalBattle;
  report['FPS_source_input_controlled']=a.pair_fps_source;report['FPS_source_input_value']=fps_input if a.pair_fps_source else None;report['displayed_number_object_or_packet_replaced']=False
  if a.warp:report['backend']='Windows D3D11 WARP'
  report['large_address_diagnostic_only']=a.large_address_diagnostic;report['actual_rendered_executable_sha256']=sha(Path(command[0]));report['production_executable_unchanged']=True
- (out/'report.json').write_text(json.dumps(report,indent=2)+'\n','utf8');print(json.dumps(report));return 0 if report['passed']else 1
+ # Only the freshly created output is eligible. Never touch a reference or an older run.
+ transient=[]
+ if a.hash_only_on_pass and report['passed'] and report.get('background_layer',{}).get('rgba_different_pixels')==0:
+  transient=[out/n for n in ('frame.rgba','background.rgba','stage.rgba','bloom.rgba')]
+  report['native_readback_sha256']={f.name:sha(f)for f in transient}
+  report['original_background_sha256']=sha(a.reference/'draw/background.bin')
+  assert report['native_readback_sha256']['frame.rgba']==hashlib.sha256(original.tobytes()).hexdigest()
+  assert report['native_readback_sha256']['background.rgba']==hashlib.sha256(bg_original.tobytes()).hexdigest()
+ (out/'report.json').write_text(json.dumps(report,indent=2)+'\n','utf8')
+ for f in transient:f.unlink()
+ print(json.dumps(report));return 0 if report['passed']else 1
 if __name__=='__main__':raise SystemExit(main())

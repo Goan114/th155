@@ -47,7 +47,7 @@ def main():
    assert int(state['background/id'],16)==stage and int(state['battle/count'],16)==count+1
    native=natives.get(key)
    if native is None:
-    native=out/(name+'-native');code=run([sys.executable,'-X','utf8',str(ROOT/'tools/check_native_idle_battle_pixels.py'),'--reference',str(reference),'--replay',str(replay),'--output',str(native),'--wine','--pair-fps-source','--layers','--compact'],name+'-native',950)
+    native=out/(name+'-native');code=run([sys.executable,'-X','utf8',str(ROOT/'tools/check_native_idle_battle_pixels.py'),'--reference',str(reference),'--replay',str(replay),'--output',str(native),'--wine','--pair-fps-source','--layers','--compact','--hash-only-on-pass'],name+'-native',950)
    else:code=0
    result_path=native/'report.json'
    result=json.loads(result_path.read_text('utf8'))if result_path.exists()else{}
